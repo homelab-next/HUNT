@@ -36,10 +36,10 @@ platform = "Linux"
 
 [[steps]]
 platform = "Linux"
-look = "New or changed .timer and .service files in /etc/systemd/system, /run/systemd/system, /usr/local/lib/systemd/system, /usr/lib/systemd/system and users' ~/.config/systemd/user, including drop-in .d folders and *.wants links."
+look = "New or changed .timer and .service files in /etc/systemd/system, /run/systemd/system, /usr/local/lib/systemd/system, /usr/lib/systemd/system /etc/systemd/user and users' ~/.config/systemd/user and ~/.local/share/systemd/user, including drop-in .d folders and *.wants links."
 suspicious = "A unit owned by no package, written by a shell, interpreter, web or transfer process; a name imitating a system unit; a drop-in that replaces the command of a trusted unit."
 carry = "Unit paths, contents, owner, writing process, time."
-basis = "analytic:AN0645"
+basis = "writer"
 
 [[steps]]
 platform = "Linux"
@@ -73,3 +73,27 @@ basis = "analytic:AN0645"
 confirm = "A timer or its service runs a file or command nobody owns, written or enabled by an account or process with no administrative reason."
 refute = "Unit and target match an installed package or a managed configuration, with unchanged content and expected spread."
 open = "The unit is gone or transient and only run records remain, or its target script was deleted. Recover from journal, disk or backups and keep the host under watch."
+
+[[evasion]]
+defeats = 2
+how = "Keep unit files unchanged or packaged-looking and replace the script or binary that ExecStart names."
+still_seen = "Writes to the target file, where its path is watched."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Use a transient timer, so no unit file is written to the persistent unit folders."
+still_seen = "The activating command and later runs, where process records or the journal are retained."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Place the units in a user's own manager folders with a plain name, outside watched system paths."
+still_seen = "Children of that user's systemd manager recurring on the timer's schedule, where process records are retained."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "With root, remove the units and the local journal records after the work is done."
+gap = true
+needs = "Journal, process and unit-folder records forwarded off the host as they happen."

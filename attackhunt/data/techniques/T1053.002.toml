@@ -82,7 +82,7 @@ basis = "writer"
 [[steps]]
 platform = "Linux"
 look = "Permission changes: writes to /etc/at.allow or /etc/at.deny, and atd newly enabled or started."
-suspicious = "A user appended to at.allow, at.deny emptied or removed, or the daemon switched on where it was off."
+suspicious = "A user appended to at.allow, at.allow newly created, names removed from at.deny or at.deny emptied, or the daemon switched on where it was off."
 carry = "Old and new content, who changed it."
 basis = "ref:splunk:7bc20606-5f40-11ec-a586-acde48001122"
 
@@ -97,3 +97,27 @@ basis = "analytic:AN0945"
 confirm = "A job queued by an unexplained account or process runs commands nobody owns, or remote scheduling matches no administrative task."
 refute = "The submitter, command and timing match a known script or change, and the job did only what it states."
 open = "The job ran and vanished and its text is lost. Reconstruct from the children of the scheduler at run time and the session that submitted it."
+
+[[evasion]]
+defeats = 1
+how = "Queue the job through a remote interface or management class so no at.exe command appears."
+still_seen = "The task creation record for the At-numbered job, where task auditing is enabled and retained."
+module = "scheduled-job-creation"
+
+[[evasion]]
+defeats = 5
+how = "Set the job to run long after the submitting session, so nothing executes inside the hunted window."
+still_seen = "The pending job file in the spool until it runs, where the spool is listed or its writes are recorded."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "Keep the job body to a call of an ordinary-looking script, with the harmful commands inside that file."
+still_seen = "Processes started under atd when the job runs, where process records are retained."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Use a one-time job that is removed after running, on a host that keeps no process or spool records."
+gap = true
+needs = "Process records and spool-folder file auditing, forwarded off the host before the job runs."

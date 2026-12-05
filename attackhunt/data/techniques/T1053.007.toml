@@ -63,3 +63,27 @@ basis = "analytic:AN0582"
 confirm = "A scheduled workload no team or pipeline claims, running an unrecognised image or command, or using privileges or secrets it has no need for."
 refute = "The object matches source control and a release by the usual pipeline identity, and its image digest and behaviour fit its stated task."
 open = "The object is deleted and audit records lack the request body, or the image cannot be retrieved. Preserve node and registry artefacts and watch the creating identity."
+
+[[evasion]]
+defeats = 3
+how = "Leave the object unchanged and replace the content behind the image tag it already pulls."
+still_seen = "A new image digest on pods of an unchanged job, where pod records keep the digest."
+module = "pod-creation"
+
+[[evasion]]
+defeats = 2
+how = "Keep the job template bland and take the real commands from a mounted configuration object, secret or download."
+still_seen = "Outbound connections and further API calls from the run's pods, where runtime and audit records exist."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 4
+how = "Set history limits or a short lifetime so finished Jobs and pods are gone before anyone lists them."
+still_seen = "Audit records of Job and pod creation by the controllers, where retained."
+module = "scheduled-job-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Change the cluster datastore or node files directly, bypassing the API server and its audit trail."
+gap = true
+needs = "Node file integrity monitoring and datastore access records."

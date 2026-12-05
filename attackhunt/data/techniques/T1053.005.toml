@@ -87,3 +87,27 @@ basis = "writer"
 confirm = "A task nobody owns runs an unrecognised file or command, or was created, run and removed by an account or source with no administrative reason."
 refute = "The task's action, signer, creator and spread match a product or a change record, and its action file is unmodified."
 open = "Only the task file or registry entry exists, with no creation record, or the action is a COM handler or a script that is gone. Recover the file and search for its writer."
+
+[[evasion]]
+defeats = 5
+how = "Leave the task definition alone and replace or modify the file or library its action loads."
+still_seen = "Writes to the action's target file or folder, where file records cover it."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "Write the task straight into the registry store and hide it, so no registration record is produced."
+still_seen = "Registry writes under the TaskCache keys, where registry auditing or collection covers them."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 5
+how = "Change an existing task, run it once, then put the original definition back."
+still_seen = "Two task update records close together around a run, where task update auditing is enabled."
+module = "scheduled-job-modification"
+
+[[evasion]]
+defeats = 1
+how = "Use a vendor-like name and a signed system program as the action, with the harmful part only in arguments or a loaded file."
+still_seen = "The processes and connections the task run produces, where process records are retained."
+module = "process-creation"

@@ -90,3 +90,27 @@ basis = "analytic:AN0807"
 confirm = "A cron entry or the script it calls does something nobody owns, was written by a compromised account or process, or restores attacker files."
 refute = "The entry matches a package, configuration repository or documented job, and the script it runs is unchanged from its source."
 open = "The entry looks odd but its script is missing or its writer unknown. Preserve the table, search for the script and watch for the next scheduled run."
+
+[[evasion]]
+defeats = 1
+how = "Leave every cron entry unchanged and alter a script or program that a legitimate entry already runs."
+still_seen = "Changes to the files that existing entries call, where those paths are watched or baselined."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "Hide a line from a casual listing with control characters, so the displayed table looks harmless."
+still_seen = "The raw bytes of the table file, read directly and not through a terminal listing."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Drop a file into the system or periodic cron folders, so the crontab command is never run."
+still_seen = "The new file and its writer, where those folders are watched."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Remove the entry again after it has run and restore the file times."
+still_seen = "Processes started by cron during the window, where process records are retained off the host."
+module = "process-creation"
