@@ -39,7 +39,8 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
   `benign_noise`.
 - `techniques/<ID>.toml`: `author`, `hypothesis`, `benign`, `blind`, `next`, `[disposition]` (`confirm`, `refute`,
   `open`), `[[evidence]]` (`id`, `need`, `platform`, `why`) and `[[steps]]` (`platform`, `look`, `suspicious`,
-  `carry`, `basis`). A technique with sub-techniques has `[[triage]]` (`if`, `then`) and no steps. A reconnaissance
+  `carry`, `basis`). `basis` is what the step rests on: `analytic:<AN id>` (an analytic of this technique),
+  `evidence:<module>`, `ref:<source>:<id>` (a harvested reference, below) or `writer`. A technique with sub-techniques has `[[triage]]` (`if`, `then`) and no steps. A reconnaissance
   or resource-development technique has `author` and `external` only.
 - `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`) and `[[test]]`
   (`plan_sha256`, `platform`, `binding`, `binding_sha256`, `data_build`, `runner`, `date`, `found_positive`,
@@ -56,6 +57,47 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
 `get ... --binding <name>` says under each step where its evidence is. When required evidence has no entry, the first
 line is `missing evidence here: <modules>`. A step's evidence is the module its basis names; otherwise the plan's
 evidence for the step's platform, narrowed to what its basis analytic names.
+
+## Harvested references
+
+```sh
+python3 -m attackhunt.harvest                      # downloads six public repositories, writes .cache/
+python3 -m attackhunt.harvest --downloads DIR      # keeps the tarballs, and uses those already there
+```
+
+Per technique, `.cache/refs/<ID>.json` holds what public repositories say: title, description, platforms, detection
+logic, false positives, how-to notes, atomic tests, source URL, author and licence. `.cache/_meta.json` records each
+repository's commit, tarball SHA-256, skipped files and the coverage. **`.cache/` is ignored by git and is never
+committed**: it is other people's text, and it holds addresses that the repository's checks refuse.
+
+| source id | repository | licence |
+|---|---|---|
+| `sigma` | SigmaHQ/sigma | Detection Rule License 1.1 |
+| `splunk` | splunk/security_content | Apache-2.0 |
+| `atomic` | redcanaryco/atomic-red-team | MIT |
+| `car` | mitre-attack/car | Apache-2.0 |
+| `hearth` | THORCollective/HEARTH | MIT |
+| `elastic` | elastic/detection-rules | Elastic License 2.0: **link only** (name and URL, none of its text) |
+
+`attackhunt/yamlish.py` reads the little YAML those sources use; a file it cannot read is skipped and counted.
+
+A `ref:` basis must be one of the technique's references when `.cache/` is there; without it only the form is checked.
+An `elastic` reference is no basis. Only `check` and the drafter look: serving a plan never depends on the local cache.
+
+## Drafting with a model
+
+```sh
+python3 -m attackhunt.draft T1059.001 --base-url http://localhost:8080/v1 --model NAME --out DIR
+```
+
+The endpoint is any OpenAI-compatible `/chat/completions`; no key is sent, no proxy is used, no redirect is followed.
+The prompt holds MITRE's skeleton, the evidence modules, the references (ranked, trimmed to `--budget` characters) and
+the plan format with its rules. The answer is checked as `check` would check it, and asked again with the errors at
+most twice. `DIR/<ID>.toml` is written only when it passes, with the model as `author`; `DIR/<ID>.json` records time,
+tokens, retries and check failures either way. `DIR` may not be inside a data folder. A passing draft is only
+`drafted`: the checks cannot tell whether a step really rests on its basis, so review does.
+
+A plan that rests on a reference carries that source's licence terms; the basis names which one.
 
 ## Status
 
