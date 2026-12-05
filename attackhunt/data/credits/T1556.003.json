@@ -1,0 +1,32 @@
+{
+ "technique": "T1556.003",
+ "references": [
+  {
+   "id": "atomic:T1556.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Modify Authentication Process: Pluggable Authentication Modules",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1556.003/T1556.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H289",
+   "source": "THORCollective/HEARTH",
+   "name": "sshd replaced with a build that captures plaintext passwords at userauth_passwd and writes them to an encrypted file under /var/lib/sshd",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H289.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H352",
+   "source": "THORCollective/HEARTH",
+   "name": "A mail service account owns /etc/pam.d/sudo by symlink, then grants itself NOPASSWD via a pam_exec session hook",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H352.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  }
+ ]
+}

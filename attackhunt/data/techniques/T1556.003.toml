@@ -1,0 +1,84 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed a PAM configuration or module on Linux or macOS so that a chosen password works or typed passwords are captured."
+benign = "Package updates replace modules; configuration management and directory-join, multi-factor and Touch ID setup edit /etc/pam.d. These follow a package transaction or managed run and are the same across similar hosts."
+blind = "A patched sshd or other program that bypasses PAM is not in these files. Edits made offline, or with timestamps restored, show only by hash comparison. Use of a backdoor password looks like an ordinary successful login."
+next = ["T1078.003", "T1021.004", "T1554", "T1070.006", "T1098.004"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Writes under /etc/pam.d and /etc/security, including sed or shell redirection, outside package or configuration management runs."
+suspicious = "pam_permit or pam_succeed_if placed so authentication always passes, a new pam_exec line, or a symlinked file."
+carry = "Diff, writer, original login user."
+basis = "ref:atomic:T1556.003"
+
+[[steps]]
+platform = "Linux"
+look = "pam_exec hooks and the programs PAM starts during authentication or session setup."
+suspicious = "A script in a temporary or hidden path, or one that writes sudo rules or records input."
+carry = "Script content, files it writes."
+basis = "ref:hearth:H352"
+
+[[steps]]
+platform = "Linux"
+look = "Module files in the security directories (/lib/security, /lib64/security and architecture variants): verify against package hashes and compare hosts."
+suspicious = "pam_unix.so failing verification, or a module no package owns."
+carry = "Hash, file times, other hosts with it."
+basis = "analytic:AN1250"
+
+[[steps]]
+platform = "Linux"
+look = "Capture output: new files written by authentication services such as sshd into unusual places, and their outbound connections."
+suspicious = "A file that grows at each login."
+carry = "Path, destination; affected users."
+basis = "ref:hearth:H289"
+
+[[steps]]
+platform = "Linux"
+look = "Logins after the change: accounts, sources and times, especially service or locked accounts."
+suspicious = "Success for an account with no password set or from a first-seen source."
+carry = "Sources, accounts, session commands."
+basis = "analytic:AN1250"
+
+[[steps]]
+platform = "macOS"
+look = "Changes in /etc/pam.d and the PAM module directory, with the process that made them."
+suspicious = "An edit to sudo or login rules other than the known Touch ID or directory setup."
+carry = "Diff, process, user."
+basis = "analytic:AN1251"
+
+[[steps]]
+platform = "macOS"
+look = "Authentication and sudo use following the change."
+suspicious = "Elevation by users who could not before, or without the usual prompt."
+carry = "Accounts, commands."
+basis = "writer"
+
+[disposition]
+confirm = "A PAM file or module differs from its package or managed state with no approval, and weakens or records authentication."
+refute = "A package update, join or multi-factor rollout explains the change and hashes match."
+open = "A module differs but cannot be attributed. Preserve it for analysis, restore from package and rotate passwords entered meanwhile."

@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered a password filter DLL with LSA to capture the new plaintext password each time one is set or changed."
+benign = "Password quality and synchronisation products register filters, normally on all domain controllers at once, from a signed vendor installer with a change record. Default entries such as scecli and rassfm are expected where the operating system put them; check the files they resolve to."
+blind = "A registration made before monitoring shows only by inventory. A replaced legitimate filter DLL changes no registry value. Captured passwords can be stored or sent later and unremarkably. Nothing is captured until a password changes after loading."
+next = ["T1003.001", "T1078.002", "T1112", "T1556.008", "T1547.005"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "The Notification Packages value under SYSTEM\\CurrentControlSet\\Control\\Lsa on controllers and members: changes and a fleet comparison."
+suspicious = "A name not on comparable hosts or added outside an installer."
+carry = "Package name, hosts, writer, time."
+basis = "ref:hearth:H157"
+
+[[steps]]
+platform = "Windows"
+look = "reg add or script commands editing that value, and exports of the Lsa key beforehand."
+suspicious = "Hand editing to append a name after scecli."
+carry = "Command, user, parent."
+basis = "ref:sigma:b7966f4a-b333-455b-8370-8ca53c229762"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs written to System32 or SysWOW64 by shells, scripts or copy commands."
+suspicious = "A new unsigned DLL whose name matches a registered package."
+carry = "Hash, creator, source of the file."
+basis = "ref:sigma:63bf8794-9917-45bc-88dd-e1b5abc0ecfd"
+
+[[steps]]
+platform = "Windows"
+look = "Loading: 4614 names each notification package loaded by SAM at start; compare with LSASS module loads."
+suspicious = "A new package after a reboot, or an unsigned module in LSASS."
+carry = "First load time; passwords changed since then."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What LSASS or the DLL produces: new files written by lsass.exe and outbound connections from it to unusual destinations."
+suspicious = "A growing hidden file or traffic to a host that is not a domain peer."
+carry = "File, destination."
+basis = "writer"
+
+[disposition]
+confirm = "An unapproved filter is registered or loaded, or a registered DLL is not the vendor's genuine file."
+refute = "The package is a deployed product with matching signed file and change record on the intended hosts."
+open = "Signed but unrecognised. Verify with the claimed vendor; if in doubt remove it, reboot and reset passwords changed while loaded."

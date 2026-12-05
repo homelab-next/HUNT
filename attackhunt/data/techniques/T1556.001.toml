@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone patched authentication in a domain controller's LSASS so that a password of their own is accepted for domain accounts."
+benign = "Security agents and backup or monitoring software open LSASS on domain controllers, from signed, stable paths on every controller. Legacy clients cause RC4 use, consistently from the same hosts over time."
+blind = "The patch lives in memory and disappears on reboot, taking the evidence with it. Without process access or driver records only the odd logons remain. Real passwords keep working, so users notice nothing."
+next = ["T1003.001", "T1003.006", "T1078.002", "T1543.003", "T1021.001"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Handles to lsass.exe on domain controllers with write or memory operation rights, by source process."
+suspicious = "A source absent on the other controllers, unsigned, or run from a temporary path or remote session."
+carry = "Source process, hash, user, time."
+basis = "analytic:AN0757"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines for known patching commands such as misc::skeleton with privilege::debug."
+suspicious = "Any occurrence outside an approved test."
+carry = "Account, host, how it reached the controller."
+basis = "ref:atomic:T1556.001"
+
+[[steps]]
+platform = "Windows"
+look = "New drivers or services and unusual modules in LSASS on controllers (7045, driver and module loads), including a driver used to get past LSA protection."
+suspicious = "A one-off driver or DLL shortly before the LSASS access."
+carry = "Files, signer, service name."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Logons after the suspected time: one source authenticating successfully as many accounts, or as accounts that never use it."
+suspicious = "Successes for several users from one workstation with no failures."
+carry = "Source, accounts, targets."
+basis = "analytic:AN0757"
+
+[[steps]]
+platform = "Windows"
+look = "Kerberos requests on the patched controller (4768) by encryption type, compared with its peers and its past."
+suspicious = "Accounts and hosts that used AES now getting RC4 from one controller only."
+carry = "Controller, first time, clients."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Reboot history and who administered the controller in the window."
+suspicious = "Odd logons that stop at a reboot, or a logon to the controller by an account that should not have it."
+carry = "Account used to reach it; it already held domain-level rights."
+basis = "writer"
+
+[disposition]
+confirm = "LSASS on a controller was modified by an unapproved process, or many accounts authenticate with a password that is not theirs."
+refute = "The LSASS access is a known agent present on all controllers and logons show their normal pattern."
+open = "Signs without proof. Capture controller memory before any reboot, then reboot and treat privileged credentials as exposed."
