@@ -43,7 +43,7 @@ why = "database logs record statements and functions"
 
 [[steps]]
 platform = "Windows"
-look = "SQL Server Application log 15457: changes to xp_cmdshell, clr enabled, clr strict security, Ole Automation Procedures."
+look = "SQL Server error log or Application log, message 15457 (confirm which your server writes): changes to xp_cmdshell, clr enabled, clr strict security, Ole Automation Procedures."
 suspicious = "A dangerous option turned on, sometimes off again minutes later, outside maintenance."
 carry = "Instance, old and new value, session login and source from database logs."
 basis = "ref:splunk:5eb76fe2-a869-4865-8c4c-8cff424b18b1"

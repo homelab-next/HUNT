@@ -21,7 +21,7 @@ platform = "macOS"
 
 [[steps]]
 platform = "Windows"
-look = "Device installation records (Security 6416 where PnP auditing is on, DriverFrameworks-UserMode 2003) for new USB storage, keyboard, mouse and monitor devices; compare vendor, product and serial with issued hardware."
+look = "Device installation records (Security 6416 where PnP auditing is on, DriverFrameworks-UserMode 2003 or 2004, confirm on your build) for new USB storage, keyboard, mouse and monitor devices; compare vendor, product and serial with issued hardware."
 suspicious = "Keyboard, mouse and virtual drive arriving together, identifiers naming PiKVM or TinyPilot, or a new monitor identity on a laptop that stays in one place."
 carry = "Device IDs, serial, host, time, logged-on user."
 basis = "analytic:AN0446"
