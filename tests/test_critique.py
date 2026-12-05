@@ -29,13 +29,16 @@ class CritiqueTest(Base):
         self.v2 = self.tmp / "v2"
         self.assertEqual(self.run_draft(self.serve(GOOD))[0], 0)
 
-    def run_critique(self, server, out=None, extra=("--critic-model", "critic-model-y")):
-        argv = ["T1059.001", "--draft", str(self.out), "--out", str(out or self.v2), "--model", "local-model-x",
+    def run_critique(self, server, out=None, extra=("--critic-model", "critic-model-y"), number="T1059.001"):
+        argv = [number, "--draft", str(self.out), "--out", str(out or self.v2), "--model", "local-model-x",
                 "--base-url", f"http://127.0.0.1:{server.server_address[1]}/v1", "--data", str(self.data),
                 "--cache", str(self.cache), "--timeout", "20", *extra]
         err = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-            code = critique.main(argv)
+            try:
+                code = critique.main(argv)
+            except SystemExit as stop:
+                code = stop.code
         return code, err.getvalue()
 
     def side(self):

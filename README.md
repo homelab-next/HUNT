@@ -159,7 +159,10 @@ A critic (`--critic-model`, else the writer) gets the draft and the writer's who
 factual errors, unsupported artefacts, missing or flooding thresholds, missing benign look-alikes and platforms,
 sibling confusion, filler. The writer then answers every defect, fixed or rejected with a reason, in a revision that
 passes the same checks and retry loop. `DIR2/<ID>.toml` is that v2 (author: the writer), `DIR2/<ID>.json` holds the
-defects and what was done with each. It is **not a review**: no record is written, "fixed" is the writer's own claim,
+defects and what was done with each. With `--evasion` the critic is also asked how an adversary would avoid each step, those answers are recorded in the
+sidecar as defects of category `evasion`, and the revision writes the `[[evasion]]` section under the same checks and
+retries; a parent's triage plan and an external one are criticised without it. `batch` does not pass the flag yet.
+It is **not a review**: no record is written, "fixed" is the writer's own claim,
 and the plan stays `drafted`.
 
 ## Many at once

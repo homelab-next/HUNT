@@ -1,12 +1,16 @@
 """Attack a draft, then have it fixed: a critic lists defects, the writer fixes or rejects each one.
 
-    python -m attackhunt.critique ID --draft DIR --out DIR --base-url URL --model NAME [--critic-model NAME2]
+    python -m attackhunt.critique ID --draft DIR --out DIR --base-url URL --model NAME [--critic-model NAME2] [--evasion]
 
 DIR of --draft holds <ID>.toml as draft.py writes it. The critic (--critic-model, or --model) is given the draft and
 the writer's whole brief (MITRE's data, the evidence modules, the same references) and is told to attack it. The writer
 (--model) answers with the whole plan again and what it did with each defect; the same checks and retries as a draft.
 Written to --out, which is neither --draft nor a data folder: <ID>.toml (v2; its author is the writer),
 credits/<ID>.json and <ID>.json (the defects, what was done with each, both models, time, tokens, check failures).
+
+With --evasion the critic is also asked how an adversary would avoid each step; each answer is a defect of category
+"evasion" in the sidecar, answered like the others, and the revision writes the [[evasion]] section under the same
+checks. A plan without steps (a parent's triage, an external technique) is criticised as without the flag.
 
 This is NOT a review: no record is written, the critic is only named in the sidecar, and "fixed" is the writer's own
 claim. The plan is still `drafted`.
@@ -47,15 +51,27 @@ CRITIC = ("You are a hostile reviewer of hunt plans. Your task is to attack the 
           "answer with one JSON object and nothing else.")
 
 
-def critic_messages(brief, draft_text):
+LEVEL = ("what an adversary does differently, stated at the level a defender needs to recognise or collect for it: no "
+         "command, no code, no tool syntax and no step-by-step instruction")
+
+
+def critic_messages(brief, draft_text, evasion=False):
     kinds = "\n".join(f"- {name}: {what}" for name, what in CATEGORIES.items())
+    asked, key = [], ""
+    if evasion:
+        asked = ["## evasion", "Also answer: knowing this plan, how would an adversary avoid each step? Give "
+                 f"\"how\" as {LEVEL}. For each, say what would still show it (an evidence module id from the brief) "
+                 "or what data would be needed that no module gives."]
+        key = (f', "evasions": [{{"defeats": the step\'s number counted from 1 in the draft, or "all", "how": "...", '
+               f'"seen_by": "what would still show it, or the data needed"}}]')
     return [{"role": "system", "content": CRITIC}, {"role": "user", "content": "\n\n".join([
         "## the writer's brief (the technique, MITRE's data, the format, the rules and the references)", brief,
-        "## the draft to attack", f"```toml\n{draft_text}```", "## kinds of defect", kinds,
+        "## the draft to attack", f"```toml\n{draft_text}```", "## kinds of defect", kinds, *asked,
         "## your answer",
         f'{{"defects": [{{"category": "one of the kinds above", "where": "the key or step", "problem": "what is '
-        f'wrong", "fix": "what to do"}}]}}\nAt most {DEFECTS_CAP} defects, the worst first; {{"defects": []}} only '
-        f"when there is none."])}]
+        f'wrong", "fix": "what to do"}}]{key}}}\nAt most {DEFECTS_CAP} defects, the worst first; "defects": [] only '
+        f"when there is none." + (f' At most {checks.EVASIONS} evasions; "evasions" is always there.'
+                                  if evasion else "")])}]
 
 
 def _json(text):
@@ -70,10 +86,26 @@ def _json(text):
     raise ValueError("no JSON")
 
 
-def read_defects(content):
-    """(problems, the defects numbered D1.. or None)."""
+def _evasions(found, first):
+    """(problems, the critic's evasions as defects numbered from D<first> or None)."""
+    if not isinstance(found, list):
+        return ['the answer has no list "evasions"'], None
+    out = []
+    for position, item in enumerate(found[:checks.EVASIONS], 1):
+        how = item.get("how") if isinstance(item, dict) else None
+        defeats = item.get("defeats") if isinstance(item, dict) else None
+        if not isinstance(how, str) or not how.strip() or not (type(defeats) is int or defeats == "all"):
+            return [f'evasion {position} needs "defeats" (a step number or "all") and "how" text'], None
+        out.append({"id": f"D{first + position - 1}", "category": "evasion",
+                    "where": "all steps" if defeats == "all" else f"step {defeats}", "problem": how[:TEXT_CAP],
+                    "fix": str(item.get("seen_by") or "")[:TEXT_CAP]})
+    return [], out
+
+
+def read_defects(content, evasion=False):
+    """(problems, the defects numbered D1.. or None); with evasion, the critic's evasions follow them."""
     try:
-        found = _json(strip_reasoning(content))
+        answered = found = _json(strip_reasoning(content))
         found = found["defects"] if isinstance(found, dict) else found
         if not isinstance(found, list):
             raise ValueError("no list")
@@ -86,7 +118,29 @@ def read_defects(content):
         category = item.get("category")
         defects.append({"id": f"D{position}", "category": category if category in CATEGORIES else "other",
                         **{key: str(item.get(key) or "")[:TEXT_CAP] for key in ("where", "problem", "fix")}})
-    return [], defects
+    if not evasion:
+        return [], defects
+    problems, more = _evasions(answered.get("evasions") if isinstance(answered, dict) else None, len(defects) + 1)
+    return problems, None if problems else defects + more
+
+
+def _section(defects):
+    """How the revision writes [[evasion]], when there is an evasion to answer."""
+    if not any(d["category"] == "evasion" for d in defects):
+        return []
+    caps = checks.CAPS
+    return [f'''The defects of category "evasion" say how an adversary would avoid a step. Write each one you accept into
+the plan's [[evasion]] section ("fixed" means it is there), at most {checks.EVASIONS} entries:
+
+[[evasion]]
+defeats = 1  # the step's number counted from 1 in your plan, or "all"
+how = "{LEVEL} (at most {caps["evasion"]} characters)"
+# then exactly one of these two pairs
+still_seen = "what would still show it (at most {caps["evasion"]})"
+module = "an evidence module id from the list in the brief"
+# or, when no module would show it
+gap = true
+needs = "the data that would be needed, in a few words (at most {caps["needs"]})"''']
 
 
 def revision_request(defects):
@@ -95,6 +149,7 @@ def revision_request(defects):
         "or reject it with the reason it is wrong. Do not add what the material does not support in order to satisfy "
         "one.",
         "\n".join(f"{d['id']} [{d['category']}] {d['where']}: {d['problem']} Suggested: {d['fix']}" for d in defects),
+        *_section(defects),
         f"Answer with the whole corrected TOML document, then a line {MARKER}, then a JSON list with one entry for "
         'every defect: {"defect": "D1", "action": "fixed" or "rejected", "note": "what you changed, or the reason you '
         'reject it"}. Nothing else.'])
@@ -135,10 +190,12 @@ def _plan(text):
 
 
 def critique(number, endpoint, critic, draft_dir, out, data_dir=DATA, cache=CACHE, budget=BUDGET, library=None,
-             retries=llm.RETRIES):
+             retries=llm.RETRIES, evasion=False):
     """Criticise draft_dir/<number>.toml and revise it; returns the sidecar, also written to out/<number>.json."""
     library = library or Library(data_dir)
-    library.technique(number)
+    technique = library.technique(number)
+    # only a plan with steps has steps to avoid
+    evasion = evasion and not technique.external and not library.skeletons[number]["subtechniques"]
     source = Path(draft_dir) / f"{number}.toml"
     if not source.is_file():
         raise ValueError(f"no draft {source}")
@@ -152,6 +209,7 @@ def critique(number, endpoint, critic, draft_dir, out, data_dir=DATA, cache=CACH
     (out / f"{number}.toml").unlink(missing_ok=True)
     side = {"technique": number, "model": endpoint.model, "critic_model": critic.model, "ok": False, "seconds": 0.0,
             "draft_sha256": hashlib.sha256(draft_bytes).hexdigest(), "references_shown": shown, "defects": [],
+            "evasion": evasion,
             "critic": llm.new_log(), "revision": llm.new_log(), "error": None, "server_error": False}
     # who is credited: what the draft was shown and what is shown now
     credited = checks.load_credits(draft_dir, number)[0] + credit(cache, number, library, shown)
@@ -160,12 +218,13 @@ def critique(number, endpoint, critic, draft_dir, out, data_dir=DATA, cache=CACH
     plain = "".join(line for line in draft_text.splitlines(True) if not line.startswith("author ="))
 
     def attack(content):
-        problems, defects = read_defects(content)
+        problems, defects = read_defects(content, evasion)
         return strip_reasoning(content), problems, defects
 
     started = time.monotonic()
-    defects = llm.converse(critic, critic_messages(brief, plain), attack, side["critic"],
-                           again='JSON object {"defects": [...]}', retries=retries)
+    defects = llm.converse(critic, critic_messages(brief, plain, evasion), attack, side["critic"],
+                           again='JSON object {"defects": [...]' + (', "evasions": [...]}' if evasion else "}"),
+                          retries=retries)
     text = None
     if defects == []:
         problems = checker.problems(draft_text)
@@ -183,6 +242,9 @@ def critique(number, endpoint, critic, draft_dir, out, data_dir=DATA, cache=CACH
             problems += found
             if any(action == "fixed" for action, _ in done.values()) and _plan(plan) == _plan(draft_text):
                 problems.append("a defect is said to be fixed but the plan is unchanged")
+            accepted = [d["id"] for d in defects if d["category"] == "evasion" and done.get(d["id"], ("",))[0] == "fixed"]
+            if accepted and not (_plan(plan) or {}).get("evasion"):
+                problems.append(f"{', '.join(accepted)} said to be fixed but the plan has no [[evasion]] section")
             return answer.strip(), problems, (plan, done)
 
         revised = llm.converse(
@@ -219,6 +281,8 @@ def main(argv=None):
     parser.add_argument("id")
     parser.add_argument("--draft", required=True, help="the folder draft.py wrote <ID>.toml to")
     parser.add_argument("--critic-model", help="another model to attack the draft (default: --model)")
+    parser.add_argument("--evasion", action="store_true",
+                        help="also ask how each step would be avoided; the revision writes the evasion section")
     add_common(parser)
     args = parser.parse_args(argv)
     try:
@@ -228,7 +292,8 @@ def main(argv=None):
         if Path(args.out).resolve() == Path(args.draft).resolve():
             raise ValueError("--out must not be --draft: the draft is kept")
         warn_without_cache(args.cache, "critique")
-        side = critique(args.id, endpoint, critic, args.draft, args.out, args.data, args.cache, args.budget)
+        side = critique(args.id, endpoint, critic, args.draft, args.out, args.data, args.cache, args.budget,
+                        evasion=args.evasion)
     except (UnknownTechnique, ValueError, OSError) as error:
         print(f"critique: {error}", file=sys.stderr)
         return 2
