@@ -63,3 +63,21 @@ basis = "ref:hearth:B031"
 confirm = "A configuration was displayed or copied by an unapproved account or source, or a device sent it to an unapproved destination."
 refute = "The retrieval is a known backup, audit or ticketed session going to the usual place."
 open = "A transfer or request is seen without content or account. Assume exposure of secrets if replies were large and rotate them."
+
+[[evasion]]
+defeats = 1
+how = "The configuration is displayed in an encrypted session and saved by the client, so the device starts no transfer."
+still_seen = "The display command with its account and source, where command accounting is configured and retained."
+module = "command-execution"
+
+[[evasion]]
+defeats = 3
+how = "Another transfer protocol or port is used than the ones watched."
+still_seen = "Any connection started by the device to a host outside its usual peers, where flows from device addresses are recorded."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The copy is taken from the backup server or configuration repository and no device is touched."
+gap = true
+needs = "Access and transfer records for the configuration backup store."

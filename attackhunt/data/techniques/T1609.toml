@@ -70,3 +70,21 @@ basis = "analytic:AN0177"
 confirm = "A command ran through a management interface for an identity or source with no reason, or it did discovery, secret access or downloads."
 refute = "The identity, source, command and workload match a known probe, job or a confirmed debugging session."
 open = "The session is recorded but not its contents. Use process records from that container or node for the same window."
+
+[[evasion]]
+defeats = 1
+how = "The runtime daemon or kubelet is called directly, so the orchestrator audit holds nothing."
+still_seen = "The new process inside the container, where runtime process monitoring runs on the node."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "An innocent shell is requested and the real commands are typed inside the session."
+still_seen = "Processes started in the container during that session, where process monitoring covers containers; shell built-ins will not appear."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The command is placed in a workload's start command or lifecycle hook instead of being run through exec."
+still_seen = "The workload change in the orchestrator audit and the resulting container start, where the audit policy keeps the request body."
+module = "pod-creation"

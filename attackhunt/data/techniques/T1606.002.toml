@@ -87,3 +87,21 @@ basis = "analytic:AN0422"
 confirm = "A federated sign-in is accepted with no issuance by your identity provider, or with a certificate, issuer, lifetime or claims it does not use."
 refute = "Issuance is found for the assertion with a normal authentication and expected claims."
 open = "Issuance logs have gaps. Check signing key access and trust changes, and rotate the signing certificate twice if exposed."
+
+[[evasion]]
+defeats = 1
+how = "The assertion names a real user with normal lifetime, claims and issuer."
+still_seen = "A service sign-in with no matching issuance event, only where every federation server audits and forwards issuance."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 3
+how = "The signing key is obtained from a database copy and its protecting key in the directory, without exporting a certificate on the federation server."
+still_seen = "Reads of the key container object in the directory by an unexpected account, where object access auditing is set on it."
+module = "active-directory-object-access"
+
+[[evasion]]
+defeats = 1
+how = "The assertion is used against a service when issuance auditing is off or the service keeps no sign-in detail to match."
+gap = true
+needs = "Issuance events from all federation servers and service-side sign-in records with assertion IDs."

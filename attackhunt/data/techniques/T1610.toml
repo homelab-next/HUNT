@@ -80,3 +80,21 @@ basis = "analytic:AN0693"
 confirm = "A container no owner or pipeline declares was started, with an unapproved image, risky settings or hostile behaviour."
 refute = "The workload matches a declared manifest and pipeline run, with an approved image digest and settings."
 open = "The creator is a controller and the original object is unclear. Walk owner references back to who made the top object."
+
+[[evasion]]
+defeats = 1
+how = "The workload is deployed through the usual pipeline or by changing an existing workload's image, so the creator looks normal."
+still_seen = "An image digest never run before in that workload, where digests are recorded at container start."
+module = "container-start"
+
+[[evasion]]
+defeats = 2
+how = "An approved image is used and the payload is fetched after start."
+still_seen = "The container's processes and connections that the image's earlier runs never showed, where runtime monitoring covers them."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The container is started directly on a node's runtime or from a node-local manifest, outside the normal orchestrator request."
+still_seen = "The runtime's own create and start records on that node, if collected."
+module = "container-creation"

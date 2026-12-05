@@ -101,3 +101,21 @@ basis = "writer"
 confirm = "A session is accepted that the service never issued, or a cookie was written or built by a tool, and the user did not act."
 refute = "The session traces to a real login by the user, or the file access is a known browser or sync process."
 open = "No login found but retention is short, or session IDs are not logged. Revoke sessions, rotate the signing key and watch for reuse."
+
+[[evasion]]
+defeats = 1
+how = "The forged session is used from the user's usual region and with a matching client description."
+still_seen = "Session activity with no issuing login, only where the service logs session IDs and keeps logins for the maximum session lifetime."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The cookie is built elsewhere with a stolen signing key for a stateless service that records no issued sessions."
+gap = true
+needs = "A server-side record of every session issued, with an identifier present in later requests."
+
+[[evasion]]
+defeats = 3
+how = "The cookie is placed or sent from a machine you do not manage, so no local store is written."
+still_seen = "The service's own record of the session and its address with no matching authentication, where both are logged."
+module = "web-credential-usage"
