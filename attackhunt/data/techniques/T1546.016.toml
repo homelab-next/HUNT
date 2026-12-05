@@ -1,0 +1,118 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone built or altered an installer package so that its install scripts or custom actions run their code, often with elevated rights, under the cover of installing software."
+benign = "Legitimate installers run scripts and custom actions that create services, launch daemons, users and scheduled jobs, and some download components. Tell them apart by the package's source and signature, whether the deployment tool or a user fetched it, how many hosts have the same hash, and whether what the script did belongs to the product named."
+blind = "A script that only changes data or runs in memory may leave no child process. Packages are often deleted after install. A signed but compromised vendor package looks routine until its behaviour differs. Install logs rarely record script content. Container image builds run package scripts outside host monitoring."
+next = ["T1195.002", "T1204.002", "T1218.007", "T1543.004", "T1543.002", "T1553.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+why = "Install script content shows what the package ran."
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "macOS"
+why = "Install script content shows what the package ran."
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Linux"
+why = "Install script content shows what the package ran."
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+why = "Downloads made during installation."
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+why = "Downloads made during installation."
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+why = "Downloads made during installation."
+
+[[steps]]
+platform = "Windows"
+look = "Children of msiexec.exe, including its custom action server (msiexec -Embedding): shells, script hosts, rundll32 with temporary .tmp libraries."
+suspicious = "Encoded or download commands, files run from Temp or Public, or tools unrelated to the product; package from a user download folder."
+carry = "MSI path and hash, command lines, user, MsiInstaller events (1033, 11707) for the product."
+basis = "analytic:AN0940"
+
+[[steps]]
+platform = "Windows"
+look = "Files, services and tasks created by msiexec.exe and its children around the install."
+suspicious = "Autoruns pointing outside the product's folder, or executables dropped in Temp, ProgramData or AppData that keep running after setup ends."
+carry = "Paths, hashes, signer, the persistence entry."
+basis = "analytic:AN0940"
+
+[[steps]]
+platform = "macOS"
+look = "/usr/sbin/installer or the install services running preinstall or postinstall scripts, and their children; /var/log/install.log for the package."
+suspicious = "Script starts curl, osascript or an interpreter, writes LaunchDaemons or LaunchAgents unrelated to the product, or runs hidden files as root."
+carry = "Package name, hash, signer, scripts, children, who started it."
+basis = "analytic:AN0938"
+
+[[steps]]
+platform = "macOS"
+look = "Extract suspect packages and read the Scripts folder and payload; compare with the publisher's copy."
+suspicious = "An unsigned or differently signed rebuild of a known product, or a postinstall with extra lines."
+carry = "Differences, download URL, quarantine origin, other hosts with the hash."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "dpkg or rpm runs and the children of their maintainer scripts (preinst, postinst, prerm, postrm, or rpm scriptlets); match to dpkg.log or the package manager history."
+suspicious = "Scripts that download, open connections, add accounts, keys or cron entries unrelated to the package; install of a local file rather than from a configured repository."
+carry = "Package, version, source, command lines, files written."
+basis = "analytic:AN0939"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to scripts under /var/lib/dpkg/info/ by anything other than the package manager; for rpm, list scriptlets of recently added packages."
+suspicious = "A maintainer script edited after install, waiting for the next upgrade or removal."
+carry = "Script path, added lines, writer, time."
+basis = "analytic:AN0939"
+
+[disposition]
+confirm = "A package's script or custom action did something unrelated to the product, such as fetching and running code or adding hidden persistence."
+refute = "The package matches the publisher's own copy, and its scripts and effects are what that product needs."
+open = "The package is gone and the effects are ambiguous. Obtain it from cache, download history or another host."

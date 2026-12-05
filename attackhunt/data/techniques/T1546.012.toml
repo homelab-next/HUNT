@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set an Image File Execution Options debugger or silent-exit monitor so that their program runs when a chosen legitimate Windows executable starts or exits."
+benign = "Developers and support staff set Debugger or GlobalFlag with debugging tools while chasing a crash, often on one test host and for their own application. Some process-replacement utilities redirect Task Manager through Debugger. Hardening baselines write mitigation or performance values under the same key, which launch nothing. Judge by the value name, the program it names, its signer and who wrote it."
+blind = "Keys set before registry collection began, or written by offline hive editing, show only by listing hosts. Without registry auditing the write is unseen and only the odd parent and child pair remains. A monitor or debugger named like a system file can pass a path check. The 32-bit view under Wow6432Node is easy to omit."
+next = ["T1546.008", "T1112", "T1574.012", "T1685", "T1003.001", "T1547.001"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes of a Debugger value under HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\<image>, and the Wow6432Node copy."
+suspicious = "Data names a shell, script host or file in a user-writable folder; the target is a security tool, a backup agent or an often-started system program; writer is not an installer or debugger."
+carry = "Target image, value data, writing process, account, host, time."
+basis = "analytic:AN1186"
+
+[[steps]]
+platform = "Windows"
+look = "Silent-exit triplet: GlobalFlag with bit 0x200 under the target's IFEO key, plus ReportingMode and MonitorProcess under ...\\CurrentVersion\\SilentProcessExit\\<image>."
+suspicious = "MonitorProcess points outside the usual program folders or at a script host; the target is a process that exits often or that an attacker can end at will."
+carry = "Target, MonitorProcess data, writer, account, all three write times."
+basis = "ref:sigma:36803969-5421-41ec-b92f-8500f79c23b0"
+
+[[steps]]
+platform = "Windows"
+look = "List every IFEO subkey with Debugger or UseFilter subkeys and every SilentProcessExit subkey across hosts; stack by target and value data."
+suspicious = "A pair of target and data seen on few hosts, or a Debugger that does not name any debugger."
+carry = "Rare pairs, hosts, key last-write times, file hash and signer."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Process starts where the command line is a program followed by the full path of the intended executable: the shape a Debugger value produces."
+suspicious = "The first program is not a debugger; it runs under the parent that meant to start the target, then starts further children or connections."
+carry = "Both paths, parent, user and integrity level, children."
+basis = "analytic:AN1186"
+
+[[steps]]
+platform = "Windows"
+look = "Silent-exit runs: Application log event 3000 naming the exited process, and processes started by WerFault.exe that match a MonitorProcess value."
+suspicious = "WerFault.exe starting the configured monitor, especially as SYSTEM, shortly after the target was closed or killed."
+carry = "Exited process, monitor command line, user, time, later activity."
+basis = "ref:splunk:f7abfab9-12ea-44e8-8745-475f9ca6e0a4"
+
+[[steps]]
+platform = "Windows"
+look = "Where process access is collected, check what the launched debugger or monitor opens."
+suspicious = "It opens lsass.exe or a security process with read or terminate rights."
+carry = "Source and target process, access mask, any dump file created."
+basis = "writer"
+
+[disposition]
+confirm = "A debugger or monitor value nobody owns names a program or command, and that program runs when the target starts or exits."
+refute = "The value is a mitigation or tracing setting that launches nothing, or names a known signed debugger or utility with a matching owner, install or ticket."
+open = "The value exists but the target has not run since, or the named file is gone. Keep the value, recover the file and find the writer."

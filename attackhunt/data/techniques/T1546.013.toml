@@ -1,0 +1,71 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added code to a PowerShell profile script so that it runs whenever a user, possibly a more privileged one, starts PowerShell on this Windows host."
+benign = "Users customise prompts, aliases, module imports and editor integration in their own profile; developer tools and terminal themes append lines to it. Administrators deploy a standard all-users profile through management tooling: same hash on many hosts, written by the management agent. Read the added lines. Downloads, encoded blobs, hidden child processes or credential handling are not customisation."
+blind = "Without script block or file auditing only the child processes show. Redirected or synced Documents folders move user profiles to paths a fixed list misses, and edits made on a file server are not seen on the host. Profiles run only for hosts that load them, so a planted line may stay quiet for long. Obfuscated or very short lines can import code from elsewhere."
+next = ["T1059.001", "T1037.001", "T1547.001", "T1053.005", "T1685", "T1027"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+why = "Script block text carries the profile path and the lines that ran."
+
+[[steps]]
+platform = "Windows"
+look = "Creation or change of profile.ps1 or *_profile.ps1 under $PSHOME (System32\\WindowsPowerShell\\v1.0, Program Files\\PowerShell\\7) and under users' Documents\\WindowsPowerShell or Documents\\PowerShell."
+suspicious = "Writer is not an editor, shell or management agent acting for that user; one account writes another's or the all-users profile; first profile on a server."
+carry = "Path, writer process, account, host, time, hash."
+basis = "analytic:AN1245"
+
+[[steps]]
+platform = "Windows"
+look = "Commands and script blocks that write to $PROFILE or a profile path: Add-Content, Set-Content, Out-File, redirection, Copy-Item."
+suspicious = "Appended text starts a program, uses Invoke-Expression or Invoke-WebRequest, decodes Base64 or reads the registry for code."
+carry = "Full command, appended text, user, parent process."
+basis = "ref:sigma:05b3e303-faf0-4f4a-9b30-46cc13e69152"
+
+[[steps]]
+platform = "Windows"
+look = "Read each existing profile across hosts, including the host-specific ones such as the editor's; stack by hash."
+suspicious = "Rare content; long runs of blank space before code; dot-sourcing from Temp, Public or a share; a function that redefines a common command."
+carry = "Content, hash, file owner, last write time, other hosts with the hash."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Script block events (4104) whose path is a profile file."
+suspicious = "A profile block that connects out, starts processes, loads encoded content or checks for SYSTEM or administrator before acting."
+carry = "Script text, user, host process, times."
+basis = "evidence:script-execution"
+
+[[steps]]
+platform = "Windows"
+look = "Children of powershell.exe or pwsh.exe started without -NoProfile, soon after start, in sessions where the user's own command does not call for them."
+suspicious = "The same unexpected child at each PowerShell start, especially under an administrator, SYSTEM or a scheduled task."
+carry = "Child command line, parent command line, user, profile in effect."
+basis = "analytic:AN1245"
+
+[disposition]
+confirm = "A profile holds code its owner and the administrators do not recognise, and it has run or would run for an account that did not write it."
+refute = "The content is ordinary customisation or the deployed standard profile, explained by the user or a management job."
+open = "A profile was changed but its content at that time cannot be recovered, or it calls a script that is gone."

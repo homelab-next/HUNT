@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed an emond rule on a Mac so that their command runs as root when an event such as system start or authentication occurs."
+benign = "Apple ships a sample rule that is disabled, and emond is rarely used by third parties, so there is little normal change. An administrator or management profile may add a rule for logging or alerting: it should be known to the owner and run a readable, deliberate action. Operating system updates may rewrite files in the folder."
+blind = "Newer macOS releases no longer ship emond, so the hunt applies to older systems only. A rules path can be changed in the emond configuration, and a rule added before collection began shows only by listing. Without process lineage the command emond runs looks like any other root command."
+next = ["T1543.004", "T1543.001", "T1037.002", "T1053.003", "T1070.004"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "New or changed plists in /etc/emond.d/rules/ (also seen as /private/etc/emond.d/rules/)."
+suspicious = "Written by a shell, interpreter, installer script or unknown process; enabled rule with a run-command action."
+carry = "Rule path, content, writer, user, time."
+basis = "analytic:AN1534"
+
+[[steps]]
+platform = "macOS"
+look = "Files appearing in /private/var/db/emondClients, the queue directory that makes launchd start emond."
+suspicious = "Any file there on a host where nobody uses emond, particularly just after a rule was written."
+carry = "File name, writer, time."
+basis = "ref:sigma:23c43900-e732-45a4-8354-63e4a6c187ce"
+
+[[steps]]
+platform = "macOS"
+look = "List the rules on every Mac that has emond; read event types and actions. Check the launch daemon plist and the emond configuration for another rules path."
+suspicious = "Enabled rules on startup or authentication events running a shell, script or network tool; an added rules path."
+carry = "Rule name, event types, command and arguments, referenced files."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Processes whose parent is /sbin/emond, and emond starting at all."
+suspicious = "Shells, curl, interpreters or binaries from temporary or user folders running as root under emond, at boot or at login."
+carry = "Command line, parent chain, file hash, connections."
+basis = "analytic:AN1534"
+
+[disposition]
+confirm = "A rule nobody owns exists with a run-command action, or emond starts a program that no administrator can explain."
+refute = "The only rules are the shipped sample or a documented administrative rule, unchanged, and emond starts nothing else."
+open = "A client file or rule was created and removed and its content is lost, or the host cannot be listed."

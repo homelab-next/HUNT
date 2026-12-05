@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or altered a udev rule so that their command runs on a Linux host when a device event occurs, as root and without a service or cron entry."
+benign = "Distributions and drivers ship many rules with RUN keys, and vendor agents for storage, cameras, security tokens and power management add their own. These are owned by a package, name a program from the same package and are identical across the fleet. Administrators add naming and permission rules in /etc/udev/rules.d that run nothing. Verify package ownership and the target program."
+blind = "Rules under /run vanish at reboot. A rule that matches a rarely plugged device may never fire while you watch. systemd-udevd restricts what a rule's program can do, but a detached or scheduled follow-up runs elsewhere with no visible tie. Rules can start a systemd unit instead of using RUN. Builds of images and initramfs may carry rules unseen."
+next = ["T1543.002", "T1053.003", "T1053.006", "T1547.006", "T1070.004", "T1036.005"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to *.rules under /etc/udev/rules.d, /run/udev/rules.d, /usr/local/lib/udev/rules.d, /usr/lib/udev/rules.d and /lib/udev/rules.d."
+suspicious = "Writer is a shell, interpreter, editor in a remote session or unknown binary rather than the package manager or configuration tool."
+carry = "Path, content, writer, login user, time."
+basis = "analytic:AN1056"
+
+[[steps]]
+platform = "Linux"
+look = "Read rules for RUN, PROGRAM and IMPORT{program} keys; check package ownership and verify package files."
+suspicious = "Unowned or modified rule naming a file in /tmp, /dev/shm, a home folder or a hidden path; shell with -c; matches on very common devices such as null or random."
+carry = "Rule file, match and action keys, target program and hash."
+basis = "analytic:AN1056"
+
+[[steps]]
+platform = "Linux"
+look = "Children of systemd-udevd (or udevd)."
+suspicious = "Shells, interpreters or network tools; use of nohup, setsid, at or systemd-run to detach a long-lived process."
+carry = "Command line, child tree, time, device event if logged."
+basis = "analytic:AN1056"
+
+[[steps]]
+platform = "Linux"
+look = "udevadm control --reload-rules and udevadm trigger run by hand, close to a rule write."
+suspicious = "An interactive session that writes a rule, reloads and triggers within minutes, outside package or provisioning activity."
+carry = "User, source of the session, preceding commands."
+basis = "analytic:AN1056"
+
+[[steps]]
+platform = "Linux"
+look = "Long-running root processes whose start follows a device event or boot and whose lineage leads back to udev."
+suspicious = "Binary from a writable folder, deleted binary or a process name imitating a kernel thread."
+carry = "Process, binary path, connections, the rule that matches."
+basis = "writer"
+
+[disposition]
+confirm = "A rule no package or administrator owns runs a program or script, or systemd-udevd spawns something unrelated to device handling."
+refute = "Each rule that runs something is package-owned and unmodified, or belongs to a documented local configuration."
+open = "The rule names a missing program, or was removed after an event. Recover the files and find the writer."
