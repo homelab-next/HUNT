@@ -23,8 +23,6 @@ def ref(rid, **more):
     return {**base, **more}
 
 
-LINK = {"id": "elastic:9", "source": "elastic", "title": "LINK-ONLY-NAME", "url": "https://example.org/e",
-        "licence": "Elastic License 2.0", "link_only": True}
 
 
 class Fake(ThreadingHTTPServer):
@@ -67,7 +65,7 @@ class Base(unittest.TestCase):
         self.data = make_data(tmp.name, modules={"process-creation": MODULE})
         self.cache = self.tmp / "cache"
         (self.cache / "refs").mkdir(parents=True)
-        self.refs("T1059.001", [ref(SIGMA_ID), LINK])
+        self.refs("T1059.001", [ref(SIGMA_ID)])
         self.out = self.tmp / "out"
 
     def refs(self, number, references):
@@ -125,7 +123,6 @@ class DraftTest(Base):
         for needle in ("T1059.001", "AN1252", "process-creation", "command line", SIGMA_ID, "Deployment agents",
                        "LOGIC", "[[steps]]", "ref:", "600", "sysmon"):
             self.assertIn(needle, prompt)
-        self.assertNotIn("LINK-ONLY-NAME", prompt)
 
     def test_a_refused_answer_is_asked_again_with_the_errors(self):
         server = self.serve("this is not = = toml", GOOD.replace(SIGMA_ID, "sigma:never-shown"), GOOD)
@@ -200,6 +197,14 @@ class DraftTest(Base):
 
 
 class PartsTest(unittest.TestCase):
+    def test_a_reference_of_a_source_no_longer_harvested_is_not_loaded(self):
+        # a cache written by an older harvest
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "refs").mkdir()
+            (Path(tmp) / "refs" / "T1059.001.json").write_text(
+                json.dumps({"references": [ref("sigma:kept"), ref("gone:1")]}))
+            self.assertEqual([r["id"] for r in draft.load_references(tmp, "T1059.001")], ["sigma:kept"])
+
     def test_clean(self):
         self.assertEqual(draft.clean("a reasoning\n</think>\nx = 1"), "x = 1\n")
         self.assertEqual(draft.clean("<thinking>y = 2</thinking>```\nx = 1\n```"), "x = 1\n")
@@ -210,7 +215,7 @@ class PartsTest(unittest.TestCase):
                 ref("sigma:other-platform", platforms=["linux"]), ref("splunk:a"),
                 ref("atomic:T1", false_positives="", logic="", tests=[
                     {"name": "n", "description": "d", "platforms": ["windows"], "executor": "sh", "command": "RUN-ME"}]),
-                ref("sigma:huge", logic="z" * 100_000), LINK]
+                ref("sigma:huge", logic="z" * 100_000)]
         text, shown = draft.select(refs, ["Windows"], 20_000)
         self.assertEqual(set(shown), {"sigma:poor", "sigma:good", "sigma:other-platform", "splunk:a", "atomic:T1",
                                       "sigma:huge"})

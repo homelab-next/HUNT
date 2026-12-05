@@ -67,8 +67,7 @@ def ranked(references, platforms):
     """The references a model may use, best first and the sources taking turns."""
     queues = {}
     for r in references:
-        if not r.get("link_only"):
-            queues.setdefault(r["source"], []).append(r)
+        queues.setdefault(r["source"], []).append(r)
     for queue in queues.values():
         queue.sort(key=lambda r: (-_score(r, platforms), r["id"]))
     order = sorted(queues, key=lambda s: SOURCE_ORDER.index(s) if s in SOURCE_ORDER else len(SOURCE_ORDER))
@@ -112,7 +111,8 @@ def load_references(cache, number):
     path = Path(cache) / "refs" / f"{number}.json"
     if not path.is_file():
         return []
-    return json.loads(path.read_text(encoding="utf-8"))["references"]
+    # a cache written by an older harvest may hold a source that is not harvested any more
+    return [r for r in json.loads(path.read_text(encoding="utf-8"))["references"] if r["source"] in SOURCE_ORDER]
 
 
 # -- prompt ----------------------------------------------------------------------------------------------------------

@@ -139,7 +139,7 @@ class RefBasisTest(Base):
 
     def test_a_ref_is_taken_on_trust_without_a_cache(self):
         self.assertEqual(self.found(self.REF, None), [])
-        for basis in ("ref:", "ref:splunk", "ref:nowhere:1", "ref:splunk:a b", "ref:splunk:x Splunk"):
+        for basis in ("ref:", "ref:splunk", "ref:nowhere:1", "ref:elastic:9", "ref:splunk:a b", "ref:splunk:x Splunk"):
             with self.subTest(basis=basis):
                 self.assertNotEqual(self.found(basis, None), [])
 
@@ -147,10 +147,6 @@ class RefBasisTest(Base):
         self.assertEqual(self.found(self.REF, [{"id": self.REF[4:]}]), [])
         self.assertTrue(any("is not a harvested reference" in p for p in self.found(self.REF, [{"id": "sigma:1"}])))
         self.assertTrue(any("is not a harvested reference" in p for p in self.found(self.REF, [])))
-
-    def test_a_link_only_source_is_no_basis(self):
-        found = self.found("ref:elastic:9", [{"id": "elastic:9", "link_only": True}])
-        self.assertTrue(any("link only" in p for p in found), found)
 
     def test_the_source_name_is_allowed_in_the_basis_only(self):
         self.assertTrue(any("denied term 'splunk'" in p for p in

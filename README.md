@@ -61,7 +61,7 @@ evidence for the step's platform, narrowed to what its basis analytic names.
 ## Harvested references
 
 ```sh
-python3 -m attackhunt.harvest                      # downloads six public repositories, writes .cache/
+python3 -m attackhunt.harvest                      # downloads five public repositories, writes .cache/
 python3 -m attackhunt.harvest --downloads DIR      # keeps the tarballs, and uses those already there
 ```
 
@@ -77,12 +77,11 @@ committed**: it is other people's text, and it holds addresses that the reposito
 | `atomic` | redcanaryco/atomic-red-team | MIT |
 | `car` | mitre-attack/car | Apache-2.0 |
 | `hearth` | THORCollective/HEARTH | MIT |
-| `elastic` | elastic/detection-rules | Elastic License 2.0: **link only** (name and URL, none of its text) |
 
 `attackhunt/yamlish.py` reads the little YAML those sources use; a file it cannot read is skipped and counted.
 
 A `ref:` basis must be one of the technique's references when `.cache/` is there; without it only the form is checked.
-An `elastic` reference is no basis. Only `check` and the drafter look: serving a plan never depends on the local cache.
+Only `check` and the drafter look: serving a plan never depends on the local cache.
 
 ## Drafting with a model
 

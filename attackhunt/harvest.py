@@ -7,8 +7,8 @@ a tarball already there is used as it is) and read member by member: nothing is 
 (hunts/.cache), is refs/<ID>.json and _meta.json with each tarball's commit and SHA-256.
 
 THE OUTPUT IS NOT FOR COMMITTING. It is other people's text under their licences, and it holds addresses the
-repository's checks refuse. Each reference names its author, licence and source URL. Elastic's rules are links only:
-name and URL, none of their text.
+repository's checks refuse.
+Each reference names its author, licence and source URL.
 """
 
 import argparse
@@ -18,7 +18,6 @@ import re
 import sys
 import tarfile
 import tempfile
-import tomllib
 import urllib.parse
 import urllib.request
 import zlib
@@ -190,22 +189,6 @@ def _hearth(path, text):
     return ref, numbers
 
 
-def _elastic(path, text):
-    """Name and URL only: the licence does not let the text be taken."""
-    doc = tomllib.loads(text)
-    rule = doc.get("rule", {})
-    if doc.get("metadata", {}).get("maturity") == "deprecated":
-        return None
-    numbers = []
-    for threat in rule.get("threat", []):
-        for technique in threat.get("technique", []):
-            subs = [s["id"] for s in technique.get("subtechnique", [])]
-            numbers += subs or [technique["id"]]
-    ref = {"id": f"elastic:{_stable(rule.get('rule_id'))}", "source": "elastic", "title": _str(rule.get("name"), 300),
-           "licence": SOURCES["elastic"]["licence"], "link_only": True}
-    return ref, numbers
-
-
 # name -> repository, branch, which members (path inside the repository) and how to read one
 SOURCES = {
     "sigma": {"repo": "SigmaHQ/sigma", "branch": "master", "licence": "Detection Rule License 1.1",
@@ -218,8 +201,6 @@ SOURCES = {
             "members": r"analytics/[^/]+\.ya?ml", "read": _car},
     "hearth": {"repo": "THORCollective/HEARTH", "branch": "main", "licence": "MIT",
                "members": r"(Flames|Embers|Alchemy)/[^/]+\.md", "read": _hearth},
-    "elastic": {"repo": "elastic/detection-rules", "branch": "main", "licence": "Elastic License 2.0 (link only)",
-                "members": r"rules[^/]*/.+\.toml", "read": _elastic},
 }
 
 
@@ -294,11 +275,10 @@ def coverage(refs, known):
 
     return {
         "techniques": len(known),
-        "with_text": count(lambda r: not r.get("link_only")),
+        "with_text": count(lambda r: True),
         "with_logic": count(lambda r: r.get("logic")),
         "with_false_positives": count(lambda r: real_false_positives(r.get("false_positives", ""))),
         "with_atomic_test": count(lambda r: r["source"] == "atomic"),
-        "link_only": sum(1 for n in known if refs.get(n) and all(r.get("link_only") for r in refs[n])),
         "nothing": sum(1 for n in known if not refs.get(n)),
         "by_source": {s: count(lambda r, s=s: r["source"] == s) for s in SOURCES},
     }

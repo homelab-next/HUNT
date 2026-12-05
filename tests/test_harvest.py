@@ -143,31 +143,6 @@ notes: Look at parents.
 - https://example.org/r
 """
 
-ELASTIC = """[metadata]
-maturity = "production"
-
-[rule]
-author = ["Vendor"]
-description = "SECRET-ELASTIC-TEXT"
-name = "Suspicious Encoded Command"
-rule_id = "44444444-aaaa-bbbb-cccc-000000000004"
-query = '''
-SECRET-ELASTIC-QUERY
-'''
-
-[[rule.threat]]
-framework = "MITRE ATT&CK"
-[[rule.threat.technique]]
-id = "T1059"
-name = "Command and Scripting Interpreter"
-[[rule.threat.technique.subtechnique]]
-id = "T1059.001"
-name = "PowerShell"
-
-[rule.threat.tactic]
-id = "TA0002"
-"""
-
 FILES = {
     "sigma": {"rules/windows/enc.yml": SIGMA, "rules-threat-hunting/x.yml": SIGMA.replace("000000000001", "00000000000a"),
               "deprecated/old.yml": SIGMA.replace("000000000001", "00000000000b")},
@@ -175,7 +150,6 @@ FILES = {
     "atomic": {"atomics/T1059.001/T1059.001.yaml": ATOMIC, "atomics/T1059.001/src/other.yaml": "a: b\n"},
     "car": {"analytics/CAR-2020-01-001.yaml": CAR},
     "hearth": {"Flames/H001.md": HEARTH, "README.md": "# no"},
-    "elastic": {"rules/windows/enc.toml": ELASTIC},
 }
 
 
@@ -279,11 +253,8 @@ class SourcesTest(Base):
         self.assertEqual(ref["false_positives"], "Deployment tools.")
         self.assertIn("It matters.", ref["how_to"])
 
-    def test_elastic_is_a_link_only(self):
-        ref = self.one("elastic")
-        self.assertEqual(set(ref), {"id", "source", "title", "url", "licence", "link_only"})
-        self.assertEqual(ref["title"], "Suspicious Encoded Command")
-        self.assertNotIn("SECRET", json.dumps(ref))
+    def test_the_sources_are_these_five(self):
+        self.assertEqual(sorted(harvest.SOURCES), ["atomic", "car", "hearth", "sigma", "splunk"])
 
 
 class TarballTest(Base):
@@ -308,13 +279,14 @@ class TarballTest(Base):
         written = sorted(p.name for p in (out / "refs").iterdir())
         self.assertEqual(written, ["T1053.005.json", "T1059.001.json", "T1136.json"])
         refs = json.loads((out / "refs" / "T1059.001.json").read_text())["references"]
-        self.assertEqual(sorted({r["source"] for r in refs}), ["atomic", "elastic", "hearth", "sigma", "splunk"])
+        self.assertEqual(sorted({r["source"] for r in refs}), ["atomic", "hearth", "sigma", "splunk"])
         sigma = meta["sources"]["sigma"]
         self.assertEqual(sigma["commit"], COMMIT)
         self.assertEqual(sigma["sha256"], hashlib.sha256(paths["sigma"].read_bytes()).hexdigest())
         self.assertEqual(meta["coverage"]["techniques"], 4)
         self.assertEqual(meta["coverage"]["with_text"], 3)
         self.assertEqual(meta["coverage"]["with_atomic_test"], 1)
+        self.assertNotIn("link_only", meta["coverage"])
         self.assertEqual(json.loads((out / "_meta.json").read_text()), meta)
 
     def test_the_cache_is_ignored_by_git(self):

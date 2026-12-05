@@ -32,7 +32,7 @@ DENIED = (
 _DENIED = [(term, re.compile(r"(?<![a-z0-9])" + re.escape(term) + (r"(?![a-z0-9])" if term[-1].isalnum() else "")))
            for term in DENIED]
 
-# a basis "ref:<source>:<id>" names a harvested reference (harvest.py). Elastic is a link only, so never a basis
+# a basis "ref:<source>:<id>" names a harvested reference (harvest.py)
 REF_BASIS = re.compile(r"ref:(sigma|splunk|atomic|car|hearth):[A-Za-z0-9._-]+")
 # where the harvested references are, when this copy has been harvested
 REFS = Path(__file__).parent.parent / ".cache" / "refs"
@@ -85,7 +85,7 @@ def reference_ids(refs, number):
         return set()
     try:
         found = json.loads(path.read_text(encoding="utf-8"))["references"]
-        return {r["id"] for r in found if not r.get("link_only")}
+        return {r["id"] for r in found}
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         return set()
 
@@ -212,8 +212,6 @@ def plan_problems(number, data, skeletons, modules, references=None):
         elif kind == "evidence" and value:
             if value not in modules:
                 out.append(f"unknown evidence module {value!r}")
-        elif kind == "ref" and value.startswith("elastic:"):
-            out.append(f"{where}: {basis} is a link only, so it is no basis")
         elif REF_BASIS.fullmatch(basis):
             if references is not None and value not in references:
                 out.append(f"{where}: {value} is not a harvested reference of {number}")
