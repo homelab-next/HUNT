@@ -115,3 +115,27 @@ basis = "analytic:AN1084"
 confirm = "Commands show activity no owner explains, such as a service spawning a shell, remote fetch and run, a socket shell, or discovery followed by persistence or cleanup."
 refute = "Parent, account, command and timing match a scheduled job, deployment run or ticketed administration, and any fetched files come from an expected source."
 open = "The shell is explained by no job but the commands are bland, or records are partial. Preserve history, scripts and process memory where possible and keep watching the parent."
+
+[[evasion]]
+defeats = 1
+how = "The shell is skipped, renamed or copied: the service starts another interpreter or tool directly, or a shell under a different name."
+still_seen = "Where process creation is recorded with path and hash, a service parent starting a child it never started before, whatever its name, and a shell's hash running from an unusual path."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Fetching and running are split into separate plain steps, or the content is brought in over the existing session, so no single command line shows both."
+still_seen = "Where file and process records are kept, a new file in a temporary or user folder that is then made executable or run by the same account or parent."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Work is done with built-ins inside an already running shell, with history off."
+gap = true
+needs = "Command auditing or terminal input logging from inside shell sessions, forwarded off the host."
+
+[[evasion]]
+defeats = 3
+how = "An existing administrator account and its usual management source are used, at a slow pace in working hours."
+still_seen = "Where command lines are retained, commands or targets that account has never used in its past sessions, tied to the logon that opened them."
+module = "command-execution"

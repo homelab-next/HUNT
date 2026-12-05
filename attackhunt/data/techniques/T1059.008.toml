@@ -72,3 +72,27 @@ basis = "writer"
 confirm = "Commands from an unapproved account, source or time change, capture or disable something, with no change record."
 refute = "The session matches a ticket or automation run and the resulting configuration is the approved one."
 open = "Logs are missing or show a login only. Compare configuration and image against known good and review the management path."
+
+[[evasion]]
+defeats = "all"
+how = "Commands are entered at the console or through a local account on a device with no command accounting or remote logging."
+gap = true
+needs = "Command accounting and authentication logs sent off the device, plus console server session records."
+
+[[evasion]]
+defeats = 1
+how = "A known automation or engineer account is used from its usual management host."
+still_seen = "Where command accounting is configured and retained, commands that account has never issued, or sessions that match no job run or change."
+module = "command-execution"
+
+[[evasion]]
+defeats = 3
+how = "Settings are changed through a management API, SNMP write or web interface instead of the command line, or logging is stopped first."
+still_seen = "Where approved configurations are kept, a difference between the running configuration and the approved one, whatever interface made it."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The system image or running memory is altered so that configuration and file listings from the device look unchanged."
+gap = true
+needs = "Image and memory verification data taken independently of the device's own reporting."

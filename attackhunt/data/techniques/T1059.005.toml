@@ -117,3 +117,21 @@ basis = "analytic:AN0211"
 confirm = "VB code from a delivery path or unknown author starts interpreters, downloads, persists or contacts outside hosts, with no business owner."
 refute = "The script or macro is a known business or admin tool: same hash across hosts, expected location and parent, and its content matches its purpose."
 open = "Script is obfuscated or deleted, or a macro ran with no children. Recover the document or script, extract the code and examine it before closing."
+
+[[evasion]]
+defeats = 1
+how = "The code runs inside an office or mail application, or another host of the script engine, so wscript.exe and cscript.exe never start."
+still_seen = "Where module loads are recorded, VBA or VBScript libraries loaded by that process, and the files, children or connections it then makes."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "Work is started through COM, WMI or a scheduled task, so it appears under another parent and not under the script or office process."
+still_seen = "Where process creation is kept, new interpreter or system-tool runs under WmiPrvSE or the task service close to a document or script opening, and any task created then."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A macro or script reads and sends data using only objects inside its own process, starting nothing and writing nothing."
+gap = true
+needs = "Script or macro content captured at run time (script scanning or macro scanning records) and the application's own audit of what was read."

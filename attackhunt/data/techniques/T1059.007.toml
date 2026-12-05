@@ -102,3 +102,21 @@ basis = "ref:hearth:H199"
 confirm = "Script of unknown origin executed and then fetched, dropped, harvested or persisted, or a server runtime spawned commands its application never issues."
 refute = "The script is a known vendor, administrative or build file, unchanged from its source, run by its usual parent with its usual effects."
 open = "The script is gone or unreadable and effects are unclear. Recover it from disk, archive or download history, deobfuscate offline, and review what the host process touched."
+
+[[evasion]]
+defeats = 1
+how = "The script is launched under a different host or extension, or by a copied or bundled runtime, so the expected process names and .js files are absent."
+still_seen = "Where process creation with original file name or hash is kept, the same binary under another name or path, and a rare program starting shells or connecting out."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Code is evaluated inside an already running server, desktop application or runtime and uses its own functions without starting a process."
+gap = true
+needs = "Application runtime or script content logging inside that process."
+
+[[evasion]]
+defeats = 6
+how = "A legitimate package, project file or application bundle is altered, so node runs under its usual parent and path."
+still_seen = "Where file changes in project and module folders are recorded, a change outside a deployment or package install, then new destinations or children for that service."
+module = "file-creation"

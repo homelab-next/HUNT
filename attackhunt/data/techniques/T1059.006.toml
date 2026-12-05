@@ -127,3 +127,21 @@ basis = "analytic:AN0175"
 confirm = "A script of unknown origin run by Python downloads or runs code, reaches unexplained destinations, reads secrets or persists."
 refute = "The script belongs to an installed application, repository or scheduled job, its content matches that purpose, and its destinations are the expected ones."
 open = "The code was passed inline or deleted and logs are partial. Collect the script, interpreter folder and process memory if still running, and watch the destination."
+
+[[evasion]]
+defeats = 1
+how = "The code is frozen into an executable, or the interpreter is embedded in another program, so no Python name or script path appears."
+still_seen = "Where file and process records are kept, a newly written unsigned or rare executable run from a writable folder, with its connections and children."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Code is typed or piped into a running interpreter or notebook, and commands are done with library calls in place of child shells."
+gap = true
+needs = "Runtime audit or content logging inside the interpreter or notebook server."
+
+[[evasion]]
+defeats = 3
+how = "An installed application's own script, module or environment is altered so the run looks like its usual one."
+still_seen = "Where file creation or change in application and package folders is recorded, a write by something other than the installer or deployment job."
+module = "file-creation"
