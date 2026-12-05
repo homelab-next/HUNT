@@ -69,3 +69,21 @@ basis = "ref:splunk:5cb208df-e1aa-478d-ab2f-8270ff9999b9"
 confirm = "A user or process with no policy administration role enumerated policies across the domain, or collected policy files, with no ticket or tool to account for it."
 refute = "A known administrator or scheduled tool did it from its usual host."
 open = "Only a single gpresult or one unattributed LDAP query exists. Check the same logon session for other directory discovery."
+
+[[evasion]]
+defeats = 2
+how = "Policies are queried through directory interfaces from custom code, with none of the named cmdlets."
+still_seen = "Where directory object auditing has entries on policy containers, one account accessing many policy objects."
+module = "active-directory-object-access"
+
+[[evasion]]
+defeats = 4
+how = "Only a few chosen policy files are read, much like a client applying its own policy."
+gap = true
+needs = "LDAP query logging on domain controllers, to show how the policies were selected."
+
+[[evasion]]
+defeats = 5
+how = "The survey script is renamed or trimmed so that tool and function names no longer match."
+still_seen = "Where script block logging is on and the code is PowerShell, the logged blocks still showing policy queries and checks."
+module = "script-execution"

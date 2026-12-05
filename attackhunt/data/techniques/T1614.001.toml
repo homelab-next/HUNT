@@ -78,3 +78,21 @@ basis = "analytic:AN1563"
 confirm = "A process with no localisation purpose queried language or layout and then either exited, changed behaviour or continued into other discovery or payload activity."
 refute = "The query belongs to a signed installer, inventory or user-interface process, or a known script, with no follow-on of concern."
 open = "Only the query is visible. Examine the binary in isolation for language comparisons and exit paths, and review what the parent did next."
+
+[[evasion]]
+defeats = 1
+how = "The program reads language or layout through system calls or the registry itself, starting no utility."
+gap = true
+needs = "API tracing or a sandbox run of the binary; registry reads only if audit entries are set on those keys."
+
+[[evasion]]
+defeats = 4
+how = "The locale is read from the environment inside an already running shell or program, which starts no process."
+gap = true
+needs = "Script content or analysis of the binary; reading an environment variable produces no event."
+
+[[evasion]]
+defeats = 3
+how = "The process does not end at once after the check; it waits or carries on harmlessly."
+still_seen = "Where process telemetry covers several hosts, the same hash going on to further activity on some and none on others."
+module = "process-creation"

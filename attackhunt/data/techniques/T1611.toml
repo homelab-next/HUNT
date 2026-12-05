@@ -90,3 +90,21 @@ basis = "analytic:AN0615"
 confirm = "Activity from a guest or container reached host resources it should not, or a host process or file traces back to it."
 refute = "The workload is an approved privileged agent or maintenance task doing its usual actions."
 open = "A risky configuration or crash is found with no host effect seen. Remove the exposure and examine the host directly."
+
+[[evasion]]
+defeats = 1
+how = "An existing approved privileged or host-mounting workload is taken over, so no new risky spec appears."
+still_seen = "Where process records carry container identity, commands or host-path writes from that workload that its image never performed before."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The only act from inside is one file placed in a mounted host path, which the host later runs as its own."
+still_seen = "Where file auditing covers host scheduled-job and service folders, the new or changed file there, outside package or configuration management."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "A kernel flaw is exploited, so none of the usual namespace or mount operations is needed."
+gap = true
+needs = "Kernel-level runtime telemetry on the node that records credential and namespace changes of container processes."

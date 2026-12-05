@@ -64,3 +64,21 @@ basis = "ref:atomic:T1612"
 confirm = "An image was built on a host that does not build, by an unknown source, with fetched payloads or immediate deployment."
 refute = "The build matches a pipeline run or a developer's work on a build host, with a known Dockerfile."
 open = "The build request is seen but not its content. Inspect the image history and layers before it is removed."
+
+[[evasion]]
+defeats = 1
+how = "The build uses an approved build host and identity, or a builder that does not go through the watched daemon."
+still_seen = "Where image inventories are collected from all hosts, a local image that no pipeline run or registry accounts for, if it lands in an inventoried store."
+module = "image-metadata"
+
+[[evasion]]
+defeats = 3
+how = "Payloads travel in the build context, so nothing unusual is fetched during the build."
+still_seen = "While the image or its history is retained, copy or add layers bringing in files the base image and project do not explain."
+module = "image-metadata"
+
+[[evasion]]
+defeats = 4
+how = "The image is removed after use, taking its history and layers with it."
+still_seen = "Where daemon events or command lines are forwarded off the host, the earlier build and the run of that image."
+module = "image-creation"

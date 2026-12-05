@@ -51,3 +51,21 @@ basis = "writer"
 confirm = "An identity or source with no reason to inventory the environment listed many resource kinds or namespaces, or probed its own rights, and nobody owns the activity."
 refute = "The caller is a known controller, tool or operator behaving as it has before, from its usual source."
 open = "The identity is shared or the source is behind a proxy or NAT. Find which pod or person held the credential, and watch for exec, create or secret reads."
+
+[[evasion]]
+defeats = 1
+how = "Lists are made from inside a controller or monitoring pod, with its own token and client, for kinds it already reads."
+gap = true
+needs = "Process and exec records inside the pods that hold cluster-wide read rights."
+
+[[evasion]]
+defeats = 1
+how = "Reads are spread over days, a few resource kinds at a time, so no burst forms."
+still_seen = "Where API audit logs are retained long enough, resource kinds or namespaces that the identity had never listed."
+module = "pod-enumeration"
+
+[[evasion]]
+defeats = 3
+how = "The API is called by the intruder's own code, so no engine or cluster command line appears."
+still_seen = "Where connections are recorded per container, an application workload connecting to the cluster API or engine port when it never has."
+module = "network-connection-creation"
