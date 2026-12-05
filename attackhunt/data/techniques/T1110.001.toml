@@ -1,0 +1,111 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is trying many candidate passwords against particular accounts, with no prior knowledge of them, until one works."
+benign = "Services, mapped drives, phones and saved sessions holding an old password fail over and over, usually after a password change: same account, same source, steady interval, one password. Users mistype a few times. Vulnerability scanners try default credentials from a known host on schedule. Exposed services receive constant Internet noise that never succeeds. Shared gateways and proxies merge many users into one source. A success after failures from the user's own device is usually the user."
+blind = "Attempts slow enough to sit inside normal failure rates, or spread over many sources, evade per-source counting. Simple directory binds and some application protocols may leave no logon event. Attempted passwords are not recorded, so repeated guesses cannot be told from one stale password except by pattern. Cracking of captured hashes offline leaves nothing."
+next = ["T1110.003", "T1110.004", "T1078", "T1133", "T1021.001", "T1021.004"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "4625 (bad password status 0xC000006A) on targets; 4771 (failure 0x18) and 4776 errors on domain controllers; 4740 lockouts. Count per account and source in a window, against the account's baseline."
+suspicious = "Many failures for one or a few accounts (administrator, service) from one source far above its norm, or a low steady drip that never matches a working client's rhythm."
+carry = "Accounts, source host or address, logon type, counts, times."
+basis = "analytic:AN1521"
+
+[[steps]]
+platform = "Windows"
+look = "Success after the failures: 4624 or 4768 for the same account from the same source, including exposed RDP and SMB."
+suspicious = "A failure run ending in a success, particularly from a source new to the account, or a type 10 or 3 logon from outside."
+carry = "Logon ID, time of first success, what the session did."
+basis = "evidence:user-account-authentication"
+
+[[steps]]
+platform = "Linux"
+look = "sshd 'Failed password' and 'Invalid user' lines and PAM failures per source and user, then 'Accepted'. Include other exposed daemons' authentication logs."
+suspicious = "One source with many failures for the same real account, or many names; acceptance after them; several sources taking turns on one account."
+carry = "Source, usernames, whether real, success time, commands after."
+basis = "analytic:AN1522"
+
+[[steps]]
+platform = "macOS"
+look = "Authentication failures from loginwindow, sshd and screen sharing in the unified log."
+suspicious = "Repeated failures for one user over remote services, or at the login window when nobody should be at the Mac, then success."
+carry = "Mac, account, method, source."
+basis = "analytic:AN1523"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Sign-in failures for wrong password per account, source address, client application and authentication interface; include older protocols that skip second factor."
+suspicious = "Many failures on one account from outside, the same account probed through several interfaces, smart lockout triggering, then success."
+carry = "Address, client app, interface, accounts, outcome."
+basis = "analytic:AN1524"
+
+[[steps]]
+platform = "Identity Provider"
+look = "For each success from a guessing source: second factor outcome, and later factor, rule or consent changes."
+suspicious = "Success needing no second factor, or followed by prompts the user denied, or a new factor registered."
+carry = "Session, factor result, changes made."
+basis = "ref:hearth:H369"
+
+[[steps]]
+platform = "SaaS"
+look = "Application sign-in and API logs of failed logins by account and source, including local accounts that bypass single sign-on."
+suspicious = "A burst or slow series on local or administrator accounts, with success from the same source."
+carry = "Application, account, source, success."
+basis = "analytic:AN1526"
+
+[[steps]]
+platform = "Network Devices"
+look = "Syslog login failures on SSH, Telnet and web management, and SNMP authentication failures."
+suspicious = "Repeated failures from an address that is not a management host, or default account names, then a login or configuration change."
+carry = "Device, source, names tried, changes after."
+basis = "analytic:AN1525"
+
+[disposition]
+confirm = "Failures well outside the account's pattern from a source with no right to use it, above all followed by a successful logon."
+refute = "Failures trace to a stale credential, a known scanner or the user, from expected sources, and stop when fixed; no unexplained success."
+open = "Guessing is clear but no success is seen, or the source cannot be resolved behind a gateway. Check other logging points, block or restrict, and watch the targeted accounts."

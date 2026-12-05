@@ -1,0 +1,112 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone moved or exposed our cloud data to an account or tenant they control on the same service, by sharing, copying, replicating or handing out access links."
+benign = "Teams share snapshots, images and buckets with sister accounts, disaster recovery replicates data, and suppliers get document access under contract: the destination is on the known account list and made by a pipeline or the data owner. Users create sharing links for meetings and customers. Migrations transfer ownership in bulk. Keep a list of the organisation's account IDs and partner domains and judge everything outside it."
+blind = "Use of an already-issued link or signed address may name no user. Object-level reads are logged only when turned on. The receiving account's activity is invisible to us. Provider-internal copies do not cross our network. Sharing arrangements made before retention show only in a listing of current permissions."
+next = ["T1567.002", "T1530", "T1578.001", "T1098.003", "T1213", "T1078.004"]
+
+[[evidence]]
+id = "cloud-storage-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "snapshot-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "snapshot-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "snapshot-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "image-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-storage-modification"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-storage-metadata"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-storage-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-storage-metadata"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "ModifySnapshotAttribute adding createVolumePermission; likewise image and database snapshot sharing. Compare added account IDs with ours and known partners."
+suspicious = "An unknown account, or sharing with all; snapshot created (CreateSnapshot, CopySnapshot) shortly before being shared, by an identity that does not do backups."
+carry = "Snapshot, source volume, recipient, actor, access key."
+basis = "ref:splunk:2a9b80d3-6340-4345-b5ad-290bf3d222c4"
+
+[[steps]]
+platform = "IaaS"
+look = "Storage policy and replication changes: PutBucketPolicy, PutBucketReplication and their equivalents."
+suspicious = "A grant or replication target outside our accounts, anonymous read, or logging turned off nearby."
+carry = "Bucket, destination, rule, actor, address."
+basis = "ref:splunk:eeb432d6-2212-43b6-9e89-fcd753f7da4c"
+
+[[steps]]
+platform = "IaaS"
+look = "Access links: generation of shared access signatures or signed URLs and disk or backup export requests; then who used them."
+suspicious = "Long-lived, broad links, or links on disks and backups, followed by downloads from outside addresses or large transfer."
+carry = "Resource, link scope and expiry, using address, bytes."
+basis = "analytic:AN1580"
+
+[[steps]]
+platform = "Office Suite"
+look = "Unified audit: AnonymousLinkCreated, SharingSet and invitations, by user, with item and recipient domain; compare with the user's usual rate and partners."
+suspicious = "Many items or whole sites shared externally in a short time, to a personal or first-seen domain, from an unfamiliar session."
+carry = "Items, recipients, link type, session address."
+basis = "analytic:AN1581"
+
+[[steps]]
+platform = "Office Suite"
+look = "Use of what was shared and sync to another tenant: file access and download by anonymous or external users."
+suspicious = "Bulk access through a new link, or by an external identity soon after the grant."
+carry = "Files taken, external identity, volume."
+basis = "analytic:AN1581"
+
+[[steps]]
+platform = "SaaS"
+look = "Collaboration invites, permission additions, ownership transfers and repository or project transfers in each service."
+suspicious = "Ownership or edit rights to an outside account, many objects at once, or by a leaver or just-compromised account."
+carry = "Objects, new holder, actor, time."
+basis = "analytic:AN1582"
+
+[disposition]
+confirm = "Data or a copy of it became reachable by an account or domain outside the organisation, by an actor or for a recipient that no owner or agreement covers."
+refute = "The recipient is our own or a contracted account, the data owner or a change record covers the share, and scope and expiry match the need."
+open = "The recipient cannot be identified. Remove the share or link, preserve its records, and ask the data owner what the items hold and whether they were read."

@@ -1,0 +1,32 @@
+{
+ "technique": "T1537",
+ "references": [
+  {
+   "id": "sigma:abae8fec-57bd-4f87-aff6-6e3db989843d",
+   "source": "SigmaHQ/sigma",
+   "name": "AWS Snapshot Backup Exfiltration",
+   "author": "Darin Smith",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/aws/cloudtrail/aws_snapshot_backup_exfiltration.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:2a9b80d3-6340-4345-b5ad-290bf3d222c4",
+   "source": "splunk/security_content",
+   "name": "AWS EC2 Snapshot Shared Externally",
+   "author": "Bhavin Patel, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/aws_ec2_snapshot_shared_externally.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:eeb432d6-2212-43b6-9e89-fcd753f7da4c",
+   "source": "splunk/security_content",
+   "name": "AWS Exfiltration via Bucket Replication",
+   "author": "Bhavin Patel, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/aws_exfiltration_via_bucket_replication.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

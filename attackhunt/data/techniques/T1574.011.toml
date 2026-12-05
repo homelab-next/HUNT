@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used weak permissions on a service's registry key to redirect what the service loads or runs, gaining its privileges without rights to administer services."
+benign = "Installers, updates and hardening tools rewrite ImagePath, ServiceDll and failure settings, running elevated from signed installers, with the same change on many hosts. Some products grant users rights on their own keys by design; that is a weakness to fix, not proof of abuse. Drivers and agents add Parameters or Performance subkeys on install. Judge by who wrote it, at what integrity level, and what the value now points to."
+blind = "Registry writes are logged only with auditing on those keys or a monitoring tool. A write followed by restoration may fall between configuration snapshots. A DLL replaced at an unchanged path is a different technique. Changing a service through its own permissions or with administrator rights is covered by service creation and modification."
+next = ["T1543.003", "T1574.010", "T1574.009", "T1569.002", "T1112", "T1068"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes under HKLM\\SYSTEM\\CurrentControlSet\\Services to ImagePath, FailureCommand, Parameters\\ServiceDll (4657 where audited). Note the writing account and its privilege."
+suspicious = "A non-administrator or medium integrity process writing them; a new value in a user-writable folder, or naming cmd, powershell or rundll32."
+carry = "Key, old and new value, writer, logon ID."
+basis = "analytic:AN1195"
+
+[[steps]]
+platform = "Windows"
+look = "reg.exe add, sc.exe config binPath= or failure command=, and PowerShell registry cmdlets naming a service key; check the integrity level of the process."
+suspicious = "These run at medium integrity, or by a user who does no administration, particularly after a shell or download."
+carry = "Command line, parent, user, service named."
+basis = "ref:sigma:0f9c21f1-6a73-4b0e-9809-cb562cb8d981"
+
+[[steps]]
+platform = "Windows"
+look = "Subkeys added where none existed: Performance (its Library value), Parameters, and WinSock2\\Parameters value AutodialDLL."
+suspicious = "A Performance or Parameters key created well after install, pointing to a DLL outside System32 or the product folder; any new AutodialDLL path."
+carry = "DLL path and hash, key time, creator."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Looking for the weakness: Get-Acl or access-checking tools run over service keys, and permission changes on them (4670)."
+suspicious = "A user enumerating service key permissions then writing to one; rights for Users, Everyone or Authenticated Users newly granted."
+carry = "Account, keys examined, permission before and after."
+basis = "ref:atomic:T1574.011"
+
+[[steps]]
+platform = "Windows"
+look = "Execution after the change: service start or restart, reboot, induced failure; children of services.exe and svchost.exe and modules loaded from the new path."
+suspicious = "A process running as SYSTEM or the service account from the new value; a service that fails soon after and runs its recovery command."
+carry = "Child commands, hashes, account gained."
+basis = "analytic:AN1195"
+
+[[steps]]
+platform = "Windows"
+look = "Compare current service values across hosts and with an earlier snapshot; look for values restored after a short change, and System 7040 start type changes."
+suspicious = "One host where a common service points elsewhere; a disabled or manual service made automatic."
+carry = "Service, differing value, key last write time."
+basis = "analytic:AN1195"
+
+[disposition]
+confirm = "A service key was rewritten by a principal that should not control services and the new value led, or would lead, to unrecognised code running under the service's account."
+refute = "The writer is an elevated installer, update or management tool, the target is its signed file, and other hosts show the same change."
+open = "The value differs from the baseline but no write record survives. Examine the target file, key permissions and key write time, and fix weak permissions either way."

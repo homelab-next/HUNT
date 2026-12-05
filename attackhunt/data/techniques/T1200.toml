@@ -1,0 +1,117 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone attached unauthorised hardware (a rogue input device, implant, adapter, network box or access point) to a host or the network to get in."
+benign = "Users plug in keyboards, mice, docks, headsets, phones and drives all the time; docking re-announces everything. New laptops and desk moves bring unknown addresses to the network. Facilities and staff install printers, cameras and conference gear. Compare vendor and product IDs and serials with the asset list and the host's own history, ask the user, and check whether the device class fits what it claims to be."
+blind = "Passive taps, inline devices that copy an existing address, and hardware that speaks only radio leave no host record. IDs and serials can be forged to match approved models. Device auditing is often off. DMA attacks may leave nothing. Only a physical inspection settles some cases. Plain removable media delivering files is a different technique."
+next = ["T1091", "T1052.001", "T1557", "T1056.001", "T1040", "T1059.001"]
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "6416 (new external device recognised) and Kernel-PnP 400 or 410 device configuration events. Take class, vendor and product ID, serial; compare with everything seen before."
+suspicious = "A first-seen keyboard or network adapter on a host that already has one, a device presenting several classes, or one added at night or on a server."
+carry = "Host, IDs, serial, time, logged-on user."
+basis = "analytic:AN0185"
+
+[[steps]]
+platform = "Windows"
+look = "Seconds after attachment: processes started, new drive letters, driver loads, and anything run from the new volume."
+suspicious = "A shell or powershell opened from explorer right after a new input device, with a long command typed faster than a person; execution from the new drive."
+carry = "Command line, driver, files written, destinations."
+basis = "ref:splunk:b483804a-4cc0-49a4-9f00-ac29ba844d08"
+
+[[steps]]
+platform = "Windows"
+look = "Network side: DHCP leases and switch port events for MAC addresses not in inventory, port security violations, second addresses behind one port, rogue DHCP or access points."
+suspicious = "An unknown MAC vendor on a user or server port, one that clones a known device from another port, or a host gaining a second network path."
+carry = "MAC, switch port, location, first seen, traffic."
+basis = "analytic:AN0185"
+
+[[steps]]
+platform = "Linux"
+look = "Kernel and udev messages for new USB, Thunderbolt or PCI devices, new block devices and interfaces."
+suspicious = "Input or network devices appearing on a headless server, or attachment outside any maintenance visit, followed by new sessions or interfaces being configured."
+carry = "IDs, serial, time, commands that followed."
+basis = "analytic:AN0186"
+
+[[steps]]
+platform = "macOS"
+look = "Unified log records from USB and Thunderbolt subsystems and diskarbitrationd; new interfaces or configuration profiles after attachment."
+suspicious = "An unknown input or network device, or a profile or network setting changed right after one appears."
+carry = "Device IDs, user, changes made."
+basis = "analytic:AN0187"
+
+[[steps]]
+platform = "Linux"
+look = "Network and lease records for the same host or segment around the attachment time."
+suspicious = "A new hardware address or traffic to destinations the host never used, starting with the device."
+carry = "Addresses, destinations, volume."
+basis = "analytic:AN0186"
+
+[disposition]
+confirm = "A device that nobody authorised or can account for is found or evidenced, particularly one that typed commands, bridged a network or appeared on a restricted system."
+refute = "The device is identified in hand or in the asset record, belongs there, and nothing unusual ran or connected after it appeared."
+open = "The log shows an unknown device that is gone or cannot be located. Inspect the port and machine, check cameras and visitor records, and block the IDs or MAC."

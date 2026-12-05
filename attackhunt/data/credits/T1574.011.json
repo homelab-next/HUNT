@@ -1,0 +1,41 @@
+{
+ "technique": "T1574.011",
+ "references": [
+  {
+   "id": "atomic:T1574.011",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Hijack Execution Flow: Services Registry Permissions Weakness",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1574.011/T1574.011.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:0f9c21f1-6a73-4b0e-9809-cb562cb8d981",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Privilege Escalation via Service Permissions Weakness",
+   "author": "Teymur Kheirkhabarov",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_registry_privilege_escalation_via_service_key.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9b0b7ac3-6223-47aa-a3fd-e8f211e637db",
+   "source": "SigmaHQ/sigma",
+   "name": "Changing Existing Service ImagePath Value Via Reg.EXE",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_reg_service_imagepath_change.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d937b75f-a665-4480-88a5-2f20e9f9b22a",
+   "source": "SigmaHQ/sigma",
+   "name": "Possible Privilege Escalation via Weak Service Permissions",
+   "author": "Teymur Kheirkhabarov",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_sc_change_sevice_image_path_by_non_admin.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

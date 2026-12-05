@@ -1,0 +1,32 @@
+{
+ "technique": "T1003.004",
+ "references": [
+  {
+   "id": "atomic:T1003.004",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: OS Credential Dumping: LSA Secrets",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1003.004/T1003.004.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:252902e3-5830-4cf6-bf21-c22083dfd5cf",
+   "source": "SigmaHQ/sigma",
+   "name": "Possible Impacket SecretDump Remote Activity",
+   "author": "Samir Bousseaden, wagga",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_impacket_secretdump.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:fd877b94-9bb5-4191-bb25-d79cbd93c167",
+   "source": "SigmaHQ/sigma",
+   "name": "Dumping of Sensitive Hives Via Reg.EXE",
+   "author": "Teymur Kheirkhabarov, Endgame, JHasenbusch, Daniil Yugoslavskiy, oscd.community, frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_reg_dumping_sensitive_hives.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

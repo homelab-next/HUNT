@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with SYSTEM rights read LSA secrets, from the SECURITY hive or from LSASS memory, to take service account passwords, the machine key and other stored credentials."
+benign = "Backup, system state and imaging tools copy the registry hives, on schedule, from signed products under service accounts. Support staff export hives for diagnosis with a ticket. Security and vulnerability tools open LSASS or the registry: check signer, path and that the same behaviour runs everywhere. Installers writing service credentials change secrets without reading them out. Access to the hive by the system itself is normal."
+blind = "Reading the SECURITY key or hive files leaves no record without object auditing. Copies from volume snapshots, backups or disk images bypass it. Code reading memory from a driver may not be seen. The decryption itself happens offline. Which secrets were recovered cannot be known, so assume all on the host."
+next = ["T1003.002", "T1003.001", "T1003.005", "T1569.002", "T1021.002", "T1078.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "reg.exe save or export of HKLM\\SECURITY (or security\\policy\\secrets), often with SYSTEM; the same through PowerShell, esentutl or a snapshot copy."
+suspicious = "Hive saves by a person or script outside backup, into Temp, ProgramData or a share, SECURITY and SYSTEM together; runs under PsExec -s."
+carry = "Command, user, output paths, parent."
+basis = "ref:sigma:fd877b94-9bb5-4191-bb25-d79cbd93c167"
+
+[[steps]]
+platform = "Windows"
+look = "New files that are saved hives or dumps: creation events by those processes, archives made from them, and copies sent over shares."
+suspicious = "Files holding hives under odd names, created then moved or deleted within minutes."
+carry = "Paths, sizes, hashes, where copied."
+basis = "evidence:file-creation"
+
+[[steps]]
+platform = "Windows"
+look = "Remote collection: network logon, Remote Registry service started, then 5145 for .tmp files under ADMIN$ SYSTEM32."
+suspicious = "An account from a workstation starting the service and reading a temporary file back, on one or many hosts."
+carry = "Source host, account, targets, times."
+basis = "ref:sigma:252902e3-5830-4cf6-bf21-c22083dfd5cf"
+
+[[steps]]
+platform = "Windows"
+look = "Memory route: handles to lsass.exe with read rights, and modules or scripts of credential tools (Mimikatz lsadump::secrets, Invoke-Mimikatz)."
+suspicious = "An unsigned or unexpected process, or powershell.exe, reading LSASS; command lines naming lsadump or sekurlsa; token elevation to SYSTEM just before."
+carry = "Process, access mask, hash, user."
+basis = "analytic:AN1212"
+
+[[steps]]
+platform = "Windows"
+look = "Where audited: 4656 or 4663 on HKLM\\SECURITY\\Policy\\Secrets by processes other than system components."
+suspicious = "A user-launched process opening the secrets keys."
+carry = "Process, account, keys opened."
+basis = "analytic:AN1212"
+
+[[steps]]
+platform = "Windows"
+look = "Afterwards: logons by service accounts and the machine account of that host from other places."
+suspicious = "A service account configured on this host used interactively or from a new source after the access."
+carry = "Accounts to reset, where used."
+basis = "writer"
+
+[disposition]
+confirm = "A process with no backup or support purpose saved, copied or read the SECURITY hive or secrets from memory, or exposed accounts were then used elsewhere."
+refute = "The access is by an identified backup, forensic or security product or a documented support task, and the output stayed in its protected location."
+open = "A privileged tool touched LSASS or hives but its output is unknown. Recover the files or tool; if in doubt rotate service account passwords stored on the host and its machine password."
