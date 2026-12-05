@@ -75,3 +75,21 @@ basis = "writer"
 confirm = "An agent nobody installed runs an unexplained program or command, or a legitimate agent or its target was altered without an update."
 refute = "Plist and target match a signed product or the user's own known script, consistent with install records and other Macs."
 open = "The target is missing or is an interpreter whose script is gone. Recover files from backups, and check how the plist first arrived."
+
+[[evasion]]
+defeats = 2
+how = "Label and program look legitimate: a plausible vendor name and a signed interpreter that reads a separate script."
+still_seen = "Process records of what launchd starts for it, with arguments, the script read and later connections."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The plist is left alone and the program or script it points to is replaced."
+still_seen = "Where file changes are recorded, a write to the target outside that product's update."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "Nothing is loaded by command; the agent starts at the next login."
+still_seen = "The plist write, and launchd starting its program at that login."
+module = "file-creation"

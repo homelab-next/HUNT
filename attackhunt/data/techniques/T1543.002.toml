@@ -31,7 +31,7 @@ platform = "Linux"
 
 [[steps]]
 platform = "Linux"
-look = "New or changed .service files and *.d drop-ins under /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system, /lib/systemd/system and users' .config/systemd/user; symlinks into them."
+look = "New or changed .service files and *.d drop-ins under /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system, /lib/systemd/system /usr/local/lib/systemd, the system-wide systemd/user directories and users' .config/systemd/user; symlinks into them."
 suspicious = "Written by a shell, editor from a remote session, web or database process; not owned by any package; present on one host."
 carry = "Unit path, writer, audit user id, time."
 basis = "analytic:AN0701"
@@ -75,3 +75,21 @@ basis = "ref:hearth:H353"
 confirm = "An unowned unit or drop-in runs unrecognised code or a shell one-liner, enabled by an account or session with no reason to."
 refute = "The unit belongs to a package or a recorded deployment and its target verifies."
 open = "The unit exists but no write record does, or the target is missing. Check the journal for past starts and search peers for the hash."
+
+[[evasion]]
+defeats = 1
+how = "No unit changes: the binary or script an existing unit runs is replaced."
+still_seen = "Where file writes are recorded, a change to the target that no package transaction explains."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "No management command follows the write; the unit starts at the next reboot through a link made directly."
+still_seen = "The unit file or link creation, and the process started at boot."
+module = "file-creation"
+
+[[evasion]]
+defeats = 6
+how = "The unit takes a name, path and timestamp like a packaged one."
+still_seen = "Where file auditing is on, the write of that unit or an overriding drop-in outside a package transaction."
+module = "file-modification"

@@ -92,3 +92,27 @@ basis = "writer"
 confirm = "A service or driver nobody owns runs an unrecognised binary or command, or an existing service was repointed at one, with a creator that has no administrative reason."
 refute = "Signer, path, spread across hosts and installer all match a known product, deployment or change record, and the binary behind it is unmodified."
 open = "The service exists but its file is gone or unreadable and no creation record survives. Recover the file from disk or backup and compare the key's last write time with other activity."
+
+[[evasion]]
+defeats = 1
+how = "An existing service is repointed or a key written directly, so no install event is logged."
+still_seen = "Where registry auditing covers the service keys, writes to ImagePath, ServiceDll or Start."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 2
+how = "No service setting changes: the binary or library at the configured path is replaced."
+still_seen = "Where file writes are recorded, an overwrite outside patching; hash and signer unlike peers."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "A signed vulnerable driver is used under a different file and service name."
+still_seen = "The driver load record's hash and signer still identify it, compared with lists of vulnerable drivers."
+module = "driver-load"
+
+[[evasion]]
+defeats = 5
+how = "The code is a library loaded by a shared service host, so no new service process or image path appears."
+still_seen = "Where module loads are recorded, a rare or unsigned library in the service host."
+module = "module-load"

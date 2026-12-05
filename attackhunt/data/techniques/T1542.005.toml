@@ -51,3 +51,21 @@ basis = "writer"
 confirm = "A device boots or is set to boot from an unapproved server or an image whose hash is not the vendor's."
 refute = "Server, image and hash are the approved ones and the change is recorded."
 open = "The setting exists but the server or image is gone. Preserve the running image and configuration and verify them with the vendor."
+
+[[evasion]]
+defeats = 1
+how = "The boot source is set at the console or ROM monitor, outside the running configuration and command accounting."
+still_seen = "Boot messages collected off the device that name a network source for the image."
+module = "firmware-modification"
+
+[[evasion]]
+defeats = 1
+how = "The configuration is restored once the device has loaded the image."
+still_seen = "Where command accounting or configuration history is retained off the device, both changes."
+module = "command-execution"
+
+[[evasion]]
+defeats = 2
+how = "The loaded image reports a normal local source and version."
+gap = true
+needs = "Network flow records of the transfer at reload, and image or memory verification that does not rely on the device's own output."

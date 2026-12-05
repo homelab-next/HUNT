@@ -82,3 +82,27 @@ basis = "analytic:AN0429"
 confirm = "Boot sectors or boot files differ from known good copies, written by something that is not an updater or installer."
 refute = "Hashes and signatures match vendor files and the write ties to an update, encryption or imaging task."
 open = "A raw write or ESP mount is seen but content cannot be verified. Image the disk offline and compare."
+
+[[evasion]]
+defeats = 1
+how = "The disk is written through a driver or from the kernel, below the point where raw access by a process is recorded."
+still_seen = "Where driver loads are recorded, a new, rare or known-vulnerable driver before the next reboot."
+module = "driver-load"
+
+[[evasion]]
+defeats = 2
+how = "The system partition is written through its volume path without being given a drive letter or using a mount command."
+still_seen = "Where file records cover that volume, the new or replaced loader and its writer."
+module = "file-creation"
+
+[[evasion]]
+defeats = 6
+how = "A hook or module of the initrd builder is planted, so a later normal kernel update packages the code."
+still_seen = "Where file writes are recorded, new unpackaged files in the initrd builder's hook or module folders."
+module = "file-modification"
+
+[[evasion]]
+defeats = "all"
+how = "The disk is changed while the installed system is off, from other boot media."
+gap = true
+needs = "Offline comparison of boot sectors and boot files, or boot measurements checked against a baseline."
