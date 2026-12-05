@@ -1,6 +1,6 @@
 """The hunt command: get one plan or one part of it, list techniques, list the evasion gaps, check the written files,
 print the hashes for a record, list the public tests a test case can name, write the catalogue another library reads,
-write and check the record of a hunt's result.
+say what the library emits, write and check the record of a hunt's result.
 
 Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
 """
@@ -9,7 +9,7 @@ import argparse
 import os
 import sys
 
-from . import catalogue, checks, gaps as gap_types, outcome, status
+from . import catalogue, checks, contract, describe, gaps as gap_types, outcome, status
 from .library import DATA, Library
 from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
                     UnknownTechnique)
@@ -176,6 +176,8 @@ def parser():
     shot = commands.add_parser("catalogue", help="every item, for another library to match against")
     shot.add_argument("--json", action="store_true", required=True, help="as library-catalogue/1")
     shot.add_argument("--date", help="the day the snapshot is taken, YYYY-MM-DD; without it none is written")
+    said = commands.add_parser("describe", help="what this library emits, for a program that has never seen it")
+    said.add_argument("--json", action="store_true", required=True, help="as library-describe/1")
     of = commands.add_parser("hash", help="the hashes a review or test record names")
     of.add_argument("id")
     of.add_argument("--binding", help="also the hash of the binding a test run went through")
@@ -198,6 +200,10 @@ def main(argv=None):
             problems = checks.check(args.data or DATA, rules_dir=rules_dir)
             print("\n".join(problems) or "clean")
             return 1 if problems else 0
+        if args.command == "describe":
+            # before a library: it reads no data folder
+            sys.stdout.write(contract.dumps(describe.build()))
+            return 0
         # only get reads rules: a bad HUNT_RULES_DIR stops nothing else
         library = Library(args.data, rules_dir if args.command == "get" else None)
         if args.command == "get":
