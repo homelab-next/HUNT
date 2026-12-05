@@ -26,7 +26,7 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "All cmd.exe starts (4688 with command line, or other process records), grouped by parent image and a normalised command line. Review parent and command pairs that are new or rare against 30 days or more."
+look = "All cmd.exe starts (4688 with command line, or other process records), grouped by parent image and a normalised command line, including copies of cmd.exe under another name (original file name) or outside the system folders. Review parent and command pairs that are new or rare against 30 days or more."
 suspicious = "Parent is an office program, browser, mail client, web or database server, or an unsigned file in a user folder."
 carry = "Parent, command line, user, host, logon ID."
 basis = "analytic:AN0578"
@@ -61,8 +61,8 @@ basis = "analytic:AN0578"
 
 [[steps]]
 platform = "Windows"
-look = "Batch files: creation of .bat and .cmd files and what runs them (cmd /c path, Run keys, scheduled tasks, startup folder)."
-suspicious = "A batch file written by a network-facing or document program, run once and deleted, or set to run at logon; the same one on many hosts in a short time."
+look = "Batch files: creation of .bat and .cmd files and what runs them (cmd /c path, Run keys, scheduled tasks, startup folder). Also batch text held in an alternate data stream and fed to cmd.exe by input redirection (file:stream), where cmd.exe itself may show only a bare dash."
+suspicious = "A batch file written by a network-facing or document program, run once and deleted, set to run at logon, or hidden in a stream of another file; the same one on many hosts in a short time."
 carry = "File content and hash, writer, persistence entry."
 basis = "evidence:file-creation"
 

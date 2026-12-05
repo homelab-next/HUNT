@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone on a host or device is searching local files, databases or configurations and gathering sensitive content to take away."
-benign = "Backup, indexing, anti-malware, migration and e-discovery tools read vast numbers of files; developers grep source trees; network staff pull running configurations on schedule. These are known binaries and accounts on regular timetables with fixed destinations. Compare with that account's own history and role."
+benign = "Backup, indexing, anti-malware, migration and e-discovery tools read vast numbers of files; developers grep source trees and encode or archive their own files; administrators read protected files with sudo from their own session for a known task (named user, matching change, output stays on the host); network staff pull running configurations on schedule. These are known binaries and accounts on regular timetables with fixed destinations. Compare with that account's own history and role."
 blind = "Copying with ordinary applications or inside a remote desktop session leaves little. File reads need auditing that is rarely complete. In-memory readers and offline disk copies are not seen. Collection alone does not show that data left."
 next = ["T1560", "T1074.001", "T1119", "T1041", "T1048", "T1552.001"]
 
@@ -74,6 +74,13 @@ look = "find, grep -r, tar or cp over /home, /etc, /root and application directo
 suspicious = "Run by a web or service account, or a login from a new source, touching many users' data in minutes."
 carry = "Command, user, source session, archive name."
 basis = "analytic:AN1071"
+
+[[steps]]
+platform = "Linux"
+look = "Ordinary utilities used as file readers: encoders and dumpers (base64, xxd, od), archivers (7z, ar), interpreters, or programs given a protected file as their config or input, especially through sudo, a set-user-ID bit or file capabilities."
+suspicious = "A path the account cannot read by itself, or another user's file, named in the arguments of a tool whose job does not need it; output sent to a new file, a pipe or a socket."
+carry = "Command line, real and effective user, sudo record, file read, output destination."
+basis = "writer"
 
 [[steps]]
 platform = "macOS"

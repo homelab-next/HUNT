@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone gave their file, process or workload a name or location that looks like a legitimate one, so that people and rules accept it as part of the system or a known product."
-benign = "Vendors ship their own copies of common DLLs and tools beside their programs; portable apps, runtimes, package managers and build folders reuse system names; OS updates stage system files in servicing folders; sidecar containers share generic names. Signed by the expected publisher, hash seen widely, arriving with an installer or image from your registry: that is the usual benign shape."
+benign = "Vendors ship their own copies of common DLLs and tools beside their programs; portable apps, runtimes, package managers and build folders reuse system names; OS updates stage system files in servicing folders; printer, display and design software installs colour profiles (.icc, .icm) into the colour folder; sidecar containers share generic names. Signed by the expected publisher, hash seen widely, arriving with an installer or image from your registry: that is the usual benign shape."
 blind = "An imitation with a new, plausible name that matches nothing in your list is missed. Replacing the real file in place needs hash or package verification. Command lines and process titles can be rewritten in memory. Files never executed show only in file records. Renaming a genuine system tool, imitating task or service names, and double extensions are sibling techniques."
 next = ["T1036.003", "T1036.004", "T1574.001", "T1055", "T1543.003", "T1204.002"]
 
@@ -88,8 +88,8 @@ basis = "ref:car:CAR-2021-04-001"
 
 [[steps]]
 platform = "Windows"
-look = "New executables and DLLs in system or product folders, and look-alike names anywhere (swapped letters, extra letters, trailing spaces, imitation folders such as a second Windows directory). Stack path and hash across hosts."
-suspicious = "Rare hash under a trusted name; written by a script, browser or archive tool rather than an installer."
+look = "New executables and DLLs in system or product folders, and look-alike names anywhere (swapped letters, extra letters, trailing spaces, imitation folders such as a second Windows directory). Include System32\\spool\\drivers\\color, where the signed colorcpl.exe copies any file given to it. Stack path and hash across hosts."
+suspicious = "Rare hash under a trusted name; written by a script, browser or archive tool rather than an installer; code or script in that colour folder, or colorcpl.exe given a non-profile file."
 carry = "Path, hash, writer, creation time, hosts."
 basis = "analytic:AN0983"
 

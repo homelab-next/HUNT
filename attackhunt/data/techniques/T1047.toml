@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone used Windows Management Instrumentation to run commands or change a host, locally or from another machine, outside normal administration."
-benign = "Inventory, monitoring, deployment and backup agents query WMI constantly and some start processes through it: the same command from the same management server and service account, on many hosts, on a schedule. Vendor software queries its own classes locally. Administrators run wmic or CIM cmdlets from admin workstations. Judge by source host, account, command and whether it recurs; a query alone is far weaker than a process creation or delete method."
+benign = "Inventory, monitoring, deployment and backup agents query WMI constantly and some start processes through it: the same command from the same management server and service account, on many hosts, on a schedule. Vendor software queries its own classes locally. Administrators run wmic or CIM cmdlets from admin workstations. Installers run mofcomp on their own MOF files at install or patch time; support staff use wbemtest to test a broken provider. Judge by source host, account, command and whether it recurs; a query alone is far weaker than a process creation or delete method."
 blind = "Scripts and programs using the COM interfaces leave no wmic or cmdlet command line. Read-only queries are usually not logged on the target. The WMI operational log does not record every successful remote method call. Source hosts without process logging, or non-Windows attacker machines, are invisible except through the target's logon. Permanent event subscriptions are T1546.003."
 next = ["T1546.003", "T1021.003", "T1021.006", "T1078", "T1490", "T1059.001", "T1021.002"]
 
@@ -83,6 +83,13 @@ look = "WMI-Activity operational log: 5858 failed operations (client machine, us
 suspicious = "Bursts of failures from one remote client or user, or a provider DLL loaded from outside system and vendor folders. A 5861 binding belongs to the event subscription hunt."
 carry = "Client machine, user, namespace and operation, provider path."
 basis = "evidence:wmi-creation"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in WMI tools beyond wmic: mofcomp.exe compiling a MOF file, and wbemtest.exe being started, including renamed copies by original file name."
+suspicious = "A MOF file in a user-writable or temporary folder, or compiled by a script, office program or remote session; wbemtest.exe run by a user with no support role or followed by a new WmiPrvSE.exe child."
+carry = "MOF file and its content, parent, user, classes or instances added."
+basis = "writer"
 
 [disposition]
 confirm = "WMI started a command or made a change that no tool or administrator owns, from a source or account without that role, or followed by discovery, tool transfer or further movement."

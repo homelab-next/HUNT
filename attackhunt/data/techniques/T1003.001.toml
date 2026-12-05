@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone with administrator or SYSTEM rights read the memory of lsass.exe, or dumped it to a file, to take the credentials of accounts logged on to the host."
-benign = "Security agents, password filters, backup, monitoring and system processes open lsass.exe all day: same signed image, path, access mask and call trace across the fleet, started as a service. Crash reporting may dump a faulting lsass.exe: look for the crash that precedes it. Support staff may be asked for a dump under a vendor case: ticket, named engineer, file handled and removed. Developers' debuggers touch their own processes, not lsass.exe."
+benign = "Security agents, password filters, backup, monitoring and system processes open lsass.exe all day: same signed image, path, access mask and call trace across the fleet, started as a service. Crash reporting may dump a faulting lsass.exe: look for the crash that precedes it. Support staff may be asked for a dump under a vendor case: ticket, named engineer, file handled and removed. Debuggers and test runners dump their own processes from their install folders, not lsass.exe: check the target ID or name."
 blind = "Access is seen only where a sensor records process handles or an audit entry is set on lsass.exe. Kernel drivers and direct memory reads, handles duplicated from another process, snapshots or clones of lsass.exe, and code injected into a normal reader may leave nothing recognisable. Offline analysis of a dump, memory images of virtual machines and hibernation files are not visible here. Renamed tools and in-memory modules defeat name matching."
 next = ["T1003.002", "T1003.004", "T1550.002", "T1078", "T1021.002", "T1547.005", "T1685.002"]
 
@@ -43,7 +43,7 @@ basis = "analytic:AN1030"
 
 [[steps]]
 platform = "Windows"
-look = "Command lines for built-in and common dumpers: rundll32.exe with comsvcs.dll MiniDump (by name or ordinal #24), procdump -ma or -mm, rdrleakdiag.exe with /fullmemdmp, createdump.exe, sqldumper.exe, and renamed copies by original file name."
+look = "Command lines of dumpers: rundll32.exe with comsvcs.dll MiniDump (by name or ordinal #24), procdump -ma or -mm, rdrleakdiag.exe with /fullmemdmp, createdump.exe, sqldumper.exe, dump64.exe, DumpMinitool.exe, adplus.exe (target may sit in a config file); renamed or relocated copies (original file name)."
 suspicious = "Any of these aimed at lsass.exe or at its process ID, or preceded by a lookup of that ID (tasklist for lsass, Get-Process lsass). The target may appear only as a number."
 carry = "Full command line, parent chain, output path, account."
 basis = "ref:splunk:8943b567-f14d-4ee8-a0bb-2121d4ce3184"
