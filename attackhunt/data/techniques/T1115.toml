@@ -41,14 +41,14 @@ platform = "Linux"
 
 [[steps]]
 platform = "Windows"
-look = "Get-Clipboard in command lines, script block logs (4104) and module logs."
+look = "Get-Clipboard or its alias gcb in command lines, script block logs (4104) and module logs."
 suspicious = "Run hidden, in a loop with sleeps, from an encoded script, or appending to a file."
 carry = "Script text, parent chain, user, output path."
 basis = "ref:splunk:ab73289e-2246-4de0-a14b-67006c72a893"
 
 [[steps]]
 platform = "Windows"
-look = "Other readers: processes launched by script hosts or remote sessions that use clipboard classes, followed by file writes."
+look = "Other readers: processes launched by script hosts or remote sessions that use clipboard classes (for example System.Windows.Forms.Clipboard), followed by file writes."
 suspicious = "A non-interactive parent (service, scheduled task, remote shell) reading a user's clipboard."
 carry = "Process, session, logon ID, files."
 basis = "analytic:AN0965"

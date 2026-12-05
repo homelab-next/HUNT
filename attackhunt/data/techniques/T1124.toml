@@ -96,14 +96,14 @@ basis = "analytic:AN0432"
 
 [[steps]]
 platform = "ESXi"
-look = "esxcli system clock get in shell and host logs."
+look = "esxcli system time get, esxcli hardware clock get or esxcli system clock get in shell and host logs."
 suspicious = "By a non-standard account or outside maintenance, after a new SSH or console login."
 carry = "Account, source, other commands in session."
 basis = "analytic:AN0433"
 
 [[steps]]
 platform = "Network Devices"
-look = "show clock, show clock detail or show timezone in command accounting."
+look = "show clock or show clock detail in command accounting."
 suspicious = "A rare user or source address, especially with other show commands or later time or NTP changes."
 carry = "User, source, privilege level, commands."
 basis = "analytic:AN0434"

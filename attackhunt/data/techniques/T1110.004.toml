@@ -71,7 +71,7 @@ platform = "Office Suite"
 
 [[steps]]
 platform = "Windows"
-look = "4625 per source: distinct accounts, SubStatus (0xC0000064 no such user, 0xC000006A bad password), logon type. On domain controllers also 4771 and 4776. Compare with the source's baseline."
+look = "4625 per source: distinct accounts, SubStatus (0xC0000064 no such user, 0xC000006A bad password), logon type. On domain controllers also 4771, 4776 and, for names that do not exist, 4768 with result 0x6. Compare with the source's baseline."
 suspicious = "Many names, few tries each, a good share unknown to you; then 4624 from that source."
 carry = "Source, names tried, successes, service."
 basis = "analytic:AN1262"
@@ -128,7 +128,7 @@ basis = "analytic:AN1268"
 [[steps]]
 platform = "IaaS"
 look = "Cloud console sign-in events with failure results, by source address and user."
-suspicious = "One source failing against many users, then a success; probing of names that do not exist."
+suspicious = "One source failing against many users, then a success; probing of names that do not exist (AWS CloudTrail logs an incorrect user name as HIDDEN_DUE_TO_SECURITY_REASONS, so count those events by source)."
 carry = "Source, users, MFA status, API calls after success."
 basis = "analytic:AN1270"
 

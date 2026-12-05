@@ -51,7 +51,7 @@ platform = "Identity Provider"
 
 [[steps]]
 platform = "Windows"
-look = "4625 (bad password status 0xC000006A) on targets; 4771 (failure 0x18) and 4776 errors on domain controllers; 4740 lockouts. Count per account and source in a window, against the account's baseline."
+look = "4625 (bad password SubStatus 0xC000006A) on targets; 4771 (failure 0x18) and 4776 errors on domain controllers; 4740 lockouts. Count per account and source in a window, against the account's baseline."
 suspicious = "Many failures for one or a few accounts (administrator, service) from one source far above its norm, or a low steady drip that never matches a working client's rhythm."
 carry = "Accounts, source host or address, logon type, counts, times."
 basis = "analytic:AN1521"
@@ -89,7 +89,7 @@ platform = "Identity Provider"
 look = "For each success from a guessing source: second factor outcome, and later factor, rule or consent changes."
 suspicious = "Success needing no second factor, or followed by prompts the user denied, or a new factor registered."
 carry = "Session, factor result, changes made."
-basis = "ref:hearth:H369"
+basis = "writer"
 
 [[steps]]
 platform = "SaaS"
