@@ -79,3 +79,21 @@ basis = "writer"
 confirm = "A folder home page points to a page nobody owns, or the feature was re-enabled and Outlook then ran code."
 refute = "The URL is a known internal portal set by policy."
 open = "The page can no longer be fetched. Use proxy history and cached copies, and keep the setting as evidence."
+
+[[evasion]]
+defeats = 1
+how = "The home page points to a compromised or reputable-looking site, so the address does not look foreign."
+still_seen = "The WebView URL value is still present or recorded where the key is collected, and any new home page needs an owner."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "The page runs quiet actions inside Outlook and starts no child process."
+still_seen = "Where connection logging is on, outlook.exe fetching the page is still recorded."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "The setting is applied through the mailbox and removed after use, with no local writer that can be told apart."
+gap = true
+needs = "mailbox folder property change audit that records the old and new home page"

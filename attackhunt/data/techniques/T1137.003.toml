@@ -73,3 +73,21 @@ basis = "writer"
 confirm = "A personal or folder form with script that no business owner claims, or Outlook spawns tools when a particular message arrives."
 refute = "The form is a published business form with an owner and its content matches."
 open = "Cache files exist but the mailbox cannot be inspected. Examine the mailbox hidden items before closing."
+
+[[evasion]]
+defeats = 1
+how = "The form's class is named like a published business form."
+still_seen = "Where process creation is collected, Outlook starting a shell or script host after a message is still recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The form script does its work inside Outlook, with no child process and no new module that stands out."
+gap = true
+needs = "the form script from the mailbox, or telemetry of script execution inside Outlook"
+
+[[evasion]]
+defeats = 2
+how = "The form and trigger message are removed after use, so listing the mailbox finds nothing."
+gap = true
+needs = "mailbox item audit or retention that keeps deleted hidden form items"

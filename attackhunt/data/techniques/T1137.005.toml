@@ -78,3 +78,21 @@ basis = "analytic:AN0264"
 confirm = "A rule runs an application or script that the user did not create, or outlook.exe starts code when mail from a sender or subject arrives."
 refute = "The user made the rule and its program is their known tool."
 open = "The rule is gone or unreadable but the audit shows a change. Recover rule items and trace the session that made it."
+
+[[evasion]]
+defeats = 3
+how = "The rule is deleted once it has served, so listing mailboxes finds nothing."
+still_seen = "Where process creation is retained, the program Outlook started when the message arrived stays on record."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "The rule is written by a client path that the mail service audit does not report."
+still_seen = "Outlook starting the rule's program is still recorded on the client where process creation is collected."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The program the rule starts is named and placed like a normal tool of the user, so the child does not stand out."
+still_seen = "Where file creation is collected, that program's arrival on the host and its writer are still recorded."
+module = "file-creation"

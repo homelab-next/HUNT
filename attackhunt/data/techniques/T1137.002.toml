@@ -73,3 +73,21 @@ basis = "analytic:AN0881"
 confirm = "The key names a DLL that no developer or product claims, or an Office process loaded it."
 refute = "A known developer set it on a test machine and the DLL is their build."
 open = "The value exists but the DLL is missing. Search for the file by name and hash records and check past loads."
+
+[[evasion]]
+defeats = 1
+how = "The value is set shortly before use and deleted afterwards, so a later sweep finds nothing."
+still_seen = "Where the key is audited, creation and deletion are both recorded with the writing process."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "The library is signed or placed and named like part of an installed product, so it does not look out of place."
+still_seen = "The load of a library named by the Office test key into an Office process is still recorded where module loads are collected."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "The value is written through the API by the attacker's own program, with no reg or PowerShell command."
+still_seen = "Where the key is audited, the record still names the writing process."
+module = "windows-registry-key-modification"

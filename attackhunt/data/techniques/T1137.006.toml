@@ -85,3 +85,21 @@ basis = "analytic:AN0138"
 confirm = "An add-in with no publisher or deployment record loads into Office and runs code or connects out."
 refute = "The add-in is signed, deployed and present across the expected population."
 open = "The registration exists but its file or manifest is gone. Search file history and other hosts."
+
+[[evasion]]
+defeats = 2
+how = "An existing approved add-in's file is replaced, so no new registration appears."
+still_seen = "Where changes to add-in folders are collected, the file modification and its writer are recorded."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The add-in stays quiet at start and acts only on a later trigger."
+still_seen = "Where module loads are collected, the unfamiliar library is still recorded loading into the Office process."
+module = "module-load"
+
+[[evasion]]
+defeats = 1
+how = "A web add-in is used, which puts no file or registry registration of the kinds above on the endpoint."
+gap = true
+needs = "tenant audit of add-in deployment and consent with the add-in's manifest and permissions"
