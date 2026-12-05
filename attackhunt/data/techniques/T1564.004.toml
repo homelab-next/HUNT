@@ -85,13 +85,13 @@ still_seen = "Where stream size or content is captured, an oversized or executab
 module = "file-metadata"
 
 [[evasion]]
-defeats = 4
+defeats = 3
 how = "A program writes the stream through system calls, so no command line carries the colon form."
 still_seen = "Where stream creation is recorded, the stream and its writing process."
 module = "file-creation"
 
 [[evasion]]
-defeats = 5
+defeats = 4
 how = "A loader reads the stream and runs its content in memory, so no image path or argument names file:stream."
 gap = true
 needs = "File access or interface call records showing reads of named streams."

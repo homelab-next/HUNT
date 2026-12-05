@@ -20,11 +20,6 @@ need = "helpful"
 platform = "Windows"
 
 [[evidence]]
-id = "user-account-metadata"
-need = "helpful"
-platform = "Windows"
-
-[[evidence]]
 id = "drive-access"
 need = "required"
 platform = "Linux"
@@ -73,7 +68,7 @@ platform = "Windows"
 look = "diskpart clean or delete partition, and PowerShell Clear-Disk or Remove-Partition."
 suspicious = "Run from scripts, remote sessions or on servers with no rebuild planned."
 carry = "Command, script file, account."
-basis = "ref:hearth:H222"
+basis = "writer"
 
 [[steps]]
 platform = "Linux"

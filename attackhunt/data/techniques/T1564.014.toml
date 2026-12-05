@@ -40,7 +40,7 @@ basis = "analytic:AN1135"
 
 [[steps]]
 platform = "Linux"
-look = "Scan with getfattr -d -m - over temporary, web and home directories; stack attribute names."
+look = "Scan recursively with getfattr -R -d -m - over temporary, web and home directories; stack attribute names."
 suspicious = "A rare name or a value far larger than the others, with script or binary content."
 carry = "Path, name, value hash."
 basis = "writer"

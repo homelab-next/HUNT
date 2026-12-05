@@ -47,7 +47,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "After listing the mounts, unmount on an isolated copy or read through a separate view, and collect the real /proc entry."
+look = "After saving the mount list, isolate the host, then unmount the target or mount a fresh proc instance on an empty directory, and collect the real /proc entry."
 suspicious = "The uncovered executable is deleted, in /tmp or /dev/shm, or unknown."
 carry = "Real exe path, hash, command line, persistence."
 basis = "writer"
