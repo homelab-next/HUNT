@@ -29,6 +29,7 @@ class Endpoint:
     timeout: float = 600
     max_tokens: int | None = None
     token: str | None = field(default=None, repr=False)
+    reasoning_effort: str | None = None
 
     def hide(self, text):
         return text.replace(self.token, "[token]") if self.token and isinstance(text, str) else text
@@ -44,6 +45,8 @@ def chat(endpoint, messages):
     body = {"model": endpoint.model, "messages": messages, "temperature": 0.2, "stream": False}
     if endpoint.max_tokens:
         body["max_tokens"] = endpoint.max_tokens
+    if endpoint.reasoning_effort:
+        body["reasoning_effort"] = endpoint.reasoning_effort
     headers = {"Content-Type": "application/json"}
     if endpoint.token:
         headers["Authorization"] = f"Bearer {endpoint.token}"
@@ -113,6 +116,7 @@ def add_arguments(parser):
     parser.add_argument("--model", required=True, help="the model's id; it becomes the author of what it writes")
     parser.add_argument("--token-env", help="the environment variable that holds a bearer token for the endpoint")
     parser.add_argument("--timeout", type=float, default=600, help="seconds for one answer (default 600)")
+    parser.add_argument("--reasoning-effort", choices=("low", "high", "xhigh"), help="how long a thinking model may reason")
     parser.add_argument("--max-tokens", type=int, help="the answer's token limit, when the server's own is too low")
 
 
@@ -140,4 +144,4 @@ def endpoint(args, model=None, option="--model"):
     if urllib.parse.urlsplit(args.base_url).scheme not in ("http", "https"):
         raise ValueError("--base-url must be an http or https address")
     return Endpoint(args.base_url, _model_name(args.model if model is None else model, option), args.timeout,
-                    args.max_tokens, _token(args.token_env))
+                    args.max_tokens, _token(args.token_env), args.reasoning_effort)
