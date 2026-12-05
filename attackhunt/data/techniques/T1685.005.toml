@@ -33,7 +33,7 @@ basis = "ref:splunk:ad517544-aff9-4c96-bd99-d6eb43bfbb6a"
 
 [[steps]]
 platform = "Windows"
-look = "wevtutil cl or clear-log, including a loop over wevtutil el; Clear-EventLog, Remove-EventLog, Clear-WinEvent or event log session calls in script blocks; WMI ClearEventLog."
+look = "wevtutil cl or clear-log, including a loop over wevtutil el; Clear-EventLog, Remove-EventLog or event log session calls in script blocks; WMI ClearEventLog."
 suspicious = "Run from a script host, ransomware-like batch file or remote execution parent, with recovery or shadow copy commands nearby."
 carry = "Command line, parent chain, user, script file."
 basis = "ref:atomic:T1685.005"
