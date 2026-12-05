@@ -117,3 +117,27 @@ basis = "writer"
 confirm = "Chunked transfers carry data that should not leave, from a process or script with no business purpose."
 refute = "A known client's documented chunking to its expected service explains the sizes."
 open = "Uniform traffic with unknown content. Identify the process and watch for pieces on disk."
+
+[[evasion]]
+defeats = 1
+how = "Chunk sizes and intervals are varied, so transfers are not uniform."
+still_seen = "Where flow records have direction and byte counts, the total sent per source and destination over a long window."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 1
+how = "Pieces are spread over several destinations or hosts so each total stays small."
+still_seen = "Where flows are retained, total outbound per source against its history, and sources that share a set of rare destinations."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 3
+how = "The program splits the data in memory, so no split command or numbered pieces appear."
+still_seen = "Where connections or flows are recorded by process, repeated small uploads from a program that does not normally send data."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Small pieces go into a shared service in ordinary use, hidden among its normal chunked traffic."
+gap = true
+needs = "Service-side audit records or inspected content for the account that receives them."

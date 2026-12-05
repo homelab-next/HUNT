@@ -95,3 +95,21 @@ basis = "analytic:AN2065"
 confirm = "Decoding the invisible characters yields code or data that was executed or that has no honest purpose."
 refute = "The characters are explained by language text, emoji or byte order marks and nothing decodes them."
 open = "Runs are present but no decoder found. Search related files and importing code."
+
+[[evasion]]
+defeats = 1
+how = "Invisible characters are broken into short runs, or other non-printing code points outside the list are used."
+still_seen = "Where files can be collected, a byte size far larger than the visible text explains, and a high total share of non-printing characters."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 2
+how = "The decoder is kept in another file or package, so the file with the hidden data has no dynamic evaluation beside it."
+still_seen = "Where script content is logged, the decoded code as it runs; otherwise the child processes and connections of the interpreter."
+module = "script-execution"
+
+[[evasion]]
+defeats = "all"
+how = "The text is normalised or the characters dropped by the logging or collection path."
+gap = true
+needs = "Byte-exact copies of the scripts and files."

@@ -90,3 +90,21 @@ basis = "analytic:AN1409"
 confirm = "The SVG's content builds, fetches or redirects to something malicious and a user opened it."
 refute = "The script is part of a known application's graphics and contacts only its own services."
 open = "Script present but no effect seen. Decode it, block its addresses and find other recipients."
+
+[[evasion]]
+defeats = 1
+how = "The SVG arrives inside an archive or by a link, so the attachment check never reads it."
+still_seen = "Where process creation is recorded, a browser opening an .svg from a temporary or download folder."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The script is obfuscated or the file only links to remote content, so no telling element or string is present."
+gap = true
+needs = "The rendered behaviour from an isolated analysis system, or inspected web content."
+
+[[evasion]]
+defeats = 3
+how = "The image only redirects or draws a form, so nothing is written or started on the host."
+still_seen = "Where connections or web records are kept, a first-seen destination contacted right after the file was opened."
+module = "network-connection-creation"

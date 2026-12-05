@@ -92,3 +92,27 @@ basis = "analytic:AN0257"
 confirm = "Identity discovery from an unexpected parent or session, as part of wider reconnaissance nobody can explain."
 refute = "A known script, agent or administrator accounts for the command and its context."
 open = "A lone command with an unclear parent. Follow the session forward and back before closing."
+
+[[evasion]]
+defeats = 1
+how = "Identity is read from environment variables or system calls inside a running program, so no command runs."
+gap = true
+needs = "API call records for the process."
+
+[[evasion]]
+defeats = 1
+how = "The program is copied or renamed before use."
+still_seen = "Where process creation records the original file name or hash, it still identifies the Windows tool."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "One discovery command at a time is run, hours apart."
+still_seen = "Where process creation is retained, discovery commands summed per logon session or parent over days."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Logged-on users are asked for through remote calls from a custom program, with no quser or query command."
+still_seen = "Where target logon auditing is kept, network logons from one source to many servers in turn."
+module = "logon-session-creation"

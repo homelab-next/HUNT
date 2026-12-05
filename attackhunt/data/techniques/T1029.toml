@@ -56,13 +56,15 @@ platform = "macOS"
 
 [[evidence]]
 id = "network-traffic-flow"
-need = "helpful"
+need = "required"
 platform = "Windows"
+why = "Finding uploads by volume needs byte counts, which connection creation records often lack."
 
 [[evidence]]
 id = "network-traffic-flow"
-need = "helpful"
+need = "required"
 platform = "Linux"
+why = "Finding uploads by volume needs byte counts, which connection creation records often lack."
 
 [[steps]]
 platform = "Windows"
@@ -110,3 +112,21 @@ basis = "writer"
 confirm = "Timed uploads of data from an unaccounted job or process to a destination nobody owns."
 refute = "A documented backup, sync or reporting job explains schedule, data and destination."
 open = "Rhythm seen but process or content unknown. Capture the next window."
+
+[[evasion]]
+defeats = 1
+how = "Timing is randomised or transfers are made rare, so no steady interval shows."
+still_seen = "Where flow records are retained for long enough, total bytes sent per host and destination, whatever the rhythm."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "A long-running process keeps its own timer, so no task, cron or launch entry exists."
+still_seen = "Where connections are recorded with their process, which program sends, its parent and how it persists."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Uploads are timed to busy hours and sent to a service the organisation already uses."
+still_seen = "Where process and connection records are joined, a process, account or upload volume that this service does not normally see."
+module = "network-connection-creation"
