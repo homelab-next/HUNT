@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "PowerShell, through its own program or hosted inside another process, ran attacker commands on a Windows host, often hidden by encoding or fetched into memory."
+benign = "Management, deployment and monitoring agents run encoded commands: same decoded text on many hosts, on a schedule, parent is the agent's installed program. Administrators remote in from known management hosts under admin accounts. Installers and logon scripts download from the vendor or an internal share. Security tooling contains the same keywords: check the script path and signer. Decode before judging; encoding alone is not proof."
+blind = "Without script block logging, commands typed interactively or fetched into memory are unseen. Version 2 engines, patched or disabled logging, and custom hosts without module-load records escape. Remote commands appear on the target, not the source. Obfuscation can defeat keyword search. PowerShell on Linux and macOS is not covered: MITRE has no analytic for them."
+next = ["T1027.010", "T1105", "T1053.005", "T1566.001", "T1021.006", "T1685"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Starts of powershell.exe or pwsh.exe (match original file name too, to catch renamed copies). Read for -EncodedCommand in any short form (-e, -enc), -w hidden, -nop, -ep bypass. Decode base64 as UTF-16LE."
+suspicious = "Encoding plus hidden window; a decoded text that downloads, decompresses or decodes again; a command line seen on only one or two hosts."
+carry = "Decoded command, host, user, process ID, logon ID, parent."
+basis = "analytic:AN1252"
+
+[[steps]]
+platform = "Windows"
+look = "The parent of each PowerShell start, compared with what started it on this host and across hosts over 30 days."
+suspicious = "Office programs, wscript, cscript, mshta, w3wp, sqlservr, wmiprvse (remote WMI), wsmprovhost (remoting), services.exe or a task start that is new for the host."
+carry = "Parent command line; for remote parents, the source of the matching network logon."
+basis = "analytic:AN1252"
+
+[[steps]]
+platform = "Windows"
+look = "Script block text (4104, rebuild by block ID) and module logging (4103). Search DownloadString, Invoke-WebRequest, Net.WebClient, IEX, FromBase64String, Reflection.Assembly, Add-Type with DllImport, VirtualAlloc, AmsiUtils."
+suspicious = "Two or more together, split or concatenated strings, backticks, character arrays, or a 4104 logged as Warning (flagged by PowerShell itself)."
+carry = "URLs, domains, paths, accounts, target hosts named in the script."
+basis = "analytic:AN1252"
+
+[[steps]]
+platform = "Windows"
+look = "Engine records in the Windows PowerShell log (400, 403): HostApplication, HostName, EngineVersion."
+suspicious = "EngineVersion 2.0 on a modern host (avoids script block logging); HostApplication that is not a PowerShell program; ServerRemoteHost on a machine nobody manages remotely."
+carry = "Host application command line, times of engine start and stop."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Loads of System.Management.Automation.dll (or its native image) into processes other than powershell, pwsh and the editor."
+suspicious = "Loaded by an office program, rundll32, regsvr32, msbuild, installutil, or an unsigned program in a user-writable folder; a first for that program across the estate."
+carry = "Loading process, path, hash, its parent and connections."
+basis = "analytic:AN1252"
+
+[[steps]]
+platform = "Windows"
+look = "Children and connections of each suspect PowerShell process."
+suspicious = "Discovery commands (whoami, net, nltest) in quick succession, schtasks or rundll32 starts, a connection to a destination new in 30 days, or any inbound script run from it to another host."
+carry = "Destinations, dropped files, child command lines, remote hosts."
+basis = "analytic:AN1252"
+
+[[steps]]
+platform = "Windows"
+look = "Tampering around the time: the ScriptBlockLogging policy key under HKLM\\SOFTWARE\\Policies, Set-PSReadLineOption SaveNothing, Clear-History, and the user's ConsoleHost_history.txt."
+suspicious = "Logging turned off, history disabled or deleted, or a gap in 4104 while PowerShell processes kept starting. PowerShell 7 logs to its own channel: check it is collected."
+carry = "Who changed it and when; widen the window to before the change."
+basis = "writer"
+
+[disposition]
+confirm = "Decoded or logged script content does something no owner can account for (fetch and run, credential access, persistence, remote execution), or PowerShell was hosted where it has no purpose."
+refute = "The text matches a known script or agent, its owner confirms it, and parent, account and hosts fit its earlier history."
+open = "The process ran but script text is missing and the command line shows nothing (interactive session, downgrade, logging off). Look for effects on files, registry and network."

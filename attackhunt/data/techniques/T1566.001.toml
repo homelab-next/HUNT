@@ -1,0 +1,168 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A targeted email carried a file that a recipient saved or opened, and opening it ran code on that person's computer."
+benign = "Invoices, CVs and contracts arrive as documents and archives: sender has weeks of history, passes domain checks and opening starts only the viewer. Business add-ins and macros that start shells do so with the same command line on many hosts, long before this mail. Phishing exercises come from the agreed sender and infrastructure: confirm with its owner. Installers run from Downloads that match no mailed name or hash came from the web instead."
+blind = "Webmail on unmanaged devices and personal mail leave no mail record. Exploits that stay inside the reader start no process. Encrypted archives and cloud links hide the content; a link with no attachment belongs to the spearphishing link technique. Users who open the file days later fall outside a short window. Mail that was deleted or never logged with hashes can only be matched by name."
+next = ["T1204.002", "T1059.001", "T1547.001", "T1053.005", "T1566.002", "T1534"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Inbound mail with attachments: sender and its domain, SPF/DKIM/DMARC result, reply-to, subject, file names and hashes. Risky types: office macro files, iso, img, vhd, zip, 7z, rar, lnk, js, vbs, hta, html, one, exe."
+suspicious = "Domain unseen for 30 days or a lookalike, failed checks, reply-to elsewhere, double extension, archive password in the body, one file sent to few chosen people."
+carry = "All recipients, message IDs, file names and hashes, delivery times."
+basis = "analytic:AN0655"
+
+[[steps]]
+platform = "Windows"
+look = "On recipients' hosts, files written after delivery: under INetCache\\Content.Outlook, Downloads, %TEMP% (including Temp1_*.zip folders), with mark-of-the-web (Zone.Identifier, ZoneId=3). Mounted images show as a new drive letter."
+suspicious = "A name or hash from the mail; a script, shortcut or program extracted from an archive; a file inside an image, which often lacks the mark."
+carry = "Host, user, full path, hash, writing program, time first written."
+basis = "analytic:AN0655"
+
+[[steps]]
+platform = "Windows"
+look = "Within 24 hours of delivery (then wider), children of winword, excel, powerpnt, outlook, onenote, the PDF reader or an archive tool."
+suspicious = "Such a parent starting cmd, powershell, wscript, cscript, mshta, rundll32, regsvr32, certutil or bitsadmin, or a program from a user-writable folder."
+carry = "Child image, full command line, parent command line (names the opened file), process ID, logon ID."
+basis = "analytic:AN0655"
+
+[[steps]]
+platform = "Windows"
+look = "Openings through Explorer (no office parent): explorer.exe starting a script host, shell or binary whose path or argument is in Downloads, Content.Outlook, Temp or a just-mounted drive."
+suspicious = "wscript or mshta running a downloaded js, vbs or hta; a shortcut that launches cmd or powershell; an executable with a document-like name or icon; DLL run by rundll32 from the mounted drive."
+carry = "The file that was opened, its hash, the spawned chain."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What that process tree wrote in the next hour: files under %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%, C:\\Users\\Public and the Startup folder."
+suspicious = "New exe, dll, js, vbs or lnk; add-in or template files in Office startup folders; anything then launched or set to start at logon."
+carry = "Dropped paths and hashes, any persistence made."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Connections and name lookups by the opener and its children within 10 minutes of opening."
+suspicious = "A destination not seen in the estate in 30 days, a domain registered recently, a bare IP address, or an office program fetching a remote template."
+carry = "Domains, addresses, URLs; search every other host for them."
+basis = "analytic:AN0655"
+
+[[steps]]
+platform = "Windows"
+look = "Take the hashes, names, sender and destinations back across all recipients and all hosts, including forwards and replies inside the organisation."
+suspicious = "Another host with the same file written or the same destination contacted."
+carry = "Full list of opened, delivered-but-unopened and affected users."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Mail server records of inbound attachments: sender, domain checks, recipient, file name and hash. Note sh, py, pl, elf, desktop, jar, archives and macro documents."
+suspicious = "First-seen or lookalike sender domain, failed checks, executable or script content hidden in an archive."
+carry = "Recipients, file names, hashes, delivery time."
+basis = "analytic:AN0656"
+
+[[steps]]
+platform = "Linux"
+look = "execve records after delivery where the program or its script argument lies in Downloads, /tmp or a mail client's profile or cache folder; and children of the mail client, file manager or office suite."
+suspicious = "A just-made file marked executable then run; soffice, the mail client or the viewer starting sh, python, curl or wget."
+carry = "Command line, user, parent, process ID, file path and hash."
+basis = "analytic:AN0656"
+
+[[steps]]
+platform = "Linux"
+look = "Outbound flows from that host in the hour after the run."
+suspicious = "A destination new in 30 days, repeated at a regular interval, or on an unusual port."
+carry = "Destinations; search all hosts for them."
+basis = "analytic:AN0656"
+
+[[steps]]
+platform = "macOS"
+look = "Inbound mail with attachments such as dmg, pkg, zip, app, command, terminal, scpt, html or macro documents: sender, domain checks, names, hashes."
+suspicious = "First-seen or lookalike domain, failed checks, password given in the body."
+carry = "Recipients, names, hashes, delivery time."
+basis = "analytic:AN0657"
+
+[[steps]]
+platform = "macOS"
+look = "Files appearing in ~/Downloads, temporary folders or Mail Downloads under ~/Library/Containers/com.apple.mail; mounted images under /Volumes; removal of com.apple.quarantine (xattr -d or -c)."
+suspicious = "A mailed name or hash; an app run from /Volumes; the quarantine mark stripped soon after arrival."
+carry = "Paths, user, host, time."
+basis = "analytic:AN0657"
+
+[[steps]]
+platform = "macOS"
+look = "Children of Mail, Preview, the office programs or archive utility; processes run from Downloads or /Volumes."
+suspicious = "Any of them starting Terminal, osascript, sh, bash, zsh, python or curl; an osascript prompt asking for the user's password."
+carry = "Command lines, parents, user, then files written to LaunchAgents."
+basis = "analytic:AN0657"
+
+[[steps]]
+platform = "macOS"
+look = "Connections by those processes in the hour after opening."
+suspicious = "A destination new in 30 days; curl or a script fetching a second file."
+carry = "Destinations and downloaded hashes."
+basis = "writer"
+
+[disposition]
+confirm = "A delivered attachment (by name or hash) was written on a recipient's host and opening it led to a script, shell, dropped program or new outbound destination."
+refute = "The file is verified from a known sender, or every copy was unopened or opened with nothing but the viewer running and no new files or destinations."
+open = "Mail records or endpoint records are missing for some recipients, the archive could not be opened, or the viewer was exploited without a visible child. Retrieve the message and detonate it safely."

@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or altered a Windows scheduled task to run their code at a time or event, for persistence, higher privilege or execution on another host."
+benign = "Updaters, backup and management agents register tasks: signed binaries under Program Files or Windows, same name and action on many hosts, created by an installer during a deployment. Windows rewrites its own tasks under \\Microsoft\\Windows after updates. Administrators add maintenance tasks pointing at a known share, with a change record. A rare task is not bad by itself: read what it runs and check the file's signer and age."
+blind = "Without task auditing or the operational log there is no creation record. Tasks older than retention show only by listing hosts. COM handler actions show no command line. A task that runs a legitimate program with a swapped library or script looks normal. Direct registry writes may log nothing. Other schedulers (at, cron, systemd timers) are different techniques."
+next = ["T1059.001", "T1021.002", "T1036.004", "T1543.003", "T1070.009", "T1078"]
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "scheduled-job-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "New tasks: Security 4698, or TaskScheduler operational 106. Read the task XML: Command, Arguments, UserId, RunLevel, triggers, Hidden. Stack task name and action across hosts."
+suspicious = "On one or two hosts only; action in AppData, ProgramData, Temp or Users\\Public; script host with a URL or encoded text; SYSTEM or highest rights; hidden; a Microsoft-like name."
+carry = "Task name, action, run-as, subject account, logon ID, host, time."
+basis = "analytic:AN1221"
+
+[[steps]]
+platform = "Windows"
+look = "What made it: schtasks /create or /change (/tn /tr /sc /ru /xml), Register-ScheduledTask, or no command at all (API, WMI). Take the creator's parent."
+suspicious = "Creator descends from an office program, script host, web server or remote execution; /ru SYSTEM; /sc onstart, onlogon or every few minutes; XML imported from a temporary folder."
+carry = "Creating command line, parent chain, user, the XML file if any."
+basis = "analytic:AN1221"
+
+[[steps]]
+platform = "Windows"
+look = "Remote creation: match the 4698 logon ID to a 4624 type 3 on the same host; on sources, schtasks with /s <target>."
+suspicious = "The task's author logged on over the network seconds before, from a workstation or a host that is not a management server; the same task pushed to several hosts in minutes."
+carry = "Source host and account, all targets; hunt the source."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Short-lived tasks: 4698 or 106 followed by run, then 4699 or 141 (deleted)."
+suspicious = "Created, run and deleted within about 10 minutes, or random-looking names. This is how remote execution tools borrow the scheduler."
+carry = "The action that ran, its output file or redirect, account, source."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Changed tasks: 4702 or 140. Compare the new action, run-as and triggers with the earlier definition or the same task on a clean host."
+suspicious = "An existing system or vendor task whose command now points at a script, a new path or a different binary; a disabled task re-enabled with a new action."
+carry = "Old and new action, who changed it, when."
+basis = "analytic:AN1221"
+
+[[steps]]
+platform = "Windows"
+look = "Runs: children of svchost.exe -s Schedule (taskeng.exe on old systems) matching the action; operational 200 and 201 give task name and result."
+suspicious = "A task run starting a shell, interpreter or binary from a writable folder, followed by connections or further children."
+carry = "Run times, child command lines, hashes, destinations."
+basis = "analytic:AN1221"
+
+[[steps]]
+platform = "Windows"
+look = "Hidden or unlogged tasks: files in System32\\Tasks and keys under HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache (Tree and Tasks). Compare with what the scheduler lists."
+suspicious = "A Tree entry with no SD value (hides the task), a task in the registry or on disk with no matching creation record, or a task file written by something other than the scheduler service."
+carry = "Task name, GUID, action, file and key times."
+basis = "writer"
+
+[disposition]
+confirm = "A task nobody owns runs an unrecognised file or command, or was created, run and removed by an account or source with no administrative reason."
+refute = "The task's action, signer, creator and spread match a product or a change record, and its action file is unmodified."
+open = "Only the task file or registry entry exists, with no creation record, or the action is a COM handler or a script that is gone. Recover the file and search for its writer."

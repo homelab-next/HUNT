@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Data left over a protocol or destination other than the intruder's command channel: with extra shared-key encryption, over a standard encrypted protocol, or in the clear."
+benign = "Backups, replication, partner file transfers and sync clients move large volumes: known destination, same process, regular schedule, documented owner. Antivirus reputation and content networks make long DNS names, under their own well-known domains. Administrators copy device configurations to an internal server. Judge by who owns the destination and whether it was used before, then by what was read just before sending."
+blind = "Small or slow transfers stay under the volume starts. TLS inspection absent, the content is unknown; only size, names and timing remain. Traffic from unmonitored segments or personal links is unseen. Transfers over the command channel itself, to web services or between cloud accounts are other techniques; cloud API and SaaS downloads have no sub-technique here."
+next = ["T1560.001", "T1074.001", "T1041", "T1567", "T1537", "T1071.004"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[triage]]
+if = "the sender itself encrypted with a shared key, then sent over a channel that adds no key exchange. Start from outbound transfers of 50 MB+ (or out 10x in) to a destination new in 30 days. Look for openssl enc, gpg --symmetric, 7z or rar with -p, or script AES/RC4 before the send; traffic with no TLS or SSH handshake yet random-looking content, or an odd port. Carry: process, command line, key or password if shown, staged file, destination, port, bytes, and known command-channel addresses (should differ)"
+then = "T1048.001"
+
+[[triage]]
+if = "the transfer protocol negotiates keys itself: HTTPS, FTPS, SFTP, SCP, SMTP with TLS. Same volume start (50 MB+, destination new in 30 days). Look for curl -T, -F or --data-binary @, scp, sftp, rclone or a non-browser process holding the TLS session; compression or reading many files just before; self-signed or very new certificates; server name unlike normal business. Carry: process, user, files read, server name, certificate, destination, bytes, time"
+then = "T1048.002"
+
+[[triage]]
+if = "content is readable or only encoded: FTP, TFTP, plain HTTP, plain SMTP, DNS. Look for ftp -s:, curl or wget posting to ftp:// or http://, copy of a device configuration to tftp or ftp, and DNS with 50+ unique names under one domain in an hour with labels over 40 characters or many TXT or NULL queries. Base64 in URLs or bodies counts. Carry: destination or domain, process or device, file names and bytes from the protocol records, decoded sample"
+then = "T1048.003"
+
+[disposition]
+confirm = "A process or device sent data from files of interest to a destination with no business owner, separate from the usual command channel."
+refute = "Destination, process and schedule belong to a known transfer, backup or service, confirmed by its owner, with volumes in line with history."
+open = "Volume or destination is odd but content and source files cannot be established. Capture traffic if it recurs and examine staging folders and shell history."

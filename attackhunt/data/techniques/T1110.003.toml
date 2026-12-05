@@ -1,0 +1,131 @@
+author = "claude-sonnet-5-5"
+hypothesis = "One source or cooperating group tried one or a few passwords against many accounts, staying under per-account lockout limits, and may have found one that works."
+benign = "A service, task or phone with a stale password: one account, many tries, one source. Scanners and monitoring with credential lists: known host, same names on a schedule, covered by a ticket. VPN gateways, terminal servers and proxies gather many users' typos behind one address: names match who normally uses it and most succeed within minutes. Mondays and password expiry raise failures, spread over each user's own usual sources."
+blind = "Logs never hold the password tried, so 'same password' is inferred from shape. Sprays below the thresholds or spread across addresses and days blend with typos. A correct first guess leaves only a success. Domain controllers without Kerberos and credential validation auditing, local accounts on unmonitored hosts, and appliances or applications that check passwords themselves are not seen. macOS, network devices, containers, mail suites and SaaS have no written steps here."
+next = ["T1078", "T1087.002", "T1021.001", "T1110.004", "T1098.005", "T1114.003"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "Failed sign-ins: on domain controllers 4771 (code 0x18) and 4776 (0xC000006A); on hosts 4625 (SubStatus 0xC000006A). Per source (client address or workstation), count distinct accounts in 30-minute windows."
+suspicious = "Start at 10+ accounts from one source with 1-3 failures each. Many failures on one account is guessing, not spraying."
+carry = "Source address and workstation name, account list, first and last attempt, protocol (Kerberos, NTLM, logon type)."
+basis = "analytic:AN1336"
+
+[[steps]]
+platform = "Windows"
+look = "Slow spray: per source over 1 and 7 days, distinct accounts and failures per account. Also per hour domain-wide: accounts with exactly one bad password."
+suspicious = "30+ accounts a day at 1-2 failures each; rounds spaced just beyond the lockout observation window; an hour at 3x the same hour in the prior two weeks with no one source (distributed)."
+carry = "All participating sources, the interval between rounds, targeted accounts."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Shape of the target list: unknown names (4768 code 0x6, 0xC0000064), disabled or locked ones (0x12, 0xC0000072, 0xC0000234), lockouts (4740, caller computer), order of names."
+suspicious = "One in ten or more unknown or disabled, names tried in directory or alphabetical order, or targets from unrelated teams that share no application."
+carry = "Which targets exist. A list matching the directory points to earlier account enumeration from an inside foothold."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Hits, from first attempt to 24 hours after the last: 4624, 4768 (0x0) or 4776 (0x0) for any targeted account from a spray source. Also codes that only follow a right password: 0x17, 0xC0000071, 0xC0000224, 0xC000015B."
+suspicious = "Any success or right-password code for a targeted account from a spray source, or from a source that account had not used in 30 days."
+carry = "Accounts to treat as exposed, source, destination host, logon type, logon ID, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "If a source is one of your hosts, read it for 4648 (logon with explicit credentials) and for the process named there, and for the user running that process."
+suspicious = "One process or session producing 4648 for 10+ different account names within 30 minutes, especially a shell, script interpreter or a binary in a user-writable folder."
+carry = "Process path, process ID, the account that ran it, host; hunt how that host was first reached."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "For each account that succeeded, its next 72 hours: new sign-ins (types 3 and 10), VPN or remote access, group changes, mail access."
+suspicious = "Sign-in from the spray source, to hosts the account had not reached in 30 days, or an account that spans many hosts within minutes."
+carry = "Hosts reached and further accounts; move to lateral movement hunting."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "sshd and PAM records: 'Failed password for <user>' and 'Failed password for invalid user <user>' from one address. Count distinct user names per source over 30 minutes and over 24 hours, across all hosts together."
+suspicious = "Start at 10+ distinct names in 30 minutes, or 30+ in a day, with 1-3 tries each. One attempt per host per name across many hosts is still one spray."
+carry = "Source address, name list, hosts tried, time range, client pattern (preauth disconnects)."
+basis = "analytic:AN1337"
+
+[[steps]]
+platform = "Linux"
+look = "From each source, any 'Accepted password for <user>' (or keyboard-interactive) on any host during the spray or 24 hours after. A key-based accept does not come from password guessing."
+suspicious = "A password accept from a spray source, or for a sprayed name from an address that user never used before."
+carry = "Account, host, session start and end; then its commands, sudo use and new SSH keys."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Local spraying from a foothold: su or PAM failures ('authentication failure', 'FAILED SU') grouped by the calling user and terminal."
+suspicious = "One caller failing su to 5+ different target users within minutes; a person mistypes one target, repeatedly."
+carry = "Calling account, terminal or session, targets, any success; hunt how the caller got its shell."
+basis = "writer"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Failed sign-ins grouped by source address, and by address owner (network provider): distinct users per hour, failure reason, application and user agent."
+suspicious = "Start at 10+ users from one address in an hour, 1-3 failures each, reason bad password, one user agent."
+carry = "Addresses, provider, user agent, target application, users targeted."
+basis = "analytic:AN1339"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Distributed spray: many addresses with one or two tries each. Group failures by user agent, client application and protocol, especially ones that skip multi-factor (basic authentication for mail, password grant)."
+suspicious = "One uncommon client signature failing for 50+ users in a day from many addresses, or legacy protocol use for users who never used it in 30 days."
+carry = "The signature and its full address set; use it to search for successes."
+basis = "writer"
+
+[[steps]]
+platform = "Identity Provider"
+look = "For every spray address or signature: successes, and attempts stopped only after the password step (multi-factor required, denied or timed out; blocked by access policy)."
+suspicious = "Any such result: the password is known to the attacker even if no session began. Repeated unanswered multi-factor prompts after it."
+carry = "Exposed accounts, session IDs, time, whether a session was issued."
+basis = "writer"
+
+[[steps]]
+platform = "Identity Provider"
+look = "For exposed accounts, changes and activity in the following 7 days: new multi-factor method or device, application consent, mail forwarding or inbox rules, bulk downloads."
+suspicious = "Any of these from the spray address, its provider or a first-seen device."
+carry = "Changes to undo, and data touched."
+basis = "writer"
+
+[disposition]
+confirm = "One source or client signature failed against many accounts with few tries each, no known system explains it; a success or right-password code from it makes the account compromised."
+refute = "The attempts trace to a named service, scanner or gateway whose owner confirms it, with the same names recurring before the window and successes in normal proportion."
+open = "Sources are distributed or hidden behind a gateway, or failure auditing was off, so attempts cannot be tied together. Keep the target list and watch those accounts."

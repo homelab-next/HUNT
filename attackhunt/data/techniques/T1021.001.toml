@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a valid account over Remote Desktop to move from one host to another and work on it interactively."
+benign = "Administrators and helpdesk use RDP daily, from jump hosts or admin workstations, to the systems they own, in working hours and with a ticket. Virtual desktop brokers and jump hosts make one source reach many targets for many users: check it is that broker. Sleep and network drops give 4778/4779 pairs from the same client name. Monitoring that only probes port 3389 creates no logon."
+blind = "Actions done by clicking leave few or no process records. Third-party remote desktop tools and non-Windows RDP servers are not covered. Without client-side records the origin may be only an address. A stolen session from the account's own usual workstation looks routine. Cleared or short terminal service logs lose session detail."
+next = ["T1078", "T1110.003", "T1563.002", "T1546.008", "T1003.001", "T1021.002"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On targets: 4624 type 10 (also type 7 reconnects; with network level authentication a type 3 comes first). TerminalServices logs: RemoteConnectionManager 1149, LocalSessionManager 21 and 25. Stack source, account and target over 30 days."
+suspicious = "A first-seen source, account and target combination; workstation to workstation; a service account; hours the account never works."
+carry = "Source address, account, target, logon ID, session ID, start time."
+basis = "analytic:AN0931"
+
+[[steps]]
+platform = "Windows"
+look = "Reconnect and disconnect: 4778 and 4779 give client name and client address for the session."
+suspicious = "Client name that fits no naming standard, a session taken up from a different client than the one that left it, or tscon.exe run as SYSTEM (session takeover)."
+carry = "Client names and addresses, session ID, accounts involved."
+basis = "analytic:AN0931"
+
+[[steps]]
+platform = "Windows"
+look = "On the source host: mstsc.exe /v:, connections to port 3389, 4648 naming the target, RDPClient operational 1024, and HKCU\\Software\\Microsoft\\Terminal Server Client\\Servers."
+suspicious = "A process other than mstsc.exe connecting to 3389; one host reaching several targets in an hour; a user who never ran an RDP client before."
+carry = "Source process, user on the source, all targets tried; how that source was reached."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Tunnelled RDP: type 10 sessions whose source is 127.0.0.1 or ::1; plink or ssh with port forwarding; netsh interface portproxy; the Services\\PortProxy registry key."
+suspicious = "Loopback as the source of an interactive remote logon, or an unexpected process listening or forwarding to 3389. The true origin is the tunnel's other end."
+carry = "Tunnel process, command line, outside destination."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Preparation on targets: fDenyTSConnections set to 0 under Control\\Terminal Server; firewall rule opened for 3389; member added to Remote Desktop Users (4732)."
+suspicious = "RDP switched on or an account granted it shortly before the first session, outside provisioning tooling."
+carry = "Who made the change, from which logon ID, and when."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Activity in the session: processes carrying its logon ID in the first hour; files from \\\\tsclient\\ paths; new files in the profile."
+suspicious = "Discovery commands, shells run elevated, credential dumping, tools copied from the client drive, security settings changed."
+carry = "Commands, file hashes, further accounts used."
+basis = "analytic:AN0931"
+
+[[steps]]
+platform = "Windows"
+look = "Onward movement: new 3389 or administrative connections from the target during the session."
+suspicious = "A chain, host A to B then B to C, within hours, or the same source and account reaching many hosts in succession."
+carry = "The full path of hosts and accounts; repeat from step 1 on each."
+basis = "analytic:AN0931"
+
+[disposition]
+confirm = "A session by an account that its owner denies, or from a source or tunnel with no administrative purpose, especially followed by discovery, credential access or further movement."
+refute = "Account owner confirms the session, source is their usual or an approved jump host, and the commands run match the stated task."
+open = "The source is a gateway, loopback or unmonitored host, or the owner cannot be reached. Trace the gateway's own records and keep the account under watch."

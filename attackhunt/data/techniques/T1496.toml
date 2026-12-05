@@ -1,0 +1,106 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is spending our resources for their own gain: processor or GPU time, network bandwidth, paid message sending, or a hosted service such as mail or AI models."
+benign = "Builds, rendering, backups, research jobs and indexing load processors for hours; they have an owner, a scheduler entry and a known binary. Autoscaling starts instances from the usual pipeline and region. Marketing sends, product launches and genuine sign-up surges raise message volume, with codes completed at the normal rate. Content delivery and sanctioned torrent or update seeding move bandwidth. Ask the owner and check the baseline for the same weekday."
+blind = "Throttled miners and off-hours work stay under usage starts. Rootkits hide processes from the host. Pools reached over TLS on 443 or through proxies defeat port checks. Without per-process or service-level records only the bill or total load shows it. Free-tier or unmonitored regions, personal devices and provider-side abuse are not seen."
+next = ["T1078", "T1053.005", "T1535", "T1578.002", "T1046"]
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-start"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "SaaS"
+
+[[triage]]
+if = "processor or GPU is the thing consumed: one process or workload above about 80% for 30+ minutes against its own baseline, or instances started in unused regions or large GPU types. Look for xmrig-like arguments (-o, --url, stratum+tcp, --donate-level, wallet strings), connections to 3333, 4444, 5555 or 14444, binaries in temp folders, jobs that restart them. Carry: process path, hash, command line, pool address, wallet, account that launched it, persistence"
+then = "T1496.001"
+
+[[triage]]
+if = "bandwidth is consumed while processor use stays modest: sustained outbound or relayed traffic, for example egress several times the 30-day baseline for hours, or hundreds of short connections to unrelated destinations. Look for proxy-sharing or torrent clients (such as Honeygain, PacketStream, TraffMonetizer), their containers, or scanners like masscan. Carry: process or container, command line (account or token), peer addresses, bytes per day, how it was installed"
+then = "T1496.002"
+
+[[triage]]
+if = "a public form or API makes our service send text messages: one-time code or verification sends rise several times above the usual hour, to sequential numbers or one country or prefix with no customers, and few codes are ever entered (start: under 20% completed against a normal much higher). Look at the endpoint, source addresses, user agents and account creation. Carry: number prefixes, sources, endpoint, count and cost, first time"
+then = "T1496.003"
+
+[[triage]]
+if = "a hosted service account is used to send or compute: mail or notification volume far above history, new sender identities or policies, quota raise requests, or AI model access enabled and invoked by an identity or region that never did. Often starts with a leaked key: a first-seen address calling identity and quota queries first. Carry: access key or identity, address, region, service, volume, cost, settings changed"
+then = "T1496.004"
+
+[disposition]
+confirm = "A process, workload, key or traffic source with no owner is consuming resources in a way that pays a third party (pool, proxy network, premium numbers, spam or model use)."
+refute = "The consumption maps to a known job, campaign or customer activity, started by the expected identity, with cost and volume the owner accepts."
+open = "Usage is abnormal but the process or caller cannot be named. Capture the process list and memory, or enable service logging, before stopping it."

@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created an account that nobody requested, to keep access: on one system, in the directory domain, or in a cloud or identity service."
+benign = "Joiner processes and identity automation create accounts all day: same creator identity, naming standard, matching HR or ticket entry. Software installers add local service accounts (databases, web servers) with a fitting name at install time. Operating systems make their own accounts (for example defaultuser0 or WDAGUtilityAccount). Check the request record and the creator's usual behaviour before the name."
+blind = "Local accounts on unmonitored hosts and accounts made by editing databases directly may leave no creation record. Accounts older than retention show only by listing and comparing with an owner list. Network devices and containers may record nothing central. Reusing or re-enabling an existing dormant account is account manipulation, not creation."
+next = ["T1078", "T1098", "T1098.001", "T1098.003", "T1021.001"]
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "IaaS"
+
+[[triage]]
+if = "the account lives on one machine or device. Windows: 4720 on a non-domain-controller, account domain equals the computer name; net user /add without /domain, New-LocalUser. Linux: useradd, adduser or a new /etc/passwd line (check UID 0). macOS: dscl . -create, new file under /var/db/dslocal. ESXi: esxcli system account add. Carry: new name and SID or UID, host, creator, command, group additions (4732, sudo, wheel, admin)"
+then = "T1136.001"
+
+[[triage]]
+if = "the account lives in the directory domain. 4720 logged on a domain controller (4741 for a computer account); net user /add /domain, New-ADUser, dsadd; from Linux or macOS samba-tool, ldapadd or ldapmodify. Look at who asked, from which host, and group additions within 24 hours (4728, 4732, 4756). Carry: new name and SID, creator account and its logon ID, source address of that logon, groups, first sign-in of the new account"
+then = "T1136.002"
+
+[[triage]]
+if = "the account lives in an identity provider, cloud platform, office suite or SaaS: its admin audit shows add or invite user, create user or role, new service principal or access key. Look at actor, source address and client, and role grants within 24 hours. Suspicious: a first-seen address or actor, a guest invite to an outside domain, an administrator role. Carry: new identity, actor, address, roles, keys issued, first sign-in"
+then = "T1136.003"
+
+[disposition]
+confirm = "No request or owner exists for the account, or its creator or the creator's source denies or cannot explain it; any sign-in or privilege grant raises severity."
+refute = "A ticket, HR record, deployment or install accounts for the account, its creator and its rights."
+open = "The account is found by listing only, with no creation record, or the creator is a shared or automation identity. Trace that identity's own activity."
