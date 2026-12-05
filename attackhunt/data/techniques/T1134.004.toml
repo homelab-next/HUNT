@@ -63,3 +63,21 @@ basis = "ref:sigma:52ff7941-8211-46f9-84f8-9903efb7077d"
 confirm = "The recorded parent did not create the process, and the real creator is not a system component with a reason."
 refute = "The mismatch is a documented Windows or product reparenting behaviour."
 open = "Lineage is implausible but no creator record exists. Examine the host's process memory and the claimed parent's activity."
+
+[[evasion]]
+defeats = 2
+how = "The false parent is chosen to fit the child, user and session, such as the desktop shell for a user program."
+still_seen = "Where kernel process events are collected, the creating process ID still differs from the claimed parent."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 5
+how = "Own code with no known tool name or script text sets the parent."
+still_seen = "Where process access is audited, an open of the claimed parent with create-process rights may precede the child."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "The launch is handed to a system broker or service, so that component is truly the creator and no ID mismatch exists."
+gap = true
+needs = "logs from the broker that name the requesting client for each process it starts"

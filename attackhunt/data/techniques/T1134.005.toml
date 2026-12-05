@@ -68,3 +68,21 @@ basis = "analytic:AN0383"
 confirm = "An sIDHistory value with no migration behind it, especially a same-domain or privileged SID, on an account that is then used."
 refute = "Every added value maps to an object in a documented source domain, written by the migration identity inside its window."
 open = "The value predates retention or the old domain is gone and nobody can map it. Treat a privileged RID as hostile until explained."
+
+[[evasion]]
+defeats = 2
+how = "The value is written by offline editing of the directory database, so no 4765 or 5136 is produced."
+still_seen = "While the value remains set, the attribute is present on the object and shows the foreign or privileged SID."
+module = "user-account-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The SID chosen is a custom group or another user, with a RID that does not look privileged."
+still_seen = "Where directory change auditing is on, the addition is still recorded with the identity that made it, outside any migration."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 1
+how = "The value is added, used and removed again, so a later listing shows nothing."
+still_seen = "Where directory change auditing is retained, both the add and the delete of the attribute stay on record."
+module = "active-directory-object-modification"

@@ -69,3 +69,21 @@ basis = "writer"
 confirm = "An unexpected process took another identity's token and then acted as that identity."
 refute = "The actor is a system or product component with the same behaviour fleet-wide."
 open = "Token access is seen but no later use. Review the source process's origin and what the impersonated account touched."
+
+[[evasion]]
+defeats = 1
+how = "The token is taken from a less watched process of the target user, not from winlogon or lsass."
+still_seen = "Where process access auditing covers processes of privileged users, the handle open by the rare source is still recorded."
+module = "process-access"
+
+[[evasion]]
+defeats = 2
+how = "The calls are made in ways that user-mode instrumentation does not see."
+still_seen = "Where the token is then used on other hosts and logons there are audited, network logons by the privileged account come from this host."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 1
+how = "The work is done from inside a signed system or product process that already handles tokens, so the source of access looks routine."
+gap = true
+needs = "thread-level impersonation telemetry or memory inspection of the acting process"

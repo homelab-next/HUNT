@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "A process runs as an account that its launcher had no legitimate way or reason to use."
 refute = "The pair of parent and child accounts is a known elevation, service or administration pattern."
 open = "The mismatch is real but the token's origin unknown. Look back for token access, new logons and credential theft."
+
+[[evasion]]
+defeats = 1
+how = "The new process is also given a false parent that already runs as the target account, so parent and child users match."
+still_seen = "Where kernel process events carry the creating process ID, it differs from the recorded parent."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 3
+how = "A renamed or private launcher is used, with no recognisable tool name or run-as switch."
+still_seen = "Where explicit credentials were supplied and logon auditing is on, the logon records still name the calling account and the account used."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 1
+how = "Instead of starting a process, code is run inside one that the target account already owns, so no new process shows a mismatch."
+gap = true
+needs = "injection telemetry such as remote memory writes and thread creation"

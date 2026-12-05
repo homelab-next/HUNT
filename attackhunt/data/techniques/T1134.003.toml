@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "A session was made for an account by a process and person with no right to its credentials, then used."
 refute = "The calling program and account pairing is documented service or administration behaviour."
 open = "A new-credentials logon with no visible use. Follow the account's network logons from this host."
+
+[[evasion]]
+defeats = 1
+how = "An interactive, network or batch logon type is requested instead of new credentials, so no type 9 record appears."
+still_seen = "Where logon auditing is on, the logon of the other account on this host is still recorded with its type, and often the calling process."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "The call is made from compiled code, so there is no runas command or script text."
+still_seen = "The resulting logon session record for the account is still written where audited."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 1
+how = "The session is created by a service or product process that routinely does this, after code is placed inside it."
+gap = true
+needs = "injection telemetry or call tracing of the logon functions with the calling module"
