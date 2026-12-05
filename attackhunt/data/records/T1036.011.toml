@@ -1,0 +1,6 @@
+[[review]]
+plan_sha256 = "cf9c412e32ec0c3fc452ba2b71928957fb6c03e40567bc71700289577270b030"
+reviewer = "codex"
+date = "2026-12-05"
+verdict = "fail"
+notes = "Codex batch review: Changing a process name with prctl can update only the short comm name; it does not by itself overwrite argv in memory. Treating it as evidence of this technique can mislead analysts and flag ordinary process retitling."

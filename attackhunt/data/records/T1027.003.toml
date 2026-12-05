@@ -1,0 +1,6 @@
+[[review]]
+plan_sha256 = "e82e4a4512485fa2b3f423068533a564e8ce2a3b67102a5f290db54f6cb89587"
+reviewer = "codex"
+date = "2026-12-05"
+verdict = "fail"
+notes = "Codex batch review: Appending an archive or binary to an image is an embedded payload or overlay, which belongs to T1027.009, not steganography. Treating this as a steganography indicator can send the hunt down the wrong path."

@@ -1,0 +1,6 @@
+[[review]]
+plan_sha256 = "6225c8e65c7fc5323dcdf1d157ef84d1303a3794dfdc19432760bb32489220df"
+reviewer = "codex"
+date = "2026-12-05"
+verdict = "fail"
+notes = "Codex batch review: Event 5140 records share access, not individual files. Event 5145 records an access check, which can show requested rights but does not prove the file was actually read. Treating these as files read can mislead analysts about what data was accessed."

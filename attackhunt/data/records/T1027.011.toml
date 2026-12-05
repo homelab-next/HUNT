@@ -1,0 +1,6 @@
+[[review]]
+plan_sha256 = "7ff62b9de0bc0cbd6abbc0a1d2a259b62fc05ebb5e7e265689976eb8245aac77"
+reviewer = "codex"
+date = "2026-12-05"
+verdict = "fail"
+notes = "Codex batch review: PowerShell's Write-EventLog accepts a text message, not arbitrary byte data. This sends the analyst looking for an unsupported way to store binary payloads with that cmdlet."

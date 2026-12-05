@@ -1,0 +1,6 @@
+[[review]]
+plan_sha256 = "2379dabfad20ee422bda44d424c39b7d4fc102e98e60e80d94943ad22aa240a4"
+reviewer = "codex"
+date = "2026-12-05"
+verdict = "fail"
+notes = "Codex batch review: Windows Event 4663 does not record how many bytes were read, and the shared file-access description says the record does not show how much was read. This implies the analyst can get byte counts from the stated source."
