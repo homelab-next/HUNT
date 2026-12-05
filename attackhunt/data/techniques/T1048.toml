@@ -93,7 +93,7 @@ if = "the transfer protocol negotiates keys itself: HTTPS, FTPS, SFTP, SCP, SMTP
 then = "T1048.002"
 
 [[triage]]
-if = "content is readable or only encoded: FTP, TFTP, plain HTTP or SMTP, DNS. Look for ftp -s:, curl or wget sending to ftp:// or http://, device configuration copied to tftp or ftp. DNS: compare each domain over days and weeks with history: many never-repeated names, long or random labels, TXT or NULL queries, steady timing (50 names an hour is a loud example; slow tunnels send far fewer). Base64 in URLs or bodies counts. Carry: destination or domain, process or device, file names, bytes, decoded sample"
+if = "content is readable or only encoded: FTP, TFTP, plain HTTP or SMTP, DNS. Look for ftp -s:, curl or wget to ftp:// or http://, device configs copied by tftp or ftp. DNS: compare each domain over days and weeks with history: many never-repeated names, long or random labels, TXT or NULL queries, steady timing (slow tunnels send few). On ESXi, for any variant: check hostd and shell logs for transfer commands, vmkernel or flow records for unapproved protocols out; tie to process or VM and bytes. Carry: destination, process, VM or device, files, bytes, sample"
 then = "T1048.003"
 
 [disposition]

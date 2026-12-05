@@ -58,7 +58,7 @@ if = "the account lives in the directory domain. 4720 logged on a domain control
 then = "T1136.002"
 
 [[triage]]
-if = "the account lives in an identity provider, cloud platform, office suite or SaaS: its admin audit shows add or invite user, create user or role, new service principal or access key. Look at actor, source address and client, and role grants from creation onward. Suspicious: a first-seen address or actor, a guest invite to an outside domain, an administrator role. Carry: new identity, actor, address, roles, keys issued, first sign-in"
+if = "the account lives in an identity provider, cloud platform, office suite or SaaS: its admin audit shows add or invite user, create user, or new service principal. A role, key or policy added to an existing identity is not creation: hunt T1098 (.001 keys, .003 roles). Look at actor, source address, client and grants to the new identity. Suspicious: a first-seen address or actor, a guest invite to an outside domain, an administrator role. Carry: new identity, actor, address, its roles and keys, first sign-in"
 then = "T1136.003"
 
 [disposition]
