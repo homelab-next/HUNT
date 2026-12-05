@@ -1,0 +1,6 @@
+title = "Network connection by a process"
+what = "A host's record that one of its processes opened or accepted a connection, or looked up a name."
+attributes = ["process image", "source address", "destination address", "destination port", "destination name", "host", "time", "user", "process id", "protocol", "direction"]
+retention = "30 days or more, to know which destinations are new."
+blind_spots = "Often filtered by process or port. Traffic from the kernel or through a system service or proxy is attributed to that, not the real caller. Byte counts are usually absent."
+benign_noise = "Browsers, updaters, telemetry and cloud sync talk to many new destinations every day."

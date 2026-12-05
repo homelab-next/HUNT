@@ -1,0 +1,6 @@
+title = "Windows registry change"
+what = "A record that a registry key or value was created, set, renamed or deleted."
+attributes = ["registry key", "value", "host", "time", "process image", "user", "action"]
+retention = "30 days or more."
+blind_spots = "Collection is usually limited to chosen keys. Offline hive edits and some kernel-level writes are not seen."
+benign_noise = "Installers, group policy and system services write the registry constantly."

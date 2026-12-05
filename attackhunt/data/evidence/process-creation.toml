@@ -1,0 +1,6 @@
+title = "Process creation"
+what = "A record that a program started, with its path, arguments and parent."
+attributes = ["process image", "command line", "parent process", "user", "host", "time", "process id", "parent command line", "logon id", "file hash", "original file name", "integrity level"]
+retention = "30 days or more; 90 days lets rare parent and child pairs be judged."
+blind_spots = "Code that runs inside an existing process starts nothing. Command lines are not collected unless enabled. Arguments can be changed after start, and parents can be spoofed."
+benign_noise = "Management, deployment, monitoring and update agents start shells and system tools all day."

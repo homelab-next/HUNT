@@ -1,0 +1,6 @@
+title = "Host and workload resource status"
+what = "Measurements of how busy a host, instance, container or process is over time: processor, memory, graphics processor and network counters."
+attributes = ["time", "host", "process image", "process id", "cpu percent", "memory used", "gpu percent", "bytes out"]
+retention = "At least 30 days at a resolution of a few minutes, so that a baseline exists."
+blind_spots = "Averaged samples hide short bursts and throttled work. Per-process figures are often not kept. A rootkit can hide its process from the host's own tools; measurements from outside the guest cannot name a process."
+benign_noise = "Builds, backups, compression, video work, scientific jobs, indexing and patching drive processors to full for hours."

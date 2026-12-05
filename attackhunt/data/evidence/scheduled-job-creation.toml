@@ -1,0 +1,6 @@
+title = "Scheduled job creation"
+what = "A record that a scheduled task or timed job was created or registered, with its definition."
+attributes = ["time", "host", "user", "task name", "command", "arguments", "run as", "trigger", "hidden", "logon id"]
+retention = "90 days or more; persistence is meant to outlast attention."
+blind_spots = "On Windows it needs the matching audit policy or the task scheduler's operational log, which may be off or small. Jobs written straight into the store or registry may log nothing. Jobs older than retention show only by listing the host."
+benign_noise = "Installers, updaters and management tools register tasks routinely."

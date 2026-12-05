@@ -1,0 +1,6 @@
+title = "Scheduled job modification"
+what = "A record that an existing scheduled task or timed job was changed, enabled or disabled."
+attributes = ["time", "host", "user", "task name", "command", "arguments", "run as", "trigger", "hidden", "logon id"]
+retention = "90 days or more."
+blind_spots = "The record usually holds the new definition only; the old one must come from an earlier record or another host. Direct edits of the store may log nothing."
+benign_noise = "Software updates rewrite their own tasks and the system adjusts its built-in ones."

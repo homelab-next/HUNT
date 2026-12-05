@@ -1,0 +1,6 @@
+title = "File access"
+what = "A record that a file or directory was opened or read, from object access auditing or a system call audit."
+attributes = ["time", "file path", "process image", "user", "access type", "host"]
+retention = "7 to 30 days; the volume is high."
+blind_spots = "Only paths under an audit rule are recorded. Reading through raw disk access, a snapshot or an already open handle can be missed. The record does not say how much was read."
+benign_noise = "Backup, indexing, antivirus scanning, sync clients and search touch thousands of files in a short time."

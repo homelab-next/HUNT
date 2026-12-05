@@ -1,0 +1,6 @@
+title = "Command execution"
+what = "The text of a command or script as an interpreter ran it: shell commands, PowerShell script blocks and module logging, appliance and hypervisor command-line records."
+attributes = ["command line", "user", "host", "time", "script path", "interpreter", "session id"]
+retention = "30 to 90 days. Script block text is large and rolls over quickly in small local logs."
+blind_spots = "Shell built-ins and interactive shells may not be recorded. Logging can be disabled or avoided by an older interpreter version. Commands sent through an API rather than a shell never appear. Obfuscated text is recorded as run."
+benign_noise = "Management agents, logon scripts, installers and monitoring run long or encoded commands on many hosts on a schedule."

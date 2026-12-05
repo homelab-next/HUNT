@@ -1,0 +1,6 @@
+title = "Instance creation and start"
+what = "A cloud or virtual machine instance being created or started, from the platform's control record."
+attributes = ["time", "user", "action", "instance id", "instance type", "image", "region", "count", "source address", "user agent", "result"]
+retention = "90 days or more."
+blind_spots = "Regions, projects or subscriptions without collection are invisible. Workloads started by functions or managed container services may use other records."
+benign_noise = "Autoscaling, deployment pipelines and scheduled test environments start many instances without a person."

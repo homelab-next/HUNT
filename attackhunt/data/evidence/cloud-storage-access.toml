@@ -1,0 +1,6 @@
+title = "Cloud storage access"
+what = "A read, copy, download or share of an object in cloud storage, from the storage service's data access record."
+attributes = ["time", "user", "action", "bucket or container", "object name", "bytes", "source address", "destination", "user agent", "region", "result"]
+retention = "90 days. Object-level records are voluminous and are often kept shorter than control records."
+blind_spots = "Object-level access logging is usually off until someone turns it on. Copies made inside the provider may not show bytes leaving. Public or pre-signed links can be fetched with no identity."
+benign_noise = "Backups, replication, analytics jobs, content delivery and build pipelines read whole buckets on a schedule."

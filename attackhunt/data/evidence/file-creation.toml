@@ -1,0 +1,6 @@
+title = "File creation"
+what = "A record that a new file was written to a host."
+attributes = ["time", "file path", "process image", "user", "host", "file hash", "origin mark"]
+retention = "30 days or more."
+blind_spots = "Only watched paths or writers may be recorded. Files built only in memory never appear. A rename or a write into an existing file may not count as creation. The creator record does not show the content."
+benign_noise = "Updates, installers, browser caches, temporary files of office programs and build tools create files constantly."

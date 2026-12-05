@@ -1,0 +1,6 @@
+title = "Account authentication"
+what = "A record of an attempt to prove an identity, successful or not."
+attributes = ["user", "source address", "logon type", "result", "host", "time", "failure reason", "authentication method", "source host", "application", "user agent"]
+retention = "90 days or more; slow guessing spreads over weeks."
+blind_spots = "The password is never recorded. Failures are logged by whichever system checks them, which may not be the one attacked. Failure auditing is not always on. Sources behind a gateway or proxy collapse into one address."
+benign_noise = "Stale saved passwords, expired credentials in services, and phones after a password change fail repeatedly."

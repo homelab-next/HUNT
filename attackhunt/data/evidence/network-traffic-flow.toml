@@ -1,0 +1,6 @@
+title = "Network flow"
+what = "A summary of one connection or flow: ends, port, protocol, duration and byte counts, from a firewall, sensor, switch or cloud network."
+attributes = ["source address", "destination address", "destination port", "protocol", "bytes in", "bytes out", "time", "duration", "connection state"]
+retention = "30 to 90 days, to compare volume with a baseline."
+blind_spots = "No content and no process. Address translation and proxies hide the real end. Sampled flows miss small transfers. Traffic inside one host or segment is often not seen."
+benign_noise = "Backups, cloud sync, video meetings, updates and replication move large volumes every day."

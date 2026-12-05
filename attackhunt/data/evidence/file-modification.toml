@@ -1,0 +1,6 @@
+title = "File modification"
+what = "A record that a file's content, permissions or owner changed, from a system call audit or file integrity monitoring."
+attributes = ["file path", "process image", "user", "host", "time", "change type", "file hash"]
+retention = "30 to 90 days."
+blind_spots = "Periodic integrity scans miss a change that is undone before the next scan and often cannot name the writer. Unwatched paths are invisible."
+benign_noise = "Package upgrades, configuration management and password changes rewrite system files legitimately."

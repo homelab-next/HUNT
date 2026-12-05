@@ -1,0 +1,6 @@
+title = "Logon session changes"
+what = "Details of an existing session: reconnect and disconnect, client name and address, session identifier and state."
+attributes = ["user", "logon type", "source host", "host", "time", "session id", "source address", "action"]
+retention = "90 days or more."
+blind_spots = "Client names are supplied by the client and can be anything. Local console switches look similar to remote reconnects."
+benign_noise = "Network drops, laptop sleep and fast user switching produce disconnect and reconnect pairs."

@@ -1,0 +1,6 @@
+title = "Module load"
+what = "A record that a library or module was loaded into a running process."
+attributes = ["time", "process image", "module path", "signed", "signer", "host", "user", "process id"]
+retention = "7 to 30 days; the volume is very high, so it is often filtered to chosen modules."
+blind_spots = "Usually only selected modules are collected. Code mapped by hand without the loader is not recorded."
+benign_noise = "Many legitimate programs load scripting and automation libraries, among them management consoles and vendor agents."

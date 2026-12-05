@@ -1,0 +1,6 @@
+title = "Network traffic content"
+what = "What a network sensor or host read in the traffic itself: HTTP and FTP requests, DNS names, mail commands, TLS handshake names and certificates."
+attributes = ["time", "source address", "destination address", "destination port", "protocol", "queried name", "record type", "url", "method", "user agent", "server name", "certificate subject", "certificate issuer", "bytes out", "file name"]
+retention = "14 to 30 days; content records are large."
+blind_spots = "Encrypted payloads cannot be read; only names, certificates, sizes and timing remain. Sensors see only the links they are placed on. Encrypted DNS hides lookups."
+benign_noise = "Software updates, content delivery networks, antivirus reputation lookups over DNS and telemetry give odd names and large transfers."

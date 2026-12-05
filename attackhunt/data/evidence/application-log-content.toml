@@ -1,0 +1,6 @@
+title = "Application log content"
+what = "Records an application or service writes about its own work: mail gateway and mailbox delivery records, message trace, web or API request logs, messaging-service send records."
+attributes = ["time", "application", "event type", "user", "sender", "recipient", "subject", "message id", "attachment name", "attachment hash", "source address", "user agent", "destination number", "result", "host"]
+retention = "30 to 90 days. Mail is often opened days after delivery, and fraud shows first on a monthly bill."
+blind_spots = "Each application logs what its authors chose. Message bodies and encrypted attachments are rarely readable. Personal mailboxes and unmanaged applications leave nothing. Verbose logging is often off by default."
+benign_noise = "Bulk newsletters, automated notifications, invoices and job applications with attachments, marketing sends and load tests all produce large or unusual volumes."

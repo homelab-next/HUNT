@@ -1,0 +1,6 @@
+title = "Interpreter and process lifecycle details"
+what = "Facts about a running process or script engine beyond its start: engine start and stop, host program name and engine version."
+attributes = ["time", "host", "user", "host application", "host name", "engine version", "runspace id", "process id"]
+retention = "30 days or more."
+blind_spots = "Only engines that write such records are covered. The host name and application are reported by the process itself."
+benign_noise = "Every management script and console session starts an engine."

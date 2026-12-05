@@ -1,0 +1,6 @@
+title = "Container creation"
+what = "A record that a container or pod was created or started, from the container runtime or orchestrator."
+attributes = ["time", "container id", "container name", "image", "image digest", "command line", "user", "host", "namespace", "privileged", "mounts"]
+retention = "30 to 90 days; short-lived containers disappear with their local logs."
+blind_spots = "Runtimes not managed by the orchestrator may log nowhere central. A process started inside an existing container creates no new one."
+benign_noise = "Autoscaling, batch jobs and build pipelines create many short-lived containers from changing image tags."

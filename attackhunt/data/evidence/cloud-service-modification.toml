@@ -1,0 +1,6 @@
+title = "Cloud service modification"
+what = "A change to the settings, policy, quota or enabled features of a cloud or hosted service, from its administrative audit record."
+attributes = ["time", "user", "service", "action", "target resource", "changed setting", "source address", "user agent", "region", "result"]
+retention = "90 days or more; the change that enables abuse can be weeks older than the abuse."
+blind_spots = "Some services audit only a subset of settings, or only in a higher licence tier. Regions or accounts without audit collection are invisible. Changes made by the provider are not shown."
+benign_noise = "Infrastructure automation and administrators change settings all day; new projects enable services and raise quotas."

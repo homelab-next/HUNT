@@ -1,0 +1,6 @@
+title = "Group modification"
+what = "A change to a group or role membership: a member added or removed, a group created or changed."
+attributes = ["time", "actor", "group", "member", "action", "host", "source address"]
+retention = "90 days or more; privilege is often granted long before it is used."
+blind_spots = "Nested and dynamic groups grant rights with no membership record. Local group changes are logged only on that host. Directory records may name members by identifier, not account name."
+benign_noise = "Joiner, mover and leaver processes and identity governance tools change memberships in bulk."

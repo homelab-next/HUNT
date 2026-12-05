@@ -1,0 +1,6 @@
+title = "Account creation"
+what = "A record that a user, service or machine account was created."
+attributes = ["time", "actor", "new account", "account scope", "host", "source address", "user agent", "result"]
+retention = "180 days or more; an account made for persistence may sleep for months."
+blind_spots = "Local accounts are logged only on their host. Accounts made by editing account files or databases directly may produce no creation record. Accounts older than retention show only by listing."
+benign_noise = "Onboarding, provisioning systems, software installers and cloud service setup create accounts every day."

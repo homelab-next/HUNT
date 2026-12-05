@@ -1,0 +1,6 @@
+title = "Logon session creation"
+what = "A record that a logon session began: who, from where, by which method, on which host."
+attributes = ["user", "source address", "logon type", "host", "time", "logon id", "authentication method", "source host", "process image"]
+retention = "90 days or more; lateral movement is often found late."
+blind_spots = "Recorded on the target, so unmonitored hosts hide it. Source address can be empty or be a gateway, jump host or loopback behind a tunnel. A reconnect to an existing session may not make a new one."
+benign_noise = "Services, scheduled tasks, mapped drives and monitoring create sessions continuously under service accounts."
