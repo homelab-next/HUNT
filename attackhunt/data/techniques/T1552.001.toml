@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone searched or read local or shared files that hold passwords, keys or tokens, intending to use those credentials."
+benign = "Applications read their own configuration and cloud tools read their own credential files all the time. Developers search code trees, secret scanners and backup or indexing agents read widely on a schedule, and administrators edit config files. Compare reader with owner: a process reading its own file from its usual path is normal; another program, account or host sweeping many applications' secrets is not."
+blind = "File reads are rarely audited, and searches inside an editor, script or file manager leave no command. A credential opened once by a legitimate program looks normal. Later use may happen from elsewhere. Registry stores, shell history, private keys, Group Policy Preferences, password managers and browser stores are separate sub-techniques."
+next = ["T1552.004", "T1552.003", "T1552.006", "T1078", "T1078.004", "T1555", "T1021.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Content searches: findstr, Select-String or search tools with words like password, pwd, secret, token or cpassword over *.xml, *.config, *.ini, *.ps1, *.txt, *.env, locally or on shares."
+suspicious = "Recursive or share-wide searches by an account or parent that does not develop or administer that data."
+carry = "Pattern, paths searched, user, parent, output file."
+basis = "analytic:AN0856"
+
+[[steps]]
+platform = "Windows"
+look = "Reads of known stores by a program that does not own them: unattend.xml, web.config, cloud CLI credential files, FTP and remote client configs, and files named like password lists."
+suspicious = "A shell, script host or unknown binary opening several unrelated stores in minutes, or one account opening many such files on shares."
+carry = "Files, accounts inside them, reading process."
+basis = "ref:splunk:47dc0426-cbe4-4253-8b86-1a983c3f9951"
+
+[[steps]]
+platform = "Linux"
+look = "grep, find, cat, awk or archivers aimed at .env, config files, .netrc, .git-credentials, .aws/credentials, kubeconfig or backup copies; reads of those by service accounts."
+suspicious = "A web or database service account, or a new interactive session, hunting across home directories and application trees."
+carry = "Commands, files read, session origin."
+basis = "analytic:AN0857"
+
+[[steps]]
+platform = "macOS"
+look = "grep, find, cat, defaults or plutil over plist, .env and tool configuration files for secrets, from Terminal, scripts or app children."
+suspicious = "A recently downloaded or unsigned program reading developer and cloud credential files across several tools."
+carry = "Process lineage, signer, files, destinations."
+basis = "analytic:AN0858"
+
+[[steps]]
+platform = "Containers"
+look = "Reads of mounted secrets, service account tokens and config under /run/secrets, /var/run/secrets or config mounts; env and find commands from an exec session."
+suspicious = "A process other than the workload's own, or a shell, reading them and then calling internal or orchestrator APIs."
+carry = "Pod, image, process, token or secret name, destinations."
+basis = "analytic:AN0859"
+
+[[steps]]
+platform = "IaaS"
+look = "On instances and images: reads of cloud credential files and bucket objects holding config or keys, then role assumption or API calls with those identities."
+suspicious = "A key or role used from an address, tool or region new to it soon after the file was read."
+carry = "Key ID or role, source address, API calls."
+basis = "analytic:AN0860"
+
+[[steps]]
+platform = "Windows"
+look = "Follow-up for any platform that logs here: explicit-credential use (4648) and logons (4624) by accounts named in the files that were read."
+suspicious = "An account in a read file starts logging on from the reading host or a new source."
+carry = "Account, source, targets, first use."
+basis = "analytic:AN0856"
+
+[disposition]
+confirm = "A process or user with no ownership of the files searched or read them, or a secret from them was then used from an unusual place."
+refute = "The reader is the owning application, a sanctioned scanner or backup job, or the owner confirms the search and no new use of the secrets appears."
+open = "A search ran but whether it found secrets, or they were used, is unknown. Repeat the search yourself, list exposed secrets, rotate them and watch for use."

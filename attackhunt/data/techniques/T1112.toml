@@ -1,0 +1,84 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed Windows registry values to weaken defences, alter how the system authenticates or logs, store data or prepare later execution, outside any administration or software installation."
+benign = "Installers, updaters, group policy and device management write these keys constantly. Policy values come back on each refresh, match across the managed fleet and trace to a policy object. Installers write under their own vendor keys during an install window. Support staff may enable RDP or loosen a setting with a ticket and restore it after. A sensitive value is explained only if writer, value, host set and time agree with a deployment or policy; a known process name alone does not explain it."
+blind = "Value changes are logged only where registry auditing with a matching access rule, or an endpoint registry sensor, covers the key; unwatched keys leave only a last-write time. Offline hive edits and direct file restores bypass this. A change reverted between inventories is lost. Reading values is not covered. Autostart, service, COM hijack and event-triggered persistence keys have their own techniques."
+next = ["T1547.001", "T1546.015", "T1543.003", "T1003.001", "T1021.001", "T1027.011"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to security-relevant values: Control\\Lsa (NoLMHash, LmCompatibilityLevel, DisableRestrictedAdmin), WDigest\\UseLogonCredential, Policies\\System (EnableLUA), Terminal Server\\fDenyTSConnections, logging and AV policy keys."
+suspicious = "A weaker value (UseLogonCredential 1, NoLMHash 0, LUA off, logging off, an exclusion added) written by something other than the policy client, on one or few hosts."
+carry = "Key, value, old and new data, writing process, user, logon ID, host, time."
+basis = "analytic:AN0781"
+
+[[steps]]
+platform = "Windows"
+look = "Command-line edits: reg.exe add, delete, import or restore; regedit /s; regini.exe; PowerShell Set-ItemProperty, New-ItemProperty or Remove-ItemProperty on HKLM: or HKCU:. Include the parent and any imported .reg file."
+suspicious = "Parent is an office program, script host, web or database server, or remote execution; import from a temporary, download or share path or a data stream; many unrelated sensitive keys within minutes."
+carry = "Command lines, parent chain, imported file and hash, user."
+basis = "ref:car:CAR-2013-03-001"
+
+[[steps]]
+platform = "Windows"
+look = "Writers with no command line: stack process image against key path for registry write events over a local baseline, including WMI StdRegProv calls served by WmiPrvSE.exe."
+suspicious = "A rare, unsigned or user-writable-path binary, a script host or an injected-looking system process writing a policy, system or another program's key that it never wrote before."
+carry = "Process, signer, hash, path, all keys that process touched."
+basis = "evidence:windows-registry-key-modification"
+
+[[steps]]
+platform = "Windows"
+look = "Remote edits: reg or API calls with a \\\\host\\ target; on the target, writes by the Remote Registry service, 5145 for the winreg pipe on IPC$, the matching 4624 type 3, and the service being started."
+suspicious = "A workstation or non-management source editing another host's keys, or Remote Registry started shortly before and stopped after."
+carry = "Source host and account, target keys, all other hosts that source reached."
+basis = "ref:car:CAR-2014-11-005"
+
+[[steps]]
+platform = "Windows"
+look = "Data kept in the registry: unusually long string or binary values compared with that key on other hosts; encoded or script text; new keys with random or hash-like names under Software."
+suspicious = "A large blob or executable content in a user-writable key that a script host or loader later reads and runs."
+carry = "Key, size, a sample and hash of the data, writer, any process that names the key."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Cleanup and concealment: values deleted from history keys (RunMRU, Terminal Server Client), keys removed soon after creation, and names with odd or non-printing characters that tools cannot display."
+suspicious = "Deletion of history or of a just-written value by a command shell or unknown process, or an entry that an enumeration tool reports as unreadable."
+carry = "Deleted or odd key path, last-write time, process, session."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What followed each rare change: service or system restart, a new logon of the weakened type, LSASS access, new inbound connections, or the process the value points at."
+suspicious = "The weakened setting is used soon after, for example an RDP logon after enabling it or credential access after turning on WDigest."
+carry = "Follow-on events with times, accounts and hosts."
+basis = "analytic:AN0781"
+
+[disposition]
+confirm = "A sensitive value was weakened, or payload data stored, by a process or account with no policy, install or ticket to explain it, especially where the effect was then used."
+refute = "The writer, value and host set match a group policy object, management deployment or product installation, and the data is the documented default or intended setting."
+open = "Only the current value or a last-write time exists, so writer and old data are unknown. Compare with peer hosts and backups, and enable auditing on the key."

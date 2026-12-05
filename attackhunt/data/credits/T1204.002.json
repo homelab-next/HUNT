@@ -1,0 +1,77 @@
+{
+ "technique": "T1204.002",
+ "references": [
+  {
+   "id": "sigma:438025f9-5856-4663-83f7-52f878a70a50",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Microsoft Office Child Process",
+   "author": "Florian Roth (Nextron Systems), Markus Neis, FPT.EagleEye Team, Vadim Khrykov, Cyb3rEng, Michael Haag, Christopher Peacock @securepeacock, @scythe_io",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_office_susp_child_processes.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:69483748-1525-4a6c-95ca-90dc8d431b68",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Microsoft Office Child Process - MacOS",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_office_susp_child_processes.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9cfe4b27-1e56-48b4-b7a8-d46851c91a44",
+   "source": "SigmaHQ/sigma",
+   "name": "MMC Executing Files with Reversed Extensions Using RTLO Abuse",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mmc_rlo_abuse_pattern.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:aa3a6f94-890e-4e22-b634-ffdfd54792cc",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Binary In User Directory Spawned From Office Application",
+   "author": "Jason Lynch",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_office_spawn_exe_from_users_directory.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:af4c4609-5755-42fe-8075-4effb49f5d44",
+   "source": "SigmaHQ/sigma",
+   "name": "Microsoft Excel Add-In Loaded From Uncommon Location",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_office_excel_xll_susp_load.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c7a74c80-ba5a-486e-9974-ab9e682bc5e4",
+   "source": "SigmaHQ/sigma",
+   "name": "File With Uncommon Extension Created By An Office Application",
+   "author": "Vadim Khrykov (ThreatIntel), Cyb3rEng (Rule), Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_office_susp_file_extension.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:dd8756e7-a3a0-4768-b47e-8f545d1a751c",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious LNK Command-Line Padding with Whitespace Characters",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_lnk_exec_hidden_cmd.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:1516a16f-391e-457f-b9a3-a81dfdf218a6",
+   "source": "splunk/security_content",
+   "name": "Windows Binary Execution from an Archive",
+   "author": "Raven Tait, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_binary_execution_from_an_archive.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

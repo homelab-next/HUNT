@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Content opened or visited by a user exploited a flaw in a browser, document reader, office or other client program and ran code inside it."
+benign = "Client programs crash from bugs and add-ins, and start helpers, updaters, print and crash handlers, protocol handlers and browsers. Managed add-ins may spawn tools on many hosts identically. Compare with that application version's usual children and writes across the fleet, check signer and path, and look for the same behaviour with and without the particular document or site."
+blind = "Code that stays inside the exploited process, or reuses its connections, shows nothing new. Sandboxes and crash handling may hide crashes, and a successful exploit need not crash. The vulnerability itself is seldom identified from host records. Server-side exploitation and privilege escalation are other techniques."
+next = ["T1189", "T1566.001", "T1204.002", "T1059.001", "T1055", "T1068", "T1105"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Children of browsers, renderers, readers, office programs (including the equation editor), media players and archivers. Stack parent, child and command line against a 30-day or longer baseline."
+suspicious = "A shell, script host, mshta, rundll32, regsvr32, installer or rare binary under a client that normally never starts one, above all under a sandboxed renderer."
+carry = "Parent version, child command line, user, host, time."
+basis = "analytic:AN0797"
+
+[[steps]]
+platform = "Windows"
+look = "Application Error (event 1000) and Windows Error Reporting records for client programs, with faulting module and exception code, in minutes before odd children or writes."
+suspicious = "Crashes clustered on users who got one message or visited one site, in a parser or script component, or a crash followed by new activity."
+carry = "Module, application version, document or URL open then."
+basis = "analytic:AN0797"
+
+[[steps]]
+platform = "Windows"
+look = "Files written by client processes outside their cache and document folders: executables, libraries, scripts, Startup folder items; archive tools writing outside the chosen destination."
+suspicious = "A document viewer or archiver creating executable content in a persistence or system-adjacent path."
+carry = "Path, hash, writing process, source document."
+basis = "ref:hearth:H394"
+
+[[steps]]
+platform = "Windows"
+look = "New connections or DNS lookups by client programs or their children, and libraries loaded from remote or temporary paths."
+suspicious = "A reader or office program contacting a newly seen host just after opening a file, or loading a library from a share or web path."
+carry = "Destinations, loaded paths, times."
+basis = "ref:sigma:a66bc059-c370-472c-a0d7-f8fd1bf9d583"
+
+[[steps]]
+platform = "Linux"
+look = "Segfault or abort messages for browsers, office or reader programs; then execve of sh, bash, python, curl or wget, or new files in /tmp, ~/.cache or Downloads, descending from them."
+suspicious = "A crash or sandbox complaint followed by a shell or download in that process tree."
+carry = "Process tree, file hashes, destinations."
+basis = "analytic:AN0798"
+
+[[steps]]
+platform = "macOS"
+look = "Crash reports and code-signing violations for Safari, other browsers, Preview and office apps; their later children (zsh, bash, osascript, curl) and writes to LaunchAgents or temporary folders."
+suspicious = "A document or web process that starts a shell or leaves a launch item."
+carry = "Crash report, lineage, new files, destinations."
+basis = "analytic:AN0799"
+
+[[steps]]
+platform = "Windows"
+look = "Reach: which hosts run the affected version, and who else received the same file or reached the same site; search them for the same children and files."
+suspicious = "Repeats on unpatched hosts only."
+carry = "Versions, exposure list, delivery source."
+basis = "writer"
+
+[disposition]
+confirm = "A client program ran or dropped code no feature or add-in explains, tied to a specific document or site, particularly with a crash, vulnerable version or callback."
+refute = "The child or file is documented behaviour of the application or a managed add-in, signed and common across the fleet, with no new destinations."
+open = "Only a crash or only an odd child is seen. Preserve the document, URL and crash dump, check the version against known flaws and replay in isolation."

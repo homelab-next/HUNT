@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user opened a file received from email, web, chat, share or removable media, and that file ran attacker code under the user's session."
+benign = "Users install software they downloaded, open macro workbooks from finance or partners, and run vendor installers from archives. Reader and office programs start print helpers, updaters, crash reporters and browsers for hyperlinks. Check signer, how common the file hash and parent-child pair are, whether the sender or site is a known business source, and whether anything beyond the expected program started or connected out."
+blind = "A click is not logged; user action is inferred from file arrival and process ancestry. Code run inside the document application, DLL sideloading and exploits may start no child. Origin marks are lost on some file systems and archive tools. Delivery (phishing), exploitation (T1203), clicked links (T1204.001) and pasted commands are separate hunts."
+next = ["T1566.001", "T1204.001", "T1059.001", "T1218.005", "T1547.001", "T1105", "T1553.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Children of office, PDF reader, archiver, mail and chat programs: shells, script hosts, mshta, rundll32, regsvr32, msiexec, certutil, schtasks, or a binary in a user-writable folder. Stack parent and child over 30 days or more."
+suspicious = "A pair rare for the fleet, especially with encoded text, a URL, or an executable just written by that parent."
+carry = "Parent and child command lines, user, host, time, document path."
+basis = "analytic:AN0819"
+
+[[steps]]
+platform = "Windows"
+look = "Files launched from Explorer out of Downloads, Temp, Desktop, archive extraction folders, mounted disk images or shares: .exe, .scr, .lnk, .js, .vbs, .hta, .iso, .msi, installer packages."
+suspicious = "Double or reversed extensions, a document icon name on a program, a rare hash, or a shortcut whose target is a shell with long or space-padded arguments."
+carry = "File path, hash, signer, container file, child processes."
+basis = "ref:splunk:1516a16f-391e-457f-b9a3-a81dfdf218a6"
+
+[[steps]]
+platform = "Windows"
+look = "Arrival: file creation by browser, mail or chat client shortly before the launch; the Zone.Identifier stream with its host and referrer URLs."
+suspicious = "An external or newly seen source, a password-protected archive, or an executable inside a container that carries no origin mark."
+carry = "Source URL or sender, original file hash, other users who received it."
+basis = "analytic:AN0819"
+
+[[steps]]
+platform = "Windows"
+look = "What the opened document wrote or loaded: scripts, executables, add-ins (.xll, .wll), startup folder items; document applications loading automation or runtime libraries they do not normally use."
+suspicious = "A document application creating executable content, or an add-in loaded from Downloads, Temp or a share, followed by network connections."
+carry = "Dropped files, hashes, persistence entries, destinations."
+basis = "ref:sigma:c7a74c80-ba5a-486e-9974-ab9e682bc5e4"
+
+[[steps]]
+platform = "macOS"
+look = "New files in Downloads, Desktop or a mounted image, then exec of sh, zsh, bash, osascript, curl, chmod, or an unfamiliar app bundle, installer package or .command file."
+suspicious = "A disk image or archive app that starts shell or script commands, removes the quarantine attribute, or asks for a password through a script dialog."
+carry = "File, hash, signing identity, command chain, user."
+basis = "analytic:AN0820"
+
+[[steps]]
+platform = "Linux"
+look = "Files written by browser or mail client to Downloads, /tmp or removable media, then execve by a desktop session of shells, interpreters or the file itself, including .desktop launchers and a chmod +x."
+suspicious = "A document-named file that is a script or ELF, or a launcher whose Exec line fetches and pipes to a shell."
+carry = "File, hash, parent desktop process, destinations."
+basis = "analytic:AN0821"
+
+[[steps]]
+platform = "Windows"
+look = "Scope: search all hosts for the same file hash, name, source and child command line, including users who received but may not have run it."
+suspicious = "Several recipients with the same chain, or follow-on connections to one destination from several hosts."
+carry = "Affected users and hosts, indicators, first and last seen."
+basis = "writer"
+
+[disposition]
+confirm = "A file from an external or unexplained source was opened and led to execution, download, persistence or connections that no business purpose explains."
+refute = "The file and its source are known to the user and owner, the signer is expected, and the children are normal for that application across the fleet."
+open = "A file arrived and was opened but nothing further is recorded, or the file is gone. Retrieve a copy from mail, proxy or other recipients and detonate it safely."

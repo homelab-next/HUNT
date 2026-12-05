@@ -1,0 +1,95 @@
+{
+ "technique": "T1112",
+ "references": [
+  {
+   "id": "car:CAR-2013-03-001",
+   "source": "mitre-attack/car",
+   "name": "Reg.exe called from Command Shell",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2013-03-001.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "car:CAR-2014-11-005",
+   "source": "mitre-attack/car",
+   "name": "Remote Registry",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2014-11-005.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:5f60740a-f57b-4e76-82a1-15b6ff2cb134",
+   "source": "SigmaHQ/sigma",
+   "name": "Registry Modification Via Regini.EXE",
+   "author": "Eli Salem, Sander Wiebing, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_regini_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:73bba97f-a82d-42ce-b315-9182e76c57b1",
+   "source": "SigmaHQ/sigma",
+   "name": "Imports Registry Key From a File",
+   "author": "Oddvar Moe, Sander Wiebing, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_regedit_import_keys.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c420410f-c2d8-4010-856b-dffe21866437",
+   "source": "SigmaHQ/sigma",
+   "name": "Enable LM Hash Storage",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_system_lsa_nolmhash.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d6a9b252-c666-4de6-8806-5561bbbd3bdc",
+   "source": "SigmaHQ/sigma",
+   "name": "Wdigest Enable UseLogonCredential",
+   "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_wdigest_enable_uselogoncredential.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d6ce7ebd-260b-4323-9768-a9631c8d4db2",
+   "source": "SigmaHQ/sigma",
+   "name": "RestrictedAdminMode Registry Value Tampering",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_lsa_disablerestrictedadmin.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:4662c6b1-0754-455e-b9ff-3ee730af3ba8",
+   "source": "splunk/security_content",
+   "name": "Windows Modify Registry With MD5 Reg Key Name",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_modify_registry_with_md5_reg_key_name.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:e651795f-b2c9-4a84-a18a-b901018a3bfa",
+   "source": "splunk/security_content",
+   "name": "Windows RunMRU Registry Key or Value Deleted",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_runmru_registry_key_or_value_deleted.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:f5bde743-245a-4e1f-a152-3971cec6e9ef",
+   "source": "splunk/security_content",
+   "name": "Windows Anomalous Registry Value Length in Environment Key",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_anomalous_registry_value_length_in_environment_key.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

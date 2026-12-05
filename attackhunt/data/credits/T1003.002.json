@@ -1,0 +1,77 @@
+{
+ "technique": "T1003.002",
+ "references": [
+  {
+   "id": "atomic:T1003.002",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: OS Credential Dumping: Security Account Manager",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1003.002/T1003.002.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:1af57a4b-460a-4738-9034-db68b880c665",
+   "source": "SigmaHQ/sigma",
+   "name": "PowerShell SAM Copy",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_powershell_sam_access.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:252902e3-5830-4cf6-bf21-c22083dfd5cf",
+   "source": "SigmaHQ/sigma",
+   "name": "Possible Impacket SecretDump Remote Activity",
+   "author": "Samir Bousseaden, wagga",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_impacket_secretdump.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a642964e-bead-4bed-8910-1bb4d63e3b4d",
+   "source": "SigmaHQ/sigma",
+   "name": "HackTool - Mimikatz Execution",
+   "author": "Teymur Kheirkhabarov, oscd.community, David ANDRE (additional keywords), Tim Shelton",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hktl_mimikatz_command_line.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e7be6119-fc37-43f0-ad4f-1f3f99be2f9f",
+   "source": "SigmaHQ/sigma",
+   "name": "Copying Sensitive Files with Credential Data",
+   "author": "Teymur Kheirkhabarov, Daniil Yugoslavskiy, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_esentutl_sensitive_file_copy.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:fd877b94-9bb5-4191-bb25-d79cbd93c167",
+   "source": "SigmaHQ/sigma",
+   "name": "Dumping of Sensitive Hives Via Reg.EXE",
+   "author": "Teymur Kheirkhabarov, Endgame, JHasenbusch, Daniil Yugoslavskiy, oscd.community, frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_reg_dumping_sensitive_hives.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:5aaff29d-0cce-405b-9ee8-5d06b49d045e",
+   "source": "splunk/security_content",
+   "name": "Windows Sensitive Registry Hive Dump Via CommandLine",
+   "author": "Michael Haag, Patrick Bareiss, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_sensitive_registry_hive_dump_via_commandline.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d372f928-ce4f-11eb-a762-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Esentutl SAM Copy",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/esentutl_sam_copy.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

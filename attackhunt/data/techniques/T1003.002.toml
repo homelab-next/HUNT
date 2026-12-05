@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with administrator or SYSTEM rights copied or read the SAM hive, with the SYSTEM hive, to obtain local account password hashes."
+benign = "Backup, imaging, forensic and recovery software read or copy hives and create shadow copies on a schedule, from a signed service, to their own store, the same across hosts. Deployment capture and support collection may export hives under a ticket. Security scanners list local accounts without copying files. Check the process, schedule, destination, and whether SAM and SYSTEM were taken by hand into a temporary or shared folder."
+blind = "Tools that read hives through the registry API or raw disk may create no file or command. Without object auditing, reads are unlogged. Offline copies from disks, virtual disks or backups are invisible on the host. LSA secrets, cached domain credentials, LSASS memory and the domain database are separate hunts."
+next = ["T1003.004", "T1550.002", "T1078.003", "T1021.002", "T1003.005", "T1490", "T1070.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Hive exports: reg.exe save or export of HKLM\\SAM, HKLM\\SYSTEM or HKLM\\SECURITY (also the long HKEY_LOCAL_MACHINE spelling), and API or PowerShell equivalents."
+suspicious = "SAM and SYSTEM saved close together, output to Temp, ProgramData, a public folder or a share, by a shell under remote execution or an unusual user."
+carry = "Output paths, command line, parent chain, user, logon ID."
+basis = "analytic:AN0235"
+
+[[steps]]
+platform = "Windows"
+look = "Copies from snapshots or raw reads: paths containing HarddiskVolumeShadowCopy with System32\\config; vssadmin, wmic or diskshadow creating shadows; esentutl /vss; PowerShell copying a hive file."
+suspicious = "A shadow copy made and then a config file copied or linked from it, outside the backup product's schedule."
+carry = "Snapshot time, source and destination paths, process."
+basis = "ref:splunk:d372f928-ce4f-11eb-a762-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Hive-like files anywhere outside System32\\config: names with sam, system or security, .save, .hiv or .dmp, or files whose header is the registry signature regf."
+suspicious = "A new hive-sized file in a user-writable folder, web root or share, then archived, renamed, copied away or deleted."
+carry = "Path, size, hash, creating process, later readers."
+basis = "analytic:AN0235"
+
+[[steps]]
+platform = "Windows"
+look = "Remote dumping on targets: 4624 type 3, Remote Registry service start, then temporary files under Windows\\Temp or System32 read back over ADMIN$ (5145)."
+suspicious = "A workstation or unusual source reading a newly written .tmp through ADMIN$, with the same pattern across many hosts."
+carry = "Source address, account, all targets, times."
+basis = "ref:sigma:252902e3-5830-4cf6-bf21-c22083dfd5cf"
+
+[[steps]]
+platform = "Windows"
+look = "In-memory dumpers: processes with names or arguments of known tools (lsadump::sam, hashdump modules, secretsdump), and rare binaries running as SYSTEM that open the SAM key or hive."
+suspicious = "A tool command line, a renamed binary with a matching original file name or hash, or a service installed only to run it."
+carry = "Binary hash, how SYSTEM was obtained, output."
+basis = "ref:sigma:a642964e-bead-4bed-8910-1bb4d63e3b4d"
+
+[[steps]]
+platform = "Windows"
+look = "Weak permissions: whether ordinary users can read files in System32\\config or their shadow copies, and low-integrity or non-admin processes reading them."
+suspicious = "A non-administrator process obtaining a hive file from a shadow copy."
+carry = "Host, permission state, user, copied file."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Use of the hashes: network logons by local accounts (especially the built-in administrator) to this and other hosts afterwards."
+suspicious = "Local account NTLM logons from a new source, or the same local account succeeding on several hosts."
+carry = "Account, source, targets, times."
+basis = "writer"
+
+[disposition]
+confirm = "Hives were copied or read by a process and account with no backup or support purpose, particularly with staging, transfer, deletion or later local account logons."
+refute = "The activity is the backup, imaging or collection tool on its schedule or a ticketed task, writing to its own protected store."
+open = "Only a shadow copy or an unexplained hive file is found. Identify who created it from other records and treat local passwords as exposed until explained."
