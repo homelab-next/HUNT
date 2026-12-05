@@ -118,12 +118,13 @@ python3 -m attackhunt get T1105 --section lol      # also --platform
 
 | list | repository | licence | technique ids |
 |---|---|---|---|
-| GTFOBins | GTFOBins/GTFOBins.github.io | GPL-3.0 | none per program: mapped by function kind in `attackhunt/lol.py` |
+| GTFOBins | GTFOBins/GTFOBins.github.io | GPL-3.0 | its `mitre` ids per function kind (`_data/functions.yml`) |
 | LOLBAS | LOLBAS-Project/LOLBAS | GPL-3.0 | its `MitreID` per command |
 | LOLDrivers | magicsword-io/LOLDrivers | Apache-2.0 | its `MitreID` per driver |
 
 `data/lol/<ID>.json` is committed and holds **facts only**: name, platform, function kind, technique id, source and
-link (a driver also its file name). No command, description or hash is copied, because two of the lists are GPL-3.0
+link (a driver also its file name). For a GTFOBins function kind it gives no id, the table in `attackhunt/lol.py` is
+used and the entry says `"mapping": "ours"`; if its ids cannot be read, nothing is written. No command, description or hash is copied, because two of the lists are GPL-3.0
 and this repository is Apache-2.0; `check` refuses any other key. A parent technique has its sub-techniques' entries
 too. A list is cut at 40, the sources taking turns, with a count of the rest. A driver sample known only by a hash is
 not listed, GTFOBins `inherit` entries (a pointer to another program) are not followed, and an id that ATT&CK 20.1 has

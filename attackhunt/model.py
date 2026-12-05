@@ -236,7 +236,9 @@ class Technique:
             return f"none: no living-off-the-land entry is listed for {self.id}" \
                 + (f" on {platform}" if platform else "")
         lines = [f"- {e['name']} [{e['platform']}] {e['function']}, {e['technique']} "
-                 f"({LOL_SOURCES[e['source']]['title']})\n  {e['link']}" for e in entries]
+                 f"({LOL_SOURCES[e['source']]['title']})"
+                 + (" (technique id mapped by this project)" if e.get("mapping") else "")
+                 + f"\n  {e['link']}" for e in entries]
         if found["more"]:
             lines.append(f"and {found['more']} more not listed here (all platforms); the projects below have them all")
         named = ", ".join(f"{spec['title']} (github.com/{spec['repo']}, {spec['licence']})"

@@ -15,5 +15,6 @@ The lists in attackhunt/data/lol/ name programs and drivers recorded by these pr
 - LOLDrivers, https://github.com/magicsword-io/LOLDrivers (Apache-2.0)
 
 Only facts are recorded (name, platform, function kind, ATT&CK id, source, link, a driver's file name). No command,
-description or hash list is copied; that text stays in the same uncommitted cache. The ATT&CK ids for GTFOBins are
-this project's own mapping (attackhunt/lol.py).
+description or hash list is copied; that text stays in the same uncommitted cache. The ATT&CK ids are the sources'
+own (GTFOBins: per function kind, from its _data/functions.yml); one marked "mapping": "ours" is this project's choice
+(attackhunt/lol.py) where GTFOBins gives none.

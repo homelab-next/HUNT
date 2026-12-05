@@ -14,8 +14,37 @@ from attackhunt.model import load_attack
 from support import MODULE, make_data
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-IDS = ["T1005", "T1048", "T1059", "T1059.001", "T1059.004", "T1068", "T1095", "T1105", "T1129", "T1218",
+IDS = ["T1005", "T1048", "T1059", "T1071", "T1059.001", "T1059.004", "T1068", "T1095", "T1105", "T1129", "T1218",
        "T1218.011", "T1565", "T1565.001", "T1685", "T1548", "T1548.001"]
+
+# as upstream writes it: ids per kind, anchors the reader does not take, a kind with no id
+FUNCTIONS = """shell:
+  label: Shell
+  mitre:
+  - T1059
+  extra:
+    tty: &tty
+      false: SECRETDESCRIPTION
+
+reverse-shell:
+  label: Reverse shell
+  mitre:
+  - T1059
+  - T1071
+  extra:
+    tty: *tty
+
+file-read:
+  label: File read
+
+download:
+  label: Download
+  mitre:
+  - T1105
+
+inherit:
+  label: Inherit
+"""
 
 GTFO = {
     "_gtfobins/bash": """---
@@ -96,13 +125,15 @@ class Base(unittest.TestCase):
         self.downloads = self.tmp / "dl"
         self.downloads.mkdir()
 
-    def run_lol(self, gtfo=GTFO, lolbas=LOLBAS, drivers=DRIVERS):
+    def run_lol(self, gtfo=GTFO, lolbas=LOLBAS, drivers=DRIVERS, functions=FUNCTIONS, expect=0):
+        if functions is not None:
+            gtfo = {"_data/functions.yml": functions, **gtfo}
         for name, files in (("gtfobins", gtfo), ("lolbas", lolbas), ("loldrivers", drivers)):
             tarball(self.downloads / f"{name}.tar.gz", f"{name}-main", files)
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             code = lol.main(["--downloads", str(self.downloads), "--cache", str(self.cache), "--data", str(self.data)])
-        self.assertEqual(code, 0)
+        self.assertEqual(code, expect)
         return out.getvalue()
 
     def listed(self, number):
@@ -124,11 +155,11 @@ class Base(unittest.TestCase):
 class HarvestTest(Base):
     def test_what_is_listed(self):
         self.run_lol()
-        self.assertEqual(self.facts("T1059.004"), {
-            ("bash", "Linux", "shell", "T1059.004", "gtfobins"),
-            ("rbash", "Linux", "shell", "T1059.004", "gtfobins"),
-            ("nc", "Linux", "reverse-shell", "T1059.004", "gtfobins")})
-        self.assertIn(("nc", "Linux", "reverse-shell", "T1095", "gtfobins"), self.facts("T1095"))
+        self.assertEqual(self.facts("T1059"), {
+            ("bash", "Linux", "shell", "T1059", "gtfobins"),
+            ("rbash", "Linux", "shell", "T1059", "gtfobins"),
+            ("nc", "Linux", "reverse-shell", "T1059", "gtfobins")})
+        self.assertIn(("nc", "Linux", "reverse-shell", "T1071", "gtfobins"), self.facts("T1071"))
         self.assertIn(("bash", "Linux", "file-read", "T1005", "gtfobins"), self.facts("T1005"))
         # two commands of one kind are one fact
         self.assertEqual([e["name"] for e in self.listed("T1105")["entries"]], ["Certutil.exe"])
@@ -145,7 +176,6 @@ class HarvestTest(Base):
     def test_a_parent_has_what_its_sub_techniques_have(self):
         self.run_lol()
         self.assertEqual(self.facts("T1218"), self.facts("T1218.011"))
-        self.assertTrue(self.facts("T1059") >= self.facts("T1059.004"))
 
     def test_the_committed_files_hold_facts_only_and_the_cache_the_text(self):
         self.run_lol()
@@ -169,6 +199,29 @@ class HarvestTest(Base):
         self.run_lol(gtfo={"_gtfobins/nc": GTFO["_gtfobins/nc"]})
         self.assertFalse((self.data / "lol" / "T1005.json").exists())
 
+    def test_upstream_ids_are_used_and_ours_only_where_it_gives_none(self):
+        self.run_lol()
+        marks = {(e["name"], e["function"], e["technique"]): e.get("mapping")
+                 for number in ("T1005", "T1059", "T1071") for e in self.listed(number)["entries"]}
+        self.assertEqual(marks[("bash", "file-read", "T1005")], "ours")
+        self.assertEqual({marks[("bash", "shell", "T1059")], marks[("nc", "reverse-shell", "T1071")]}, {None})
+        self.assertIn("mapped by this project", Library(self.data).technique("T1005").section("lol"))
+        self.assertNotIn("mapped by this project", Library(self.data).technique("T1059").section("lol"))
+        # upstream's id wins over the table, a revoked one is read as its replacement
+        wget = {"_gtfobins/wget": "---\nfunctions:\n  download:\n  - code: x\n...\n"}
+        self.run_lol(gtfo=wget, functions=FUNCTIONS.replace("T1105", "T1562.001"))
+        self.assertIn(("wget", "Linux", "download", "T1685", "gtfobins"), self.facts("T1685"))
+        # an id that is not live is reported, not swapped for ours
+        out = self.run_lol(gtfo=wget, functions=FUNCTIONS.replace("T1105", "T9998"))
+        self.assertIn("T9998", out)
+        self.assertEqual({f[4] for f in self.facts("T1105")}, {"lolbas"})
+
+    def test_without_upstream_ids_to_read_nothing_is_written(self):
+        for functions in (None, "shell:\n  mitre: [T1059]\n"):
+            with self.subTest(functions=functions):
+                self.run_lol(functions=functions, expect=1)
+                self.assertFalse((self.data / "lol").exists())
+
     def test_every_mapped_id_exists_and_is_a_linux_technique(self):
         skeletons = load_attack(DATA)
         self.assertEqual(set(lol.GTFOBINS_TECHNIQUES), {
@@ -187,7 +240,7 @@ class ServeTest(Base):
         for needle in ("Certutil.exe", "Download", "LOLBAS", "GPL-3.0", "https://github.com/LOLBAS-Project/LOLBAS/"):
             self.assertIn(needle, out)
         self.assertNotIn("SECRET", out)
-        text = Library(self.data).technique("T1059.004").section("lol", "linux")
+        text = Library(self.data).technique("T1059").section("lol", "linux")
         self.assertIn("GTFOBins", text)
         self.assertNotIn("LOLDrivers", text)
         self.assertIn("none", Library(self.data).technique("T1059.001").section("lol"))
@@ -214,12 +267,18 @@ class ServeTest(Base):
             ({**entry, "link": "https://example.org/x"}, "link"),
             ({**entry, "function": "run x; rm"}, "function"),
             ({**entry, "name": "ef" * 32}, "name"),
+            ({**entry, "mapping": "ours"}, "unknown key 'mapping'"),
         ):
             with self.subTest(needle=needle):
                 path.write_text(json.dumps({**good, "entries": [change]}))
                 problems = checks.check(self.data)
                 self.assertTrue(any(p.startswith("lol/T1105.json: ") and needle in p for p in problems), problems)
                 self.assertEqual(self.hunt("get", "T1105", "--section", "lol")[0], 1)
+        ours = self.data / "lol" / "T1005.json"
+        saved = ours.read_text()
+        ours.write_text(saved.replace('"ours"', '"theirs"'))
+        self.assertTrue(any("mapping" in p for p in checks.check(self.data)))
+        ours.write_text(saved)
         path.write_text(json.dumps({**good, "entries": [entry] * (lol.LIST_CAP + 1)}))
         self.assertTrue(checks.check(self.data))
         path.write_text("{")

@@ -5,7 +5,7 @@
 Each repository is downloaded as harvest.py does it (read member by member, nothing extracted). Two things are written:
 
 - <data>/lol/<ID>.json, committed: FACTS ONLY. Name, platform, function kind, technique id, source and link (a driver
-  also its file name). No command, no description, no hash: GTFOBins and LOLBAS are GPL-3.0 and this repository is
+  also its file name; "mapping": "ours" on an id this project chose). No command, no description, no hash: GTFOBins and LOLBAS are GPL-3.0 and this repository is
   Apache-2.0. A parent has its sub-techniques' entries too; a list is cut at checks.LOL_CAP with a count of the rest,
   the sources taking turns.
 - <cache>/lol/<ID>.json, never committed: the same with the commands, descriptions and hashes, for a model's prompt.
@@ -32,8 +32,9 @@ TEXT = 2000                       # characters of one command or description kep
 HASHES = 50
 PROMPT = 3000                     # characters of this material in a model's prompt
 
-# GTFOBins marks each way a program can be used with a function kind and no ATT&CK id per program. Reviewed by hand;
-# upstream's own _data/functions.yml names mostly parent ids, these are the narrower ones.
+# GTFOBins marks each way a program can be used with a function kind; its _data/functions.yml gives the ATT&CK ids of
+# a kind, and those are what is used. This table, reviewed by hand, is only for a kind it gives no id; an entry mapped
+# by it is marked "mapping": "ours" in the committed list.
 GTFOBINS_TECHNIQUES = {
     # an interactive shell from the program: the adversary executes through a Unix shell
     "shell": ("T1059.004",),
@@ -60,7 +61,7 @@ GTFOBINS_TECHNIQUES = {
 REPLACED = {"T1562.001": "T1685"}
 
 SOURCES = {
-    "gtfobins": {**LOL_SOURCES["gtfobins"], "branch": "master", "members": r"_gtfobins/[^/]+"},
+    "gtfobins": {**LOL_SOURCES["gtfobins"], "branch": "master", "members": r"_gtfobins/[^/]+|_data/functions\.yml"},
     "lolbas": {**LOL_SOURCES["lolbas"], "branch": "master", "members": r"yml/.+\.ya?ml"},
     "loldrivers": {**LOL_SOURCES["loldrivers"], "branch": "main", "members": r"yaml/[^/]+\.ya?ml"},
 }
@@ -84,10 +85,36 @@ def _mappings(value):
     return value
 
 
+FUNCTIONS = "_data/functions.yml"
+
+
+def _upstream_ids(text):
+    """{function kind: the ids GTFOBins gives it}. Only the "mitre" lists are read: the rest of the file has anchors.
+    A list in another form is refused, so the table here never stands in for an id that is there but not understood."""
+    found = {}
+    for kind, lines in yamlish.split(text).items():
+        block = "\n".join(lines)
+        if not re.search(r"(?m)^  mitre:", block):
+            continue
+        listed = re.search(r"(?m)^  mitre:[ \t]*\n((?:  - .*(?:\n|\Z))+)", block)
+        numbers = [line[4:].split("#")[0].strip() for line in listed[1].splitlines()] if listed else []
+        if not numbers or not all(re.fullmatch(r"T\d{4}(\.\d{3})?", n) for n in numbers):
+            raise ValueError(f"gtfobins: the mitre list of {kind[:40]!r} in {FUNCTIONS} is not understood")
+        found[kind] = tuple(numbers)
+    if not found:
+        raise ValueError(f"gtfobins: {FUNCTIONS} gives no ATT&CK id")
+    return found
+
+
 def _gtfobins(files):
-    """[(path, fact)] and how many things were left out: a function kind the table does not have."""
-    documents, skipped = {}, 0
-    for path, text in files:
+    """[(path, fact)] and stats: the ids of each kind used and whose they are; left out are the uses of a kind that
+    neither GTFOBins nor the table gives an id."""
+    files = dict(files)
+    if FUNCTIONS not in files:
+        raise ValueError(f"gtfobins: no {FUNCTIONS}")
+    upstream = _upstream_ids(files.pop(FUNCTIONS))
+    documents, skipped, mapping = {}, 0, {}
+    for path, text in files.items():
         try:
             # the files end with YAML's end-of-document line
             blocks = yamlish.split(re.sub(r"(?m)^\.\.\.[ \t]*\s*\Z", "", text))
@@ -101,7 +128,9 @@ def _gtfobins(files):
             path, document = documents.get(str(document["alias"]), (path, {}))
         functions = document.get("functions")
         for kind, uses in functions.items() if isinstance(functions, dict) else ():
-            if kind not in GTFOBINS_TECHNIQUES:
+            ours = kind not in upstream
+            numbers = upstream.get(kind) or GTFOBINS_TECHNIQUES.get(kind)
+            if not numbers:
                 left_out += 1
                 continue
             try:
@@ -109,10 +138,12 @@ def _gtfobins(files):
             except ValueError:
                 skipped += 1
                 continue
-            for number in GTFOBINS_TECHNIQUES[kind]:
+            mapping[kind] = {"ids": list(numbers), "by": "ours" if ours else "gtfobins"}
+            for number in numbers:
                 found.append((path, {"name": name, "function": kind, "technique": number,
-                                     "command": _joined(uses, "code"), "description": _joined(uses, "comment")}))
-    return found, {"skipped": skipped, "left_out": left_out}
+                                     "command": _joined(uses, "code"), "description": _joined(uses, "comment"),
+                                     **({"mapping": "ours"} if ours else {})}))
+    return found, {"skipped": skipped, "left_out": left_out, "mapping": dict(sorted(mapping.items()))}
 
 
 def _lolbas(files):
@@ -185,9 +216,11 @@ def read_tarball(path, source, known):
                 continue
             files.append((inside, tar.extractfile(member).read(MEMBER_CAP).decode("utf-8-sig", "replace")))
     found, stats = READERS[source](sorted(files))
-    entries, unknown = [], set()
+    entries, unknown, replaced = [], set(), {}
     for inside, fact in found:
         number = REPLACED.get(fact["technique"], fact["technique"])
+        if number != fact["technique"]:
+            replaced[fact["technique"]] = number
         if number not in known:
             unknown.add(number[:20])
             continue
@@ -201,7 +234,7 @@ def read_tarball(path, source, known):
         else:
             stats["left_out"] += 1
     return entries, {"repo": spec["repo"], "licence": spec["licence"], "commit": commit, "files": len(files),
-                     "too_large": too_large, "unknown_ids": sorted(unknown), **stats}
+                     "too_large": too_large, "unknown_ids": sorted(unknown), "replaced_ids": replaced, **stats}
 
 
 # -- writing ---------------------------------------------------------------------------------------------------------
@@ -219,7 +252,7 @@ def _by_turns(entries):
 
 
 def _fact(entry):
-    return {key: entry[key] for key in (*LOL_KEYS, "file") if key in entry}
+    return {key: entry[key] for key in (*LOL_KEYS, "file", "mapping") if key in entry}
 
 
 def _write(folder, files):
@@ -294,7 +327,10 @@ def main(argv=None):
     for source, stats in meta["sources"].items():
         print(f"{source}: {stats['commit']} {stats['files']} files, {stats['skipped']} skipped, "
               f"{stats['too_large']} too large, {stats['left_out']} left out, {stats['entries']} entries, "
-              f"unknown IDs: {', '.join(stats['unknown_ids']) or 'none'}")
+              f"unknown IDs: {', '.join(stats['unknown_ids']) or 'none'}, replaced IDs: "
+              f"{', '.join(f'{a} -> {b}' for a, b in stats['replaced_ids'].items()) or 'none'}")
+        for kind, used in stats.get("mapping", {}).items():
+            print(f"  {kind}: {', '.join(used['ids'])} ({used['by']})")
     print(f"{meta['techniques']} techniques have a list; {meta['plans']} of them have a written plan")
     return 0
 

@@ -453,7 +453,10 @@ def _lol_entry(entry, number, skeletons, where):
     if spec is None:
         return [f"{where} source must be one of {', '.join(LOL_SOURCES)}"]
     keys = (*LOL_KEYS, "file") if source == "loldrivers" else LOL_KEYS
-    _unknown(entry, keys, f" in {where}", out)
+    # "mapping" says the id is this project's choice: only GTFOBins gives ids by kind, with a table here for the rest
+    _unknown(entry, (*keys, "mapping") if source == "gtfobins" else keys, f" in {where}", out)
+    if source == "gtfobins" and entry.get("mapping", "ours") != "ours":
+        out.append(f"{where} mapping must be \"ours\" or left out")
     values = {key: entry.get(key) for key in keys}
     out += [f"{where} {key} must be text" for key, value in values.items() if not isinstance(value, str) or not value]
     if out:
