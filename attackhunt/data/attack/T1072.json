@@ -1,0 +1,169 @@
+{
+ "description": "Adversaries may gain access to and use centralized software suites installed within an enterprise to execute commands and move laterally through the network. Configuration management and software deployment applications may be used in an enterprise network or cloud environment for routine administration purposes. These systems may also be integrated into CI/CD pipelines. Examples of such solutions include: SCCM, HBSS, Altiris, AWS Systems Manager, Microsoft Intune, Azure Arc, and GCP Deployment Manager.  \n\nAccess to network-wide or enterprise-wide endpoint management software may enable an adversary to achieve remote code execution on all connected systems. The access may be used to laterally move to other systems, gather information, or cause a specific effect, such as wiping the hard drives on all endpoints.\n\nSaaS-based configuration management services may allow for broad [Cloud Administration Command](https://attack.mitre.org/techniques/T1651) on cloud-hosted instances, as well as the execution of arbitrary commands on on-premises endpoints. For example, Microsoft Configuration Manager allows Global or Intune Administrators to run scripts as SYSTEM on on-premises devices joined to Entra ID.(Citation: SpecterOps Lateral Movement from Azure to On-Prem AD 2020) Such services may also utilize [Web Protocols](https://attack.mitre.org/techniques/T1071/001) to communicate back to adversary owned infrastructure.(Citation: Mitiga Security Advisory: SSM Agent as Remote Access Trojan)\n\nNetwork infrastructure devices may also have configuration management tools that can be similarly abused by adversaries.(Citation: Fortinet Zero-Day and Custom Malware Used by Suspected Chinese Actor in Espionage Operation)\n\nThe permissions required for this action vary by system configuration; local credentials may be sufficient with direct access to the third-party system, or specific domain credentials may be required. However, the system may require an administrative account to log in or to access specific functionality.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects SCCM, Intune, or remote push execution spawning scripts or binaries from SYSTEM context or unusual consoles (e.g., cmtrace.exe launching PowerShell or cmd.exe).",
+    "evidence": [
+     {
+      "channel": "SCCM, Intune logs",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0623",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects remote scripts or binaries deployed via Puppet, Chef, Ansible, or shell scripts from orchestration servers executing outside maintenance windows or in unmanaged nodes.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0624",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects script or binary execution initiated via JAMF, Munki, or custom MDM agents outside of baseline, or JAMF launching new Terminal or osascript processes from remote command payloads.",
+    "evidence": [
+     {
+      "channel": "RemoteCommandExecution",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:jamf"
+     },
+     {
+      "channel": "process and signing chain events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0625",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects cloud-native software deployment or management (e.g., SSM Run Command, Intune) initiating script execution on endpoints outside expected org IDs, admin groups, or maintenance windows.",
+    "evidence": [
+     {
+      "channel": "SSM RunCommand",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0626",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Detects central router or switch config management tools (e.g., FortiManager, Cisco Prime) triggering device reboots or config pushes using abnormal accounts or IPs.",
+    "evidence": [
+     {
+      "channel": "config push events",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "Device-to-Device Deployment Flows",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0627",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection of Adversary Abuse of Software Deployment Tools",
+  "strategy_id": "DET0223"
+ },
+ "id": "T1072",
+ "mitigations": [
+  {
+   "description": "Ensure proper system and access isolation for critical network systems through use of group policy.",
+   "id": "M1015",
+   "name": "Active Directory Configuration"
+  },
+  {
+   "description": "Have a strict approval policy for use of deployment systems.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Ensure that any accounts used by third-party providers to access these systems are traceable to the third-party and are not used throughout the network or used by other third-party providers in the same environment. Ensure there are regular reviews of accounts provisioned to these systems to verify continued business need, and ensure there is governance to trace de-provisioning of access that is no longer required. Ensure proper system and access isolation for critical network systems through use of account privilege separation.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Grant access to application deployment systems only to a limited number of authorized administrators.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Verify that account credentials that may be used to access deployment systems are unique and not used throughout the enterprise network.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "If the application deployment system can be configured to deploy only signed binaries, then ensure that the trusted signing certificates are not co-located with the application deployment system and are instead located on a system that cannot be accessed remotely or to which remote access is tightly controlled.",
+   "id": "M1029",
+   "name": "Remote Data Storage"
+  },
+  {
+   "description": "Ensure proper system isolation for critical network systems through use of firewalls.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Ensure proper system and access isolation for critical network systems through use of multi-factor authentication.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Restrict the use of third-party software suites installed within an enterprise network. ",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Patch deployment systems regularly to prevent potential remote access through [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068).",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Software Deployment Tools",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution",
+  "lateral-movement"
+ ]
+}

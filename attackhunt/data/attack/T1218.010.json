@@ -1,0 +1,53 @@
+{
+ "description": "Adversaries may abuse Regsvr32.exe to proxy execution of malicious code. Regsvr32.exe is a command-line program used to register and unregister object linking and embedding controls, including dynamic link libraries (DLLs), on Windows systems. The Regsvr32.exe binary may also be signed by Microsoft.(Citation: Microsoft Regsvr32)\n\nMalicious usage of Regsvr32.exe may avoid triggering security tools that may not monitor execution of, and modules loaded by, the regsvr32.exe process because of allowlists or false positives from Windows using regsvr32.exe for normal operations. Regsvr32.exe can also be used to specifically bypass application control using functionality to load COM scriptlets to execute DLLs under user permissions. Since Regsvr32.exe is network and proxy aware, the scripts can be loaded by passing a uniform resource locator (URL) to file on an external Web server as an argument during invocation. This method makes no changes to the Registry as the COM object is not actually registered, only executed.(Citation: LOLBAS Regsvr32) This variation of the technique is often referred to as a \"Squiblydoo\" and has been used in campaigns targeting governments.(Citation: Carbon Black Squiblydoo Apr 2016)(Citation: FireEye Regsvr32 Targeting Mongolian Gov)\n\nRegsvr32.exe can also be leveraged to register a COM Object used to establish persistence via [Component Object Model Hijacking](https://attack.mitre.org/techniques/T1546/015).(Citation: Carbon Black Squiblydoo Apr 2016)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on identifying anomalous regsvr32.exe executions that deviate from normal administrative or system use. Defenders may observe regsvr32.exe loading scriptlets or DLLs from unusual paths (especially temporary directories or remote URLs), command-line arguments invoking /i or /u with suspicious file references, network connections initiated by regsvr32.exe, and unsigned or untrusted DLLs being loaded shortly after regsvr32.exe invocation. Correlated sequences include regsvr32.exe process creation, module load of DLL/scriptlet, and optional outbound network traffic.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0785",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for System Binary Proxy Execution: Regsvr32",
+  "strategy_id": "DET0282"
+ },
+ "id": "T1218.010",
+ "mitigations": [
+  {
+   "description": "Microsoft's Enhanced Mitigation Experience Toolkit (EMET) Attack Surface Reduction (ASR) feature can be used to block regsvr32.exe from being used to bypass application control. (Citation: Secure Host Baseline EMET) Identify and block potentially malicious software executed through regsvr32 functionality by using application control (Citation: Beechey 2010) tools, like Windows Defender Application Control(Citation: Microsoft Windows Defender Application Control), AppLocker, (Citation: Windows Commands JPCERT) (Citation: NSA MS AppLocker) or Software Restriction Policies (Citation: Corio 2008) where appropriate. (Citation: TechNet Applocker vs SRP)",
+   "id": "M1050",
+   "name": "Exploit Protection"
+  }
+ ],
+ "name": "Regsvr32",
+ "parent": "T1218",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

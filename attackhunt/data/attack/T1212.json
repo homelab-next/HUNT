@@ -1,0 +1,133 @@
+{
+ "description": "Adversaries may exploit software vulnerabilities in an attempt to collect credentials. Exploitation of a software vulnerability occurs when an adversary takes advantage of a programming error in a program, service, or within the operating system software or kernel itself to execute adversary-controlled code. \n\nCredentialing and authentication mechanisms may be targeted for exploitation by adversaries as a means to gain access to useful credentials or circumvent the process to gain authenticated access to systems. One example of this is `MS14-068`, which targets Kerberos and can be used to forge Kerberos tickets using domain user permissions.(Citation: Technet MS14-068)(Citation: ADSecurity Detecting Forged Tickets) Another example of this is replay attacks, in which the adversary intercepts data packets sent between parties and then later replays these packets. If services don't properly validate authentication requests, these replayed packets may allow an adversary to impersonate one of the parties and gain unauthorized access or privileges.(Citation: Bugcrowd Replay Attack)(Citation: Comparitech Replay Attack)(Citation: Microsoft Midnight Blizzard Replay Attack)\n\nSuch exploitation has been demonstrated in cloud environments as well. For example, adversaries have exploited vulnerabilities in public cloud infrastructure that allowed for unintended authentication token creation and renewal.(Citation: Storm-0558 techniques for unauthorized email access)\n\nExploitation for credential access may also result in Privilege Escalation depending on the process targeted or credentials obtained.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversary exploitation of authentication mechanisms or credential validation processes. Defender perspective includes forged Kerberos tickets (e.g., MS14-068), abnormal LSASS memory access, replayed authentication attempts, and unexpected crashes of authentication services. Multi-event correlation ties exploitation attempts to abnormal process creation, service instability, and suspicious authentication events.",
+    "evidence": [
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4768, 4769, 4770",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0493",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects exploitation of authentication daemons or PAM modules. Defender perspective includes failed or anomalous PAM authentications, abnormal segfaults in authentication services, and exploitation attempts followed by successful unauthorized logins. Correlation identifies memory corruption, replay attempts, and privilege escalation tied to credential services.",
+    "evidence": [
+     {
+      "channel": "execve: Suspicious binaries or scripts interacting with authentication binaries (sshd, gdm, login)",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Repeated failed authentication attempts or replay patterns",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "NSM:Connections"
+     }
+    ],
+    "id": "AN0494",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects exploitation attempts against macOS authentication frameworks such as OpenDirectory or Keychain. Defender perspective includes abnormal crashes in opendirectoryd, unauthorized Keychain API usage, and unusual sudo or login events. Correlation links unexpected process behavior with credential access anomalies.",
+    "evidence": [
+     {
+      "channel": "opendirectoryd crashes or abnormal authentication errors",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execve: Processes unexpectedly invoking Keychain or authentication APIs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0495",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects exploitation of vulnerabilities in cloud identity providers (IdPs) such as Azure AD or Okta for credential access. Defender perspective includes anomalous token creation or renewal, authentication bypass events, and API abuse to mint unauthorized tokens. Correlation highlights exploitation attempts tied to absent or inconsistent audit logs.",
+    "evidence": [
+     {
+      "channel": "ConsentGranted: Abuse of application integrations to mint tokens bypassing MFA",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "TokenIssued, TokenRenewed: Unexpected or anomalous token issuance events",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0496",
+    "platforms": [
+     "Identity Provider"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Exploitation for Credential Access",
+  "strategy_id": "DET0174"
+ },
+ "id": "T1212",
+ "mitigations": [
+  {
+   "description": "Application developers should consider taking measures to validate authentication requests by enabling one-time passwords, providing timestamps or sequence numbers for messages sent, using digital signatures, and/or using random session keys.(Citation: Comparitech Replay Attack)(Citation: Bugcrowd Replay Attack)",
+   "id": "M1013",
+   "name": "Application Developer Guidance"
+  },
+  {
+   "description": "Develop a robust cyber threat intelligence capability to determine what types and levels of threat may use software exploits and 0-days against a particular organization.",
+   "id": "M1019",
+   "name": "Threat Intelligence Program"
+  },
+  {
+   "description": "Make it difficult for adversaries to advance their operation through exploitation of undiscovered or unpatched vulnerabilities by using sandboxing. Other types of virtualization and application microsegmentation may also mitigate the impact of some types of exploitation. Risks of additional exploits and weaknesses in these systems may still exist.(Citation: Ars Technica Pwn2Own 2017 VM Escape)",
+   "id": "M1048",
+   "name": "Application Isolation and Sandboxing"
+  },
+  {
+   "description": "Security applications that look for behavior used during exploitation such as Windows Defender Exploit Guard (WDEG) and the Enhanced Mitigation Experience Toolkit (EMET) can be used to mitigate some exploitation behavior.(Citation: TechNet Moving Beyond EMET) Control flow integrity checking is another way to potentially identify and stop a software exploit from occurring.(Citation: Wikipedia Control Flow Integrity) Many of these protections depend on the architecture and target application binary for compatibility and may not work for software targeted for defense evasion.",
+   "id": "M1050",
+   "name": "Exploit Protection"
+  },
+  {
+   "description": "Update software regularly by employing patch management for internal enterprise endpoints and servers.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Exploitation for Credential Access",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "Windows",
+  "macOS",
+  "Identity Provider"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

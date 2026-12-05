@@ -1,0 +1,92 @@
+{
+ "description": "Adversaries may employ various user activity checks to detect and avoid virtualization and analysis environments. This may include changing behaviors based on the results of checks for the presence of artifacts indicative of a virtual machine environment (VME) or sandbox. If the adversary detects a VME, they may alter their malware to disengage from the victim or conceal the core functions of the implant. They may also search for VME artifacts before dropping secondary or additional payloads. Adversaries may use the information learned from [Virtualization/Sandbox Evasion](https://attack.mitre.org/techniques/T1497) during automated discovery to shape follow-on behaviors.(Citation: Deloitte Environment Awareness)\n\nAdversaries may search for user activity on the host based on variables such as the speed/frequency of mouse movements and clicks(Citation: Sans Virtual Jan 2016) , browser history, cache, bookmarks, or number of files in common directories such as home or the desktop. Other methods may rely on specific user interaction with the system before the malicious code is activated, such as waiting for a document to close before activating a macro(Citation: Unit 42 Sofacy Nov 2018) or waiting for a user to double click on an embedded image to activate.(Citation: FireEye FIN7 April 2017) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Process execution that probes user activity artifacts (e.g., desktop files, registry history) following recent user login/unlock events.",
+    "evidence": [
+     {
+      "channel": "EventCode=4800, 4801",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1182",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Access to shell history or GUI input state (xdotool, xinput) for presence validation prior to payload execution.",
+    "evidence": [
+     {
+      "channel": "Execution of xev, xdotool, or input activity emulators",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Reads of ~/.bash_history, ~/.mozilla, or access to /dev/input",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1183",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "API usage or filesystem access revealing user state or browser artifacts (e.g., Safari bookmarks, CGEventState).",
+    "evidence": [
+     {
+      "channel": "Access to ~/Library/Safari/Bookmarks.plist or recent files",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of input detection APIs (e.g., CGEventSourceKeyState)",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1184",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect User Activity Based Sandbox Evasion via Input & Artifact Probing",
+  "strategy_id": "DET0420"
+ },
+ "id": "T1497.002",
+ "mitigations": [],
+ "name": "User Activity Based Checks",
+ "parent": "T1497",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "discovery"
+ ]
+}

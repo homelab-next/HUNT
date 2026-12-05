@@ -1,0 +1,41 @@
+{
+ "description": "Adversaries may search websites owned by the victim for information that can be used during targeting. Victim-owned websites may contain a variety of details, including names of departments/divisions, physical locations, and data about key employees such as names, roles, and contact info (ex: [Email Addresses](https://attack.mitre.org/techniques/T1589/002)). These sites may also have details highlighting business operations and relationships.(Citation: Comparitech Leak)\n\nAdversaries may search victim-owned websites to gather actionable information. Information from these sources may reveal opportunities for other forms of reconnaissance (ex: [Phishing for Information](https://attack.mitre.org/techniques/T1598) or [Search Open Technical Databases](https://attack.mitre.org/techniques/T1596)), establishing operational resources (ex: [Establish Accounts](https://attack.mitre.org/techniques/T1585) or [Compromise Accounts](https://attack.mitre.org/techniques/T1586)), and/or initial access (ex: [Trusted Relationship](https://attack.mitre.org/techniques/T1199) or [Phishing](https://attack.mitre.org/techniques/T1566)).\n\nIn addition to manually browsing the website, adversaries may attempt to identify hidden directories or files that could contain additional sensitive information or vulnerable functionality. They may do this through automated activities such as [Wordlist Scanning](https://attack.mitre.org/techniques/T1595/003), as well as by leveraging files such as sitemap.xml and robots.txt.(Citation: Perez Sitemap XML 2023)(Citation: Register Robots TXT 2015) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor for suspicious network traffic that could be indicative of adversary reconnaissance, such as rapid successions of requests indicative of web crawling and/or large quantities of requests originating from a single source (especially if the source is known to be associated with an adversary). Analyzing web metadata may also reveal artifacts that can be attributed to potentially malicious activity, such as referer or user-agent string HTTP/S fields.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "Application Log"
+     }
+    ],
+    "id": "AN1942",
+    "platforms": [
+     "PRE"
+    ]
+   }
+  ],
+  "name": "Detection of Search Victim-Owned Websites",
+  "strategy_id": "DET0810"
+ },
+ "id": "T1594",
+ "mitigations": [
+  {
+   "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties.",
+   "id": "M1056",
+   "name": "Pre-compromise"
+  }
+ ],
+ "name": "Search Victim-Owned Websites",
+ "parent": null,
+ "platforms": [
+  "PRE"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "reconnaissance"
+ ]
+}

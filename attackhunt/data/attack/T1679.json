@@ -1,0 +1,47 @@
+{
+ "description": "Adversaries may intentionally exclude certain files, folders, directories, file types, or system components from encryption or tampering during a ransomware or malicious payload execution. Some file extensions that adversaries may avoid encrypting include `.dll`, `.exe`, and `.lnk`.(Citation: Palo Alto Unit 42 Medusa Group Medusa Ransomware January 2024)  \n\nAdversaries may perform this behavior to avoid alerting users, to evade detection by security tools and analysts, or, in the case of ransomware, to ensure that the system remains operational enough to deliver the ransom notice. \n\nExclusions may target files and components whose corruption would cause instability, break core services, or immediately expose the attack. By carefully avoiding these areas, adversaries maintain system responsiveness while minimizing indicators that could trigger alarms or otherwise inhibit achieving their goals. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "A process with no prior history or outside of known whitelisted tools initiates file or registry modifications to configure exclusion rules for antivirus, backup, or file-handling systems. Or a file system enumeration for specific file names andcritical extensions like .dll, .exe, .sys, or specific directories such as 'Program Files' or security tool paths or system component discovery for the exclusion of the files or components.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN2030",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detection of Selective Exclusion",
+  "strategy_id": "DET0897"
+ },
+ "id": "T1679",
+ "mitigations": [],
+ "name": "Selective Exclusion",
+ "parent": null,
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

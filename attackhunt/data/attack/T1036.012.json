@@ -1,0 +1,109 @@
+{
+ "description": "Adversaries may attempt to blend in with legitimate traffic by spoofing browser and system attributes like operating system, system language, platform, user-agent string, resolution, time zone, etc.  The HTTP User-Agent request header is a string that lets servers and network peers identify the application, operating system, vendor, and/or version of the requesting user agent.(Citation: Mozilla User Agent)\n\nAdversaries may gather this information through [System Information Discovery](https://attack.mitre.org/techniques/T1082) or by users navigating to adversary-controlled websites, and then use that information to craft their web traffic to evade defenses.(Citation: Gummy Browsers Targeted Browser Spoofing against State-of-the-Art Fingerprinting Techniques)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Process execution without GUI context (e.g., powershell.exe, wscript.exe) generates HTTP traffic with a spoofed User-Agent mimicking a legitimate browser. No corresponding UI application (e.g., msedge.exe) is active or in parent lineage. The User-Agent deviates from known enterprise baselines or contains spoofed platform indicators.  User-Agent strings can be gathered with API calls such as `ShellExecuteW` to open the default browser on a socket to receive an HTTP reply, or by hard coding the User-Agent string for a specific browser.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Inbound HTTP POST with suspicious payload size or user-agent",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "API Calls",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "etw:Microsoft-Windows-Kernel-Process"
+     }
+    ],
+    "id": "AN2029",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of HTTP outbound requests with inconsistent or spoofed User-Agent headers from command-line tools (e.g., curl, wget, python requests) following interactive user shells or scheduled jobs outside of normal user session behavior.",
+    "evidence": [
+     {
+      "channel": "outbound connections",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "http.log, conn.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN2031",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Observation of scripted network requests (e.g., using osascript, curl, or python) that include mismatched or spoofed browser User-Agent strings compared to the typical macOS Safari or Chrome baseline, especially when triggered by non-interactive launch agents, login hooks, or background daemons.",
+    "evidence": [
+     {
+      "channel": "network connection events",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Inbound HTTP POST with suspicious payload size or user-agent",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "exec logs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN2032",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Spoofed User-Agent",
+  "strategy_id": "DET0898"
+ },
+ "id": "T1036.012",
+ "mitigations": [
+  {
+   "description": "Review and limit the fingerprinting surface to only necessary information on each browser to make the browser less unique. For example, the available fonts may be limited to a standard font list. (Citation: W3C)",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Browser Fingerprint",
+ "parent": "T1036",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

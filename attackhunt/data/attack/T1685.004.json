@@ -1,0 +1,64 @@
+{
+ "description": "Adversaries may disable or modify the Linux Audit system to hide malicious activity and avoid detection. Linux admins use the Linux Audit system to track security-relevant information on a system. The Linux Audit system operates at the kernel-level and maintains event logs on application and system activity such as process, network, file, and login events based on pre-configured rules. \n\nOften referred to as `auditd`, this is the name of the daemon used to write events to disk and is governed by the parameters set in the `audit.conf` configuration file. Two primary ways to configure the log generation rules are through the command line `auditctl` utility and the file `/etc/audit/audit.rules`, containing a sequence of `auditctl` commands loaded at boot time.(Citation: IzyKnows auditd threat detection 2022)(Citation: Red Hat Linux Disable or Mod)\n\nWith root privileges, adversaries may be able to ensure their activity is not logged through disabling the Audit system service, editing the configuration/rule files, or by hooking the Audit system library functions. Using the command line, adversaries can disable the Audit system service through killing processes associated with `auditd` daemon or use `systemctl` to stop the Audit service. Adversaries can also hook Audit system functions to disable logging or modify the rules contained in the `/etc/audit/audit.rules` or `audit.conf` files to ignore malicious activity.(Citation: ESET Ebury Feb 2014)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Disabling or modifying the Linux Audit system through process termination (auditd killed), service management (systemctl stop auditd), or tampering with rule/configuration files (/etc/audit/audit.rules, audit.conf). Defender view: suspicious execution of auditctl/systemctl commands, file modifications to audit rules, or sudden absence of audit logs correlated with privileged execution.",
+    "evidence": [
+     {
+      "channel": "Execution of auditctl, systemctl stop auditd, or kill -9 auditd",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "Modification or deletion of /etc/audit/audit.rules or /etc/audit/audit.conf",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:FILE"
+     },
+     {
+      "channel": "kill syscalls targeting auditd process",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "auditd service stopped or disabled",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0171",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Disable or Modify Linux Audit System Log",
+  "strategy_id": "DET0062"
+ },
+ "id": "T1685.004",
+ "mitigations": [
+  {
+   "description": "An adversary must already have root level access on the local system to make full use of this technique; be sure to restrict users and accounts to the least privileges they require.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Routinely check account role permissions to ensure only expected users and roles have permission to modify logging settings.\n\nTo ensure Audit rules can not be modified at runtime, add the `auditctl -e 2` as the last command in the audit.rules files. Once started, any attempt to change the configuration in this mode will be audited and denied. The configuration can only be changed by rebooting the machine.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Disable or Modify Linux Audit System Log",
+ "parent": "T1685",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

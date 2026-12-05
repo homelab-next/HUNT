@@ -1,0 +1,64 @@
+{
+ "description": "Adversaries may target user email on local systems to collect sensitive information. Files containing email data can be acquired from a user’s local system, such as Outlook storage or cache files.\n\nOutlook stores data locally in offline data files with an extension of .ost. Outlook 2010 and later supports .ost file sizes up to 50GB, while earlier versions of Outlook support up to 20GB.(Citation: Outlook File Sizes) IMAP accounts in Outlook 2013 (and earlier) and POP accounts use Outlook Data Files (.pst) as opposed to .ost, whereas IMAP accounts in Outlook 2016 (and later) use .ost files. Both types of Outlook data files are typically stored in `C:\\Users\\<username>\\Documents\\Outlook Files` or `C:\\Users\\<username>\\AppData\\Local\\Microsoft\\Outlook`.(Citation: Microsoft Outlook Files)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on processes that attempt to locate, access, or exfiltrate local Outlook data files (.pst/.ost) using file system access, native Windows utilities (e.g., PowerShell, WMI), or remote access tools with file browsing capabilities. The behavior chain includes directory enumeration, file access, optional compression or staging, and network transfer.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0130",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detect Local Email Collection via Outlook Data File Access and Command Line Tooling",
+  "strategy_id": "DET0047"
+ },
+ "id": "T1114.001",
+ "mitigations": [
+  {
+   "description": "Use of encryption provides an added layer of security to sensitive information sent over email. Encryption using public key cryptography requires the adversary to obtain the private certificate along with an encryption key to decrypt messages.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Implement secure out-of-band alerts to notify security teams of unusual local email activities, such as mass forwarding or large attachments being sent, indicating potential data exfiltration attempts.(Citation: TrustedSec OOB Communications)",
+   "id": "M1060",
+   "name": "Out-of-Band Communications Channel"
+  }
+ ],
+ "name": "Local Email Collection",
+ "parent": "T1114",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

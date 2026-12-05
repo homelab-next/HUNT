@@ -1,0 +1,85 @@
+{
+ "description": "Adversaries may evade defensive mechanisms by executing commands that hide from process interrupt signals. Many operating systems use signals to deliver messages to control process behavior. Command interpreters often include specific commands/flags that ignore errors and other hangups, such as when the user of the active session logs off.(Citation: Linux Signal Man)  These interrupt signals may also be used by defensive tools and/or analysts to pause or terminate specified running processes. \n\nAdversaries may invoke processes using `nohup`, [PowerShell](https://attack.mitre.org/techniques/T1059/001) `-ErrorAction SilentlyContinue`, or similar commands that may be immune to hangups.(Citation: nohup Linux Man)(Citation: Microsoft PowerShell SilentlyContinue) This may enable malicious commands and malware to continue execution through system events that would otherwise terminate its execution, such as users logging off or the termination of its C2 network connection.\n\nHiding from process interrupt signals may allow malware to continue execution, but unlike [Trap](https://attack.mitre.org/techniques/T1546/005) this does not establish [Persistence](https://attack.mitre.org/tactics/TA0003) since the process will not be re-invoked once actually terminated.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Execution of processes using nohup or shell redirection to ignore SIGHUP and continue running after session termination. Defender perspective: correlation between commands including nohup, disowned jobs, or `&` suffix with continued process execution after parent terminal exit.",
+    "evidence": [
+     {
+      "channel": "execve call including 'nohup' or trailing '&'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "process persists beyond parent shell termination",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0181",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "PowerShell or script execution with parameters that suppress errors or ignore user interrupts, such as `-ErrorAction SilentlyContinue`. Defender perspective: detecting discrepancies between suppressed error arguments and continued execution behavior.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0182",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of nohup, disown, or AppleScript constructs to suppress process interrupts. Defender perspective: commands containing nohup or hidden background tasks (`osascript` with persistent execution) correlated with processes surviving user logouts.",
+    "evidence": [
+     {
+      "channel": "nohup, disown, or osascript execution patterns",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "background process persists beyond user logout",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0183",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Ignore Process Interrupts",
+  "strategy_id": "DET0067"
+ },
+ "id": "T1564.011",
+ "mitigations": [],
+ "name": "Ignore Process Interrupts",
+ "parent": "T1564",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

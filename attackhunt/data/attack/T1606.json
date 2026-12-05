@@ -1,0 +1,197 @@
+{
+ "description": "Adversaries may forge credential materials that can be used to gain access to web applications or Internet services. Web applications and services (hosted in cloud SaaS environments or on-premise servers) often use session cookies, tokens, or other materials to authenticate and authorize user access.\n\nAdversaries may generate these credential materials in order to gain access to web resources. This differs from [Steal Web Session Cookie](https://attack.mitre.org/techniques/T1539), [Steal Application Access Token](https://attack.mitre.org/techniques/T1528), and other similar behaviors in that the credentials are new and forged by the adversary, rather than stolen or intercepted from legitimate users.\n\nThe generation of web credentials often requires secret values, such as passwords, [Private Keys](https://attack.mitre.org/techniques/T1552/004), or other cryptographic seed values.(Citation: GitHub AWS-ADFS-Credential-Generator) Adversaries may also forge tokens by taking advantage of features such as the `AssumeRole` and `GetFederationToken` APIs in AWS, which allow users to request temporary security credentials (i.e., [Temporary Elevated Cloud Access](https://attack.mitre.org/techniques/T1548/005)), or the `zmprov gdpak` command in Zimbra, which generates a pre-authentication key that can be used to generate tokens for any user in the domain.(Citation: AWS Temporary Security Credentials)(Citation: Zimbra Preauth)\n\nOnce forged, adversaries may use these web credentials to access resources (ex: [Use Alternate Authentication Material](https://attack.mitre.org/techniques/T1550)), which may bypass multi-factor and other authentication protection mechanisms.(Citation: Pass The Cookie)(Citation: Unit 42 Mac Crypto Cookies January 2019)(Citation: Microsoft SolarWinds Customer Guidance)  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders may detect adversaries forging web credentials in IaaS environments by monitoring for anomalous API activity such as AssumeRole or GetFederationToken being executed by unusual principals. These events often correlate with sudden logon sessions from unfamiliar IP addresses or regions. The chain is usually secret material misuse (stolen private key or password) → API request generating a new token → access to high-value resources.",
+    "evidence": [
+     {
+      "channel": "Temporary security credentials used to authenticate into management console or APIs",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "AssumeRole, GetFederationToken API calls by unusual or new entities",
+      "component": "Web Credential Creation",
+      "component_id": "web-credential-creation",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0717",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Forged web credentials may manifest as anomalous SAML token issuance, OpenID Connect token minting, or Zimbra pre-auth key usage. Defenders may see tokens issued without normal authentication events, multiple valid tokens generated simultaneously, or signing anomalies in IdP logs.",
+    "evidence": [
+     {
+      "channel": "SAML/OIDC tokens issued without corresponding MFA or password validation",
+      "component": "Web Credential Creation",
+      "component_id": "web-credential-creation",
+      "source_name": "azure:signinlogs"
+     },
+     {
+      "channel": "Pre-authentication keys generated or token signing anomalies",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "NSM:Connections"
+     }
+    ],
+    "id": "AN0718",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Forged web credentials on Windows endpoints may be detected by anomalous browser cookie files, local token cache manipulations, or tools injecting tokens into sessions. Defenders may observe processes accessing LSASS or browser credential stores unexpectedly, followed by unusual logon sessions.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0719",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "On Linux systems, forged credentials may be injected into browser session files, curl/wget headers, or token caches in memory. Detection can leverage auditd to track processes accessing sensitive files (~/.mozilla, ~/.config/chromium, ~/.aws/credentials) and correlate with suspicious outbound connections.",
+    "evidence": [
+     {
+      "channel": "Processes reading credential or token cache files",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Outbound requests with forged tokens/cookies in headers",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0720",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Forged credentials on macOS may be visible through Unified Logs showing abnormal access to Keychain or browser session files. Correlated with anomalous web session usage from Safari or Chrome processes outside typical user context.",
+    "evidence": [
+     {
+      "channel": "Access to Keychain items or browser credential stores",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Web sessions initiated with newly forged tokens",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0721",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "SaaS platforms may show forged credentials as unusual API keys, tokens, or session cookies being used without corresponding authentication. Correlated patterns include simultaneous valid sessions from multiple geographies, unusual API calls with new tokens, or bypass of expected MFA enforcement.",
+    "evidence": [
+     {
+      "channel": "Session creation without MFA or login event",
+      "component": "Web Credential Creation",
+      "component_id": "web-credential-creation",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "API requests made with tokens not associated with expected user logins",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "saas:auth"
+     }
+    ],
+    "id": "AN0722",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Forged web credentials in Office Suite contexts may appear as abnormal authentication headers in Outlook or Teams traffic, or unexplained OAuth grants in M365/Azure logs. Defenders should correlate token usage events with missing authentication flows and mismatched device/user context.",
+    "evidence": [
+     {
+      "channel": "Token usage events with device/user mismatch",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "m365:signinlogs"
+     },
+     {
+      "channel": "OAuth grants or tokens issued without expected user consent",
+      "component": "Web Credential Creation",
+      "component_id": "web-credential-creation",
+      "source_name": "m365:oauth"
+     }
+    ],
+    "id": "AN0723",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Forged Web Credentials",
+  "strategy_id": "DET0260"
+ },
+ "id": "T1606",
+ "mitigations": [
+  {
+   "description": "Ensure that user accounts with administrative rights follow best practices, including use of privileged access workstations, Just in Time/Just Enough Administration (JIT/JEA), and strong authentication. Reduce the number of users that are members of highly privileged Directory Roles.(Citation: Microsoft SolarWinds Customer Guidance) In AWS environments, prohibit users from calling the `sts:GetFederationToken` API unless explicitly required.(Citation: Crowdstrike AWS User Federation Persistence)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict permissions and access to the AD FS server to only originate from privileged access workstations.(Citation: FireEye ADFS)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Administrators should perform an audit of all access lists and the permissions they have been granted to access web applications and services. This should be done extensively on all resources in order to establish a baseline, followed up on with periodic audits of new or updated resources. Suspicious accounts/credentials should be investigated and removed.\n \nEnable advanced auditing on ADFS. Check the success and failure audit options in the ADFS Management snap-in. Enable Audit Application Generated events on the AD FS farm via Group Policy Object.(Citation: FireEye ADFS)",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Configure browsers/applications to regularly delete persistent web credentials (such as cookies).",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Forge Web Credentials",
+ "parent": null,
+ "platforms": [
+  "SaaS",
+  "Windows",
+  "macOS",
+  "Linux",
+  "IaaS",
+  "Office Suite",
+  "Identity Provider"
+ ],
+ "subtechniques": [
+  "T1606.001",
+  "T1606.002"
+ ],
+ "tactics": [
+  "credential-access"
+ ]
+}

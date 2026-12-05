@@ -1,0 +1,69 @@
+{
+ "description": "Adversaries may abuse the Windows service control manager to execute malicious commands or payloads. The Windows service control manager (<code>services.exe</code>) is an interface to manage and manipulate services.(Citation: Microsoft Service Control Manager) The service control manager is accessible to users via GUI components as well as system utilities such as <code>sc.exe</code> and [Net](https://attack.mitre.org/software/S0039).\n\n[PsExec](https://attack.mitre.org/software/S0029) can also be used to execute commands or payloads via a temporary Windows service created through the service control manager API.(Citation: Russinovich Sysinternals) Tools such as [PsExec](https://attack.mitre.org/software/S0029) and <code>sc.exe</code> can accept remote servers as arguments and may be used to conduct remote execution.\n\nAdversaries may leverage these mechanisms to execute malicious content. This can be done by either executing a new or modified service. This technique is the execution used in conjunction with [Windows Service](https://attack.mitre.org/techniques/T1543/003) during service persistence or privilege escalation.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on abnormal service executions initiated via service control manager APIs, sc.exe, net.exe, or PsExec creating temporary services. Defenders observe process creation of services.exe spawning non-standard binaries, registry changes in service keys followed by rapid execution, and network connections originating from processes tied to transient services. Correlation across process lineage, registry activity, and service logs provides strong signals of malicious service execution.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4697",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1185",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for System Services Service Execution",
+  "strategy_id": "DET0421"
+ },
+ "id": "T1569.002",
+ "mitigations": [
+  {
+   "description": "Ensure that high permission level service binaries cannot be replaced or modified by users with a lower permission level.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensure that permissions disallow services that run at a higher permissions level from being created or interacted with by a user with a lower permission level.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to block processes created by [PsExec](https://attack.mitre.org/software/S0029) from running. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  }
+ ],
+ "name": "Service Execution",
+ "parent": "T1569",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

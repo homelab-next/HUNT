@@ -1,0 +1,114 @@
+{
+ "description": "Adversaries may attempt to exfiltrate data over Bluetooth rather than the command and control channel. If the command and control network is a wired Internet connection, an adversary may opt to exfiltrate data using a Bluetooth communication channel.\n\nAdversaries may choose to do this if they have sufficient access and proximity. Bluetooth connections might not be secured or defended as well as the primary Internet-connected channel because it is not routed through the same enterprise network.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of non-interactive or suspicious processes accessing Bluetooth interfaces and transmitting outbound traffic following file access or staging activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=8001",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1531",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of hcitool, bluetoothctl, or rfcomm to initialize Bluetooth connection paired with recent file reads by the same user or session.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "None",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "None",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN1532",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Observation of `blueutil`/`networksetup` commands or low-level APIs toggling Bluetooth or initiating transfers, especially if paired with recent large file read activity by non-GUI processes.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "None",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "None",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1533",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Bluetooth-Based Data Exfiltration",
+  "strategy_id": "DET0554"
+ },
+ "id": "T1011.001",
+ "mitigations": [
+  {
+   "description": "Prevent the creation of new network adapters where possible.",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Disable Bluetooth in local computer security settings or by group policy if it is not needed within an environment.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Exfiltration Over Bluetooth",
+ "parent": "T1011",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

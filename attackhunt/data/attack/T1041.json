@@ -1,0 +1,154 @@
+{
+ "description": "Adversaries may steal data by exfiltrating it over an existing command and control channel. Stolen data is encoded into the normal communications channel using the same protocol as command and control communications.(Citation: C2 FRAMEWORKS)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Identifies suspicious outbound traffic volume mismatches from processes that typically do not generate network activity, particularly over C2 protocols like HTTPS, DNS, or custom TCP/UDP ports, following file or data access.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Flow/PCAP analysis for outbound payloads",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0988",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitors for processes reading sensitive files then immediately initiating unusual outbound connections or bulk transfer sessions over persistent sockets, particularly with encrypted or binary payloads.",
+    "evidence": [
+     {
+      "channel": "connect",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "conn.log + files.log + ssl.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "session stats with bytes_out > bytes_in",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0989",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects unauthorized applications or scripts accessing sensitive data followed by establishing encrypted outbound communication to rare external destinations or with abnormal byte ratios.",
+    "evidence": [
+     {
+      "channel": "eventMessage = 'open', 'sendto', 'connect'",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "socket_events",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0990",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects VMs sending outbound traffic through non-standard services or to unknown destinations. Exfiltration over reverse shells tunneled via VMkernel or custom payloads routed via hostd/vpxa.",
+    "evidence": [
+     {
+      "channel": "guest OS outbound transfer logs",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxi:syslog"
+     },
+     {
+      "channel": "network stack module logs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "connection attempts and data transmission logs",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:vpxa"
+     }
+    ],
+    "id": "AN0991",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Exfiltration Over C2 Channel",
+  "strategy_id": "DET0348"
+ },
+ "id": "T1041",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool command and control signatures over time or construct protocols in such a way to avoid detection by common defensive tools. (Citation: University of Birmingham C2)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Data loss prevention can detect and block sensitive data being sent over unencrypted protocols.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Exfiltration Over C2 Channel",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

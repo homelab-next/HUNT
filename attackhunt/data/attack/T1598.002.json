@@ -1,0 +1,58 @@
+{
+ "description": "Adversaries may send spearphishing messages with a malicious attachment to elicit sensitive information that can be used during targeting. Spearphishing for information is an attempt to trick targets into divulging information, frequently credentials or other actionable information. Spearphishing for information frequently involves social engineering techniques, such as posing as a source with a reason to collect information (ex: [Establish Accounts](https://attack.mitre.org/techniques/T1585) or [Compromise Accounts](https://attack.mitre.org/techniques/T1586)) and/or sending multiple, seemingly urgent messages.\n\nAll forms of spearphishing are electronically delivered social engineering targeted at a specific individual, company, or industry. In this scenario, adversaries attach a file to the spearphishing email. In some cases, they may rely upon the recipient populating information, then returning the file.(Citation: Sophos Attachment)(Citation: GitHub Phishery) The text of the spearphishing email usually tries to give a plausible reason why the file should be filled-in, such as a request for information from a business associate. In other cases, adversaries may leverage techniques such as [HTML Smuggling](https://attack.mitre.org/techniques/T1027/006) to harvest user credentials via fake login portals.(Citation: Huntress HTML Smuggling 2024)\n\nAdversaries may also use information from previous reconnaissance efforts (ex: [Search Open Websites/Domains](https://attack.mitre.org/techniques/T1593) or [Search Victim-Owned Websites](https://attack.mitre.org/techniques/T1594)) to craft persuasive and believable lures.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious.\nMonitor for suspicious email activity, such as numerous accounts receiving messages from a single unusual/unknown sender. Filtering based on DKIM+SPF or header analysis can help detect when the email sender is spoofed.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing)\nMonitor and analyze traffic patterns and packet inspection associated to protocol(s) that do not follow the expected protocol standards and traffic flows (e.g extraneous packets that do not belong to established flows, gratuitous or anomalous traffic patterns, anomalous syntax, or structure). Consider correlation with process monitoring and command line to detect anomalous processes execution and command line arguments associated to traffic patterns (e.g. monitor anomalies in use of files that do not normally initiate connections for respective protocol(s)).",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "Application Log"
+     },
+     {
+      "channel": "None",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "Network Traffic"
+     },
+     {
+      "channel": "None",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "Network Traffic"
+     }
+    ],
+    "id": "AN1997",
+    "platforms": [
+     "PRE"
+    ]
+   }
+  ],
+  "name": "Detection of Spearphishing Attachment",
+  "strategy_id": "DET0865"
+ },
+ "id": "T1598.002",
+ "mitigations": [
+  {
+   "description": "Users can be trained to identify social engineering techniques and spearphishing attempts.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Spearphishing Attachment",
+ "parent": "T1598",
+ "platforms": [
+  "PRE"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "reconnaissance"
+ ]
+}

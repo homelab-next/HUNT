@@ -1,0 +1,180 @@
+{
+ "description": "Adversaries may search local file systems and remote file shares for files containing insecurely stored credentials. These can be files created by users to store their own credentials, shared credential stores for a group of individuals, configuration files containing passwords for a system or service, or source code/binary files containing embedded passwords.\n\nIt is possible to extract passwords from backups or saved virtual machines through [OS Credential Dumping](https://attack.mitre.org/techniques/T1003).(Citation: CG 2014) Passwords may also be obtained from Group Policy Preferences stored on the Windows Domain Controller.(Citation: SRD GPP)\n\nIn cloud and/or containerized environments, authenticated user and service account credentials are often stored in local configuration and credential files.(Citation: Unit 42 Hildegard Malware) They may also be found as parameters to deployment commands in container logs.(Citation: Unit 42 Unsecured Docker Daemons) In some cases, these files can be copied and reused on another machine or the contents can be read and then used to authenticate without needing to copy any files.(Citation: Specter Ops - Cloud Credential Storage)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlated file access to insecure credential files (e.g., *.env, *.xml, *.ps1) followed by suspicious process execution or authentication using retrieved credentials. Detected through Sysmon logs and Windows Security Event logs.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0856",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "File reads or process executions involving insecurely stored credential files (e.g., config files with password fields) by non-root or anomalous users followed by ssh authentication attempts.",
+    "evidence": [
+     {
+      "channel": "grep/cat/awk on files with password fields",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "open/read of sensitive config or secret files",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "authentication success after file access",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0857",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Terminal-based grep or open of plist/config files containing credentials, correlated with Keychain or system login attempts.",
+    "evidence": [
+     {
+      "channel": "grep/cat on files matching credential patterns",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "open/read of *.plist or .env files",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Keychain or user login post-access",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0858",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Container processes accessing mounted secrets or configuration paths (e.g., /run/secrets, /mnt/config) followed by network access or credential use.",
+    "evidence": [
+     {
+      "channel": "process execution involving curl, grep, or awk on secrets",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "kubernetes:audit"
+     },
+     {
+      "channel": "open/read on secret mount paths",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "ebpf:syscalls"
+     },
+     {
+      "channel": "outbound connection to internal or external APIs",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "cni:netflow"
+     }
+    ],
+    "id": "AN0859",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Access to local credential/config files (e.g., ~/.aws/credentials) followed by metadata API calls or cloud role assumptions.",
+    "evidence": [
+     {
+      "channel": "command-line execution invoking credential enumeration",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "sensitive credential files in buckets or local image storage",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "CloudTrail:GetObject"
+     },
+     {
+      "channel": "sudden role assumption after credential file access",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0860",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detect Access to Unsecured Credential Files Across Platforms",
+  "strategy_id": "DET0307"
+ },
+ "id": "T1552.001",
+ "mitigations": [
+  {
+   "description": "Ensure that developers and system administrators are aware of the risk associated with having plaintext passwords in software configuration files that may be left on endpoint systems or servers.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Restrict file shares to specific directories with access only to necessary users.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Establish an organizational policy that prohibits password storage in files.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Preemptively search for files containing passwords and take actions to reduce the exposure risk when found.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Credentials In Files",
+ "parent": "T1552",
+ "platforms": [
+  "Containers",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

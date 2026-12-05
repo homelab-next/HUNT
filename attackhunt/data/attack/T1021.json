@@ -1,0 +1,175 @@
+{
+ "description": "Adversaries may use [Valid Accounts](https://attack.mitre.org/techniques/T1078) to log into a service that accepts remote connections, such as telnet, SSH, and VNC. The adversary may then perform actions as the logged-on user.\n\nIn an enterprise environment, servers and workstations can be organized into domains. Domains provide centralized identity management, allowing users to log in using one set of credentials across the entire network. If an adversary is able to obtain a set of valid domain credentials, they could log in to many different machines using remote access protocols such as secure shell (SSH) or remote desktop protocol (RDP).(Citation: SSH Secure Shell)(Citation: TechNet Remote Desktop Services) They could also log in to accessible SaaS or IaaS services, such as those that federate their identities to the domain, or management platforms for internal virtualization environments such as VMware vCenter. \n\nLegitimate applications (such as [Software Deployment Tools](https://attack.mitre.org/techniques/T1072) and other administrative programs) may utilize [Remote Services](https://attack.mitre.org/techniques/T1021) to access remote hosts. For example, Apple Remote Desktop (ARD) on macOS is native software used for remote management. ARD leverages a blend of protocols, including [VNC](https://attack.mitre.org/techniques/T1021/005) to send the screen and control buffers and [SSH](https://attack.mitre.org/techniques/T1021/004) for secure file transfer.(Citation: Remote Management MDM macOS)(Citation: Kickstart Apple Remote Desktop commands)(Citation: Apple Remote Desktop Admin Guide 3.3) Adversaries can abuse applications such as ARD to gain remote code execution and perform lateral movement. In versions of macOS prior to 10.14, an adversary can escalate an SSH session to an ARD session which enables an adversary to accept TCC (Transparency, Consent, and Control) prompts without user interaction and gain access to data.(Citation: FireEye 2019 Apple Remote Desktop)(Citation: Lockboxx ARD 2019)(Citation: Kickstart Apple Remote Desktop commands)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Logon via RDP or WMI by a user account followed by uncommon command execution, file manipulation, or lateral network connections.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0750",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "SSH session from new source IP followed by interactive shell or privilege escalation (e.g., sudo, su) and outbound lateral connection.",
+    "evidence": [
+     {
+      "channel": "execve, USER_CMD",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "sshd: Accepted password/publickey",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0751",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Remote login via ARD or SSH followed by screensharingd process activity or modification of TCC-protected files.",
+    "evidence": [
+     {
+      "channel": "eventMessage CONTAINS 'screensharingd' or 'AuthorizationRefCreate'",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0752",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Use of cloud-based bastion or VM console session followed by commands that initiate outbound SSH or RDP sessions from the cloud instance to other environments.",
+    "evidence": [
+     {
+      "channel": "AWS ConsoleLogin, StartSession",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Outbound connections to port 22, 3389",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "AWS:VPCFlowLogs"
+     }
+    ],
+    "id": "AN0753",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "vSphere API logins (vimService) or SSH to ESXi host followed by unauthorized shell commands or lateral remote logins from the ESXi host.",
+    "evidence": [
+     {
+      "channel": "Command execution trace",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "vim.fault.*, DCUI login, SSH shell",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0754",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection Strategy for Remote Service Logins and Post-Access Activity",
+  "strategy_id": "DET0269"
+ },
+ "id": "T1021",
+ "mitigations": [
+  {
+   "description": "Limit the accounts that may use remote services. Limit the permissions for accounts that are at higher risk of compromise; for example, configure SSH so users can only run specific programs.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Do not reuse local administrator account passwords across systems. Ensure password complexity and uniqueness such that the passwords cannot be cracked or guessed.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Use multi-factor authentication on remote service logons where possible.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Prevent unnecessary remote access to file shares, hypervisors, sensitive systems, etc. Mechanisms to limit access may include use of network concentrators, RDP gateways, etc.(Citation: Sygnia ESXi Ransomware 2024)",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  },
+  {
+   "description": "If remote services, such as the ability to make direct connections to cloud virtual machines, are not required, disable these connection types where feasible. On ESXi servers, consider enabling lockdown mode, which disables direct access to an ESXi host and requires that the host be managed remotely using vCenter.(Citation: Google Cloud Threat Intelligence ESXi Hardening 2023)(Citation: Broadcom ESXi Lockdown Mode)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Perform audits or scans of systems, permissions, insecure software, insecure configurations, etc. to identify potential weaknesses.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Remote Services",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "IaaS",
+  "ESXi"
+ ],
+ "subtechniques": [
+  "T1021.001",
+  "T1021.002",
+  "T1021.003",
+  "T1021.004",
+  "T1021.005",
+  "T1021.006",
+  "T1021.007",
+  "T1021.008"
+ ],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

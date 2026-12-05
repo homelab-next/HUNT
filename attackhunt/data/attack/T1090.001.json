@@ -1,0 +1,165 @@
+{
+ "description": "Adversaries may use an internal proxy to direct command and control traffic between two or more systems in a compromised environment. Many tools exist that enable traffic redirection through proxies or port redirection, including [HTRAN](https://attack.mitre.org/software/S0040), ZXProxy, and ZXPortMap.(Citation: Trend Micro APT Attack Tools) Adversaries use internal proxies to manage command and control communications inside a compromised environment, to reduce the number of simultaneous outbound network connections, to provide resiliency in the face of connection loss, or to ride over existing trusted communications paths between infected systems to avoid suspicion. Internal proxy connections may use common peer-to-peer (p2p) networking protocols, such as SMB, to better blend in with the environment.\n\nBy using a compromised internal system as a proxy, adversaries may conceal the true destination of C2 traffic while reducing the need for numerous connections to external systems.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Anomalous process (e.g., `rundll32`, `svchost`, `cmd`) initiates connections to internal peer hosts not seen in typical communication baselines, used to proxy or forward traffic internally, often using SMB, RPC, or high ports.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "SMB over high port",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "Windows Firewall Log"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0204",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "`socat`, `ssh`, `iptables`, or `ncat` invoked from user space or cron jobs to create port forwarding, reverse shells, or inter-host tunnels between compromised Linux systems. Behavior is typically paired with socket activity and high entropy traffic.",
+    "evidence": [
+     {
+      "channel": "conn.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Internal connection logging",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0205",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of AppleScript or Automator services launching `ssh -L`, `socat`, or `launchctl` items that dynamically reroute traffic from one Mac endpoint to another. LaunchAgents used to establish permanent internal tunnels.",
+    "evidence": [
+     {
+      "channel": "pf firewall logs",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "None",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Process Events and Launch Daemons",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0206",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi shell execution of tools/scripts (`nc`, `socat`, `perl`) relaying network traffic to other internal hosts, especially when initiated by unauthorized users or VMs.",
+    "evidence": [
+     {
+      "channel": "conn.log",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "/var/log/vmkernel.log",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "/var/log/shell.log",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "esxi:shell"
+     }
+    ],
+    "id": "AN0207",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Configuration of internal NAT or proxy rules that redirect traffic between client segments internally (e.g., site-to-site port forwarding). Often used to relay internal beaconing or move traffic laterally through trust zones.",
+    "evidence": [
+     {
+      "channel": "Policy Update",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "Config Change",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "Firewall Audit Logs"
+     },
+     {
+      "channel": "Inter-segment traffic",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0208",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Internal Proxy Behavior via Lateral Host-to-Host C2 Relay",
+  "strategy_id": "DET0075"
+ },
+ "id": "T1090.001",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific C2 protocol used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools.(Citation: University of Birmingham C2)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Internal Proxy",
+ "parent": "T1090",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

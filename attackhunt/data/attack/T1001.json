@@ -1,0 +1,84 @@
+{
+ "description": "Adversaries may obfuscate command and control traffic to make it more difficult to detect.(Citation: Bitdefender FunnyDream Campaign November 2020) Command and control (C2) communications are hidden (but not necessarily encrypted) in an attempt to make the content more difficult to discover or decipher and to make the communication less conspicuous and hide commands from being seen. This encompasses many methods, such as adding junk data to protocol traffic, using steganography, or impersonating legitimate protocols. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects excessive outbound traffic to remote host over HTTP(S) from uncommon or previously unseen processes.",
+    "evidence": [
+     {
+      "channel": "HTTP ",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0144",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Identifies custom or previously unseen userland processes initiating high-volume HTTP connections with low response volume.",
+    "evidence": [
+     {
+      "channel": "connect",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0145",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Flags unexpected user applications initiating long-lived HTTP(S) sessions with irregular traffic patterns.",
+    "evidence": [
+     {
+      "channel": "network flow",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0146",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Obfuscated C2 via Network Traffic Analysis",
+  "strategy_id": "DET0053"
+ },
+ "id": "T1001",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate some obfuscation activity at the network level.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Data Obfuscation",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1001.001",
+  "T1001.002",
+  "T1001.003"
+ ],
+ "tactics": [
+  "command-and-control"
+ ]
+}

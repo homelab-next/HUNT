@@ -1,0 +1,82 @@
+{
+ "description": "Adversaries may attempt to discover group and permission settings. This information can help adversaries determine which user accounts and groups are available, the membership of users in particular groups, and which users and groups have elevated permissions.\n\nAdversaries may attempt to discover group permission settings in many different ways. This data may provide the adversary with information about the compromised environment that can be used in follow-on activity and targeting.(Citation: CrowdStrike BloodHound April 2018)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of adversary enumeration of domain or local group memberships via native tools such as net.exe, PowerShell, or WMI. This activity may precede lateral movement or privilege escalation.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0507",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of group enumeration using commands like 'id', 'groups', or 'getent group', often followed by privilege escalation or SSH lateral movement.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0508",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Group membership checks via 'dscl', 'dscacheutil', or 'id', typically executed via terminal or automation scripts.",
+    "evidence": [
+     {
+      "channel": "process:launch",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0509",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Permission Groups Discovery",
+  "strategy_id": "DET0179"
+ },
+ "id": "T1069",
+ "mitigations": [],
+ "name": "Permission Groups Discovery",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1069.001",
+  "T1069.002",
+  "T1069.003"
+ ],
+ "tactics": [
+  "discovery"
+ ]
+}

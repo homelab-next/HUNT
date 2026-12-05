@@ -1,0 +1,102 @@
+{
+ "description": "Adversaries can perform command and control between compromised hosts on potentially disconnected networks using removable media to transfer commands from system to system.(Citation: ESET Sednit USBStealer 2014) Both systems would need to be compromised, with the likelihood that an Internet-connected system was compromised first and the second through lateral movement by [Replication Through Removable Media](https://attack.mitre.org/techniques/T1091). Commands and files would be relayed from the disconnected system to the Internet-connected system to which the adversary has direct access.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Behavioral sequence where removable media is mounted, files are written/updated, and subsequently read/executed on a separate host, suggesting removable-media relay communication.",
+    "evidence": [
+     {
+      "channel": "EventCode=1006",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0247",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of file write-access to USB-mount directories (e.g., /media/, /run/media/) followed by same-file access or execution on another host.",
+    "evidence": [
+     {
+      "channel": "Removable media mount notification",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write/open, FIM audit",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0248",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Correlates removable volume mounts (disk arbitration) with file I/O events on that volume, followed by same file execution shortly after insert.",
+    "evidence": [
+     {
+      "channel": "com.apple.diskarbitration",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "open/write/exec calls",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "fs:fsusage"
+     }
+    ],
+    "id": "AN0249",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Cross-host C2 via Removable Media Relay",
+  "strategy_id": "DET0090"
+ },
+ "id": "T1092",
+ "mitigations": [
+  {
+   "description": "Disallow or restrict removable media at an organizational policy level if they are not required for business operations.(Citation: TechNet Removable Media Control)",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Disable Autoruns if it is unnecessary.(Citation: Microsoft Disable Autorun)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Communication Through Removable Media",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

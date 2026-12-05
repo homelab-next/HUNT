@@ -1,0 +1,119 @@
+{
+ "description": "Adversaries may attempt to make a payload difficult to analyze by removing symbols, strings, and other human readable information. Scripts and executables may contain variable names and other strings that help developers document code functionality. Symbols are often created by an operating system’s `linker` when executable payloads are compiled. Reverse engineers use these symbols and strings to analyze code and to identify functionality in payloads.(Citation: Mandiant golang stripped binaries explanation)(Citation: intezer stripped binaries elf files 2018)\n\nAdversaries may use stripped payloads in order to make malware analysis more difficult. For example, compilers and other tools may provide features to remove or obfuscate strings and symbols. Adversaries have also used stripped payload formats, such as run-only AppleScripts, a compiled and stripped version of [AppleScript](https://attack.mitre.org/techniques/T1059/002), to evade detection and analysis. The lack of human-readable information may directly hinder detection and analysis of payloads.(Citation: SentinelLabs reversing run-only applescripts 2021)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Executable or script payloads lacking symbol information and readable strings that are created or dropped by unusual or short-lived processes.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "File Metadata Inspection (Low String Entropy, Missing PDB)",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "EDR:file"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0055",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Executable or binary files created without symbol tables or with stripped sections, especially by non-user shell processes or compilers invoked outside standard dev paths.",
+    "evidence": [
+     {
+      "channel": "hash, elf_info, file_metadata",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "open, write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "EXECVE",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN0056",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Creation of run-only AppleScripts or Mach-O binaries lacking symbol table and string references, especially when dropped by user space scripting engines or staging apps.",
+    "evidence": [
+     {
+      "channel": "file write",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "code_signing, file_metadata",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0057",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Inbound binary payloads transferred over HTTP/S with compressed or encoded headers, lacking signature markers or metadata indicative of compiler/toolchain.",
+    "evidence": [
+     {
+      "channel": "http.log, files.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0058",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Stripped Payloads Across Platforms",
+  "strategy_id": "DET0019"
+ },
+ "id": "T1027.008",
+ "mitigations": [],
+ "name": "Stripped Payloads",
+ "parent": "T1027",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

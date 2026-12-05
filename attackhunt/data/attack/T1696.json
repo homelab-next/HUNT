@@ -1,0 +1,42 @@
+{
+ "description": "Adversaries may employ various means to evade or complete automation checks. Automation checks distinguish human users from bot traffic and prevent bots from reaching the web pages protected by automation checks. For example, a user may be required to solve a CAPTCHA challenge before accessing a form or login page. Traditional CAPTCHAs ask the user to decipher a string of characters, type the characters into a box, and submit the form. reCAPTCHA asks the user to identify images, click a checkbox, or evaluate the user’s behavior from mouse movement and device cookies.(Citation: CAPTCHAS Cloudflare) \n\nAdversaries may pay for a service that forwards the CAPTCHA challenge to a remote human worker. The human service then solves the CAPTCHA on behalf of the bot.(Citation: CAPTCHA Bypass) AI tools, such as CapSolver, can also be used to automatically solve CAPTCHA challenges.(Citation: Capsolver) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "No target-side behavioral Detection Strategy exists for CAPTCHA based solely on CAPTCHA telemetry.",
+    "evidence": [],
+    "id": "AN2106",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Anti-Automation Evasion",
+  "strategy_id": "DET0939"
+ },
+ "id": "T1696",
+ "mitigations": [
+  {
+   "description": "Deploy inline application-layer protections capable of identifying and preventing automated activity before requests reach protected application functionality. Use multiple automation signals rather than relying exclusively on successful CAPTCHA completion.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Use web application firewalls, bot-management controls, and application-layer traffic filtering to restrict automated access to protected resources. Apply filtering using request characteristics, client/session reputation, behavioral signals, rate limits, and validated client or bot identity. Block, rate-limit, or challenge traffic that violates established access policies.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  }
+ ],
+ "name": "Anti-Automation Evasion",
+ "parent": null,
+ "platforms": [
+  "SaaS"
+ ],
+ "subtechniques": [
+  "T1696.001",
+  "T1696.002"
+ ],
+ "tactics": [
+  "stealth"
+ ]
+}

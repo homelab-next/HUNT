@@ -1,0 +1,109 @@
+{
+ "description": "Adversaries may use junk code / dead code to obfuscate a malware’s functionality. Junk code is code that either does not execute, or if it does execute, does not change the functionality of the code. Junk code makes analysis more difficult and time-consuming, as the analyst steps through non-functional code instead of analyzing the main code. It also may hinder detections that rely on static code analysis due to the use of benign functionality, especially when combined with [Compression](https://attack.mitre.org/techniques/T1027/015) or [Software Packing](https://attack.mitre.org/techniques/T1027/002).(Citation: ReasonLabs)(Citation: ReasonLabs Cyberpedia Junk Code)\n\nNo-Operation (NOP) instructions are an example of dead code commonly used in x86 assembly language. They are commonly used as the 0x90 opcode. When NOPs are added to malware, the disassembler may show the NOP instructions, leading to the analyst needing to step through them.(Citation: ReasonLabs)\n\nThe use of junk / dead code insertion is distinct from [Binary Padding](https://attack.mitre.org/techniques/T1027/001) because the purpose is to obfuscate the functionality of the code, rather than simply to change the malware’s signature.   ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects the presence of executables with high NOP padding, unusually large binary size for their function, and follow-on execution or memory injection from such files, especially when originating from temp or user-space paths.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0913",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects ELF binaries written to disk that demonstrate anomalous file size or entropy, quickly followed by execution or memory region writes into remote processes (e.g., using ptrace).",
+    "evidence": [
+     {
+      "channel": "write",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "SYSCALL ptrace/mprotect",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0914",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Identifies Mach-O binaries dropped into temporary directories with abnormally high binary size or padding patterns, followed by privilege escalation, `exec`, or memory mapping of other processes.",
+    "evidence": [
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_OPEN",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_MMAP",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0915",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Junk Code Obfuscation with Suspicious Execution Patterns",
+  "strategy_id": "DET0322"
+ },
+ "id": "T1027.016",
+ "mitigations": [
+  {
+   "description": "Anti-virus can be used to automatically detect and quarantine suspicious files. Behavior-based detections, rather than reliance on static code analysis, may help to identify malicious files that rely heavily on junk code.(Citation: ReasonLabs)",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Junk Code Insertion",
+ "parent": "T1027",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

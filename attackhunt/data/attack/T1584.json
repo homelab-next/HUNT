@@ -1,0 +1,74 @@
+{
+ "description": "Adversaries may compromise third-party infrastructure that can be used during targeting. Infrastructure solutions include physical or cloud servers, domains, network devices, and third-party web and DNS services. Instead of buying, leasing, or renting infrastructure an adversary may compromise infrastructure and use it during other phases of the adversary lifecycle.(Citation: Mandiant APT1)(Citation: ICANNDomainNameHijacking)(Citation: Talos DNSpionage Nov 2018)(Citation: FireEye EPS Awakens Part 2) Additionally, adversaries may compromise numerous machines to form a botnet they can leverage.\n\nUse of compromised infrastructure allows adversaries to stage, launch, and execute operations. Compromised infrastructure can help adversary operations blend in with traffic that is seen as normal, such as contact with high reputation or trusted sites. For example, adversaries may leverage compromised infrastructure (potentially also in conjunction with [Digital Certificates](https://attack.mitre.org/techniques/T1588/004)) to further blend in and support staged information gathering and/or [Phishing](https://attack.mitre.org/techniques/T1566) campaigns.(Citation: FireEye DNS Hijack 2019) Adversaries may also compromise numerous machines to support [Proxy](https://attack.mitre.org/techniques/T1090) and/or proxyware services or to form a botnet.(Citation: amnesty_nso_pegasus)(Citation: Sysdig Proxyjacking) Additionally, adversaries may compromise infrastructure residing in close proximity to a target in order to gain [Initial Access](https://attack.mitre.org/tactics/TA0001) via [Wi-Fi Networks](https://attack.mitre.org/techniques/T1669).(Citation: Nearest Neighbor Volexity)\n\nBy using compromised infrastructure, adversaries may enable follow-on malicious operations. Prior to targeting, adversaries may also compromise the infrastructure of other adversaries.(Citation: NSA NCSC Turla OilRig)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Once adversaries have provisioned compromised infrastructure (ex: a server for use in command and control), internet scans may help proactively discover compromised infrastructure. Consider looking for identifiable patterns such as services listening, certificates in use, SSL/TLS negotiation features, or other response artifacts associated with adversary C2 software.(Citation: ThreatConnect Infrastructure Dec 2020)(Citation: Mandiant SCANdalous Jul 2020)(Citation: Koczwara Beacon Hunting Sep 2021)\nConsider monitoring for anomalous changes to domain registrant information and/or domain resolution information that may indicate the compromise of a domain. Efforts may need to be tailored to specific domains of interest as benign registration and resolution changes are a common occurrence on the internet.\nMonitor for queried domain name system (DNS) registry data that may compromise third-party infrastructure that can be used during targeting. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control.\nMonitor for logged domain name system (DNS) data that may compromise third-party infrastructure that can be used during targeting. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control.\nMonitor for contextual data about an Internet-facing resource gathered from a scan, such as running services or ports that may compromise third-party infrastructure that can be used during targeting. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Active DNS",
+      "component_id": "active-dns",
+      "source_name": "Domain Name"
+     },
+     {
+      "channel": "None",
+      "component": "Domain Registration",
+      "component_id": "domain-registration",
+      "source_name": "Domain Name"
+     },
+     {
+      "channel": "None",
+      "component": "Passive DNS",
+      "component_id": "passive-dns",
+      "source_name": "Domain Name"
+     },
+     {
+      "channel": "None",
+      "component": "Response Content",
+      "component_id": "response-content",
+      "source_name": "Internet Scan"
+     },
+     {
+      "channel": "None",
+      "component": "Response Metadata",
+      "component_id": "response-metadata",
+      "source_name": "Internet Scan"
+     }
+    ],
+    "id": "AN2017",
+    "platforms": [
+     "PRE"
+    ]
+   }
+  ],
+  "name": "Detection of Compromise Infrastructure",
+  "strategy_id": "DET0885"
+ },
+ "id": "T1584",
+ "mitigations": [
+  {
+   "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls.",
+   "id": "M1056",
+   "name": "Pre-compromise"
+  }
+ ],
+ "name": "Compromise Infrastructure",
+ "parent": null,
+ "platforms": [
+  "PRE"
+ ],
+ "subtechniques": [
+  "T1584.001",
+  "T1584.002",
+  "T1584.003",
+  "T1584.004",
+  "T1584.005",
+  "T1584.006",
+  "T1584.007",
+  "T1584.008"
+ ],
+ "tactics": [
+  "resource-development"
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "description": "Adversaries may modify plist files to automatically run an application when a user logs in. When a user logs out or restarts via the macOS Graphical User Interface (GUI), a prompt is provided to the user with a checkbox to \"Reopen windows when logging back in\".(Citation: Re-Open windows on Mac) When selected, all applications currently open are added to a property list file named <code>com.apple.loginwindow.[UUID].plist</code> within the <code>~/Library/Preferences/ByHost</code> directory.(Citation: Methods of Mac Malware Persistence)(Citation: Wardle Persistence Chapter) Applications listed in this file are automatically reopened upon the user’s next logon.\n\nAdversaries can establish [Persistence](https://attack.mitre.org/tactics/TA0003) by adding a malicious application path to the <code>com.apple.loginwindow.[UUID].plist</code> file to execute payloads when a user logs in.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual modification or creation of loginwindow-related plist files in '~/Library/Preferences/ByHost' correlated with unauthorized application paths and execution upon login.",
+    "evidence": [
+     {
+      "channel": "es_event_file_rename_t or es_event_file_write_t",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "Modification or creation of files matching 'com.apple.loginwindow.*.plist' in ~/Library/Preferences/ByHost",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "fs:filesystem"
+     },
+     {
+      "channel": "LoginWindow context with associated PID linked to reopened plist paths",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of process launched via loginwindow session restore",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0349",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect persistence via reopened application plist modification (macOS)",
+  "strategy_id": "DET0125"
+ },
+ "id": "T1547.007",
+ "mitigations": [
+  {
+   "description": "Holding the Shift key while logging in prevents apps from opening automatically.(Citation: Re-Open windows on Mac)",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "This feature can be disabled entirely with the following terminal command: <code>defaults write -g ApplePersistence -bool no</code>.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Re-opened Applications",
+ "parent": "T1547",
+ "platforms": [
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

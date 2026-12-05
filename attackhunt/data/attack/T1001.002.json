@@ -1,0 +1,143 @@
+{
+ "description": "Adversaries may use steganographic techniques to hide command and control traffic to make detection efforts more difficult. Steganographic techniques can be used to hide data in digital messages that are transferred between systems. This hidden information can be used for command and control of compromised systems. In some cases, the passing of files embedded using steganography, such as image or document files, can be used for command and control.(Citation: Kaspersky)(Citation: Sophos - Cover Their Tracks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detect the creation or modification of common media file formats (e.g., .jpg, .png, .wav) following suspicious process activity like compression or encryption, especially when paired with lateral movement or exfiltration behavior.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Session Transfer Content",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0651",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Unusual use of steganographic or media processing binaries (e.g., `steghide`, `ffmpeg`, `imagemagick`) followed by outbound communication to external IPs with high data output and media MIME types.",
+    "evidence": [
+     {
+      "channel": "Observed File Transfers",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Captured File Content",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0652",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Abnormal usage of Preview, ImageMagick, or binary editors to alter images/documents, followed by exfiltration or outbound connections with mismatched file MIME types or payload structure.",
+    "evidence": [
+     {
+      "channel": "File creation",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "C2 exfiltration",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0653",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Suspicious modification of file artifacts (e.g., logs, ISO templates) on ESXi datastores, followed by beaconing or POST operations to external IPs potentially hiding payloads in file-like traffic.",
+    "evidence": [
+     {
+      "channel": "Storage access and file ops",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "Service initiated connections",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Transferred file observations",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0654",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detecting Steganographic Command and Control via File + Network Correlation",
+  "strategy_id": "DET0235"
+ },
+ "id": "T1001.002",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate some obfuscation activity at the network level. ",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Steganography",
+ "parent": "T1001",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

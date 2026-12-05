@@ -1,0 +1,102 @@
+{
+ "description": "Adversaries may simulate keystrokes on a victim’s computer by various means to perform any type of action on behalf of the user, such as launching the command interpreter using keyboard shortcuts,  typing an inline script to be executed, or interacting directly with a GUI-based application.  These actions can be preprogrammed into adversary tooling or executed through physical devices such as Human Interface Devices (HIDs).\n\nFor example, adversaries have used tooling that monitors the Windows message loop to detect when a user visits bank-specific URLs. If detected, the tool then simulates keystrokes to open the developer console or select the address bar, pastes malicious JavaScript from the clipboard, and executes it - enabling manipulation of content within the browser, such as replacing bank account numbers during transactions.(Citation: BleepingComputer BackSwap)(Citation: welivesecurity BackSwap)\n\nAdversaries have also used malicious USB devices to emulate keystrokes that launch PowerShell, leading to the download and execution of malware from adversary-controlled servers.(Citation: BleepingComputer USB)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious USB HID device enumeration and keystroke injection patterns, such as rapid sequences of input with no user context, scripts executed through simulated keystrokes, or rogue devices presenting themselves as keyboards.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=2003",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1567",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects USB HID device enumeration under `/sys/bus/usb/devices/` and rapid keystroke injection resulting in command execution such as bash or Python scripts launched without interactive user activity.",
+    "evidence": [
+     {
+      "channel": "New HID device enumeration with type 'keyboard' followed by immediate input injection",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve: parent process is usb/hid device handler, child process bash/python invoked",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1568",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects abnormal HID device enumeration via I/O Registry (ioreg -p IOUSB) and keystroke injection targeting AppleScript, osascript, or PowerShell equivalents. Defender correlates new USB device connections with rapid script execution.",
+    "evidence": [
+     {
+      "channel": "New IOUSB keyboard/HID device enumerated with suspicious attributes",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "osascript, AppleScript, or Python execution triggered immediately after HID connection",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1569",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Input Injection",
+  "strategy_id": "DET0568"
+ },
+ "id": "T1674",
+ "mitigations": [
+  {
+   "description": "Limit the use of USB devices and removable media within a network.",
+   "id": "M1034",
+   "name": "Limit Hardware Installation"
+  },
+  {
+   "description": "Denylist scripting and use application control where appropriate. For example, PowerShell Constrained Language mode can be used to restrict access to sensitive or otherwise dangerous language elements such as those used to execute arbitrary Windows APIs or files (e.g., `Add-Type`).(Citation: Microsoft PowerShell CLM)",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  }
+ ],
+ "name": "Input Injection",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "macOS",
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

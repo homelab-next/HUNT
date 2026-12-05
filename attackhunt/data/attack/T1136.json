@@ -1,0 +1,153 @@
+{
+ "description": "Adversaries may create an account to maintain access to victim systems.(Citation: Symantec WastedLocker June 2020) With a sufficient level of access, creating such accounts may be used to establish secondary credentialed access that does not require persistent remote access tools to be deployed on the system.\n\nAccounts may be created on the local system or within a domain or cloud tenant. In cloud environments, adversaries may create accounts that only have access to specific services, which can reduce the chance of detection.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses built-in OS tools or API calls to create local or domain accounts for persistence or lateral movement. Tools such as 'net user', PowerShell, or MMC snap-ins may be used. Detection focuses on Event ID 4720 paired with process lineage and user context.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4720",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1604",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary invokes 'useradd', 'adduser', or equivalent system commands or scripts to create local users. Detection focuses on command execution and audit trail of passwd/shadow file modifications.",
+    "evidence": [
+     {
+      "channel": "chmod/chown to /etc/passwd or /etc/shadow",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "useradd or adduser executed",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1605",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary creates new users using 'dscl' commands, GUI tools, or by modifying user plist files. Detection includes monitoring dscl invocation and user-related plist changes.",
+    "evidence": [
+     {
+      "channel": "dscl . -create",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "modification to /var/db/dslocal/nodes/Default/users/",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1606",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary creates users via IAM/IdP API or portal (e.g., Azure AD, Okta). Detection involves monitoring API calls, admin action logs, and correlation with role assignments.",
+    "evidence": [
+     {
+      "channel": "Add user",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "azure:audit"
+     }
+    ],
+    "id": "AN1607",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Account creation via cloud service APIs or CLI, often associated with key generation. Monitored via CloudTrail or equivalent audit logs.",
+    "evidence": [
+     {
+      "channel": "CreateUser",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "AttachUserPolicy",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1608",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for T1136 - Create Account across platforms",
+  "strategy_id": "DET0583"
+ },
+ "id": "T1136",
+ "mitigations": [
+  {
+   "description": "Limit the number of accounts with permissions to create other accounts. Do not allow domain administrator accounts to be used for day-to-day operations that may expose them to potential adversaries on unprivileged systems.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Protect domain controllers by ensuring proper security configuration for critical servers.",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Configure access controls and firewalls to limit access to domain controllers and systems used to create and manage accounts.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use multi-factor authentication for user and privileged accounts.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Create Account",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Containers",
+  "SaaS",
+  "Office Suite",
+  "Identity Provider",
+  "ESXi"
+ ],
+ "subtechniques": [
+  "T1136.001",
+  "T1136.002",
+  "T1136.003"
+ ],
+ "tactics": [
+  "persistence"
+ ]
+}

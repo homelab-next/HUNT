@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may abuse Microsoft Outlook rules to obtain persistence on a compromised system. Outlook rules allow a user to define automated behavior to manage email messages. A benign rule might, for example, automatically move an email to a particular folder in Outlook if it contains specific words from a specific sender. Malicious Outlook rules can be created that can trigger code execution when an adversary sends a specifically crafted email to that user.(Citation: SilentBreak Outlook Rules)\n\nOnce malicious rules have been added to the user’s mailbox, they will be loaded when Outlook is started. Malicious rules will execute when an adversary sends a specifically crafted email to the user.(Citation: SilentBreak Outlook Rules)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses a tool like Ruler or MFCMapi to create a malicious Outlook rule that triggers execution upon receipt of a crafted email. On email delivery, Outlook executes the rule, resulting in code execution (e.g., launching mshta.exe or PowerShell). Outlook spawns a non-standard child process, often unsanctioned, without user interaction.",
+    "evidence": [
+     {
+      "channel": "Outlook rule execution failure or abnormal rule execution context",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "PowerShell launched from outlook.exe or triggered without user invocation",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0263",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary adds a new Outlook rule with modified or obfuscated PR_RULE_MSG_NAME and PR_RULE_MSG_PROVIDER attributes using MFCMapi or Ruler. Rule is triggered when email arrives, executing embedded or external code. Mailbox audit logs or Unified Audit Log shows automated rule-triggered action without user interaction.",
+    "evidence": [
+     {
+      "channel": "Creation or modification of inbox rule outside of normal user behavior",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Inbound email matches crafted rule trigger pattern tied to persistence logic",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "m365:messagetrace"
+     }
+    ],
+    "id": "AN0264",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect Persistence via Malicious Outlook Rules",
+  "strategy_id": "DET0095"
+ },
+ "id": "T1137.005",
+ "mitigations": [
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent Office applications from creating child processes and from writing potentially malicious executable content to disk. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "For the Outlook methods, blocking macros may be ineffective as the Visual Basic engine used for these features is separate from the macro scripting engine.(Citation: SensePost Outlook Forms) Microsoft has released patches to try to address each issue. Ensure KB3191938 which blocks Outlook Visual Basic and displays a malicious code warning, KB4011091 which disables custom forms by default, and KB4011162 which removes the legacy Home Page feature, are applied to systems.(Citation: SensePost Outlook Home Page)",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Outlook Rules",
+ "parent": "T1137",
+ "platforms": [
+  "Windows",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

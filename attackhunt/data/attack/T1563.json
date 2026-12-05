@@ -1,0 +1,132 @@
+{
+ "description": "Adversaries may take control of preexisting sessions with remote services to move laterally in an environment. Users may use valid credentials to log into a service specifically designed to accept remote connections, such as telnet, SSH, and RDP. When a user logs into a service, a session will be established that will allow them to maintain a continuous interaction with that service.\n\nAdversaries may commandeer these sessions to carry out actions on remote systems. [Remote Service Session Hijacking](https://attack.mitre.org/techniques/T1563) differs from use of [Remote Services](https://attack.mitre.org/techniques/T1021) because it hijacks an existing session rather than creating a new session using [Valid Accounts](https://attack.mitre.org/techniques/T1078).(Citation: RDP Hijacking Medium)(Citation: Breach Post-mortem SSH Hijack)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of anomalous RDP or remote service session activity where a logon session is hijacked rather than newly created. Indicators include mismatched user credentials vs. active session tokens, service session takeovers without corresponding successful logon events, or RDP shadowing activity without user consent.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0216",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of SSH/Telnet session hijacking via discrepancies between authentication logs and active session tables. Adversary behavior includes reusing or stealing active PTY sessions, attaching to screen/tmux, or issuing commands without corresponding login events.",
+    "evidence": [
+     {
+      "channel": "execve: Commands executed within an SSH session where no matching logon/authentication event exists",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Mismatch between recorded user logon and active sessions (e.g., wtmp/utmp entries without corresponding authentication in auth.log)",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "Long-lived or hijacked SSH sessions maintained with no active user activity",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0217",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of hijacked VNC or SSH sessions on macOS where adversaries take over an existing session rather than authenticating directly. Indicators include process execution from active sessions without new logon events, manipulation of TTY sessions, or anomalous network activity tied to dormant sessions.",
+    "evidence": [
+     {
+      "channel": "Authentication inconsistencies where commands are executed without corresponding login events",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Suspicious long-lived or reattached remote desktop sessions from unexpected IPs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Execution of processes linked to hijacked sessions (e.g., anomalous parent-child process lineage)",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0218",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Remote Service Session Hijacking",
+  "strategy_id": "DET0079"
+ },
+ "id": "T1563",
+ "mitigations": [
+  {
+   "description": "Limit remote user permissions if remote access is necessary.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Do not allow remote access to services as a privileged account unless necessary.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Set and enforce secure password policies for accounts.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Enable firewall rules to block unnecessary traffic between network security zones within a network.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Disable the remote service (ex: SSH, RDP, etc.) if it is unnecessary.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Remote Service Session Hijacking",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1563.001",
+  "T1563.002"
+ ],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

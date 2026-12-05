@@ -1,0 +1,101 @@
+{
+ "description": "An adversary may compress and/or encrypt data that is collected prior to exfiltration. Compressing the data can help to obfuscate the collected data and minimize the amount of data sent over the network.(Citation: DOJ GRU Indictment Jul 2018) Encryption can be used to hide information that is being exfiltrated from detection or make exfiltration less conspicuous upon inspection by a defender.\n\nBoth compression and encryption are done prior to exfiltration, and can be performed using a utility, 3rd party library, or custom method.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversarial archiving of files prior to exfiltration by correlating execution of compression/encryption utilities (e.g., makecab.exe, rar.exe, 7z.exe, powershell Compress-Archive) with subsequent creation of large compressed or encrypted files. Identifies abnormal process lineage involving crypt32.dll usage, command-line arguments invoking compression switches, and file write operations to temporary or staging directories.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1458",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects adversarial archiving activity through invocation of utilities like tar, gzip, bzip2, or openssl used in non-administrative or unusual contexts. Correlates command execution patterns with file creation of compressed/encrypted outputs in staging directories (e.g., /tmp, /var/tmp).",
+    "evidence": [
+     {
+      "channel": "execve: Execution of tar, gzip, bzip2, or openssl with output redirection",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "create: Creation of files ending in .tar, .gz, .bz2, .zip in /tmp or /var/tmp",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:FILE"
+     }
+    ],
+    "id": "AN1459",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects use of macOS-native archiving or encryption tools (zip, ditto, hdiutil) for staging collected data. Identifies unexpected invocation of archive utilities by Office apps, browsers, or background daemons. Correlates file creation of .zip/.dmg containers with process lineage anomalies.",
+    "evidence": [
+     {
+      "channel": "Creation of .zip or .dmg files in user-accessible or temporary directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of zip, ditto, hdiutil, or openssl by non-terminal parent processes",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1460",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Archiving and Encryption of Collected Data (T1560)",
+  "strategy_id": "DET0526"
+ },
+ "id": "T1560",
+ "mitigations": [
+  {
+   "description": "System scans can be performed to identify unauthorized archival utilities.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Archive Collected Data",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1560.001",
+  "T1560.002",
+  "T1560.003"
+ ],
+ "tactics": [
+  "collection"
+ ]
+}

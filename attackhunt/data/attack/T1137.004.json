@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may abuse Microsoft Outlook's Home Page feature to obtain persistence on a compromised system. Outlook Home Page is a legacy feature used to customize the presentation of Outlook folders. This feature allows for an internal or external URL to be loaded and presented whenever a folder is opened. A malicious HTML page can be crafted that will execute code when loaded by Outlook Home Page.(Citation: SensePost Outlook Home Page)\n\nOnce malicious home pages have been added to the user’s mailbox, they will be loaded when Outlook is started. Malicious Home Pages will execute when the right Outlook folder is loaded/reloaded.(Citation: SensePost Outlook Home Page)\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses a tool like Ruler to configure a malicious Outlook folder Home Page that loads a remote or embedded HTML payload upon folder interaction. Execution chain begins with Outlook launching, a specific folder being accessed, and a suspicious child process being spawned or COM-based execution invoked.",
+    "evidence": [
+     {
+      "channel": "Outlook logs indicating failure to load or render HTML page in Home Page view",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "Execution of PowerShell script to enumerate or remove malicious Home Page folder config",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0502",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Malicious HTML or script is rendered as a Home Page for a specific Outlook folder. Outlook accesses that folder, loads remote content, and executes embedded JavaScript or ActiveX/COM logic resulting in unauthorized actions or local execution.",
+    "evidence": [
+     {
+      "channel": "Folder configuration updated with external or HTML-formatted Home Page via Set-MailboxFolder",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Inbound email triggering Outlook to auto-access folder tied to malicious Home Page",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "m365:messagetrace"
+     }
+    ],
+    "id": "AN0503",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect Persistence via Outlook Home Page Exploitation",
+  "strategy_id": "DET0177"
+ },
+ "id": "T1137.004",
+ "mitigations": [
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent Office applications from creating child processes and from writing potentially malicious executable content to disk. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "For the Outlook methods, blocking macros may be ineffective as the Visual Basic engine used for these features is separate from the macro scripting engine.(Citation: SensePost Outlook Forms) Microsoft has released patches to try to address each issue. Ensure KB3191938 which blocks Outlook Visual Basic and displays a malicious code warning, KB4011091 which disables custom forms by default, and KB4011162 which removes the legacy Home Page feature, are applied to systems.(Citation: SensePost Outlook Home Page)",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Outlook Home Page",
+ "parent": "T1137",
+ "platforms": [
+  "Windows",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

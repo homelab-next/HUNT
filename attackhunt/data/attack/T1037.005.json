@@ -1,0 +1,48 @@
+{
+ "description": "Adversaries may use startup items automatically executed at boot initialization to establish persistence. Startup items execute during the final phase of the boot process and contain shell scripts or other executable files along with configuration information used by the system to determine the execution order for all startup items.(Citation: Startup Items)\n\nThis is technically a deprecated technology (superseded by [Launch Daemon](https://attack.mitre.org/techniques/T1543/004)), and thus the appropriate folder, <code>/Library/StartupItems</code> isn’t guaranteed to exist on the system by default, but does appear to exist by default on macOS Sierra. A startup item is a directory whose executable and configuration property list (plist), <code>StartupParameters.plist</code>, reside in the top-level directory. \n\nAn adversary can create the appropriate folders/files in the StartupItems directory to register their own persistence mechanism.(Citation: Methods of Mac Malware Persistence) Additionally, since StartupItems run during the bootup phase of macOS, they will run as the elevated root user.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects the modification or addition of Launch Agents or Startup Items to establish persistence. Adversaries may write plist or executable files to ~/Library/LaunchAgents/, /Library/StartupItems/, or similar directories and configure them to run at user or system boot. Detection requires correlating file creation or modification events with subsequent user logon or boot-time process execution.",
+    "evidence": [
+     {
+      "channel": "/Library/StartupItems/, ~/Library/LaunchAgents/",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:fsevents"
+     },
+     {
+      "channel": "launchservices or loginwindow events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1197",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Modification of macOS Startup Items",
+  "strategy_id": "DET0429"
+ },
+ "id": "T1037.005",
+ "mitigations": [
+  {
+   "description": "Since StartupItems are deprecated, preventing all users from writing to the <code>/Library/StartupItems</code> directory would prevent any startup items from getting registered.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  }
+ ],
+ "name": "Startup Items",
+ "parent": "T1037",
+ "platforms": [
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

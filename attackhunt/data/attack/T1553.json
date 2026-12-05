@@ -1,0 +1,130 @@
+{
+ "description": "Adversaries may undermine security controls that will either warn users of untrusted activity or prevent execution of untrusted programs. Operating systems and security products may contain mechanisms to identify programs or websites as possessing some level of trust. Examples of such features would include a program being allowed to run because it is signed by a valid code signing certificate, a program prompting the user with a warning because it has an attribute set from being downloaded from the Internet, or getting an indication that you are about to connect to an untrusted site.\n\nAdversaries may attempt to subvert these trust mechanisms. The method adversaries use will depend on the specific mechanism they seek to subvert. Adversaries may conduct [File and Directory Permissions Modification](https://attack.mitre.org/techniques/T1222) or [Modify Registry](https://attack.mitre.org/techniques/T1112) in support of subverting these controls.(Citation: SpectorOps Subverting Trust Sept 2017) Adversaries may also create or steal code signing certificates to acquire trust on target systems.(Citation: Securelist Digital Certificates)(Citation: Symantec Digital Certificates) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection correlates abnormal installation or modification of root or code-signing certificates, creation/modification of suspicious registry keys for trust providers, and unusual module loads from non-standard locations. Identifies unsigned or improperly signed executables bypassing trust prompts, combined with persistence artifacts.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4657",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1246",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection monitors extended attribute manipulation (xattr) to strip quarantine or trust metadata, anomalous installation of root certificates in /etc/ssl or /usr/local/share/ca-certificates, and unauthorized modification of system trust stores. Correlates with unexpected process execution involving package managers or custom certificate utilities.",
+    "evidence": [
+     {
+      "channel": "Process execution of update-ca-certificates or openssl with suspicious arguments",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "chmod, chown, setxattr, or file writes to /etc/ssl/* or /usr/local/share/ca-certificates/*",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1247",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection monitors modification of code signing attributes, Gatekeeper/quarantine flags, and insertion of new trust certificates via security add-trusted-cert. Identifies adversary use of xattr to strip quarantine flags from downloaded binaries. Correlates with abnormal module loads bypassing SIP protections.",
+    "evidence": [
+     {
+      "channel": "xattr -d com.apple.quarantine or similar removal commands",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "New certificate trust settings added by unexpected process",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Unsigned or ad-hoc signed process executions in user contexts",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1248",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Subversion of Trust Controls via Certificate, Registry, and Attribute Manipulation",
+  "strategy_id": "DET0452"
+ },
+ "id": "T1553",
+ "mitigations": [
+  {
+   "description": "Ensure proper permissions are set for Registry hives to prevent users from modifying keys related to SIP and trust provider components. Components may still be able to be hijacked to suitable functions already present on disk if malicious modifications to Registry keys are not prevented.",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  },
+  {
+   "description": "Manage the creation, modification, use, and permissions associated to privileged accounts, including SYSTEM and root.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Windows Group Policy can be used to manage root certificates and the <code>Flags</code> value of <code>HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\SystemCertificates\\\\Root\\\\ProtectedRoots</code> can be set to 1 to prevent non-administrator users from making further root installations into their own HKCU certificate store. (Citation: SpectorOps Code Signing Dec 2017)",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "System settings can prevent applications from running that haven't been downloaded through the Apple Store (or other legitimate repositories) which can help mitigate some of these issues. Also enable application control solutions such as AppLocker and/or Device Guard to block the loading of malicious content.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "HTTP Public Key Pinning (HPKP) is one method to mitigate potential [Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557) situations where and adversary uses a mis-issued or fraudulent certificate to intercept encrypted communications by enforcing use of an expected certificate. (Citation: Wikipedia HPKP)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Subvert Trust Controls",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1553.001",
+  "T1553.002",
+  "T1553.003",
+  "T1553.004",
+  "T1553.005",
+  "T1553.006"
+ ],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

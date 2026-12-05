@@ -1,0 +1,140 @@
+{
+ "description": "Adversaries with no prior knowledge of legitimate credentials within the system or environment may guess passwords to attempt access to accounts. Without knowledge of the password for an account, an adversary may opt to systematically guess the password using a repetitive or iterative mechanism. An adversary may guess login credentials without prior knowledge of system or environment passwords during an operation by using a list of common passwords. Password guessing may or may not take into account the target's policies on password complexity or use policies that may lock accounts out after a number of failed attempts.\n\nGuessing passwords can be a risky option because it could cause numerous authentication failures and account lockouts, depending on the organization's login failure policies.(Citation: Cylance Cleaver)\n\nTypically, management services over commonly used ports are used when guessing passwords. Commonly targeted services include the following:\n\n* SSH (22/TCP)\n* Telnet (23/TCP)\n* FTP (21/TCP)\n* NetBIOS / SMB / Samba (139/TCP & 445/TCP)\n* LDAP (389/TCP)\n* Kerberos (88/TCP)\n* RDP / Terminal Services (3389/TCP)\n* HTTP/HTTP Management Services (80/TCP & 443/TCP)\n* MSSQL (1433/TCP)\n* Oracle (1521/TCP)\n* MySQL (3306/TCP)\n* VNC (5900/TCP)\n* SNMP (161/UDP and 162/TCP/UDP)\n\nIn addition to management services, adversaries may \"target single sign-on (SSO) and cloud-based applications utilizing federated authentication protocols,\" as well as externally facing email applications, such as Office 365.(Citation: US-CERT TA18-068A 2018) Further, adversaries may abuse network device interfaces (such as `wlanAPI`) to brute force accessible wifi-router(s) via wireless authentication protocols.(Citation: Trend Micro Emotet 2020)\n\nIn default environments, LDAP and Kerberos connection attempts are less likely to trigger events over SMB, which creates Windows \"logon failure\" event ID 4625.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Series of authentication failures (Event ID 4625) targeting the same or similar user accounts over time from one or more remote IPs",
+    "evidence": [
+     {
+      "channel": "EventCode=4625",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1521",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Repeated failed SSH login attempts followed by a possible success from the same remote host",
+    "evidence": [
+     {
+      "channel": "sshd[pid]: Failed password",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN1522",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Series of failed logins from loginwindow or sshd with repeated usernames or password prompts",
+    "evidence": [
+     {
+      "channel": "authd",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1523",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Multiple failed sign-in attempts from external sources across many users followed by success from the same IP",
+    "evidence": [
+     {
+      "channel": "Sign-in logs",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1524",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Login attempt failures over SNMP, Telnet, or SSH interface, often reflected in logs or syslog events",
+    "evidence": [
+     {
+      "channel": "login failed",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1525",
+    "platforms": [
+     "Network Devices"
+    ]
+   },
+   {
+    "description": "Password guessing attempts against web-based apps (e.g., Dropbox, Google Workspace) reflected in API or sign-in logs",
+    "evidence": [
+     {
+      "channel": "Failed sign-in events",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "GCPAuditLogs:login.googleapis.com"
+     }
+    ],
+    "id": "AN1526",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Password Guessing via Multi-Source Authentication Failure Correlation",
+  "strategy_id": "DET0551"
+ },
+ "id": "T1110.001",
+ "mitigations": [
+  {
+   "description": "Refer to NIST guidelines when creating password policies. (Citation: NIST 800-63-3)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Use multi-factor authentication. Where possible, also enable multi-factor authentication on externally facing services.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Set account lockout policies after a certain number of failed login attempts to prevent passwords from being guessed. Too strict a policy may create a denial of service condition and render environments un-usable, with all accounts used in the brute force being locked-out. Use conditional access policies to block logins from non-compliant devices or from outside defined organization IP ranges.(Citation: Microsoft Common Conditional Access Policies) Consider blocking risky authentication requests, such as those originating from anonymizing services/proxies.(Citation: Okta Block Anonymizing Services)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  },
+  {
+   "description": "Upgrade management services to the latest supported and compatible version.  Specifically, any version providing increased password complexity or policy enforcement preventing default or weak passwords. ",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Password Guessing",
+ "parent": "T1110",
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

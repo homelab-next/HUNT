@@ -1,0 +1,163 @@
+{
+ "description": "Adversaries may abuse legitimate extensible development features of servers to establish persistent access to systems. Enterprise server applications may include features that allow developers to write and install software or scripts to extend the functionality of the main application. Adversaries may install malicious components to extend and abuse server applications.(Citation: volexity_0day_sophos_FW)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Installation of malicious IIS/Apache/SQL server modules that later execute command-line interpreters or establish outbound connections.",
+    "evidence": [
+     {
+      "channel": "Unusual DLL/plugin registration for IIS/SQL/Apache or unexpected error logs",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4698",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1507",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Abuse of extensible server modules (e.g., Apache, Nginx, Tomcat) to load rogue plugins that initiate bash, connect to C2, or spawn reverse shells.",
+    "evidence": [
+     {
+      "channel": "Module registration or stacktrace logs indicating segmentation faults or unknown module errors",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "Outbound connections from web server binaries (apache2, nginx, php-fpm) to unknown external IPs",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1508",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Malicious use of webserver plugins (e.g., for nginx, PHP, Node.js) that execute AppleScript or open network sockets.",
+    "evidence": [
+     {
+      "channel": "Web server process initiating outbound TCP connections not tied to normal server traffic",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Script interpreter invoked by nginx/apache worker process",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1509",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Use of ESXi web interface plugins or vSphere extensions to embed persistent malicious scripts or services.",
+    "evidence": [
+     {
+      "channel": "New extension/module install with unknown vendor ID",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Unexpected restarts of management agents or shell access",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN1510",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for T1505 - Server Software Component",
+  "strategy_id": "DET0547"
+ },
+ "id": "T1505",
+ "mitigations": [
+  {
+   "description": "Enforce the principle of least privilege by limiting privileges of user accounts so only authorized accounts can modify and/or add server software components.(Citation: NSA and ASD Detect and Prevent Web Shells 2020)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Consider using Group Policy to configure and block modifications to service and other critical server parameters in the Registry.(Citation: Microsoft System Services Fundamentals)",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  },
+  {
+   "description": "Do not allow administrator accounts that have permissions to add component software on these services to be used for day-to-day operations that may expose them to potential adversaries on unprivileged systems.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Consider disabling software components from servers when possible to prevent abuse by adversaries.(Citation: ITSyndicate Disabling PHP functions)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Ensure all application component binaries are signed by the correct application developers.",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Enabling secure boot allows validation of software and drivers during initial system boot.",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  },
+  {
+   "description": "Regularly check component software on critical services that adversaries may target for persistence to verify the integrity of the systems and identify if unexpected changes have been made.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Server Software Component",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "ESXi"
+ ],
+ "subtechniques": [
+  "T1505.001",
+  "T1505.002",
+  "T1505.003",
+  "T1505.004",
+  "T1505.005",
+  "T1505.006"
+ ],
+ "tactics": [
+  "persistence"
+ ]
+}

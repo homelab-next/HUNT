@@ -1,0 +1,34 @@
+{
+ "description": "Adversaries may gather information about identities and roles within the victim organization that can be used during targeting. Information about business roles may reveal a variety of targetable details, including identifiable information for key personnel as well as what data/resources they have access to.\n\nAdversaries may gather this information in various ways, such as direct elicitation via [Phishing for Information](https://attack.mitre.org/techniques/T1598). Information about business roles may also be exposed to adversaries via online or other accessible data sets (ex: [Social Media](https://attack.mitre.org/techniques/T1593/001) or [Search Victim-Owned Websites](https://attack.mitre.org/techniques/T1594)).(Citation: ThreatPost Broadvoice Leak) Gathering this information may reveal opportunities for other forms of reconnaissance (ex: [Phishing for Information](https://attack.mitre.org/techniques/T1598) or [Search Open Websites/Domains](https://attack.mitre.org/techniques/T1593)), establishing operational resources (ex: [Establish Accounts](https://attack.mitre.org/techniques/T1585) or [Compromise Accounts](https://attack.mitre.org/techniques/T1586)), and/or initial access (ex: [Phishing](https://attack.mitre.org/techniques/T1566)).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access.",
+    "evidence": [],
+    "id": "AN1939",
+    "platforms": [
+     "PRE"
+    ]
+   }
+  ],
+  "name": "Detection of Identify Roles",
+  "strategy_id": "DET0807"
+ },
+ "id": "T1591.004",
+ "mitigations": [
+  {
+   "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties.",
+   "id": "M1056",
+   "name": "Pre-compromise"
+  }
+ ],
+ "name": "Identify Roles",
+ "parent": "T1591",
+ "platforms": [
+  "PRE"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "reconnaissance"
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "description": "Adversaries may execute their own malicious payloads by hijacking environment variables the dynamic linker uses to load shared libraries. During the execution preparation phase of a program, the dynamic linker loads specified absolute paths of shared libraries from various environment variables and files, such as <code>LD_PRELOAD</code> on Linux or <code>DYLD_INSERT_LIBRARIES</code> on macOS.(Citation: TheEvilBit DYLD_INSERT_LIBRARIES)(Citation: Timac DYLD_INSERT_LIBRARIES)(Citation: Gabilondo DYLD_INSERT_LIBRARIES Catalina Bypass) Libraries specified in environment variables are loaded first, taking precedence over system libraries with the same function name.(Citation: Man LD.SO)(Citation: TLDP Shared Libraries)(Citation: Apple Doco Archive Dynamic Libraries) Each platform's linker uses an extensive list of environment variables at different points in execution. These variables are often used by developers to debug binaries without needing to recompile, deconflict mapped symbols, and implement custom functions in the original library.(Citation: Baeldung LD_PRELOAD)\n\nHijacking dynamic linker variables may grant access to the victim process's memory, system/network resources, and possibly elevated privileges. On Linux, adversaries may set <code>LD_PRELOAD</code> to point to malicious libraries that match the name of legitimate libraries which are requested by a victim program, causing the operating system to load the adversary's malicious code upon execution of the victim program. For example, adversaries have used `LD_PRELOAD` to inject a malicious library into every descendant process of the `sshd` daemon, resulting in execution under a legitimate process. When the executing sub-process calls the `execve` function, for example, the malicious library’s `execve` function is executed rather than the system function `execve` contained in the system library on disk. This allows adversaries to [Hide Artifacts](https://attack.mitre.org/techniques/T1564) from detection, as hooking system functions such as `execve` and `readdir` enables malware to scrub its own artifacts from the results of commands such as `ls`, `ldd`, `iptables`, and `dmesg`.(Citation: ESET Ebury Oct 2017)(Citation: Intezer Symbiote 2022)(Citation: Elastic Security Labs Pumakit 2024)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on identifying abuse of LD_PRELOAD and related linker variables. Defender perspective: monitor unexpected setting or modification of LD_PRELOAD in shell initialization scripts or environment exports, file creation of suspicious shared libraries, and correlation of these modifications with anomalous process execution. Key signals include execve events with LD_PRELOAD defined, newly created .so files in user directories, and processes hooking libc functions exhibiting abnormal behavior.",
+    "evidence": [
+     {
+      "channel": "creation of .so files in non-standard directories (e.g., /tmp, /home/*)",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "execve with LD_PRELOAD or linker-related environment variables set",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "process environment variables containing LD_PRELOAD",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN1209",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection centers on DYLD_INSERT_LIBRARIES and DYLD_LIBRARY_PATH abuse. Defender perspective: monitor for modification of these environment variables in shell or plist files, file creation of dylibs in user-controlled paths, and correlation of environment variable usage with unexpected module loads by user applications. Suspicious indicators include processes with DYLD_INSERT_LIBRARIES set, execution of applications loading untrusted dylibs, and anomalies in module load history.",
+    "evidence": [
+     {
+      "channel": "create/modify dylib in monitored directories",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "loading of unexpected dylibs compared to historical baselines",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execution of process with DYLD_INSERT_LIBRARIES set",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1210",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Hijack Execution Flow: Dynamic Linker Hijacking",
+  "strategy_id": "DET0435"
+ },
+ "id": "T1574.006",
+ "mitigations": [
+  {
+   "description": "When System Integrity Protection (SIP) is enabled in macOS, the aforementioned environment variables are ignored when executing protected binaries. Third-party applications can also leverage Apple’s Hardened Runtime, ensuring these environment variables are subject to imposed restrictions.(Citation: Apple Developer Doco Hardened Runtime) Admins can add restrictions to applications by setting the setuid and/or setgid bits, use entitlements, or have a __RESTRICT segment in the Mach-O binary.",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Adversaries may use new payloads to execute this technique. Identify and block potentially malicious software executed through hijacking by using application control solutions also capable of blocking libraries loaded by legitimate software.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  }
+ ],
+ "name": "Dynamic Linker Hijacking",
+ "parent": "T1574",
+ "platforms": [
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "execution"
+ ]
+}

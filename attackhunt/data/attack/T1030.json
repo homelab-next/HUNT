@@ -1,0 +1,92 @@
+{
+ "description": "An adversary may exfiltrate data in fixed size chunks instead of whole files or limit packet sizes below certain thresholds. This approach may be used to avoid triggering network data transfer threshold alerts.(Citation: Chunked Encoding)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses a process to establish outbound connections that transmit uniform packet sizes at a consistent interval, avoiding threshold-based network alerts.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "NetFlow/sFlow/PCAP",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0596",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Outbound connections from non-network-facing processes repeatedly send similarly sized payloads within uniform time intervals.",
+    "evidence": [
+     {
+      "channel": "connect/sendto",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Outbound Network Flow",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0597",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Processes on macOS initiate external connections that consistently transmit data in fixed sizes using LaunchAgents or unexpected users.",
+    "evidence": [
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_CONNECT",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "com.apple.network",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0598",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Data Transfer Size Limits and Chunked Exfiltration",
+  "strategy_id": "DET0213"
+ },
+ "id": "T1030",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Data Transfer Size Limits",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

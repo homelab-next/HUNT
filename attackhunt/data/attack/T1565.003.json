@@ -1,0 +1,102 @@
+{
+ "description": "Adversaries may modify systems in order to manipulate the data as it is accessed and displayed to an end user, thus threatening the integrity of the data.(Citation: FireEye APT38 Oct 2018)(Citation: DOJ Lazarus Sony 2018) By manipulating runtime data, adversaries may attempt to affect a business process, organizational understanding, and decision making.\n\nAdversaries may alter application binaries used to display data in order to cause runtime manipulations. Adversaries may also conduct [Change Default File Association](https://attack.mitre.org/techniques/T1546/001) and [Masquerading](https://attack.mitre.org/techniques/T1036) to cause a similar effect. The type of modification and the impact it will have depends on the target application and process as well as the goals and objectives of the adversary. For complex systems, an adversary would likely need special expertise and possibly access to specialized software related to the system that would typically be gained through a prolonged information gathering campaign in order to have the desired impact.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor for runtime data manipulations by detecting suspicious modification of application binaries, API hooking, or unexpected behavior from processes responsible for rendering or displaying data. Correlate registry edits, process creation, and unexpected binary hash mismatches.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=15",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4657",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1097",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detect runtime manipulation by monitoring system calls for modifications to shared libraries, ELF binaries, or environment variables that affect how data is displayed. Look for suspicious writes to application directories and mismatch in binary integrity baselines.",
+    "evidence": [
+     {
+      "channel": "open, write: File writes to application binaries or libraries at runtime",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Execution of modified binaries or abnormal library load sequences",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN1098",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitor for runtime manipulation by observing changes in application bundles, unexpected signing modifications, and runtime API calls that inject or alter how data is displayed. Detect alterations in CFNetwork or CoreFoundation frameworks responsible for rendering data.",
+    "evidence": [
+     {
+      "channel": "Unexpected application binary modifications or altered signing status",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "CALCULATE: Mismatch in file integrity of critical macOS applications",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1099",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Runtime Data Manipulation.",
+  "strategy_id": "DET0391"
+ },
+ "id": "T1565.003",
+ "mitigations": [
+  {
+   "description": "Prevent critical business and system processes from being replaced, overwritten, or reconfigured to load potentially malicious code.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Identify critical business and system processes that may be targeted by adversaries and work to isolate and secure those systems against unauthorized access and tampering.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  }
+ ],
+ "name": "Runtime Data Manipulation",
+ "parent": "T1565",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

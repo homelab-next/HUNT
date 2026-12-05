@@ -1,0 +1,69 @@
+{
+ "description": "An adversary with root access may gather credentials by reading `securityd`’s memory. `securityd` is a service/daemon responsible for implementing security protocols such as encryption and authorization.(Citation: Apple Dev SecurityD) A privileged adversary may be able to scan through `securityd`'s memory to find the correct sequence of keys to decrypt the user’s logon keychain. This may provide the adversary with various plaintext passwords, such as those for users, WiFi, mail, browsers, certificates, secure notes, etc.(Citation: OS X Keychain)(Citation: OSX Keydnap malware)\n\nIn OS X prior to El Capitan, users with root access can read plaintext keychain passwords of logged-in users because Apple’s keychain implementation allows these credentials to be cached so that users are not repeatedly prompted for passwords.(Citation: OS X Keychain)(Citation: External to DA, the OS X Way) Apple’s `securityd` utility takes the user’s logon password, encrypts it with PBKDF2, and stores this master key in memory. Apple also uses a set of keys and algorithms to encrypt the user’s password, but once the master key is found, an adversary need only iterate over the other values to unlock the final password.(Citation: OS X Keychain)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious memory access attempts targeting the `securityd` process. Observes tools invoking process memory read operations (e.g., ptrace, task_for_pid) against `securityd`. Correlates with anomalous parent process lineage, root privilege escalation, or repeated unauthorized attempts.",
+    "evidence": [
+     {
+      "channel": "ptrace or task_for_pid",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execution of memory inspection tools (lldb, gdb, osqueryi)",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0156",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects adversaries attempting to attach debuggers or memory dump utilities to credential storage daemons analogous to macOS `securityd`. Observes ptrace syscalls, /proc/<pid>/mem access, or gcore dumps against sensitive processes. Correlates anomalies with privilege escalation or credential dumping attempts.",
+    "evidence": [
+     {
+      "channel": "gcore, gdb, strings, hexdump execution",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "/proc/*/mem read attempt",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:FILE"
+     },
+     {
+      "channel": "ptrace attach",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0157",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detect Suspicious Access to securityd Memory for Credential Extraction",
+  "strategy_id": "DET0057"
+ },
+ "id": "T1555.002",
+ "mitigations": [],
+ "name": "Securityd Memory",
+ "parent": "T1555",
+ "platforms": [
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

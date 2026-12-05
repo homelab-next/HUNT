@@ -1,0 +1,114 @@
+{
+ "description": "Adversaries may establish persistence by modifying RC scripts, which are executed during a Unix-like system’s startup. These files allow system administrators to map and start custom services at startup for different run levels. RC scripts require root privileges to modify.\n\nAdversaries may establish persistence by adding a malicious binary path or shell commands to <code>rc.local</code>, <code>rc.common</code>, and other RC scripts specific to the Unix-like distribution.(Citation: IranThreats Kittens Dec 2017)(Citation: Intezer HiddenWasp Map 2019) Upon reboot, the system executes the script's contents as root, resulting in persistence.\n\nAdversary abuse of RC scripts is especially effective for lightweight Unix-like distributions using the root user as default, such as ESXi hypervisors, IoT, or embedded systems.(Citation: intezer-kaiji-malware) As ESXi servers store most system files in memory and therefore discard changes on shutdown, leveraging `/etc/rc.local.d/local.sh` is one of the few mechanisms for enabling persistence across reboots.(Citation: Juniper Networks ESXi Backdoor 2022)\n\nSeveral Unix-like systems have moved to Systemd and deprecated the use of RC scripts. This is now a deprecated mechanism in macOS in favor of Launchd.(Citation: Apple Developer Doco Archive Launchd)(Citation: Startup Items) This technique can be used on Mac OS X Panther v10.3 and earlier versions which still execute the RC scripts.(Citation: Methods of Mac Malware Persistence) To maintain backwards compatibility some systems, such as Ubuntu, will execute the RC scripts if they exist with the correct file permissions.(Citation: Ubuntu Manpage systemd rc)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of modified or newly created /etc/rc.local or /etc/init.d scripts followed by suspicious execution during system startup.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "boot logs",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0658",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of edits or additions to /etc/rc.common, /Library/StartupItems, or /System/Library/StartupItems and associated script execution during login or reboot.",
+    "evidence": [
+     {
+      "channel": "file activity",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "process events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0659",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detection of changes to /etc/rc.local.d/local.sh or rc.local during post-boot script execution with abnormal commands or additions.",
+    "evidence": [
+     {
+      "channel": "boot logs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:syslog"
+     },
+     {
+      "channel": "admin command usage",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "esxi:shell"
+     }
+    ],
+    "id": "AN0660",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detection of modified boot-time configuration scripts that persist malicious CLI commands across reboots.",
+    "evidence": [
+     {
+      "channel": "system boot logs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "startup-config",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0661",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Boot or Logon Initialization Scripts: RC Scripts",
+  "strategy_id": "DET0237"
+ },
+ "id": "T1037.004",
+ "mitigations": [
+  {
+   "description": "Limit privileges of user accounts so only authorized users can edit the `rc.common` file.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  }
+ ],
+ "name": "RC Scripts",
+ "parent": "T1037",
+ "platforms": [
+  "macOS",
+  "Linux",
+  "Network Devices",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

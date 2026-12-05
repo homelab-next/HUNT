@@ -1,0 +1,188 @@
+{
+ "description": "Adversaries may abuse task scheduling functionality to facilitate initial or recurring execution of malicious code. Utilities exist within all major operating systems to schedule programs or scripts to be executed at a specified date and time. A task can also be scheduled on a remote system, provided the proper authentication is met (ex: RPC and file and printer sharing in Windows environments). Scheduling a task on a remote system typically may require being a member of an admin or otherwise privileged group on the remote system.(Citation: TechNet Task Scheduler Security)\n\nAdversaries may use task scheduling to execute programs at system startup or on a scheduled basis for persistence. These mechanisms can also be abused to run a process under the context of a specified account (such as one with elevated permissions/privileges). Similar to [System Binary Proxy Execution](https://attack.mitre.org/techniques/T1218), adversaries have also abused task scheduling to potentially mask one-time execution under a trusted system process.(Citation: ProofPoint Serpent)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects creation or modification of scheduled tasks using schtasks.exe, at.exe, or COM objects followed by execution of outlier processes tied to the scheduled job.",
+    "evidence": [
+     {
+      "channel": "EventCode=2",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4698",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0258",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects creation or modification of cron jobs via crontab, /etc/cron.* directories, or systemd timer units with execution by unusual users or non-standard intervals.",
+    "evidence": [
+     {
+      "channel": "write, rename",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "crontab, systemd_timers",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN0259",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects creation or alteration of LaunchAgents or LaunchDaemons with corresponding plist modification followed by execution of associated binaries.",
+    "evidence": [
+     {
+      "channel": "disk activity on /Library/LaunchAgents or LaunchDaemons",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "process launch",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launchd_jobs",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0260",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects unusual use of `cron` or `sleep` loops inside containers executing unfamiliar scripts or binaries repeatedly.",
+    "evidence": [
+     {
+      "channel": "file change monitoring within /etc/cron.*, /tmp, or mounted volumes",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "containerd:runtime"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0261",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Detects modification of ESXi cron jobs, local.sh scripts, or scheduled API calls to persist custom binaries or shell scripts.",
+    "evidence": [
+     {
+      "channel": "shell access or job registration",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "manual edits to /etc/rc.local.d/local.sh or cron.d",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "esxi:cron"
+     },
+     {
+      "channel": "Startup script and task execution logs",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0262",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Cross-Platform Behavioral Detection of Scheduled Task/Job Abuse",
+  "strategy_id": "DET0094"
+ },
+ "id": "T1053",
+ "mitigations": [
+  {
+   "description": "Limit privileges of user accounts and remediate Privilege Escalation vectors so only authorized administrators can create scheduled tasks on remote systems.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict access by setting directory and file permissions that are not specific to users or privileged accounts.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Configure the Increase Scheduling Priority option to only allow the Administrators group the rights to schedule a priority process. This can be can be configured through GPO: Computer Configuration > [Policies] > Windows Settings > Security Settings > Local Policies > User Rights Assignment: Increase scheduling priority. (Citation: TechNet Scheduling Priority)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Configure settings for scheduled tasks to force tasks to run under the context of the authenticated account instead of allowing them to run as SYSTEM. The associated Registry key is located at <code>HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\SubmitControl</code>. The setting can be configured through GPO: Computer Configuration > [Policies] > Windows Settings > Security Settings > Local Policies > Security Options: Domain Controller: Allow server operators to schedule tasks, set to disabled. (Citation: TechNet Server Operator Scheduled Task)",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Toolkits like the PowerSploit framework contain PowerUp modules that can be used to explore systems for permission weaknesses in scheduled tasks that could be used to escalate privileges. (Citation: Powersploit)",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Scheduled Task/Job",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1053.002",
+  "T1053.003",
+  "T1053.005",
+  "T1053.006",
+  "T1053.007"
+ ],
+ "tactics": [
+  "execution",
+  "persistence",
+  "privilege-escalation"
+ ]
+}

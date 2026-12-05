@@ -1,0 +1,158 @@
+{
+ "description": "Adversaries may transfer tools or other files from an external system into a compromised environment. Tools or files may be copied from an external adversary-controlled system to the victim network through the command and control channel or through alternate protocols such as [ftp](https://attack.mitre.org/software/S0095). Once present, adversaries may also transfer/spread tools between victim devices within a compromised environment (i.e. [Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570)). \n\nOn Windows, adversaries may use various utilities to download tools, such as `copy`, `finger`, [certutil](https://attack.mitre.org/software/S0160), and [PowerShell](https://attack.mitre.org/techniques/T1059/001) commands such as <code>IEX(New-Object Net.WebClient).downloadString()</code> and <code>Invoke-WebRequest</code>. On Linux and macOS systems, a variety of utilities also exist, such as `curl`, `scp`, `sftp`, `tftp`, `rsync`, `finger`, and `wget`.(Citation: t1105_lolbas)  A number of these tools, such as `wget`, `curl`, and `scp`, also exist on ESXi. After downloading a file, a threat actor may attempt to verify its integrity by checking its hash value (e.g., via `certutil -hashfile`).(Citation: Google Cloud Threat Intelligence COSCMICENERGY 2023)\n\nAdversaries may also abuse installers and package managers, such as `yum` or `winget`, to download tools to victim hosts. Adversaries have also abused file application features, such as the Windows `search-ms` protocol handler, to deliver malicious files to victims through remote file searches invoked by [User Execution](https://attack.mitre.org/techniques/T1204) (typically after interacting with [Phishing](https://attack.mitre.org/techniques/T1566) lures).(Citation: T1105: Trellix_search-ms)\n\nFiles can also be transferred using various [Web Service](https://attack.mitre.org/techniques/T1102)s as well as native or otherwise present tools on the victim system.(Citation: PTSecurity Cobalt Dec 2016) In some cases, adversaries may be able to leverage services that sync between a web-based and an on-premises client, such as Dropbox or OneDrive, to transfer files onto victim systems. For example, by compromising a cloud account and logging into the service's web portal, an adversary may be able to trigger an automatic syncing process that transfers the file onto the victim's machine.(Citation: Dropbox Malware Sync)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual or uncommon processes initiate network connections to external destinations followed by file creation (tools downloaded).",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0165",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk.",
+    "evidence": [
+     {
+      "channel": "connect, execve, write",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "file creation/modification",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "TCP connections",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "iptables:LOG"
+     }
+    ],
+    "id": "AN0166",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Process execution of curl or wget followed by a network connection and a file created in temporary or user-specific directories.",
+    "evidence": [
+     {
+      "channel": "file write/create",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "connection open",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0167",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Command line interface or vCLI triggers remote transfer using wget or curl, writing files into datastore paths or local tmp directories.",
+    "evidence": [
+     {
+      "channel": "command execution",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "file write",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0168",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Network device logs show anomalous inbound file transfers or uncharacteristic flows with high payload volume to network devices with storage or automation hooks.",
+    "evidence": [
+     {
+      "channel": "firmware write/log event",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "snmp:syslog"
+     },
+     {
+      "channel": "connection metadata",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0169",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detect Ingress Tool Transfers via Behavioral Chain",
+  "strategy_id": "DET0060"
+ },
+ "id": "T1105",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware or unusual data transfer over known protocols like FTP can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools.(Citation: University of Birmingham C2)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Use network filtering to block outbound traffic from compromised systems to unapproved external destinations. Restricting access to known, trusted IP addresses and protocols can prevent attackers from downloading malicious tools or payloads onto compromised servers after gaining initial access.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  }
+ ],
+ "name": "Ingress Tool Transfer",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

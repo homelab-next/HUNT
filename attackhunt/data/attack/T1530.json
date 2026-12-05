@@ -1,0 +1,116 @@
+{
+ "description": "Adversaries may access data from cloud storage.\n\nMany IaaS providers offer solutions for online data object storage such as Amazon S3, Azure Storage, and Google Cloud Storage. Similarly, SaaS enterprise platforms such as Office 365 and Google Workspace provide cloud-based document storage to users through services such as OneDrive and Google Drive, while SaaS application providers such as Slack, Confluence, Salesforce, and Dropbox may provide cloud storage solutions as a peripheral or primary use case of their platform. \n\nIn some cases, as with IaaS-based cloud storage, there exists no overarching application (such as SQL or Elasticsearch) with which to interact with the stored objects: instead, data from these solutions is retrieved directly through the [Cloud API](https://attack.mitre.org/techniques/T1059/009). In SaaS applications, adversaries may be able to collect this data directly from APIs or backend cloud storage objects, rather than through their front-end application or interface (i.e., [Data from Information Repositories](https://attack.mitre.org/techniques/T1213)). \n\nAdversaries may collect sensitive data from these cloud storage solutions. Providers typically offer security guides to help end users configure systems, though misconfigurations are a common problem.(Citation: Amazon S3 Security, 2019)(Citation: Microsoft Azure Storage Security, 2019)(Citation: Google Cloud Storage Best Practices, 2019) There have been numerous incidents where cloud storage has been improperly secured, typically by unintentionally allowing public access to unauthenticated users, overly-broad access by all users, or even access for any anonymous person outside the control of the Identity Access Management system without even needing basic user permissions.\n\nThis open access may expose various types of sensitive data, such as credit cards, personally identifiable information, or medical records.(Citation: Trend Micro S3 Exposed PII, 2017)(Citation: Wired Magecart S3 Buckets, 2019)(Citation: HIPAA Journal S3 Breach, 2017)(Citation: Rclone-mega-extortion_05_2021)\n\nAdversaries may also obtain then abuse leaked credentials from source repositories, logs, or other means as a way to gain access to cloud storage objects.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Spike in object access from new IAM user or role followed by data exfiltration to external IPs",
+    "evidence": [
+     {
+      "channel": "GetObject, CopyObject",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Unusual volume of data transferred from S3 storage endpoints to non-corporate IPs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "AWS:VPCFlowLogs"
+     },
+     {
+      "channel": "AssumeRole",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1328",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "OAuth token granted to external app followed by download of high-volume files in OneDrive/Google Drive",
+    "evidence": [
+     {
+      "channel": "FileAccessed, FileDownloaded, ConsentGranted",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1329",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Internal user account accesses shared links outside org followed by mass file download",
+    "evidence": [
+     {
+      "channel": "AnonymousLinkCreated, FileDownloaded",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "m365:sharepoint"
+     },
+     {
+      "channel": "SigninSuccess",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1330",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Multi-Platform Cloud Storage Exfiltration Behavior Chain",
+  "strategy_id": "DET0484"
+ },
+ "id": "T1530",
+ "mitigations": [
+  {
+   "description": "Configure user permissions groups and roles for access to cloud storage.(Citation: Microsoft Azure Storage Security, 2019) Implement strict Identity and Access Management (IAM) controls to prevent access to storage solutions except for the applications, users, and services that require access.(Citation: Amazon S3 Security, 2019) Ensure that temporary access tokens are issued rather than permanent credentials, especially when access is being granted to entities outside of the internal security boundary.(Citation: Amazon  AWS Temporary Security Credentials)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Use access control lists on storage systems and objects.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Consider using multi-factor authentication to restrict access to resources and cloud storage APIs.(Citation: Amazon S3 Security, 2019)",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Cloud service providers support IP-based restrictions when accessing cloud resources. Consider using IP allowlisting along with user account management to ensure that data access is restricted not only to valid users but only from expected IP ranges to mitigate the use of stolen credentials to access data.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "Encrypt data stored at rest in cloud storage.(Citation: Amazon S3 Security, 2019)(Citation: Microsoft Azure Storage Security, 2019) Managed encryption keys can be rotated by most providers. At a minimum, ensure an incident response plan to storage breach includes rotating the keys and test for impact on client applications.(Citation: Google Cloud Encryption Key Rotation)",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Frequently check permissions on cloud storage to ensure proper permissions are set to deny open or unprivileged access to resources.(Citation: Amazon S3 Security, 2019)",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Data from Cloud Storage",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "Office Suite",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

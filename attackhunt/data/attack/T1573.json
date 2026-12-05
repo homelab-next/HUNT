@@ -1,0 +1,149 @@
+{
+ "description": "Adversaries may employ an encryption algorithm to conceal command and control traffic rather than relying on any inherent protections provided by a communication protocol. Despite the use of a secure algorithm, these implementations may be vulnerable to reverse engineering if secret keys are encoded and/or generated within malware samples/configuration files.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes that normally do not initiate network connections establishing outbound encrypted TLS/SSL sessions, especially with asymmetric traffic volumes (client sending more than receiving) or non-standard certificate chains. Defender observations correlate process creation with unexpected network encryption libraries being loaded.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0759",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes like curl, wget, python, socat, or custom binaries initiating TLS/SSL sessions to non-standard destinations. Defender sees abnormal syscalls for connect(), loading of libssl libraries, and persistent outbound encrypted traffic from daemons not normally communicating externally.",
+    "evidence": [
+     {
+      "channel": "system daemons initiating TLS sessions outside expected services",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "socket/connect with TLS context by unexpected process",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Processes linked with libssl or crypto libraries making outbound connections",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN0760",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Applications or launchd jobs initiating encrypted TLS traffic to rare external hosts. Defender observes unified logs showing ssl/TLS API calls by processes not baseline-approved, and payload entropy suggesting encrypted C2 sessions.",
+    "evidence": [
+     {
+      "channel": "Encrypted session initiation by unexpected binary",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Process invoking SSL routines from Security framework",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0761",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "VMware management daemons or guest processes initiating encrypted connections outside expected vCenter, update servers, or internal comms. Defender identifies hostd or vpxa initiating outbound TLS flows with uncommon destinations.",
+    "evidence": [
+     {
+      "channel": "Inspection of sockets showing encrypted sessions from non-baseline processes",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "TLS session established by ESXi service to unapproved endpoint",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:vpxd"
+     }
+    ],
+    "id": "AN0762",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Unusual TLS tunnels through ports not normally encrypted (e.g., TLS on port 8080, 53). Defender sees NetFlow/IPFIX or packet inspection indicating high-entropy traffic volumes and asymmetric client/server exchange ratios.",
+    "evidence": [
+     {
+      "channel": "Abnormal certificate chains or non-standard ports carrying TLS",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "Session records with TLS-like byte patterns",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0763",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Encrypted Channel across OS Platforms",
+  "strategy_id": "DET0273"
+ },
+ "id": "T1573",
+ "mitigations": [
+  {
+   "description": "SSL/TLS inspection can be used to see the contents of encrypted sessions to look for network-based indicators of malware communication protocols.",
+   "id": "M1020",
+   "name": "SSL/TLS Inspection"
+  },
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Encrypted Channel",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1573.001",
+  "T1573.002"
+ ],
+ "tactics": [
+  "command-and-control"
+ ]
+}

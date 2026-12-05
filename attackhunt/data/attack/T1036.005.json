@@ -1,0 +1,169 @@
+{
+ "description": "Adversaries may match or approximate the name or location of legitimate files, Registry keys, or other resources when naming/placing them. This is done for the sake of evading defenses and observation. \n\nThis may be done by placing an executable in a commonly trusted directory (ex: under System32) or giving it the name of a legitimate, trusted program (ex: `svchost.exe`). Alternatively, a Windows Registry key may be given a close approximation to a key used by a legitimate program. In containerized environments, a threat actor may create a resource in a trusted namespace or one that matches the naming convention of a container pod or cluster.(Citation: Aquasec Kubernetes Backdoor 2023)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects processes or binaries executed from trusted directories (e.g., System32) or using trusted names (e.g., svchost.exe) where the metadata, hash, or parent process does not align with legitimate activity patterns.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0983",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects renamed binaries or scripts placed into trusted paths like /usr/bin or /lib with mismatched metadata or unexpected creation/modification times.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Filesystem modifications to trusted paths",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "rename",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0984",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects binaries or launch daemons in /System/Library or /Applications with mismatched bundle names, unexpected metadata, or improper installation origin.",
+    "evidence": [
+     {
+      "channel": "filesystem monitoring of exec/open",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "log collect from launchd and process start",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0985",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects malicious containers or pods using names, labels, or namespaces that mimic legitimate workloads; also checks for image layer mismatches and unauthorized resource deployments.",
+    "evidence": [
+     {
+      "channel": "Resource creation and update logs",
+      "component": "Image Metadata",
+      "component_id": "image-metadata",
+      "source_name": "kubernetes:apiserver"
+     },
+     {
+      "channel": "Docker or containerd image pulls and process executions",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "containerd:events"
+     }
+    ],
+    "id": "AN0986",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Detects VIBs, scripts, or binaries placed into directories like /bin or /etc/vmware with names mimicking standard ESXi components. Also monitors unauthorized creation of services.",
+    "evidence": [
+     {
+      "channel": "module load",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "Exec",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "task creation events",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Service events",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0987",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Masquerading via Legitimate Resource Name or Location",
+  "strategy_id": "DET0347"
+ },
+ "id": "T1036.005",
+ "mitigations": [
+  {
+   "description": "Use file system access controls to protect folders such as `C:\\Windows\\System32`.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Use tools that restrict program execution via application control by attributes other than file name for common operating system utilities that are needed.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Require signed binaries and images.",
+   "id": "M1045",
+   "name": "Code Signing"
+  }
+ ],
+ "name": "Match Legitimate Resource Name or Location",
+ "parent": "T1036",
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

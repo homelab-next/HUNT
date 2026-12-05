@@ -1,0 +1,59 @@
+{
+ "description": "Adversaries may inject malicious code into processes via the /proc filesystem in order to evade process-based defenses as well as possibly elevate privileges. Proc memory injection is a method of executing arbitrary code in the address space of a separate live process. \n\nProc memory injection involves enumerating the memory of a process via the /proc filesystem (<code>/proc/[pid]</code>) then crafting a return-oriented programming (ROP) payload with available gadgets/instructions. Each running process has its own directory, which includes memory mappings. Proc memory injection is commonly performed by overwriting the target processes’ stack using memory mappings provided by the /proc filesystem. This information can be used to enumerate offsets (including the stack) and gadgets (or instructions within the program that can be used to build a malicious payload) otherwise hidden by process memory protections such as address space layout randomization (ASLR). Once enumerated, the target processes’ memory map within <code>/proc/[pid]/maps</code> can be overwritten using dd.(Citation: Uninformed Needle)(Citation: GDS Linux Injection)(Citation: DD Man) \n\nOther techniques such as [Dynamic Linker Hijacking](https://attack.mitre.org/techniques/T1574/006) may be used to populate a target process with more available gadgets. Similar to [Process Hollowing](https://attack.mitre.org/techniques/T1055/012), proc memory injection may target child processes (such as a backgrounded copy of sleep).(Citation: GDS Linux Injection) \n\nRunning code in the context of another process may allow access to the process's memory, system/network resources, and possibly elevated privileges. Execution via proc memory injection may also evade detection from security products since the execution is masked under a legitimate process. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversary behavior where a process enumerates and modifies another process's memory using /proc/[pid]/maps and /proc/[pid]/mem files. This includes identifying gadgets via memory mappings and overwriting process memory via low-level file modification or dd usage.",
+    "evidence": [
+     {
+      "channel": "/proc/*/maps access",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "open/write to /proc/*/mem or /proc/*/maps",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve of dd or sed targeting /proc/*/mem",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1494",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for /proc Memory Injection on Linux",
+  "strategy_id": "DET0541"
+ },
+ "id": "T1055.009",
+ "mitigations": [
+  {
+   "description": "Restrict the permissions on sensitive files such as <code>/proc/[pid]/maps</code> or <code>/proc/[pid]/mem</code>. ",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Some endpoint security solutions can be configured to block some types of process injection based on common sequences of behavior that occur during the injection process. ",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  }
+ ],
+ "name": "Proc Memory",
+ "parent": "T1055",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "privilege-escalation"
+ ]
+}

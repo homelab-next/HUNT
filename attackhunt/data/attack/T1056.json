@@ -1,0 +1,119 @@
+{
+ "description": "Adversaries may use methods of capturing user input to obtain credentials or collect information. During normal system usage, users often provide credentials to various different locations, such as login pages/portals or system dialog boxes. Input capture mechanisms may be transparent to the user (e.g. [Credential API Hooking](https://attack.mitre.org/techniques/T1056/004)) or rely on deceiving the user into providing input into what they believe to be a genuine service (e.g. [Web Portal Capture](https://attack.mitre.org/techniques/T1056/003)).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitors for abnormal process behavior and API calls like SetWindowsHookEx, GetAsyncKeyState, or device input polling commonly used for keystroke logging.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0282",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects use of tools/scripts accessing input devices like /dev/input/* or evdev via suspicious processes lacking GUI context.",
+    "evidence": [
+     {
+      "channel": "open, read",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ptrace, ioctl",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0283",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitors for TCC-bypassing or unauthorized access to input services like IOHIDSystem or Quartz Event Services used in keylogging or screen monitoring.",
+    "evidence": [
+     {
+      "channel": "launchd or process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "subsystem=com.apple.TCC",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0284",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects web-based credential phishing by analyzing traffic to suspicious URLs that mimic login portals and POST credential content.",
+    "evidence": [
+     {
+      "channel": "proxy or TLS inspection logs",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Firewall"
+     },
+     {
+      "channel": "http.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0285",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Input Capture Across Platforms",
+  "strategy_id": "DET0102"
+ },
+ "id": "T1056",
+ "mitigations": [],
+ "name": "Input Capture",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1056.001",
+  "T1056.002",
+  "T1056.003",
+  "T1056.004"
+ ],
+ "tactics": [
+  "collection",
+  "credential-access"
+ ]
+}

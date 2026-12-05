@@ -1,0 +1,109 @@
+{
+ "description": "Adversaries may search connected removable media on computers they have compromised to find files of interest. Sensitive data can be collected from any removable media (optical disk drive, USB memory, etc.) connected to the compromised system prior to Exfiltration. Interactive command shells may be in use, and common functionality within [cmd](https://attack.mitre.org/software/S0106) may be used to gather information. \n\nSome adversaries may also use [Automated Collection](https://attack.mitre.org/techniques/T1119) on removable media.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary mounts a USB device and begins enumerating, copying, or compressing files using scripting engines, cmd, or remote access tools.",
+    "evidence": [
+     {
+      "channel": "EventCode=2003",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1410",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary mounts external drive to /media or /mnt then accesses or copies targeted data via shell, cp, or tar.",
+    "evidence": [
+     {
+      "channel": "udisks2 or udevd logs",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "journald:systemd"
+     },
+     {
+      "channel": "open, read, mount",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1411",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary attaches USB drive and accesses sensitive files using Finder, cp, or bash scripts.",
+    "evidence": [
+     {
+      "channel": "log stream --predicate 'eventMessage contains \"USBMSC\"'",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file reads/writes from /Volumes/",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1412",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Data Access and Collection from Removable Media",
+  "strategy_id": "DET0511"
+ },
+ "id": "T1025",
+ "mitigations": [
+  {
+   "description": "Data loss prevention can restrict access to sensitive data and detect sensitive data that is unencrypted.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Data from Removable Media",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

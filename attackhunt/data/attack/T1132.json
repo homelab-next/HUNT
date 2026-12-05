@@ -1,0 +1,134 @@
+{
+ "description": "Adversaries may encode data to make the content of command and control traffic more difficult to detect. Command and control (C2) information can be encoded using a standard data encoding system. Use of data encoding may adhere to existing protocol specifications and includes use of ASCII, Unicode, Base64, MIME, or other binary-to-text and character encoding systems.(Citation: Wikipedia Binary-to-text Encoding)(Citation: Wikipedia Character Encoding) Some data encoding systems may also result in data compression, such as gzip.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Atypical processes (e.g., powershell.exe, regsvr32.exe) encode large outbound traffic using Base64 or other character encodings; this traffic is sent over uncommon ports or embedded in protocol fields (e.g., HTTP cookies or headers).",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Unusual Base64-encoded content in URI, headers, or POST body",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0302",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Custom scripts or processes encode outbound traffic using gzip, Base64, or hex prior to exfiltration via curl, wget, or custom sockets. Encoding typically occurs before or during outbound connections from non-network daemons.",
+    "evidence": [
+     {
+      "channel": "Unusual outbound transfers from CLI tools like base64, gzip, or netcat",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "Base64 strings or gzip in URI, headers, or POST body",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0303",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Processes use built-in encoding utilities (e.g., `base64`, `xxd`, or `plutil`) to encode file contents followed by HTTP/HTTPS transfer via curl or custom applications.",
+    "evidence": [
+     {
+      "channel": "base64 or curl processes chained within short execution window",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "HTTP POST with encoded content in user-agent or cookie field",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0304",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi daemons (e.g., hostd, vpxa) are wrapped or impersonated to send large outbound traffic using gzip/Base64 encoding over SSH or HTTP. These actions follow suspicious logins or shell access.",
+    "evidence": [
+     {
+      "channel": "base64 or gzip use within shell session",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "Outbound traffic using encoded payloads post-login",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "Unexpected login followed by encoding commands",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "ESXiLogs:authlog"
+     }
+    ],
+    "id": "AN0305",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Data Encoding in C2 Channels",
+  "strategy_id": "DET0108"
+ },
+ "id": "T1132",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools. (Citation: University of Birmingham C2)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Data Encoding",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1132.001",
+  "T1132.002"
+ ],
+ "tactics": [
+  "command-and-control"
+ ]
+}

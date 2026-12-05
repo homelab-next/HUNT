@@ -1,0 +1,129 @@
+{
+ "description": "Adversaries may send spearphishing messages via third-party services in an attempt to gain access to victim systems. Spearphishing via service is a specific variant of spearphishing. It is different from other forms of spearphishing in that it employs the use of third party services rather than directly via enterprise email channels. \n\nAll forms of spearphishing are electronically delivered social engineering targeted at a specific individual, company, or industry. In this scenario, adversaries send messages through various social media services, personal webmail, and other non-enterprise controlled services.(Citation: Lookout Dark Caracal Jan 2018) These services are more likely to have a less-strict security policy than an enterprise. As with most kinds of spearphishing, the goal is to generate rapport with the target or get the target's interest in some way. Adversaries will create fake social media accounts and message employees for potential job opportunities. Doing so allows a plausible reason for asking about services, policies, and software that's running in an environment. The adversary can then send malicious links or attachments through these services.\n\nA common example is to build rapport with a target via social media, then send content to a personal webmail service that the target uses on their work computer. This allows an adversary to bypass some email restrictions on the work account, and the target is more likely to open the file since it's something they were expecting. If the payload doesn't work as expected, the adversary can continue normal communications and troubleshoot with the target on how to get it working.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Inbound spearphishing attempts delivered via third-party services (e.g., Gmail, LinkedIn messages) leading to malicious file downloads or browser-initiated script execution. Defender view includes correlation of external service logins, unexpected file write operations, and suspicious descendant processes spawned from productivity or browser applications.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0320",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of non-enterprise email or messaging services in Thunderbird, Evolution, or browsers leading to suspicious file downloads and subsequent execution. Defender view includes browser-initiated downloads of unexpected content and shell or interpreter processes launched post-download.",
+    "evidence": [
+     {
+      "channel": "Inbound messages from webmail services containing attachments or URLs",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "Outbound traffic to domains/IPs not previously resolved, occurring shortly after attachment download or link click",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve: Execution of bash, python, or perl processes spawned by browser/email client",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0321",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Phishing attempts via iCloud Mail, Gmail, or social media apps accessed on macOS systems. Defender view includes Mail.app or Safari downloads of files followed by osascript, Terminal, or abnormal child process execution.",
+    "evidence": [
+     {
+      "channel": "Received messages containing embedded links or attachments from non-enterprise services",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Suspicious outbound HTTPS requests to domains flagged as newly registered or untrusted after spearphishing message interaction",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of osascript, bash, or Terminal initiated from Mail.app or Safari",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0322",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Spearphishing via a Service across OS Platforms",
+  "strategy_id": "DET0115"
+ },
+ "id": "T1566.003",
+ "mitigations": [
+  {
+   "description": "Users can be trained to identify social engineering techniques and spearphishing messages with malicious links.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Enforce strict user account management policies on third-party service accounts to control access and limit privileges. Configure accounts with the minimum permissions necessary to perform their roles and regularly review access levels. This minimizes the risk of adversaries exploiting service accounts to execute spearphishing attacks or gain unauthorized access to sensitive resources.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Determine if certain social media sites, personal webmail services, or other service that can be used for spearphishing is necessary for business operations and consider blocking access if activity cannot be monitored well or if it poses a significant risk.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Implement auditing and logging for interactions with third-party messaging services or collaboration platforms. Monitor user activity and review logs for signs of suspicious links, downloads, or file exchanges that could indicate spearphishing attempts. Effective auditing allows for the quick identification of malicious activity originating from compromised service accounts.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Anti-virus can also automatically quarantine suspicious files.",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Spearphishing via Service",
+ "parent": "T1566",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

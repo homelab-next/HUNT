@@ -1,0 +1,182 @@
+{
+ "description": "Adversaries may use execution guardrails to constrain execution or actions based on adversary supplied and environment specific conditions that are expected to be present on the target. Guardrails ensure that a payload only executes against an intended target and reduces collateral damage from an adversary’s campaign.(Citation: FireEye Kevin Mandia Guardrails) Values an adversary can provide about a target system or environment to use as guardrails may include specific network share names, attached physical devices, files, joined Active Directory (AD) domains, and local/external IP addresses.(Citation: FireEye Outlook Dec 2019)\n\nGuardrails can be used to prevent exposure of capabilities in environments that are not intended to be compromised or operated within. This use of guardrails is distinct from typical [Virtualization/Sandbox Evasion](https://attack.mitre.org/techniques/T1497). While use of [Virtualization/Sandbox Evasion](https://attack.mitre.org/techniques/T1497) may involve checking for known sandbox values and continuing with execution only if there is no match, the use of guardrails will involve checking for an expected target-specific value and only continuing with execution if there is such a match.\n\nAdversaries may identify and block certain user-agents to evade defenses and narrow the scope of their attack to victims and platforms on which it will be most effective. A user-agent self-identifies data such as a user's software application, operating system, vendor, and version. Adversaries may check user-agents for operating system identification and then only serve malware for the exploitable software while ignoring all other operating systems.(Citation: Trellix-Qakbot)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Windows environmental validation behavioral chain: (1) Rapid system discovery reconnaissance through WMI queries, registry enumeration, and network share discovery, (2) Environment-specific artifact collection (hostname, domain, IP addresses, installed software, hardware identifiers), (3) Cryptographic operations or conditional logic based on collected environmental values, (4) Selective payload execution contingent on environmental validation results, (5) Temporal correlation between discovery activities and subsequent execution or network communication",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=8",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4648",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5857, 5858, 5860, 5861",
+      "component": "WMI Creation",
+      "component_id": "wmi-creation",
+      "source_name": "WinEventLog:WMI"
+     }
+    ],
+    "id": "AN1551",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Linux environmental validation behavioral chain: (1) Intensive system enumeration through command execution (uname, hostname, ifconfig, lsblk, mount), (2) File system reconnaissance targeting specific paths, network configurations, and installed packages, (3) Process and user enumeration to validate target environment characteristics, (4) Conditional script execution or binary activation based on environmental criteria, (5) Network connectivity validation and external IP address resolution for geolocation verification",
+    "evidence": [
+     {
+      "channel": "command-line execution patterns for system discovery utilities (uname, hostname, ifconfig, netstat, lsof, ps, mount)",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:PROCTITLE"
+     },
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "openat,connect -k discovery",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "authentication and authorization events during environmental validation phase",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN1552",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "macOS environmental validation behavioral chain: (1) System profiling through system_profiler, sysctl, and hardware discovery commands, (2) Network interface and configuration enumeration for geolocation and network environment validation, (3) Application installation and version discovery for software environment fingerprinting, (4) Security feature detection (SIP, Gatekeeper, XProtect status), (5) Conditional payload execution based on macOS-specific environmental criteria and System Integrity Protection bypass validation",
+    "evidence": [
+     {
+      "channel": "File system access events with kFSEventStreamEventFlagItemRemoved, kFSEventStreamEventFlagItemRenamed flags for environmental artifact collection (/System/Library, /usr/sbin, plist files)",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fileevents"
+     },
+     {
+      "channel": "process execution events for system discovery utilities (system_profiler, sysctl, networksetup, ioreg) with parameter analysis",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1553",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi hypervisor environmental validation behavioral chain: (1) Virtual machine inventory and configuration enumeration through vim-cmd and esxcli commands, (2) Host hardware and network configuration discovery for hypervisor environment validation, (3) Datastore and storage configuration reconnaissance, (4) vCenter connectivity and cluster membership validation, (5) Selective malware deployment based on virtualization infrastructure characteristics and target VM validation",
+    "evidence": [
+     {
+      "channel": "shell command execution for system discovery (vim-cmd, esxcli, vmware-cmd) targeting VM inventory and host configuration",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "host daemon events related to VM operations and configuration queries during reconnaissance",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN1554",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Multi-Platform Execution Guardrails Environmental Validation Detection Strategy",
+  "strategy_id": "DET0562"
+ },
+ "id": "T1480",
+ "mitigations": [
+  {
+   "description": "[Execution Guardrails](https://attack.mitre.org/techniques/T1480) likely should not be mitigated with preventative controls because it may protect unintended targets from being compromised. If targeted, efforts should be focused on preventing adversary tools from running earlier in the chain of activity and on identifying subsequent malicious behavior if compromised.",
+   "id": "M1055",
+   "name": "Do Not Mitigate"
+  }
+ ],
+ "name": "Execution Guardrails",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1480.001",
+  "T1480.002"
+ ],
+ "tactics": [
+  "stealth"
+ ]
+}

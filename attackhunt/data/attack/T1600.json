@@ -1,0 +1,50 @@
+{
+ "description": "Adversaries may compromise a network device’s encryption capability in order to bypass encryption that would otherwise protect data communications.(Citation: Cisco Synful Knock Evolution)\n\nEncryption can be used to protect transmitted network traffic to maintain its confidentiality (protect against unauthorized disclosure) and integrity (protect against unauthorized changes). Encryption ciphers are used to convert a plaintext message to ciphertext and can be computationally intensive to decipher without the associated decryption key. Typically, longer keys increase the cost of cryptanalysis, or decryption without the key.\n\nAdversaries can compromise and manipulate devices that perform encryption of network traffic. For example, through behaviors such as [Modify System Image](https://attack.mitre.org/techniques/T1601), [Reduce Key Space](https://attack.mitre.org/techniques/T1600/001), and [Disable Crypto Hardware](https://attack.mitre.org/techniques/T1600/002), an adversary can negatively effect and/or eliminate a device’s ability to securely encrypt network traffic. This poses a greater risk of unauthorized disclosure and may help facilitate data manipulation, Credential Access, or Collection efforts.(Citation: Cisco Blog Legacy Device Attacks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders may observe unauthorized modifications to encryption-related configuration files, firmware, or crypto modules on network devices. Suspicious patterns include changes to cipher suite configurations, unexpected firmware updates affecting crypto libraries, disabling of hardware cryptographic accelerators, or reductions in key length policies. Correlating configuration changes with anomalies in encrypted traffic characteristics (e.g., weaker ciphers or sudden plaintext transmission) strengthens detection.",
+    "evidence": [
+     {
+      "channel": "Configuration change events referencing encryption, TLS/SSL, or IPSec settings",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "networkdevice:config"
+     },
+     {
+      "channel": "Status change in cryptographic hardware modules (enabled -> disabled)",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "snmp:status"
+     },
+     {
+      "channel": "Traffic patterns showing downgrade from strong encryption (AES-256) to weaker or plaintext protocols",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0961",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Weaken Encryption on Network Devices",
+  "strategy_id": "DET0339"
+ },
+ "id": "T1600",
+ "mitigations": [],
+ "name": "Weaken Encryption",
+ "parent": null,
+ "platforms": [
+  "Network Devices"
+ ],
+ "subtechniques": [
+  "T1600.001",
+  "T1600.002"
+ ],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

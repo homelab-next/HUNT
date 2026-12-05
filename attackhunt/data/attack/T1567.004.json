@@ -1,0 +1,154 @@
+{
+ "description": "Adversaries may exfiltrate data to a webhook endpoint rather than over their primary command and control channel. Webhooks are simple mechanisms for allowing a server to push data over HTTP/S to a client without the need for the client to continuously poll the server.(Citation: RedHat Webhooks) Many public and commercial services, such as Discord, Slack, and `webhook.site`, support the creation of webhook endpoints that can be used by other services, such as Github, Jira, or Trello.(Citation: Discord Intro to Webhooks) When changes happen in the linked services (such as pushing a repository update or modifying a ticket), these services will automatically post the data to the webhook endpoint for use by the consuming application. \n\nAdversaries may link an adversary-owned environment to a victim-owned SaaS service to achieve repeated [Automated Exfiltration](https://attack.mitre.org/techniques/T1020) of emails, chat messages, and other data.(Citation: Push Security SaaS Attacks Repository Webhooks) Alternatively, instead of linking the webhook endpoint to a service, an adversary can manually post staged data directly to the URL in order to exfiltrate it.(Citation: Microsoft SQL Server)\n\nAccess to webhook endpoints is often over HTTPS, which gives the adversary an additional level of protection. Exfiltration leveraging webhooks can also blend in with normal network traffic if the webhook endpoint points to a commonly used SaaS application or collaboration service.(Citation: CyberArk Labs Discord)(Citation: Talos Discord Webhook Abuse)(Citation: Checkmarx Webhooks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual processes (e.g., powershell.exe, wscript.exe, mshta.exe) posting data to webhook endpoints (Discord, Slack, webhook.site) using HTTP POST/PUT requests. Defender perspective: suspicious process lineage followed by outbound HTTPS traffic to webhook domains.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0436",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes such as curl, wget, or custom scripts initiating POST requests to webhook endpoints with encoded or bulk data. Defender perspective: abnormal chaining of file compression or access followed by outbound data to webhook URLs.",
+    "evidence": [
+     {
+      "channel": "curl -X POST, wget --post-data",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "read/open of sensitive files",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "large HTTPS POST requests to webhook endpoints",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0437",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Unexpected apps or scripts (osascript, curl, Automator workflows) exfiltrating data via webhooks. Defender perspective: correlation of clipboard/file read operations followed by HTTPS POST traffic to webhook services.",
+    "evidence": [
+     {
+      "channel": "file read of sensitive directories",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "HTTPS POST to known webhook URLs",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execution of osascript, curl, or unexpected automation",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0438",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "VMware services or management daemons generating HTTP POST requests to webhook endpoints, chained with unusual datastore or log access. Defender perspective: exfiltration from VM logs or disk images over webhook URLs.",
+    "evidence": [
+     {
+      "channel": "datastore file access",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "HTTPS POST connections to webhook endpoints",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0439",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Suspicious SaaS tenant activity involving webhook configurations pointing to external or untrusted domains. Defender perspective: repeated automated exports or suspicious webhook endpoint registrations.",
+    "evidence": [
+     {
+      "channel": "Set-Mailbox, Add-InboxRule, RegisterWebhook",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Webhook registrations or repeated POST activity",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "saas:api"
+     }
+    ],
+    "id": "AN0440",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Exfiltration Over Webhook",
+  "strategy_id": "DET0153"
+ },
+ "id": "T1567.004",
+ "mitigations": [
+  {
+   "description": "Data loss prevention can be detect and block sensitive data being uploaded to web services via web browsers.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Exfiltration Over Webhook",
+ "parent": "T1567",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

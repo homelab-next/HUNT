@@ -1,0 +1,103 @@
+{
+ "description": "An adversary may compress or encrypt data that is collected prior to exfiltration using 3rd party libraries. Many libraries exist that can archive data, including [Python](https://attack.mitre.org/techniques/T1059/006) rarfile,(Citation: PyPI RAR) libzip,(Citation: libzip) and zlib.(Citation: Zlib Github) Most libraries include functionality to encrypt and/or compress data.\n\nSome archival libraries are preinstalled on systems, such as bzip2 on macOS and Linux, and zip on Windows. Note that the libraries are different from the utilities. The libraries can be linked against when compiling, while the utilities require spawning a subshell, or a similar execution mechanism.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversarial archiving using libraries (zlib, zip APIs) invoked by scripts or binaries. Correlates process executions of Python, PowerShell, or custom .NET binaries with DLL/module loads linked to compression libraries, followed by archive file creation.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0747",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects adversarial archiving by scripts or binaries calling compression libraries (libzip, zlib, bzip2). Correlates execution of Python, Perl, or compiled binaries with dynamic linking to archiving libraries and creation of compressed files in /tmp or user directories.",
+    "evidence": [
+     {
+      "channel": "execve: Execution of python, perl, or custom binaries invoking compression libraries",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "create: Creation of .zip, .gz, .bz2 files in /tmp, /var/tmp, or /home directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:FILE"
+     },
+     {
+      "channel": "load: Loading of libzip.so, libz.so, or libbz2.so by processes not normally associated with archiving",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "auditd:MMAP"
+     }
+    ],
+    "id": "AN0748",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects malicious archiving via system or third-party libraries (libz, libarchive) invoked by Python, Swift, or Objective-C binaries. Correlates unified logs of library loads with creation of compressed or encrypted archives (.zip, .gz, .bz2, .dmg).",
+    "evidence": [
+     {
+      "channel": "Creation of .zip, .gz, .dmg archives in /Users, /tmp, or application directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Loading of libz.dylib, libarchive.dylib by non-standard applications",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of Python, Swift, or other binaries invoking archiving libraries",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0749",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Archiving via Library (T1560.002)",
+  "strategy_id": "DET0268"
+ },
+ "id": "T1560.002",
+ "mitigations": [],
+ "name": "Archive via Library",
+ "parent": "T1560",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

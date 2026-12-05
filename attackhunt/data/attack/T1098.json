@@ -1,0 +1,176 @@
+{
+ "description": "Adversaries may manipulate accounts to maintain and/or elevate access to victim systems. Account manipulation may consist of any action that preserves or modifies adversary access to a compromised account, such as modifying credentials or permission groups.(Citation: FireEye SMOKEDHAM June 2021) These actions could also include account activity designed to subvert security policies, such as performing iterative password updates to bypass password duration policies and preserve the life of compromised credentials. \n\nIn order to create or manipulate accounts, the adversary must already have sufficient permissions on systems or the domain. However, account manipulation may also lead to privilege escalation where modifications grant access to additional roles, permissions, or higher-privileged [Valid Accounts](https://attack.mitre.org/techniques/T1078).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Account attribute changes (e.g., password set, group membership, servicePrincipalName, logon hours) correlated with unusual process lineage or timing, indicating privilege escalation or persistence via valid accounts.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4738, 4728, 4670",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0265",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of native tools or scripting (e.g., `usermod`, `passwd`, `groupmod`) to escalate permissions or persist access on existing users, correlated with login or process events.",
+    "evidence": [
+     {
+      "channel": "/etc/passwd or /etc/group file write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "usermod, groupmod, passwd",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0266",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Modifications to user accounts via `dscl`, `pwpolicy`, or System Preferences CLI (`sysadminctl`) that alter user groups, enable root, or bypass MDM restrictions.",
+    "evidence": [
+     {
+      "channel": "com.apple.accountsd, com.apple.opendirectoryd",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0267",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Modifications to SSO/SAML user attributes (e.g., `isAdmin`, `role`, MFA bypass, App assignments) often through CLI, API, or rogue IdP apps.",
+    "evidence": [
+     {
+      "channel": "User Attribute Modified / Role Assignment Changed",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "saas:okta"
+     }
+    ],
+    "id": "AN0268",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Addition of new users or changes to role permissions (e.g., ReadOnly -> Admin) via API or vSphere Client, particularly from non-jumpbox IPs.",
+    "evidence": [
+     {
+      "channel": "vim.SessionManager.login / vim.AccountManager.createUser",
+      "component": "Active Directory Object Modification",
+      "component_id": "active-directory-object-modification",
+      "source_name": "esxi:vpxa"
+     }
+    ],
+    "id": "AN0269",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Role escalation (e.g., Editor → Owner) in cloud collaboration tools (Google Workspace, O365) or file sharing apps to maintain elevated access.",
+    "evidence": [
+     {
+      "channel": "Admin Activity > Role Change or Sharing Change",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0270",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Account Manipulation Behavior Chain Detection",
+  "strategy_id": "DET0096"
+ },
+ "id": "T1098",
+ "mitigations": [
+  {
+   "description": "Ensure that low-privileged user accounts do not have permissions to modify accounts or account-related policies.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict access to potentially sensitive files that deal with authentication and/or authorization.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Do not allow domain administrator accounts to be used for day-to-day operations that may expose them to potential adversaries on unprivileged systems.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Protect domain controllers by ensuring proper security configuration for critical servers to limit access by potentially unnecessary protocols and services, such as SMB file sharing.",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Configure access controls and firewalls to limit access to critical systems and domain controllers. Most cloud environments support separate virtual private cloud (VPC) instances that enable further segmentation of cloud systems.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use multi-factor authentication for user and privileged accounts.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Remove unnecessary and potentially abusable authentication and authorization mechanisms where possible.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Account Manipulation",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1098.001",
+  "T1098.002",
+  "T1098.003",
+  "T1098.004",
+  "T1098.005",
+  "T1098.006",
+  "T1098.007"
+ ],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

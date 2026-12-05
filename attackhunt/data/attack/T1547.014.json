@@ -1,0 +1,54 @@
+{
+ "description": "Adversaries may achieve persistence by adding a Registry key to the Active Setup of the local machine. Active Setup is a Windows mechanism that is used to execute programs when a user logs in. The value stored in the Registry key will be executed after a user logs into the computer.(Citation: Klein Active Setup 2010) These programs will be executed under the context of the user and will have the account's associated permissions level.\n\nAdversaries may abuse Active Setup by creating a key under <code> HKLM\\SOFTWARE\\Microsoft\\Active Setup\\Installed Components\\</code> and setting a malicious value for <code>StubPath</code>. This value will serve as the program that will be executed when a user logs into the computer.(Citation: Mandiant Glyer APT 2010)(Citation: Citizenlab Packrat 2015)(Citation: FireEye CFR Watering Hole 2012)(Citation: SECURELIST Bright Star 2015)(Citation: paloalto Tropic Trooper 2016)\n\nAdversaries can abuse these components to execute malware, such as remote access tools, to maintain persistence through system reboots. Adversaries may also use [Masquerading](https://attack.mitre.org/techniques/T1036) to make the Registry entries look as if they are associated with legitimate programs.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Multi-event correlation of Registry creation under Active Setup with anomalous execution of processes at user logon. Behavioral patterns include creation/modification of HKLM Active Setup keys with non-standard StubPath values, followed by process execution from uncommon paths, unsigned binaries, or unusual parent-child lineage post-user login.",
+    "evidence": [
+     {
+      "channel": "EventCode=4672",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=12",
+      "component": "Windows Registry Key Creation",
+      "component_id": "windows-registry-key-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0871",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detect Active Setup Persistence via StubPath Execution",
+  "strategy_id": "DET0312"
+ },
+ "id": "T1547.014",
+ "mitigations": [],
+ "name": "Active Setup",
+ "parent": "T1547",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

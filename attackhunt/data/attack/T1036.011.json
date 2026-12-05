@@ -1,0 +1,41 @@
+{
+ "description": "Adversaries may modify a process's in-memory arguments to change its name in order to appear as a legitimate or benign process. On Linux, the operating system stores command-line arguments in the process’s stack and passes them to the `main()` function as the `argv` array. The first element, `argv[0]`, typically contains the process name or path - by default, the command used to actually start the process (e.g., `cat /etc/passwd`). By default, the Linux `/proc` filesystem uses this value to represent the process name. The `/proc/<PID>/cmdline` file reflects the contents of this memory, and tools like `ps` use it to display process information. Since arguments are stored in user-space memory at launch, this modification can be performed without elevated privileges. \n\nDuring runtime, adversaries can erase the memory used by all command-line arguments for a process, overwriting each argument string with null bytes. This removes evidence of how the process was originally launched. They can then write a spoofed string into the memory region previously occupied by `argv[0]` to mimic a benign command, such as `cat resolv.conf`. The new command-line string is reflected in `/proc/<PID>/cmdline` and displayed by tools like `ps`.(Citation: Sandfly BPFDoor 2022)(Citation: Microsoft XorDdos Linux Stealth 2022) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversary behavior where the command-line arguments of a running process are overwritten in memory to spoof the process name, typically replacing it with a benign or misleading string. The detection correlates unexpected null byte sequences, discrepancies between `/proc/<pid>/cmdline` and process ancestry, and suspicious memory writes shortly after process start.",
+    "evidence": [
+     {
+      "channel": "execve, prctl, or ptrace activity affecting process memory or command-line arguments",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Runtime memory overwrite of argv[] memory region",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "ebpf:tracepoints"
+     }
+    ],
+    "id": "AN0466",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Overwritten Process Arguments Masquerading",
+  "strategy_id": "DET0164"
+ },
+ "id": "T1036.011",
+ "mitigations": [],
+ "name": "Overwrite Process Arguments",
+ "parent": "T1036",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

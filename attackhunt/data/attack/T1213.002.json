@@ -1,0 +1,64 @@
+{
+ "description": "Adversaries may leverage the SharePoint repository as a source to mine valuable information.(Citation: Information architecture guidance for SharePoint Online portals) SharePoint will often contain useful information for an adversary to learn about the structure and functionality of the internal network and systems. For example, the following is a list of example information that may hold potential value to an adversary and may also be found on SharePoint:\n\n* Policies, procedures, and standards\n* Physical / logical network diagrams\n* System architecture diagrams\n* Technical system documentation\n* Testing / development credentials (i.e., [Unsecured Credentials](https://attack.mitre.org/techniques/T1552))\n* Work / project schedules\n* Source code snippets\n* Links to network shares and other internal resources\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Privileged or rarely used accounts performing bulk access to SharePoint files or metadata over a short time window, indicating potential scripted collection of sensitive internal documents.",
+    "evidence": [
+     {
+      "channel": "FileAccessed, FileDownloaded, SearchQueried",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Multiple file download operations on a site by a privileged account in a short time window",
+      "component": "Cloud Service Metadata",
+      "component_id": "cloud-service-metadata",
+      "source_name": "m365:sharepoint"
+     },
+     {
+      "channel": "UserLogin, ConditionalAccessPolicyEvaluated",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1380",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detecting Abnormal SharePoint Data Mining by Privileged or Rare Users",
+  "strategy_id": "DET0500"
+ },
+ "id": "T1213.002",
+ "mitigations": [
+  {
+   "description": "Develop and publish policies that define acceptable information to be stored in SharePoint repositories.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Enforce the principle of least-privilege. Consider implementing access control mechanisms that include both authentication and authorization.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Consider periodic review of accounts and privileges for critical and sensitive SharePoint repositories.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Sharepoint",
+ "parent": "T1213",
+ "platforms": [
+  "Office Suite",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

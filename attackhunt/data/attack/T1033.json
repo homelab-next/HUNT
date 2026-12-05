@@ -1,0 +1,101 @@
+{
+ "description": "Adversaries may attempt to identify the primary user, currently logged in user, set of users that commonly uses a system, or whether a user is actively using the system. They may do this, for example, by retrieving account usernames or by using [OS Credential Dumping](https://attack.mitre.org/techniques/T1003). The information may be collected in a number of different ways using other Discovery techniques, because user and username details are prevalent throughout a system and include running process ownership, file/directory ownership, session information, and system logs. Adversaries may use the information from [System Owner/User Discovery](https://attack.mitre.org/techniques/T1033) during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions.\n\nVarious utilities and commands may acquire this information, including <code>whoami</code>. In macOS and Linux, the currently logged in user can be identified with <code>w</code> and <code>who</code>. On macOS the <code>dscl . list /Users | grep -v '_'</code> command can also be used to enumerate user accounts. Environment variables, such as <code>%USERNAME%</code> and <code>$USER</code>, may also be used to access this information.\n\nOn network devices, [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands such as `show users` and `show ssh` can be used to display users currently logged into the device.(Citation: show_ssh_users_cmd_cisco)(Citation: US-CERT TA18-106A Network Infrastructure Devices 2018)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary launches built-in system tools (e.g., whoami, query user, net user) or scripts that enumerate user account information via local execution or remote API queries (e.g., WMI, PowerShell).",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0254",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary runs commands like `whoami`, `id`, `w`, or `cat /etc/passwd` from non-interactive or scripting contexts to enumerate system user details.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0255",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary uses `dscl`, `who`, or environment variables like `$USER` to identify accounts or sessions via Terminal or malicious LaunchAgents.",
+    "evidence": [
+     {
+      "channel": "subsystem:com.apple.Terminal",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0256",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary executes CLI commands like `show users`, `show ssh`, or attempts to dump AAA user lists from routers or switches.",
+    "evidence": [
+     {
+      "channel": "eventlog",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "aaa privilege_exec",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0257",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of User Discovery via Local and Remote Enumeration",
+  "strategy_id": "DET0093"
+ },
+ "id": "T1033",
+ "mitigations": [],
+ "name": "System Owner/User Discovery",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

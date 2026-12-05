@@ -1,0 +1,114 @@
+{
+ "description": "Adversaries may rely on a user running a malicious image to facilitate execution. Amazon Web Services (AWS) Amazon Machine Images (AMIs), Google Cloud Platform (GCP) Images, and Azure Images as well as popular container runtimes such as Docker can be backdoored. Backdoored images may be uploaded to a public repository via [Upload Malware](https://attack.mitre.org/techniques/T1608/001), and users may then download and deploy an instance or container from the image without realizing the image is malicious, thus bypassing techniques that specifically achieve Initial Access. This can lead to the execution of malicious code, such as code that executes cryptocurrency mining, in the instance or container.(Citation: Summit Route Malicious AMIs)\n\nAdversaries may also name images a certain way to increase the chance of users mistakenly deploying an instance or container from the image (ex: [Match Legitimate Resource Name or Location](https://attack.mitre.org/techniques/T1036/005)).(Citation: Aqua Security Cloud Native Threat Report June 2021)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "CONTAINERS (Docker/K8s/containerd): A user pulls an untrusted image from a public/unknown registry and then creates/starts a container from that image. Shortly after start, the container spawns unexpected utilities (e.g., curl/wget/bash/python), or makes outbound network connections atypical for the namespace/workload. The analytic correlates Image Creation/Download → Container Creation → Container Start → Command Execution/Network activity within a short window and with a consistent image digest.",
+    "evidence": [
+     {
+      "channel": "execve: Process in container namespace executes curl|wget|bash|sh|python|nc with outbound args",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "create: Pod/Container created with image tag 'latest' or mutable tag; imagePullPolicy=Always; noDigest=true",
+      "component": "Container Creation",
+      "component_id": "container-creation",
+      "source_name": "kubernetes:audit"
+     },
+     {
+      "channel": "start: ContainerStarted or Pulling image → Started container",
+      "component": "Container Start",
+      "component_id": "container-start",
+      "source_name": "kubernetes:events"
+     },
+     {
+      "channel": "Image pull from untrusted registry (name NOT IN allowlist) or new digest never seen before",
+      "component": "Image Creation",
+      "component_id": "image-creation",
+      "source_name": "containerd:events"
+     },
+     {
+      "channel": "New egress from container IP/namespace to Internet or non-approved CIDRs/ASNs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0691",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "IAAS (Cloud images/VMs): A new VM/instance is launched from a non-approved or newly-seen image (AMI/GCP Image/Azure Image). On first boot, cloud-init/user-data or embedded agents download code, spawn system utilities, or open outbound C2/mining traffic. The analytic correlates Instance/Image Creation → Instance Start → in-guest Process/Command Execution and/or anomalous network traffic.",
+    "evidence": [
+     {
+      "channel": "Microsoft.Compute/virtualMachines/write: imageReference publisher NOT IN allowlist OR plan is new/unknown",
+      "component": "Instance Creation",
+      "component_id": "instance-creation",
+      "source_name": "azure:activity"
+     },
+     {
+      "channel": "RunInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "New VM egress to crypto-mining pools or non-approved Internet ranges within minutes of boot",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0692",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "User Execution – Malicious Image (containers & IaaS) – pull/run → start → anomalous behavior (T1204.003)",
+  "strategy_id": "DET0248"
+ },
+ "id": "T1204.003",
+ "mitigations": [
+  {
+   "description": "Train users to be aware of the existence of malicious images and how to avoid deploying instances and containers from them.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Network prevention intrusion systems and systems designed to scan and remove malicious downloads can be used to block activity.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Utilize a trust model such as Docker Content Trust with digital signatures to ensure runtime verification of the integrity and publisher of specific image tags.(Citation: Content trust in Docker)(Citation: Content trust in Azure Container Registry)",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Audit images deployed within the environment to ensure they do not contain any malicious components.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Malicious Image",
+ "parent": "T1204",
+ "platforms": [
+  "IaaS",
+  "Containers"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

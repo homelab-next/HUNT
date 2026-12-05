@@ -1,0 +1,118 @@
+{
+ "description": "Adversaries may abuse various implementations of JavaScript for execution. JavaScript (JS) is a platform-independent scripting language (compiled just-in-time at runtime) commonly associated with scripts in webpages, though JS can be executed in runtime environments outside the browser.(Citation: NodeJS)\n\nJScript is the Microsoft implementation of the same scripting standard. JScript is interpreted via the Windows Script engine and thus integrated with many components of Windows such as the [Component Object Model](https://attack.mitre.org/techniques/T1559/001) and Internet Explorer HTML Application (HTA) pages.(Citation: JScrip May 2018)(Citation: Microsoft JScript 2007)(Citation: Microsoft Windows Scripts)\n\nJavaScript for Automation (JXA) is a macOS scripting language based on JavaScript, included as part of Apple’s Open Scripting Architecture (OSA), that was introduced in OSX 10.10. Apple’s OSA provides scripting capabilities to control applications, interface with the operating system, and bridge access into the rest of Apple’s internal APIs. As of OSX 10.10, OSA only supports two languages, JXA and [AppleScript](https://attack.mitre.org/techniques/T1059/002). Scripts can be executed via the command line utility <code>osascript</code>, they can be compiled into applications or script files via <code>osacompile</code>, and they can be compiled and executed in memory of other programs by leveraging the OSAKit Framework.(Citation: Apple About Mac Scripting 2016)(Citation: SpecterOps JXA 2020)(Citation: SentinelOne macOS Red Team)(Citation: Red Canary Silver Sparrow Feb2021)(Citation: MDSec macOS JXA and VSCode)\n\nAdversaries may abuse various implementations of JavaScript to execute various behaviors. Common uses include hosting malicious scripts on websites as part of a [Drive-by Compromise](https://attack.mitre.org/techniques/T1189) or downloading and executing these script files as secondary payloads. Since these payloads are text-based, it is also very common for adversaries to obfuscate their content as part of [Obfuscated Files or Information](https://attack.mitre.org/techniques/T1027).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects JavaScript execution through WSH (wscript.exe, cscript.exe) or HTA (mshta.exe), particularly when spawned from Office macros, web browsers, or abnormal user paths. Correlates script execution with outbound network activity or system modification.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "ScriptBlockLogging + AMSI",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "m365:defender"
+     }
+    ],
+    "id": "AN0733",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects JavaScript for Automation (JXA) via osascript or compiled scripts using OSAKit APIs. Flags execution involving system modification, inter-process scripting, or browser abuse.",
+    "evidence": [
+     {
+      "channel": "/var/log/system.log",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:syslog"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "log stream with predicate 'eventMessage CONTAINS \"osascript\"'",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0734",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects Node.js or JavaScript interpreter execution from web shells, cron jobs, or local users. Correlates execution with reverse shell behavior, file modifications, or abnormal outbound connections.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "/var/log/syslog",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0735",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Cross-Platform Detection of JavaScript Execution Abuse",
+  "strategy_id": "DET0264"
+ },
+ "id": "T1059.007",
+ "mitigations": [
+  {
+   "description": "Script blocking extensions can help prevent the execution of JavaScript and HTA files that may commonly be used during the exploitation process. For malicious code served up through ads, adblockers can help prevent that code from executing in the first place.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Denylist scripting where appropriate.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent [JavaScript](https://attack.mitre.org/techniques/T1059/007) scripts from executing potentially malicious downloaded content (Citation: win10_asr).",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Turn off or restrict access to unneeded scripting components.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "JavaScript",
+ "parent": "T1059",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "description": "Adversaries may manipulate continuous integration / continuous development (CI/CD) processes by injecting malicious code into the build process. There are several mechanisms for poisoning pipelines: \n\n* In a <b>Direct Pipeline Execution</b> scenario, the threat actor directly modifies the CI configuration file (e.g., `gitlab-ci.yml` in GitLab). They may include a command to exfiltrate credentials leveraged in the build process to a remote server, or to export them as a workflow artifact.(Citation: Unit 42 Palo Alto GitHub Actions Supply Chain Attack 2025)(Citation: OWASP CICD-SEC-4)\n* In an <b>Indirect Pipeline Execution</b> scenario, the threat actor injects malicious code into files referenced by the CI configuration file. These may include makefiles, scripts, unit tests, and linters.(Citation: OWASP CICD-SEC-4)\n* In a <b>Public Pipeline Execution</b> scenario, the threat actor does not have direct access to the repository but instead creates a malicious pull request from a fork that triggers a part of the CI/CD pipeline. For example, in GitHub Actions, the `pull_request_target` trigger allows workflows running from forked repositories to access secrets.  If this trigger is combined with an explicit pull request checkout and a location for a threat actor to insert malicious code (e.g., an `npm build` command), a threat actor may be able to leak pipeline credentials.(Citation: Unit 42 Palo Alto GitHub Actions Supply Chain Attack 2025)(Citation: GitHub Security Lab GitHub Actions Security 2021) Similarly, threat actors may craft pull requests with malicious inputs (such as branch names) if the build pipeline treats those inputs as trusted.(Citation: Wiz Ultralytics AI Library Hijack 2024)(Citation: Synactiv Hijacking GitHub Runners)(Citation: GitHub Security Labs GitHub Actions Security Part 2 2021) Finally, if a pipeline leverages a self-hosted runner, a threat actor may be able to execute arbitrary code on a host inside the organization’s network.(Citation: John Stawinski PyTorch Supply Chain Attack 2024)\n\nBy poisoning CI/CD pipelines, threat actors may be able to gain access to credentials, laterally move to additional hosts, or input malicious components to be shipped further down the pipeline (i.e., [Supply Chain Compromise](https://attack.mitre.org/techniques/T1195)). ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects anomalous CI/CD workflow execution originating from forked repositories, with pull request (PR) metadata or commit messages containing suspicious patterns (e.g., encoded payloads), coupled with the use of insecure pipeline triggers like `pull_request_target` or excessive API usage of CI/CD secrets. Correlation with unusual artifact generation or secret exfiltration via encoded or external network destination URLs confirms suspicious behavior.",
+    "evidence": [
+     {
+      "channel": "CI/CD secret accessed or exported",
+      "component": "Cloud Service Metadata",
+      "component_id": "cloud-service-metadata",
+      "source_name": "saas:github"
+     },
+     {
+      "channel": "Workflow triggered via pull_request_target from forked repo",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "saas:github"
+     },
+     {
+      "channel": "Artifact generated includes base64/encoded exfil payload or URL",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "saas:github"
+     },
+     {
+      "channel": "Commit message or branch name contains encoded strings or payload indicators",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "saas:PRMetadata"
+     },
+     {
+      "channel": "New file added or modified in PR targeting CI/CD or build config (e.g., `gitlab-ci.yml`, `build.gradle`, `pom.xml`, `.github/workflows/*.yml`)",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "saas:RepoEvents"
+     }
+    ],
+    "id": "AN1473",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Poisoned Pipeline Execution via SaaS CI/CD Workflows",
+  "strategy_id": "DET0533"
+ },
+ "id": "T1677",
+ "mitigations": [
+  {
+   "description": "Ensure that CI/CD pipelines only have permissions they require to complete their operations. Additionally, limit the number of users who have write access to internal repositories to only those necessary.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Where possible, avoid allowing pipelines to run unreviewed code. Where this is necessary, ensure that these pipelines are executed on isolated nodes without access to secrets. In GitHub, avoid using the `pull_request_target` trigger if possible, do not treat user-controlled inputs (such as branch names) as trusted, and do not use self-hosted runners on public repositories.  ",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Poisoned Pipeline Execution",
+ "parent": null,
+ "platforms": [
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "description": "Adversaries may transfer tools or other files between systems in a compromised environment. Once brought into the victim environment (i.e., [Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105)) files may then be copied from one system to another to stage adversary tools or other files over the course of an operation.\n\nAdversaries may copy files between internal victim systems to support lateral movement using inherent file sharing protocols such as file sharing over [SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002) to connected network shares or with authenticated connections via [Remote Desktop Protocol](https://attack.mitre.org/techniques/T1021/001).(Citation: Unit42 LockerGoga 2019)\n\nFiles can also be transferred using native or otherwise present tools on the victim system, such as scp, rsync, curl, sftp, and [ftp](https://attack.mitre.org/software/S0095). In some cases, adversaries may be able to leverage [Web Service](https://attack.mitre.org/techniques/T1102)s such as Dropbox or OneDrive to copy files from one machine to another via shared, automatically synced folders.(Citation: Dropbox Malware Sync)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlate suspicious file transfers over SMB or Admin$ shares with process creation events (e.g., cmd.exe, powershell.exe, certutil.exe) that do not align with normal administrative behavior. Detect remote file writes followed by execution of transferred binaries.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5140",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0516",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitor scp, rsync, curl, sftp, or ftp processes initiating transfers to internal systems combined with file creation events in unusual directories. Correlate transfer activity with subsequent execution of those binaries.",
+    "evidence": [
+     {
+      "channel": "execve: Invocation of scp, rsync, curl, or sftp",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "create: New file created in system binaries or temp directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:FILE"
+     }
+    ],
+    "id": "AN0517",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detect anomalous use of scp, rsync, curl, or third-party sync apps transferring executables into user directories. Correlate new file creation with immediate execution events.",
+    "evidence": [
+     {
+      "channel": "File created in ~/Library/LaunchAgents or executable directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of scp, rsync, curl with remote destination",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0518",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Identify lateral transfer via datastore file uploads or internal scp/ssh sessions that result in new VMX/VMDK or script files. Correlate transfer with VM execution or datastore modification.",
+    "evidence": [
+     {
+      "channel": "scp/ssh used to move file across hosts",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Upload of file to datastore",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0519",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Lateral Tool Transfer across OS platforms",
+  "strategy_id": "DET0183"
+ },
+ "id": "T1570",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware or unusual data transfer over known tools and protocols like FTP can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. (Citation: University of Birmingham C2)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Consider using the host firewall to restrict file sharing communications such as SMB. (Citation: Microsoft Preventing SMB)",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  }
+ ],
+ "name": "Lateral Tool Transfer",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

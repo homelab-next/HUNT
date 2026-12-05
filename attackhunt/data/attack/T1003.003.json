@@ -1,0 +1,74 @@
+{
+ "description": "Adversaries may attempt to access or create a copy of the Active Directory domain database in order to steal credential information, as well as obtain other information about domain members such as devices, users, and access rights. By default, the NTDS file (NTDS.dit) is located in <code>%SystemRoot%\\NTDS\\Ntds.dit</code> of a domain controller.(Citation: Wikipedia Active Directory)\n\nIn addition to looking for NTDS files on active Domain Controllers, adversaries may search for backups that contain the same or similar information.(Citation: Metcalf 2015)\n\nThe following tools and techniques can be used to enumerate the NTDS file and the contents of the entire Active Directory hashes.\n\n* Volume Shadow Copy\n* secretsdump.py\n* Using the in-built Windows tool, ntdsutil.exe\n* Invoke-NinjaCopy\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects credential dumping attempts targeting the NTDS.dit database by monitoring shadow copy creation, suspicious file access to %SystemRoot%\\NTDS\\ntds.dit, and the use of tooling like ntdsutil.exe or volume management APIs.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=2",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Volume Shadow Copy Creation",
+      "component": "Volume Creation",
+      "component_id": "volume-creation",
+      "source_name": "WinEventLog:Microsoft-Windows-VSS"
+     }
+    ],
+    "id": "AN1611",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detection of NTDS.dit Credential Dumping from Domain Controllers",
+  "strategy_id": "DET0586"
+ },
+ "id": "T1003.003",
+ "mitigations": [
+  {
+   "description": "Limit credential overlap across accounts and systems by training users and administrators not to use the same password for multiple accounts.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Do not put user or admin domain accounts in the local administrator groups across systems unless they are tightly controlled, as this is often equivalent to having a local administrator account with the same password on all systems. Follow best practices for design and administration of an enterprise network to limit privileged account use across administrative tiers.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure that local administrator accounts have complex, unique passwords across all systems on the network.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Ensure Domain Controller backups are properly secured.(Citation: Metcalf 2015)",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  }
+ ],
+ "name": "NTDS",
+ "parent": "T1003",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

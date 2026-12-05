@@ -1,0 +1,74 @@
+{
+ "description": "Adversaries may gather credentials via APIs within a containers environment. APIs in these environments, such as the Docker API and Kubernetes APIs, allow a user to remotely manage their container resources and cluster components.(Citation: Docker API)(Citation: Kubernetes API)\n\nAn adversary may access the Docker API to collect logs that contain credentials to cloud, container, and various other resources in the environment.(Citation: Unit 42 Unsecured Docker Daemons) An adversary with sufficient permissions, such as via a pod's service account, may also use the Kubernetes API to retrieve credentials from the Kubernetes API server. These credentials may include those needed for Docker API authentication or secrets from Kubernetes cluster components. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection correlates anomalous Docker or Kubernetes API requests with access to logs, secrets, or service accounts. Observes unauthorized use of `docker logs`, `kubectl get secrets`, or direct API calls to Kubernetes API server endpoints. Identifies behavioral patterns where adversaries escalate from basic pod/container interaction to privileged API calls exposing sensitive credential material.",
+    "evidence": [
+     {
+      "channel": "Access to orchestrator logs containing credentials (Docker/Kubernetes logs)",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "kubernetes:orchestrator"
+     },
+     {
+      "channel": "docker logs access or container inspect commands from non-administrative users",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "docker:api"
+     },
+     {
+      "channel": "exec into pod followed by secret retrieval via API",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "kubernetes:apiserver"
+     },
+     {
+      "channel": "get/list requests to /api/v1/secrets or /api/v1/namespaces/*/serviceaccounts",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "kubernetes:apiserver"
+     }
+    ],
+    "id": "AN0571",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detect Abuse of Container APIs for Credential Access",
+  "strategy_id": "DET0198"
+ },
+ "id": "T1552.007",
+ "mitigations": [
+  {
+   "description": "Enforce authentication and role-based access control on the container API to restrict users to the least privileges required.(Citation: Kubernetes Hardening Guide) When using Kubernetes, avoid giving users wildcard permissions or adding users to the `system:masters` group, and use `RoleBindings` rather than `ClusterRoleBindings` to limit user privileges to specific namespaces.(Citation: Kubernetes RBAC)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Use the principle of least privilege for privileged accounts such as the service account in Kubernetes. For example, if a pod is not required to access the Kubernetes API, consider disabling the service account altogether.(Citation: Kubernetes Service Accounts)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Deny direct remote access to internal systems through the use of network proxies, gateways, and firewalls.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Limit communications with the container service to managed and secured channels, such as local Unix sockets or remote access via SSH. Require secure port access to communicate with the APIs over TLS by disabling unauthenticated access to the Docker API and Kubernetes API Server.(Citation: Docker Daemon Socket Protect)(Citation: Kubernetes API Control Access) In Kubernetes clusters deployed in cloud environments, use native cloud platform features to restrict the IP ranges that are permitted to access to API server.(Citation: Kubernetes Cloud Native Security) Where possible, consider enabling just-in-time (JIT) access to the Kubernetes API to place additional restrictions on access.(Citation: Microsoft AKS Azure AD 2023)",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  }
+ ],
+ "name": "Container API",
+ "parent": "T1552",
+ "platforms": [
+  "Containers"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "description": "Adversaries may modify the SSH <code>authorized_keys</code> file to maintain persistence on a victim host. Linux distributions, macOS, and ESXi hypervisors commonly use key-based authentication to secure the authentication process of SSH sessions for remote management. The <code>authorized_keys</code> file in SSH specifies the SSH keys that can be used for logging into the user account for which the file is configured. This file is usually found in the user's home directory under <code>&lt;user-home&gt;/.ssh/authorized_keys</code> (or, on ESXi, `/etc/ssh/keys-<username>/authorized_keys`).(Citation: SSH Authorized Keys) Users may edit the system’s SSH config file to modify the directives `PubkeyAuthentication` and `RSAAuthentication` to the value `yes` to ensure public key and RSA authentication are enabled, as well as modify the directive `PermitRootLogin` to the value `yes` to enable root authentication via SSH.(Citation: Broadcom ESXi SSH) The SSH config file is usually located under <code>/etc/ssh/sshd_config</code>.\n\nAdversaries may modify SSH <code>authorized_keys</code> files directly with scripts or shell commands to add their own adversary-supplied public keys. In cloud environments, adversaries may be able to modify the SSH authorized_keys file of a particular virtual machine via the command line interface or rest API. For example, by using the Google Cloud CLI’s “add-metadata” command an adversary may add SSH keys to a user account.(Citation: Google Cloud Add Metadata)(Citation: Google Cloud Privilege Escalation) Similarly, in Azure, an adversary may update the authorized_keys file of a virtual machine via a PATCH request to the API.(Citation: Azure Update Virtual Machines) This ensures that an adversary possessing the corresponding private key may log in as an existing user via SSH.(Citation: Venafi SSH Key Abuse)(Citation: Cybereason Linux Exim Worm) It may also lead to privilege escalation where the virtual machine or instance has distinct permissions from the requesting user.\n\nWhere authorized_keys files are modified via cloud APIs or command line interfaces, an adversary may achieve privilege escalation on the target virtual machine if they add a key to a higher-privileged user. \n\nSSH keys can also be added to accounts on network devices, such as with the `ip ssh pubkey-chain` [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) command.(Citation: cisco_ip_ssh_pubkey_ch_cmd)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary attempts to gain persistence by modifying ~/.ssh/authorized_keys via shell, text editor, echo or redirected output.",
+    "evidence": [
+     {
+      "channel": "write | PATH=/home/*/.ssh/authorized_keys",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0350",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Insertion of public keys into authorized_keys using bash/zsh or editor tools, correlated with suspicious process ancestry.",
+    "evidence": [
+     {
+      "channel": "~/.ssh/authorized_keys",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:auth"
+     },
+     {
+      "channel": "process: exec + filewrite: ~/.ssh/authorized_keys",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0351",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Abuse of cloud metadata APIs or CLI to push SSH public keys to authorized_keys of virtual machines.",
+    "evidence": [
+     {
+      "channel": "compute.instances.setMetadata",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "gcp:audit"
+     }
+    ],
+    "id": "AN0352",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Direct modification of /etc/ssh/keys-<user>/authorized_keys or enabling SSH in sshd_config to support public key auth.",
+    "evidence": [
+     {
+      "channel": "file write or edit",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "esxi:shell"
+     }
+    ],
+    "id": "AN0353",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Use of command-line like `ip ssh pubkey-chain` to bind SSH keys to privileged accounts on routers or switches.",
+    "evidence": [
+     {
+      "channel": "ip ssh pubkey-chain",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     }
+    ],
+    "id": "AN0354",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for SSH Key Injection in Authorized Keys",
+  "strategy_id": "DET0126"
+ },
+ "id": "T1098.004",
+ "mitigations": [
+  {
+   "description": "In cloud environments, ensure that only users who explicitly require the permissions to update instance metadata or configurations can do so.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict access to the <code>authorized_keys</code> file.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Disable SSH if it is not necessary on a host or restrict SSH access for specific users/groups using <code>/etc/ssh/sshd_config</code>. Setting the `PermitRootLogin` directive to `no` will prevent the root user from logging in via SSH.(Citation: Broadcom ESXi SSH)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "SSH Authorized Keys",
+ "parent": "T1098",
+ "platforms": [
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

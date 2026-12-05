@@ -1,0 +1,53 @@
+{
+ "description": "Adversaries may establish persistence by executing malicious content triggered by user inactivity. Screensavers are programs that execute after a configurable time of user inactivity and consist of Portable Executable (PE) files with a .scr file extension.(Citation: Wikipedia Screensaver) The Windows screensaver application scrnsave.scr is located in <code>C:\\Windows\\System32\\</code>, and <code>C:\\Windows\\sysWOW64\\</code>  on 64-bit Windows systems, along with screensavers included with base Windows installations.\n\nThe following screensaver settings are stored in the Registry (<code>HKCU\\Control Panel\\Desktop\\</code>) and could be manipulated to achieve persistence:\n\n* <code>SCRNSAVE.exe</code> - set to malicious PE path\n* <code>ScreenSaveActive</code> - set to '1' to enable the screensaver\n* <code>ScreenSaverIsSecure</code> - set to '0' to not require a password to unlock\n* <code>ScreenSaveTimeout</code> - sets user inactivity timeout before screensaver is executed\n\nAdversaries can use screensaver settings to maintain persistence by setting the screensaver to run malware after a certain timeframe of user inactivity.(Citation: ESET Gazer Aug 2017)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual screensaver (.scr) executions correlated with recent registry modifications to HKCU\\Control Panel\\Desktop values such as SCRNSAVE.exe, ScreenSaveTimeout, and ScreenSaveActive. Detection focuses on PE image paths not consistent with known legitimate screensavers and triggered after user inactivity timeout.",
+    "evidence": [
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0441",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detect Screensaver-Based Persistence via Registry and Execution Chains",
+  "strategy_id": "DET0154"
+ },
+ "id": "T1546.002",
+ "mitigations": [
+  {
+   "description": "Block .scr files from being executed from non-standard locations.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Use Group Policy to disable screensavers if they are unnecessary.(Citation: TechNet Screensaver GP)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Screensaver",
+ "parent": "T1546",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "privilege-escalation",
+  "persistence"
+ ]
+}

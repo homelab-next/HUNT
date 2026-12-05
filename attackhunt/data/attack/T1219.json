@@ -1,0 +1,151 @@
+{
+ "description": "An adversary may use legitimate remote access tools to establish an interactive command and control channel within a network. Remote access tools create a session between two trusted hosts through a graphical interface, a command line interaction, a protocol tunnel via development or management software, or hardware-level access such as KVM (Keyboard, Video, Mouse) over IP solutions. Desktop support software (usually graphical interface) and remote management software (typically command line interface) allow a user to control a computer remotely as if they are a local user inheriting the user or software permissions. This software is commonly used for troubleshooting, software installation, and system management.(Citation: Symantec Living off the Land)(Citation: CrowdStrike 2015 Global Threat Report)(Citation: CrySyS Blog TeamSpy) Adversaries may similarly abuse response features included in EDR and other defensive tools that enable remote access.\n\nRemote access tools may be installed and used post-compromise as an alternate communications channel for redundant access or to establish an interactive remote desktop session with the target system. It may also be used as a malware component to establish a reverse connection or back-connect to a service or adversary-controlled system.\n\nInstallation of many remote access tools may also include persistence (e.g., the software's installation routine creates a [Windows Service](https://attack.mitre.org/techniques/T1543/003)). Remote access modules/features may also exist as part of otherwise existing software (e.g., Google Chrome’s Remote Desktop).(Citation: Google Chrome Remote Desktop)(Citation: Chrome Remote Desktop)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Chain of remote access tool behavior: (1) initial execution of remote-control/assist agent or GUI under user context; (2) persistence via service or autorun; (3) long-lived outbound connection/tunnel to external infrastructure; (4) interactive control signals such as shell or file-manager child processes spawned by the RAT parent.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7045",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=12",
+      "component": "Windows Registry Key Creation",
+      "component_id": "windows-registry-key-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1366",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Sequence of RAT agent execution, systemd persistence, and long-lived external egress; optional interactive shells spawned from the agent.",
+    "evidence": [
+     {
+      "channel": "WRITE: Drop of binaries/scripts in ~/.local, /tmp, or /opt tool dirs",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "execve: Agent/headless flags (listen/connect/reverse/tunnel) or remote-control binaries spawning shells",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1367",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Electron/GUI or headless RAT execution followed by LaunchAgent/Daemon persistence and persistent external connections; interactive children (osascript/sh/curl) spawned by parent.",
+    "evidence": [
+     {
+      "channel": "CREATE/MODIFY: Creation of LaunchAgents/Daemons plists in user/system locations",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "CONNECT: Long-lived connections from remote-control parents to external IPs/domains",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "Process exec of remote-control apps or binaries with headless/connect flags",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1368",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavior-Chain Detection for Remote Access Tools (Tool-Agnostic)",
+  "strategy_id": "DET0496"
+ },
+ "id": "T1219",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures may be able to prevent traffic to remote access services.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Block the use of IP-based KVM devices within the network if they are not required. ",
+   "id": "M1034",
+   "name": "Limit Hardware Installation"
+  },
+  {
+   "description": "Properly configure firewalls, application firewalls, and proxies to limit outgoing traffic to sites and services used by remote access software.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "Use application control to mitigate installation and use of unapproved software that can be used for remote access.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Consider disabling unnecessary remote connection functionality, including both unapproved software installations and specific features built into supported applications.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Remote Access Tools",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1219.001",
+  "T1219.002",
+  "T1219.003"
+ ],
+ "tactics": [
+  "command-and-control"
+ ]
+}

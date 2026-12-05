@@ -1,0 +1,147 @@
+{
+ "description": "Adversaries may send spearphishing emails with a malicious link in an attempt to gain access to victim systems. Spearphishing with a link is a specific variant of spearphishing. It is different from other forms of spearphishing in that it employs the use of links to download malware contained in email, instead of attaching malicious files to the email itself, to avoid defenses that may inspect email attachments. Spearphishing may also involve social engineering techniques, such as posing as a trusted source.\n\nAll forms of spearphishing are electronically delivered social engineering targeted at a specific individual, company, or industry. In this case, the malicious emails contain links. Generally, the links will be accompanied by social engineering text and require the user to actively click or copy and paste a URL into a browser, leveraging [User Execution](https://attack.mitre.org/techniques/T1204). The visited website may compromise the web browser using an exploit, or the user will be prompted to download applications, documents, zip files, or even executables depending on the pretext for the email in the first place.\n\nAdversaries may also include links that are intended to interact directly with an email reader, including embedded images intended to exploit the end system directly. Additionally, adversaries may use seemingly benign links that abuse special characters to mimic legitimate websites (known as an \"IDN homograph attack\").(Citation: CISA IDN ST05-016) URLs may also be obfuscated by taking advantage of quirks in the URL schema, such as the acceptance of integer- or hexadecimal-based hostname formats and the automatic discarding of text before an “@” symbol: for example, `hxxp://google.com@1157586937`.(Citation: Mandiant URL Obfuscation 2023)\n\nAdversaries may also utilize links to perform consent phishing/spearphishing campaigns to [Steal Application Access Token](https://attack.mitre.org/techniques/T1528)s that grant immediate access to the victim environment. For example, a user may be lured into granting adversaries permissions/access via a malicious OAuth 2.0 request URL that when accepted by the user provides permissions/access for malicious applications.(Citation: Trend Micro Pawn Storm OAuth 2017)(Citation: Microsoft OAuth 2.0 Consent Phishing 2021) These stolen access tokens allow the adversary to perform various actions on behalf of the user via API calls.(Citation: Microsoft OAuth 2.0 Consent Phishing 2021)\n\nSimilarly, malicious links may also target device-based authorization, such as OAuth 2.0 device authorization grant flow which is typically used to authenticate devices without UIs/browsers. Known as “device code phishing,” an adversary may send a link that directs the victim to a malicious authorization page where the user is tricked into entering a code/credentials that produces a device token.(Citation: SecureWorks Device Code Phishing 2021)(Citation: Netskope Device Code Phishing 2021)(Citation: Optiv Device Code Phishing 2021)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlation of inbound emails with embedded links followed by user-driven browser navigation to suspicious or obfuscated domains. Detection chain includes malicious URL in email → user click recorded in Office logs → browser process spawning unusual child processes (e.g., PowerShell, cmd) or download activity.",
+    "evidence": [
+     {
+      "channel": "Send/Receive: Inbound emails containing embedded or shortened URLs",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0298",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of spearphishing links through mail logs and browser activity. Behavior includes email with suspicious URLs → user click recorded in mail/web proxy logs → shell or interpreter launched from browser process.",
+    "evidence": [
+     {
+      "channel": "Inbound emails containing hyperlinks from suspicious sources",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "Application:Mail"
+     },
+     {
+      "channel": "Outbound requests to domains not previously resolved or associated with phishing campaigns",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve: Execution of scripts or binaries spawned from browser processes",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0299",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Correlation of Mail.app logs with Safari/Chrome activity. Suspicious behavior includes email links → Safari/Chrome accessing newly registered or lookalike domains → osascript or Terminal spawned unexpectedly.",
+    "evidence": [
+     {
+      "channel": "Received messages with embedded or shortened URLs",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Connections to suspicious domains with mismatched certificate or unusual patterns",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Browser processes launching unexpected interpreters (osascript, bash)",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0300",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detection of OAuth consent phishing or malicious login attempts initiated through spearphishing links. Behavior chain includes inbound email with OAuth URL → consent page visited → unusual token grants logged in IdP logs.",
+    "evidence": [
+     {
+      "channel": "ConsentGrant: Suspicious consent grants to non-approved or unknown applications",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0301",
+    "platforms": [
+     "Identity Provider"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Spearphishing Links",
+  "strategy_id": "DET0107"
+ },
+ "id": "T1566.002",
+ "mitigations": [
+  {
+   "description": "Users can be trained to identify social engineering techniques and spearphishing emails with malicious links which includes phishing for consent with OAuth 2.0. Additionally, users may perform visual checks of the domains they visit; however, homographs in ASCII and in IDN domains and URL schema obfuscation may render manual checks difficult. Use email warning banners to alert users when emails contain links from external senders, prompting them to exercise caution and reducing the likelihood of falling victim to spearphishing attacks. Phishing training and other cybersecurity training may raise awareness to check URLs before visiting the sites.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Azure AD Administrators apply limitations upon the ability for users to grant consent to unfamiliar or unverified third-party applications. ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Determine if certain websites that can be used for spearphishing are necessary for business operations and consider blocking access if activity cannot be monitored well or if it poses a significant risk.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Audit applications and their permissions to ensure access to data and resources are limited based upon necessity and principle of least privilege.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing).\n\nFurthermore, policies may enforce / install browser extensions that protect against IDN and homograph attacks.",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Spearphishing Link",
+ "parent": "T1566",
+ "platforms": [
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

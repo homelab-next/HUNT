@@ -1,0 +1,198 @@
+{
+ "description": "Adversaries may steal data by exfiltrating it over an un-encrypted network protocol other than that of the existing command and control channel. The data may also be sent to an alternate network location from the main command and control server.(Citation: copy_cmd_cisco)\n\nAdversaries may opt to obfuscate this data, without the use of encryption, within network protocols that are natively unencrypted (such as HTTP, FTP, or DNS). This may include custom or publicly available encoding/compression algorithms (such as base64) as well as embedding data within protocol headers and fields. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects data access or staging events followed by outbound data flows using unencrypted protocols (e.g., FTP, HTTP) initiated by unexpected processes or to rare destinations.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "http.log, ftp.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0423",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects file access or compression utilities followed by outbound connections using curl, wget, ftp, or custom binaries communicating over unencrypted protocols.",
+    "evidence": [
+     {
+      "channel": "connect",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "http.log, ftp.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "flow records",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0424",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects abnormal outbound HTTP/FTP connections by local scripts or binaries outside of standard browser activity, following access to local documents or user data.",
+    "evidence": [
+     {
+      "channel": "log stream - file subsystem",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "http.log, ftp.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "socket_events",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0425",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects shell-based scripts accessing configuration files or snapshots and transmitting them over unencrypted protocols such as FTP or HTTP to non-management IPs.",
+    "evidence": [
+     {
+      "channel": "event stream",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "http.log",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "flow records",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0426",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detects use of unencrypted protocols (e.g., TFTP, FTP, HTTP) to transfer configuration files, routing tables, or logs to untrusted IP addresses, especially using administrative commands like `copy run ftp:`.",
+    "evidence": [
+     {
+      "channel": "CLI command logs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "PCAP inspection",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "flow records",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0427",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection of Exfiltration Over Unencrypted Non-C2 Protocol",
+  "strategy_id": "DET0149"
+ },
+ "id": "T1048.003",
+ "mitigations": [
+  {
+   "description": "Follow best practices for network firewall configurations to allow only necessary ports and traffic to enter and exit the network.(Citation: TechNet Firewall Design)",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level. ",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Enforce proxies and use dedicated servers for services such as DNS and only allow those systems to communicate over respective ports/protocols, instead of all systems within a network. ",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "Data loss prevention can detect and block sensitive data being sent over unencrypted protocols.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Exfiltration Over Unencrypted Non-C2 Protocol",
+ "parent": "T1048",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

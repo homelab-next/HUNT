@@ -1,0 +1,184 @@
+{
+ "description": "Adversaries may use social engineering techniques to influence users to take actions that result in unauthorized access, approval of changes, disclosure of sensitive information, or execution of adversary-supplied instructions (i.e., introduction of malicious payloads or software), while minimizing technical indicators. \n\nAdversaries may leverage trust-building methods across multiple channels (e.g., executive, vendor, or help desk scenarios, including AI-enabled voice interactions) to prompt user-authorized actions such as password resets, MFA changes, financial approvals, or the disclosure of sensitive information. Adversaries may also leverage common business communications and workflows such as email, collaboration platforms, voice communications, recruiting processes, help desk interactions, and SaaS consent mechanisms to make malicious requests appear routine and legitimate.(Citation: Proofpoint TA427 April 2024)(Citation: SE SentinelOne 2)(Citation: SE - Hackers Target Workday)\n\nAdditionally, adversaries have persuaded victims to take actions through references of current events, harnessing relevant themes to the work role or the organizations mission. For example, adversaries may use scare tactics (i.e., threaten repercussions for non-compliance) or otherwise incite victims’ emotions in order to generate a sense of urgency to take action.(Citation: SE Proofpoint)(Citation: SE SentinelOne)\n\nThis technique may include common social engineering patterns such as [Phishing](https://attack.mitre.org/techniques/T1566) and [Spearphishing Voice](https://attack.mitre.org/techniques/T1566/004), often supported by convincing and targeted narratives.(Citation: SE SentinelOne 2)(Citation: Fortinet Trends 25-26)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious inbound communications or collaboration requests followed by rapid sensitive user actions such as file sharing changes, macro enablement, OAuth consent, credential submission, or financial workflow approvals that deviate from historical relationships or normal approval patterns.\n      ",
+    "evidence": [
+     {
+      "channel": "External sender message followed by user action involving links or attachments",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:exchange"
+     },
+     {
+      "channel": "External chat request or new tenant communication preceding approval activity",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:teams"
+     },
+     {
+      "channel": "MailItemsAccessed; AddedInboxRule; ConsentToApplication; SharingSet",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN2033",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Detects consent grants, password resets, role changes, external sharing, or token creation shortly after user interaction with messages, invites, or help desk workflows. Emphasis is placed on unusual requester relationships, new device context, or off-hours approvals.",
+    "evidence": [
+     {
+      "channel": "xternal DM or workspace invite preceding credential or approval actions",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:slack"
+     },
+     {
+      "channel": "Unexpected contact interaction preceding follow-on admin requests",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:zoom"
+     },
+     {
+      "channel": "user.account.reset_password; user.mfa.factor.activate; app.oauth2.authorize",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:okta"
+     }
+    ],
+    "id": "AN2034",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Detects user execution of newly received content or instructions shortly after external communication, including script launches, Office child process spawning, browser-to-script execution chains, or credential prompts followed by new logon sessions.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN2035",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects user-authorized execution of downloaded content or scripts after communication prompts, including browser downloads followed by osascript, shell, or installer execution and subsequent network activity.",
+    "evidence": [
+     {
+      "channel": "Execution of osascript, sh, bash, zsh, installer, open",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Recent download opened or executed",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Outbound connection after script or installer launch",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Connections"
+     }
+    ],
+    "id": "AN2036",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects users executing commands copied from chats, tickets, or emails, including curl|bash patterns, shell script launches from temp directories, credential changes, or SSH key additions shortly after communication events.",
+    "evidence": [
+     {
+      "channel": "execve of curl,wget,bash,sh,python with piped or remote content",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "odification of ~/.ssh/authorized_keys or credential files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "Outbound connection after script or installer launch",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Connections"
+     }
+    ],
+    "id": "AN2037",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detect Social Engineering",
+  "strategy_id": "DET0899"
+ },
+ "id": "T1684",
+ "mitigations": [
+  {
+   "description": "Reduces success of phishing/vishing/impersonation and modern “human interface” lures.(Citation: SE SentinelOne 2)(Citation: Sophos User Interaction)(Citation: Unit 42 Global Incident Response Report 2026)",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Adds verification for helpdesk resets, approvals, and app consents commonly targeted by impersonation.(Citation: SE SentinelOne 2)(Citation: SE - Hackers Target Workday)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  },
+  {
+   "description": "Enables correlation of email/identity/SaaS/endpoint activity that appears legitimate.(Citation: Proofpoint TA427 April 2024)(Citation: Unit 42 Global Incident Response Report 2026)",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Social Engineering",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1684.001",
+  "T1684.002"
+ ],
+ "tactics": [
+  "stealth"
+ ]
+}

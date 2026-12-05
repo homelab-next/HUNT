@@ -1,0 +1,89 @@
+{
+ "description": "Adversaries may hijack a legitimate user’s remote desktop session to move laterally within an environment. Remote desktop is a common feature in operating systems. It allows a user to log into an interactive session with a system desktop graphical user interface on a remote system. Microsoft refers to its implementation of the Remote Desktop Protocol (RDP) as Remote Desktop Services (RDS).(Citation: TechNet Remote Desktop Services)\n\nAdversaries may perform RDP session hijacking which involves stealing a legitimate user's remote session. Typically, a user is notified when someone else is trying to steal their session. With System permissions and using Terminal Services Console, `c:\\windows\\system32\\tscon.exe [session number to be stolen]`, an adversary can hijack a session without the need for credentials or prompts to the user.(Citation: RDP Hijacking Korznikov) This can be done remotely or locally and with active or disconnected sessions.(Citation: RDP Hijacking Medium) It can also lead to [Remote System Discovery](https://attack.mitre.org/techniques/T1018) and Privilege Escalation by stealing a Domain Admin or higher privileged account session. All of this can be done by using native Windows commands, but it has also been added as a feature in red teaming tools.(Citation: Kali Redsnarf)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of suspicious use of `tscon.exe` or equivalent methods to hijack legitimate RDP sessions. Defenders can observe anomalies such as session reassignments without corresponding authentication, processes spawned in the context of hijacked sessions, or unusual RDP network traffic flows that deviate from expected baselines.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7045",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN1620",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detection of Remote Service Session Hijacking for RDP.",
+  "strategy_id": "DET0588"
+ },
+ "id": "T1563.002",
+ "mitigations": [
+  {
+   "description": "Limit remote user permissions if remote access is necessary.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Consider removing the local Administrators group from the list of groups allowed to log in through RDP.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Change GPOs to define shorter timeouts sessions and maximum amount of time any single session can be active. Change GPOs to specify the maximum amount of time that a disconnected session stays active on the RD session host server.(Citation: Windows RDP Sessions)",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Enable firewall rules to block RDP traffic between network security zones within a network.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use remote desktop gateways.",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  },
+  {
+   "description": "Disable the RDP service if it is unnecessary.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Audit the Remote Desktop Users group membership regularly. Remove unnecessary accounts and groups from Remote Desktop Users groups.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "RDP Hijacking",
+ "parent": "T1563",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

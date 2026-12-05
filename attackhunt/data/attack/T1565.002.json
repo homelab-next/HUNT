@@ -1,0 +1,91 @@
+{
+ "description": "Adversaries may alter data en route to storage or other systems in order to manipulate external outcomes or hide activity, thus threatening the integrity of the data.(Citation: FireEye APT38 Oct 2018)(Citation: DOJ Lazarus Sony 2018) By manipulating transmitted data, adversaries may attempt to affect a business process, organizational understanding, and decision making.\n\nManipulation may be possible over a network connection or between system processes where there is an opportunity deploy a tool that will intercept and change information. The type of modification and the impact it will have depends on the target transmission mechanism as well as the goals and objectives of the adversary. For complex systems, an adversary would likely need special expertise and possibly access to specialized software related to the system that would typically be gained through a prolonged information gathering campaign in order to have the desired impact.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor for anomalies in transmitted data streams, including mismatched file integrity checks, API interception, or man-in-the-middle modifications. Detect unexpected use of APIs that handle network I/O where transmitted data integrity could be manipulated.",
+    "evidence": [
+     {
+      "channel": "EventCode=15",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0702",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detect alterations of transmitted data via monitoring syscalls (`send`, `recv`, `write`) or middleware interception. Identify mismatched file hashes when compared at origin vs. destination. Watch for anomalous activity from processes interacting with secure transmission services (e.g., OpenSSL, scp).",
+    "evidence": [
+     {
+      "channel": "Integrity mismatch warnings or malformed packets detected",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "send, recv, write: Abnormal interception or alteration of transmitted data",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0703",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitor system APIs such as CFNetwork and SecureTransport for anomalies in transmitted data streams. Detect mismatches in file hashes or SSL/TLS downgrade attempts that enable manipulation of transmitted data.",
+    "evidence": [
+     {
+      "channel": "Suspicious anomalies in transmitted data integrity during application network operations",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "CALCULATE: Integrity validation of transmitted data via hash checks",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0704",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy of Transmitted Data Manipulation",
+  "strategy_id": "DET0254"
+ },
+ "id": "T1565.002",
+ "mitigations": [
+  {
+   "description": "Encrypt all important data flows to reduce the impact of tailored modifications on data in transit.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  }
+ ],
+ "name": "Transmitted Data Manipulation",
+ "parent": "T1565",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

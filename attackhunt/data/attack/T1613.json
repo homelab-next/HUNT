@@ -1,0 +1,57 @@
+{
+ "description": "Adversaries may attempt to discover containers and other resources that are available within a containers environment. Other resources may include images, deployments, pods, nodes, and other information such as the status of a cluster.\n\nThese resources can be viewed within web applications such as the Kubernetes dashboard or can be queried via the Docker and Kubernetes APIs.(Citation: Docker API)(Citation: Kubernetes API) In Docker, logs may leak information about the environment, such as the environment’s configuration, which services are available, and what cloud provider the victim may be utilizing. The discovery of these resources may inform an adversary’s next steps in the environment, such as how to perform lateral movement and which methods to utilize for execution. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of adversary attempts to enumerate containers, pods, nodes, and related resources within containerized environments. Defenders may observe anomalous API calls to Docker or Kubernetes (e.g., 'docker ps', 'kubectl get pods', 'kubectl get nodes'), unusual account activity against the Kubernetes dashboard, or unexpected queries against container metadata endpoints. These events should be correlated with user context and network activity to reveal resource discovery attempts.",
+    "evidence": [
+     {
+      "channel": "docker ps, docker inspect, or docker images commands",
+      "component": "Container Enumeration",
+      "component_id": "container-enumeration",
+      "source_name": "docker:daemon"
+     },
+     {
+      "channel": "list or get requests against pods, deployments, or nodes",
+      "component": "Pod Enumeration",
+      "component_id": "pod-enumeration",
+      "source_name": "kubernetes:apiserver"
+     }
+    ],
+    "id": "AN1352",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Container and Resource Discovery",
+  "strategy_id": "DET0490"
+ },
+ "id": "T1613",
+ "mitigations": [
+  {
+   "description": "Enforce the principle of least privilege by limiting dashboard visibility to only the required users. When using Kubernetes, avoid giving users wildcard permissions or adding users to the `system:masters` group, and use `RoleBindings` rather than `ClusterRoleBindings` to limit user privileges to specific namespaces.(Citation: Kubernetes RBAC)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Deny direct remote access to internal systems through the use of network proxies, gateways, and firewalls.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Limit communications with the container service to managed and secured channels, such as local Unix sockets or remote access via SSH. Require secure port access to communicate with the APIs over TLS by disabling unauthenticated access to the Docker API and Kubernetes API Server.(Citation: Docker Daemon Socket Protect)(Citation: Kubernetes API Control Access) In Kubernetes clusters deployed in cloud environments, use native cloud platform features to restrict the IP ranges that are permitted to access to API server.(Citation: Kubernetes Cloud Native Security) Where possible, consider enabling just-in-time (JIT) access to the Kubernetes API to place additional restrictions on access.(Citation: Microsoft AKS Azure AD 2023)",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  }
+ ],
+ "name": "Container and Resource Discovery",
+ "parent": null,
+ "platforms": [
+  "Containers"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

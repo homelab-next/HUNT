@@ -1,0 +1,89 @@
+{
+ "description": "Adversaries may fake, or spoof, a sender’s identity by modifying the value of relevant email headers in order to establish contact with victims under false pretenses.(Citation: Proofpoint TA427 April 2024) In addition to actual email content, email headers (such as the FROM header, which contains the email address of the sender) may also be modified. Email clients display these headers when emails appear in a victim's inbox, which may cause modified emails to appear as if they were from the spoofed entity.\n\nEnterprise environments can use Domain-based Message Authentication, Reporting, and Conformance (DMARC) as an email authentication protocol that references results of the Sender Policy Framework (SPF) and DomainKeys Identified Mail (DKIM) configurations. SPF and DKIM are configured separately in DNS: SPF verifies that the sending server is authorized for the domain, while DKIM uses a digital signature to verify email integrity and domain authentication. Together, they validate email authenticity and specify how receiving servers should handle authentication failures. Without enforced identity authentication, adversaries may compromise the integrity of an authentication check with altered headers that would not have otherwise passed.(Citation: Cloudflare DMARC, DKIM, and SPF)(Citation: DMARC-overview)(Citation: Proofpoint-DMARC)\n\nAn example of a weak or absent DMARC policy is `v=DMARC1; p=none; fo=1;`. The `p=none` indicates no action should be taken, and therefore no filtering action will take place, even if an email fails authentication checks (i.e., SPF and/or DKIM fail). When a DMARC policy indicates no action, the email will still be delivered to the victim’s inbox.(Citation: ic3-dprk) \n\nAdversaries have abused weak or absent DMARC policies to circumvent authentication checks and conceal social engineering attempts. Adversaries can alter email headers to include legitimate domain names with fake usernames or impersonate legitimate users via [Impersonation](https://attack.mitre.org/techniques/T1684/001) for [Phishing](https://attack.mitre.org/techniques/T1566). Additionally, adversaries may abuse Microsoft 365’s Direct Send functionality to spoof internal users by using internal devices like printers to send emails without authentication.(Citation: Barnea DirectSend)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor email message traces and headers for failed SPF, DKIM, or DMARC checks indicating spoofed sender identities. Correlate abnormal sender domains or mismatched return-paths with elevated spoofing likelihood.",
+    "evidence": [
+     {
+      "channel": "AuthenticationDetails=fail OR SPF=fail OR DKIM=fail OR DMARC=fail",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:messagetrace"
+     }
+    ],
+    "id": "AN1202",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects spoofed emails by analyzing mail server logs (e.g., Postfix, Sendmail) for mismatched header fields, failed SPF/DKIM checks, and anomalies in SMTP proxy logs. Defender observes discrepancies between sending domain, return-path domain, and message metadata.",
+    "evidence": [
+     {
+      "channel": "SPF fail OR DKIM fail OR DMARC fail OR mismatched from_domain vs return_path_domain",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN1203",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects suspicious inbound mail traffic where SPF/DKIM/DMARC authentication fails or where sender and return-path domains mismatch, observable in Apple Mail unified logs or MDM-controlled logging pipelines.",
+    "evidence": [
+     {
+      "channel": "SPF fail OR DKIM fail OR DMARC fail OR mismatched header vs envelope domains",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1204",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Correlates Office 365 or Google Workspace audit logs for spoofed sender addresses, failed email authentication, and anomalies in message delivery metadata. Defender observes failed SPF/DKIM checks and domain mismatches tied to suspicious campaigns.",
+    "evidence": [
+     {
+      "channel": "AuthenticationFailures (SPF/DKIM/DMARC) OR Domain Mismatch",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:email"
+     }
+    ],
+    "id": "AN1205",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Email Spoofing",
+  "strategy_id": "DET0431"
+ },
+ "id": "T1684.002",
+ "mitigations": [
+  {
+   "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Email Spoofing",
+ "parent": "T1684",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

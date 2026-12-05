@@ -1,0 +1,70 @@
+{
+ "description": "Adversaries may attempt to gather information on domain trust relationships that may be used to identify lateral movement opportunities in Windows multi-domain/forest environments. Domain trusts provide a mechanism for a domain to allow access to resources based on the authentication procedures of another domain.(Citation: Microsoft Trusts) Domain trusts allow the users of the trusted domain to access resources in the trusting domain. The information discovered may help the adversary conduct [SID-History Injection](https://attack.mitre.org/techniques/T1134/005), [Pass the Ticket](https://attack.mitre.org/techniques/T1550/003), and [Kerberoasting](https://attack.mitre.org/techniques/T1558/003).(Citation: AdSecurity Forging Trust Tickets)(Citation: Harmj0y Domain Trusts) Domain trusts can be enumerated using the `DSEnumerateDomainTrusts()` Win32 API call, .NET methods, and LDAP.(Citation: Harmj0y Domain Trusts) The Windows utility [Nltest](https://attack.mitre.org/software/S0359) is known to be used by adversaries to enumerate domain trusts.(Citation: Microsoft Operation Wilysupply)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses nltest, PowerShell, or Win32/.NET API to enumerate domain trust relationships (via DSEnumerateDomainTrusts, GetAllTrustRelationships, or LDAP queries), followed by discovery or authentication staging.",
+    "evidence": [
+     {
+      "channel": "EventCode=4662",
+      "component": "Active Directory Object Access",
+      "component_id": "active-directory-object-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Get-ADTrust|GetAllTrustRelationships",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0016",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detection of Domain Trust Discovery via API, Script, and CLI Enumeration",
+  "strategy_id": "DET0007"
+ },
+ "id": "T1482",
+ "mitigations": [
+  {
+   "description": "Employ network segmentation for sensitive domains.(Citation: Harmj0y Domain Trusts).",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Map the trusts within existing domains/forests and keep trust relationships to a minimum.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Domain Trust Discovery",
+ "parent": null,
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

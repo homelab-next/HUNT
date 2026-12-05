@@ -1,0 +1,92 @@
+{
+ "description": "Adversaries may abuse the Microsoft Office \"Office Test\" Registry key to obtain persistence on a compromised system. An Office Test Registry location exists that allows a user to specify an arbitrary DLL that will be executed every time an Office application is started. This Registry key is thought to be used by Microsoft to load DLLs for testing and debugging purposes while developing Office applications. This Registry key is not created by default during an Office installation.(Citation: Hexacorn Office Test)(Citation: Palo Alto Office Test Sofacy)\n\nThere exist user and global Registry keys for the Office Test feature, such as:\n\n* <code>HKEY_CURRENT_USER\\Software\\Microsoft\\Office test\\Special\\Perf</code>\n* <code>HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Office test\\Special\\Perf</code>\n\nAdversaries may add this Registry key and specify a malicious DLL that will be executed whenever an Office application, such as Word or Excel, is started.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversaries create the 'Office Test\\Special\\Perf' registry key and specify a malicious DLL path that is auto-loaded when an Office application starts. This DLL is injected into the Office process memory space and can provide persistent execution without requiring macro enablement.",
+    "evidence": [
+     {
+      "channel": "Unexpected DLL or component loaded at Office startup",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:Microsoft-Office-Alerts"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0880",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Office application auto-loads a non-standard DLL during startup triggered via Office Test Registry key, often without macro warning banners. DLL persistence mechanism circumvents traditional macro defenses.",
+    "evidence": [
+     {
+      "channel": "Startup execution includes non-default component",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "m365:office"
+     },
+     {
+      "channel": "Non-standard Office startup component detected (e.g., unexpected DLL path)",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0881",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect Persistence via Office Test Registry DLL Injection",
+  "strategy_id": "DET0315"
+ },
+ "id": "T1137.002",
+ "mitigations": [
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent Office applications from creating child processes and from writing potentially malicious executable content to disk. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Create the Registry key used to execute it and set the permissions to \"Read Control\" to prevent easy access to the key without administrator permissions or requiring Privilege Escalation.(Citation: Palo Alto Office Test Sofacy)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Office Test",
+ "parent": "T1137",
+ "platforms": [
+  "Windows",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

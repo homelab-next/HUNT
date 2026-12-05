@@ -1,0 +1,69 @@
+{
+ "description": "Adversaries may attempt to find unsecured credentials in Group Policy Preferences (GPP). GPP are tools that allow administrators to create domain policies with embedded credentials. These policies allow administrators to set local accounts.(Citation: Microsoft GPP 2016)\n\nThese group policies are stored in SYSVOL on a domain controller. This means that any domain user can view the SYSVOL share and decrypt the password (using the AES key that has been made public).(Citation: Microsoft GPP Key)\n\nThe following tools and scripts can be used to gather and decrypt the password file from Group Policy Preference XML files:\n\n* Metasploit’s post exploitation module: <code>post/windows/gather/credentials/gpp</code>\n* Get-GPPPassword(Citation: Obscuresecurity Get-GPPPassword)\n* gpprefdecrypt.py\n\nOn the SYSVOL share, adversaries may use the following command to enumerate potential GPP XML files: <code>dir /s * .xml</code>\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlates file enumeration of XML files in the SYSVOL share with suspicious process execution that decodes or reads encrypted credentials embedded in Group Policy Preference files (e.g., Get-GPPPassword.ps1, gpprefdecrypt.py, Metasploit). Detects abnormal access to \\DOMAIN\\SYSVOL combined with XML file parsing or decryption logic.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5145",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Scripts with references to XML parsing, AES decryption, or gpprefdecrypt logic",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "WinEventLog:PowerShell"
+     }
+    ],
+    "id": "AN1075",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detect Access and Decryption of Group Policy Preference (GPP) Credentials in SYSVOL",
+  "strategy_id": "DET0381"
+ },
+ "id": "T1552.006",
+ "mitigations": [
+  {
+   "description": "Remove vulnerable Group Policy Preferences.(Citation: Microsoft MS14-025)",
+   "id": "M1015",
+   "name": "Active Directory Configuration"
+  },
+  {
+   "description": "Search SYSVOL for any existing GGPs that may contain credentials and remove them.(Citation: ADSecurity Finding Passwords in SYSVOL)",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Apply patch KB2962486 which prevents credentials from being stored in GPPs.(Citation: ADSecurity Finding Passwords in SYSVOL)(Citation: MS14-025)",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Group Policy Preferences",
+ "parent": "T1552",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

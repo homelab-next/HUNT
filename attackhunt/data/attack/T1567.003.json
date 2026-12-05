@@ -1,0 +1,131 @@
+{
+ "description": "Adversaries may exfiltrate data to text storage sites instead of their primary command and control channel. Text storage sites, such as <code>pastebin[.]com</code>, are commonly used by developers to share code and other information.  \n\nText storage sites are often used to host malicious code for C2 communication (e.g., [Stage Capabilities](https://attack.mitre.org/techniques/T1608)), but adversaries may also use these sites to exfiltrate collected data. Furthermore, paid features and encryption options may allow adversaries to conceal and store data more securely.(Citation: Pastebin EchoSec)\n\n**Note:** This is distinct from [Exfiltration to Code Repository](https://attack.mitre.org/techniques/T1567/001), which highlights access to code repositories via APIs.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unexpected processes (e.g., powershell.exe, wscript.exe, office apps) initiating HTTP POST/PUT requests to text storage domains like pastebin.com or hastebin.com, particularly when preceded by file access in sensitive directories. Defender perspective: correlation of process lineage, large clipboard/file read operations, and outbound uploads to text storage services.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0787",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of curl, wget, or custom scripts to POST data to pastebin-like services. Defender perspective: identify chained behavior where files are compressed/read followed by HTTPS POST requests to text-sharing endpoints.",
+    "evidence": [
+     {
+      "channel": "curl -d, wget --post-data",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "read/open of sensitive file directories",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "large HTTPS POST requests to text storage domains",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0788",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Processes such as osascript, curl, or office applications sending data to text storage APIs/domains. Defender perspective: anomalous clipboard or file reads by unexpected applications immediately followed by outbound HTTPS requests to pastebin-like services.",
+    "evidence": [
+     {
+      "channel": "file read of sensitive directories",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "HTTPS POST requests to pastebin.com or similar",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execution of curl, osascript, or unexpected Office processes",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0789",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi services (vmx, hostd) generating outbound HTTPS POST requests to text storage sites. Defender perspective: anomalous datastore or log reads chained with traffic to pastebin-like destinations.",
+    "evidence": [
+     {
+      "channel": "datastore/log file access",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "HTTPS POST connections to pastebin-like domains",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0790",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Exfiltration to Text Storage Sites",
+  "strategy_id": "DET0284"
+ },
+ "id": "T1567.003",
+ "mitigations": [
+  {
+   "description": "Web proxies can be used to enforce an external network communication policy that prevents use of unauthorized external services.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  }
+ ],
+ "name": "Exfiltration to Text Storage Sites",
+ "parent": "T1567",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

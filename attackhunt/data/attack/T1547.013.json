@@ -1,0 +1,76 @@
+{
+ "description": "Adversaries may add or modify XDG Autostart Entries to execute malicious programs or commands when a user’s desktop environment is loaded at login. XDG Autostart entries are available for any XDG-compliant Linux system. XDG Autostart entries use Desktop Entry files (`.desktop`) to configure the user’s desktop environment upon user login. These configuration files determine what applications launch upon user login, define associated applications to open specific file types, and define applications used to open removable media.(Citation: Free Desktop Application Autostart Feb 2006)(Citation: Free Desktop Entry Keys)\n\nAdversaries may abuse this feature to establish persistence by adding a path to a malicious binary or command to the `Exec` directive in the `.desktop` configuration file. When the user’s desktop environment is loaded at user login, the `.desktop` files located in the XDG Autostart directories are automatically executed. System-wide Autostart entries are located in the `/etc/xdg/autostart` directory while the user entries are located in the `~/.config/autostart` directory.\n\nAdversaries may combine this technique with [Masquerading](https://attack.mitre.org/techniques/T1036) to blend malicious Autostart entries with legitimate programs.(Citation: Red Canary Netwire Linux 2022)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlation of file creation/modification of `.desktop` files within XDG autostart directories, followed by execution of processes at user login initiated by the desktop environment. Malicious entries typically include suspicious Exec paths or anomalous names and are not associated with installed packages.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "creat",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Write or modify .desktop file in XDG autostart path",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "User login event followed by unexpected process tree",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "linux:auth"
+     },
+     {
+      "channel": "Process execution via .desktop Exec path from /etc/xdg/autostart or ~/.config/autostart",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN1096",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Linux Detection Strategy for T1547.013 - XDG Autostart Entries",
+  "strategy_id": "DET0390"
+ },
+ "id": "T1547.013",
+ "mitigations": [
+  {
+   "description": "Limit privileges of user accounts so only authorized privileged users can create and modify XDG autostart entries.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict write access to XDG autostart entries to only select privileged users.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Restrict software installation to trusted repositories only and be cautious of orphaned software packages.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  }
+ ],
+ "name": "XDG Autostart Entries",
+ "parent": "T1547",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

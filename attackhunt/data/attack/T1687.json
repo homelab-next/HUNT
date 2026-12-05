@@ -1,0 +1,153 @@
+{
+ "description": "Adversaries may exploit vulnerabilities in security software, infrastructure, or defensive components to degrade, disable, or otherwise continue to impair their ability to prevent, detect, or respond to malicious activity. \n \nAdversaries may exploit a system or application vulnerability to directly interfere with defensive mechanisms. Exploitation occurs when an adversary takes advantage of a programming error in software, services, or the operating system to execute adversary-controlled code, often with the goal of weakening or disabling protections. \n\nVulnerabilities may exist in security tools such as antivirus, endpoint detection and response (EDR), firewalls, or other monitoring solutions. Adversaries may use prior reconnaissance or perform discovery activities (e.g., [Software Discovery](https://attack.mitre.org/techniques/T1518)) to identify defensive tools present in an environment and target them for exploitation. \n\nSuccessful exploitation may allow adversaries to terminate security processes, disable protections, bypass enforcement mechanisms, or reduce the effectiveness of defensive controls. In some cases, vulnerabilities in cloud-based or SaaS infrastructure may also be leveraged to bypass built-in security boundaries or disrupt visibility and enforcement across environments.(Citation: Salesforce zero-day in facebook phishing attack)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious interactions with security products followed by service crashes, unexpected restarts, driver unloads, telemetry gaps, or tamper-state changes. Correlates exploit precursor behavior with immediate degradation of defensive services and follow-on process execution.",
+    "evidence": [
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7035",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN2038",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects exploitation attempts against security daemons or kernel security modules followed by daemon termination, disabled logging, module unload, audit stoppage, or reduced endpoint telemetry. Correlates local execution or network input with control degradation.",
+    "evidence": [
+     {
+      "channel": "execve, kill, ptrace, insmod, rmmod targeting security processes",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "auditd stopped, config changed, logging suspended",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "auditd:DAEMON"
+     }
+    ],
+    "id": "AN2039",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects crafted activity resulting in crashes or impairment of endpoint security extensions, network filters, launch daemons, or telemetry agents. Correlates process activity, system extension state changes, and telemetry interruption.",
+    "evidence": [
+     {
+      "channel": "Extension disabled, unloaded, failed to start",
+      "component": "Driver Metadata",
+      "component_id": "driver-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Traffic spike preceding control crash",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Crash or abnormal termination of security agent or system extension host",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN2040",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects exploitation of cloud-native security boundaries or management components followed by disabled logging, detached agents, changed security groups, policy bypass, or telemetry suppression. Correlates suspicious API activity with reduced control coverage.",
+    "evidence": [
+     {
+      "channel": "StopLogging, DeleteTrail, or DisableSecurityService",
+      "component": "Cloud Service Disable",
+      "component_id": "cloud-service-disable",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "AuthorizeSecurityGroupIngress",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ModifyInstanceAttribute",
+      "component": "Instance Modification",
+      "component_id": "instance-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN2041",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects exploitation or abuse of SaaS security workflows resulting in disabled alerts, reduced retention, bypassed enforcement, role escalation, or tokenized persistence that weakens monitoring. Correlates unusual admin/API activity with visibility reduction.",
+    "evidence": [
+     {
+      "channel": "Set-AdminAuditLogConfig;New-ApplicationAccessPolicy;ConsentToApplication",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "policy.rule.update;system.log.disable;admin.role.assign",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:okta"
+     }
+    ],
+    "id": "AN2042",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Defense Impairment",
+  "strategy_id": "DET0900"
+ },
+ "id": "T1687",
+ "mitigations": [],
+ "name": "Exploitation for Defense Impairment",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "Linux",
+  "macOS",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

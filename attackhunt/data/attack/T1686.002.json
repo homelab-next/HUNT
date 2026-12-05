@@ -1,0 +1,69 @@
+{
+ "description": "Adversaries may disable network device-based firewall mechanisms entirely or add, delete, or modify particular rules in order to bypass controls limiting network usage.  \n\nAdversaries may obtain access to devices such as routers, switches, or other perimeter/network devices and change access control lists (ACLs), security zones, or policy rules to permit otherwise blocked traffic. For example, adversaries may add new network firewall rules to allow access to all internal network subnets without restrictions. Allowing access to internal network subsets may enable unrestricted inbound/outbound connectivity or open paths for command and control and lateral movement.\n\nAdversaries may obtain access to network device management interfaces via [Valid Accounts](https://attack.mitre.org/techniques/T1078) or by exploiting vulnerabilities. In some cases, threat actors may target firewalls and other network infrastructure that are exposed to the internet by leveraging weaknesses in public-facing applications ([Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190)).(Citation: CVE-2024-55591 Detail)\n\nAdversaries may also modify host networking configurations that indirectly manipulate system firewalls, such as adjusting interface bandwidth or network connection request thresholds. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defender observes configuration changes on firewall/network appliance involving rule creation, modification, or deletion from abnormal management IPs or non-console channels (e.g., remote CLI, API). These are often correlated with a spike in previously blocked outbound traffic, unexpected allow-all rules, or bulk rule deletions. Behavior often follows unauthorized login, privilege escalation, or API abuse.",
+    "evidence": [
+     {
+      "channel": "Audit trail or CLI/API access indicating commands like no access-list, delete rule-set, clear config",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:Firewall"
+     },
+     {
+      "channel": "update_rule: Access control or NAT rule modified or disabled outside maintenance window",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "networkdevice:Firewall"
+     },
+     {
+      "channel": "Login from untrusted IP, or new admin account accessing firewall console/API",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "networkdevice:Firewall"
+     },
+     {
+      "channel": "Outbound traffic spike through formerly blocked ports/subnets following config change",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0855",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection of Unauthorized Network Firewall Rule Modification",
+  "strategy_id": "DET0306"
+ },
+ "id": "T1686.002",
+ "mitigations": [
+  {
+   "description": "Ensure proper user permissions are in place to prevent adversaries from disabling or modifying firewall settings.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Routinely check account role permissions to ensure only expected users and roles have permission to modify system firewalls.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Ensure the network firewall is up to date with security patches.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Network Device Firewall",
+ "parent": "T1686",
+ "platforms": [
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

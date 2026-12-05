@@ -1,0 +1,47 @@
+{
+ "description": "Adversaries may leverage compromised software-as-a-service (SaaS) applications to complete resource-intensive tasks, which may impact hosted service availability. \n\nFor example, adversaries may leverage email and messaging services, such as AWS Simple Email Service (SES), AWS Simple Notification Service (SNS), SendGrid, and Twilio, in order to send large quantities of spam / [Phishing](https://attack.mitre.org/techniques/T1566) emails and SMS messages.(Citation: Invictus IR DangerDev 2024)(Citation: Permiso SES Abuse 2023)(Citation: SentinelLabs SNS Sender 2024) Alternatively, they may engage in LLMJacking by leveraging reverse proxies to hijack the power of cloud-hosted AI models.(Citation: Sysdig LLMJacking 2024)(Citation: Lacework LLMJacking 2024)\n\nIn some cases, adversaries may leverage services that the victim is already using. In others, particularly when the service is part of a larger cloud platform, they may first enable the service.(Citation: Sysdig LLMJacking 2024) Leveraging SaaS applications may cause the victim to incur significant financial costs, use up service quotas, and otherwise impact availability. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary gains access to cloud-hosted services such as AWS SES, SNS, or OpenAI API, enables or modifies usage policies, and initiates resource-intensive actions (e.g., mass email/SMS or LLM queries), often from unauthorized regions or under anomalous identity conditions.",
+    "evidence": [
+     {
+      "channel": "SendEmail",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "PutIdentityPolicy",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "AssumeRole",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0417",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Cloud Service Hijacking via SaaS Abuse",
+  "strategy_id": "DET0147"
+ },
+ "id": "T1496.004",
+ "mitigations": [],
+ "name": "Cloud Service Hijacking",
+ "parent": "T1496",
+ "platforms": [
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

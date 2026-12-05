@@ -1,0 +1,97 @@
+{
+ "description": "Adversaries may target an Exchange server, Office 365, or Google Workspace to collect sensitive information. Adversaries may leverage a user's credentials and interact directly with the Exchange server to acquire information from within a network. Adversaries may also access externally facing Exchange services, Office 365, or Google Workspace to access email using credentials or access tokens. Tools such as [MailSniper](https://attack.mitre.org/software/S0413) can be used to automate searches for specific keywords.(Citation: Cybersecurity Advisory GRU Brute Force Campaign July 2021)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversaries accessing remote mail systems (e.g., Exchange Online, O365) using stolen credentials or OAuth tokens, followed by scripted access to mailbox contents via PowerShell, AADInternals, or unattended API queries. Detection focuses on abnormal logon sessions, user agents, IP locations, and scripted or tool-based email data access.",
+    "evidence": [
+     {
+      "channel": "MailItemsAccessed & Exchange Audit",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:purview"
+     },
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "Abnormal sign-in from scripting tools (PowerShell, AADInternals)",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "azure:signinlogs"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0131",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitors programmatic access to user mailboxes in cloud-based email systems (e.g., O365, Exchange Online) using APIs or tokens. Focuses on OAuth misuse, suspicious MailItemsAccessed patterns, scripted keyword searches, and connections from untrusted agents or locations.",
+    "evidence": [
+     {
+      "channel": "MailItemsAccessed, Search-Mailbox events",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:purview"
+     },
+     {
+      "channel": "Search-Mailbox, Get-MessageTrace, eDiscovery requests",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Suspicious login to cloud mailbox system",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0132",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect Remote Email Collection via Abnormal Login and Programmatic Access",
+  "strategy_id": "DET0048"
+ },
+ "id": "T1114.002",
+ "mitigations": [
+  {
+   "description": "Use of multi-factor authentication for public-facing webmail servers is a recommended best practice to minimize the usefulness of usernames and passwords to adversaries.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Use of encryption provides an added layer of security to sensitive information sent over email. Encryption using public key cryptography requires the adversary to obtain the private certificate along with an encryption key to decrypt messages.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Use secure out-of-band authentication methods to verify the authenticity of critical actions initiated via email, such as password resets, financial transactions, or access requests. \n\nFor highly sensitive information, utilize out-of-band communication channels instead of relying solely on email. This reduces the risk of sensitive data being collected through compromised email accounts.\n\nSet up out-of-band alerts to notify security teams of unusual email activities, such as mass forwarding or large attachments being sent, which could indicate email collection attempts.\n\nCreate plans for leveraging a secure out-of-band communications channel, rather than an existing in-network email server, in case of a security incident.(Citation: TrustedSec OOB Communications)",
+   "id": "M1060",
+   "name": "Out-of-Band Communications Channel"
+  }
+ ],
+ "name": "Remote Email Collection",
+ "parent": "T1114",
+ "platforms": [
+  "Office Suite",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

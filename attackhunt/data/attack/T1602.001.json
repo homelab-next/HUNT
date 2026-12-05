@@ -1,0 +1,78 @@
+{
+ "description": "Adversaries may target the Management Information Base (MIB) to collect and/or mine valuable information in a network managed using Simple Network Management Protocol (SNMP).\n\nThe MIB is a configuration repository that stores variable information accessible via SNMP in the form of object identifiers (OID). Each OID identifies a variable that can be read or set and permits active management tasks, such as configuration changes, through remote modification of these variables. SNMP can give administrators great insight in their systems, such as, system information, description of hardware, physical location, and software packages(Citation: SANS Information Security Reading Room Securing SNMP Securing SNMP). The MIB may also contain device operational information, including running configuration, routing table, and interface details.\n\nAdversaries may use SNMP queries to collect MIB content directly from SNMP-managed devices in order to collect network information that allows the adversary to build network maps and facilitate future targeted exploitation.(Citation: US-CERT-TA18-106A)(Citation: Cisco Blog Legacy Device Attacks) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders may observe suspicious SNMP MIB enumeration through abnormal queries for large sets of OIDs, repeated SNMP GETBULK/GETNEXT requests, or queries originating from non-administrative IP addresses. Anomalous use of community strings, authentication failures, or enumeration activity outside maintenance windows may also indicate attempts to dump MIB contents. Correlation across syslog, NetFlow, and SNMP audit data can reveal chains of behavior such as repeated authentication failures followed by successful large-scale OID retrieval.",
+    "evidence": [
+     {
+      "channel": "SNMP configuration changes, such as enabling read/write access or modifying community strings",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "networkdevice:audit"
+     },
+     {
+      "channel": "High-volume or repeated SNMP GETBULK/GETNEXT queries from untrusted or external IPs",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Authentication failures, unexpected community string usage, or unauthorized SNMPv1/v2 requests",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1249",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for SNMP (MIB Dump) on Network Devices",
+  "strategy_id": "DET0453"
+ },
+ "id": "T1602.001",
+ "mitigations": [
+  {
+   "description": "Segregate SNMP traffic on a separate management network.(Citation: US-CERT TA17-156A SNMP Abuse 2017)",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Configure intrusion prevention devices to detect SNMP queries and commands from unauthorized sources.(Citation: US-CERT-TA18-106A)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Apply extended ACLs to block unauthorized protocols outside the trusted network.(Citation: US-CERT TA17-156A SNMP Abuse 2017)",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "Configure SNMPv3 to use the highest level of security (authPriv) available.(Citation: US-CERT TA17-156A SNMP Abuse 2017)",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Keep system images and software updated and migrate to SNMPv3.(Citation: Cisco Blog Legacy Device Attacks)",
+   "id": "M1051",
+   "name": "Update Software"
+  },
+  {
+   "description": "Allowlist MIB objects and implement SNMP views.(Citation: Cisco Securing SNMP)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "SNMP (MIB Dump)",
+ "parent": "T1602",
+ "platforms": [
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

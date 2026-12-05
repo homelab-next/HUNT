@@ -1,0 +1,78 @@
+{
+ "description": "Adversaries may install an older version of the operating system of a network device to weaken security.  Older operating system versions on network devices often have weaker encryption ciphers and, in general, fewer/less updated defensive features.(Citation: Cisco Synful Knock Evolution)\n\nOn embedded devices, downgrading the version typically only requires replacing the operating system file in storage.  With most embedded devices, this can be achieved by downloading a copy of the desired version of the operating system file and reconfiguring the device to boot from that file on next system restart.  The adversary could then restart the device to implement the change immediately or they could wait until the next time the system restarts.\n\nDowngrading the system image to an older version may allow an adversary to evade defenses by enabling behaviors such as [Weaken Encryption](https://attack.mitre.org/techniques/T1600).  Downgrading of a system image can be done on its own, or it can be used in conjunction with [Patch System Image](https://attack.mitre.org/techniques/T1601/001).  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders may observe adversary attempts to downgrade system images by monitoring for anomalous file transfers of OS image files (via TFTP, FTP, SCP), configuration changes pointing boot system variables to older image files, unexpected OS version strings after reboot, and checksum mismatches against approved baseline images. Suspicious chains include transfer of an older image, alteration of boot configuration, and reboot/reload of the device. Adversaries may also tamper with CLI output to disguise downgrade attempts, requiring independent validation of OS version and integrity.",
+    "evidence": [
+     {
+      "channel": "Execution of commands such as 'copy tftp flash', 'boot system <image>', 'reload'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "OS version query results inconsistent with expected or approved version list",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "Configuration changes referencing older image versions or unexpected boot parameters",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "networkdevice:config"
+     }
+    ],
+    "id": "AN1570",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Downgrade System Image on Network Devices",
+  "strategy_id": "DET0569"
+ },
+ "id": "T1601.002",
+ "mitigations": [
+  {
+   "description": "Restrict administrator accounts to as few individuals as possible, following least privilege principles.  Prevent credential overlap across systems of administrator and privileged accounts, particularly between network and non-network platforms, such as servers or endpoints.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Refer to NIST guidelines when creating password policies.  (Citation: NIST 800-63-3)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Use multi-factor authentication for user and privileged accounts. Most embedded network devices support TACACS+ and/or RADIUS.  Follow vendor prescribed best practices for hardening access control.(Citation: Cisco IOS Software Integrity Assurance - TACACS)",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Some embedded network devices are capable of storing passwords for local accounts in either plain-text or encrypted formats.  Ensure that, where available, local passwords are always encrypted, per vendor recommendations. (Citation: Cisco IOS Software Integrity Assurance - Credentials Management)",
+   "id": "M1043",
+   "name": "Credential Access Protection"
+  },
+  {
+   "description": "Many vendors provide digitally signed operating system images to validate the integrity of the software used on their platform.  Make use of this feature where possible in order to prevent and/or detect attempts by adversaries to compromise the system image. (Citation: Cisco IOS Software Integrity Assurance - Deploy Signed IOS)",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Some vendors of embedded network devices provide cryptographic signing to ensure the integrity of operating system images at boot time.  Implement where available, following vendor guidelines. (Citation: Cisco IOS Software Integrity Assurance - Secure Boot)",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  }
+ ],
+ "name": "Downgrade System Image",
+ "parent": "T1601",
+ "platforms": [
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

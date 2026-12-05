@@ -1,0 +1,103 @@
+{
+ "description": "Adversaries may leverage Microsoft Office-based applications for persistence between startups. Microsoft Office is a fairly common application suite on Windows-based operating systems within an enterprise network. There are multiple mechanisms that can be used with Office for persistence when an Office-based application is started; this can include the use of Office Template Macros and add-ins.\n\nA variety of features have been discovered in Outlook that can be abused to obtain persistence, such as Outlook rules, forms, and Home Page.(Citation: SensePost Ruler GitHub) These persistence mechanisms can work within Outlook or be used through Office 365.(Citation: TechNet O365 Outlook Rules)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Office-based persistence via Office template macros, Outlook forms/rules/homepage, or registry-persistent scripts. Adversary modifies registry keys or Office application directories to load malicious scripts at startup.",
+    "evidence": [
+     {
+      "channel": "Outlook rule creation, form load, or homepage redirection",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1116",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Startup-based persistence mechanisms within Microsoft Office Suite like template macros and home page redirects being configured through internal automation or client-side settings.",
+    "evidence": [
+     {
+      "channel": "Outlook rule creation or custom form deployment",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:mailboxaudit"
+     },
+     {
+      "channel": "Set-Mailbox, Set-InboxRule, Set-MailboxFolderPermission",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1117",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect Office Startup-Based Persistence via Macros, Forms, and Registry Hooks",
+  "strategy_id": "DET0398"
+ },
+ "id": "T1137",
+ "mitigations": [
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent Office applications from creating child processes and from writing potentially malicious executable content to disk. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Follow Office macro security best practices suitable for your environment. Disable Office VBA macros from executing.\n\nDisable Office add-ins. If they are required, follow best practices for securing them by requiring them to be signed and disabling user notification for allowing add-ins. For some add-ins types (WLL, VBA) additional mitigation is likely required as disabling add-ins in the Office Trust Center does not disable WLL nor does it prevent VBA code from executing. (Citation: MRWLabs Office Persistence Add-ins)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "For the Outlook methods, blocking macros may be ineffective as the Visual Basic engine used for these features is separate from the macro scripting engine.(Citation: SensePost Outlook Forms) Microsoft has released patches to try to address each issue. Ensure KB3191938 which blocks Outlook Visual Basic and displays a malicious code warning, KB4011091 which disables custom forms by default, and KB4011162 which removes the legacy Home Page feature, are applied to systems.(Citation: SensePost Outlook Home Page)",
+   "id": "M1051",
+   "name": "Update Software"
+  },
+  {
+   "description": "For the Office Test method, create the Registry key used to execute it and set the permissions to \"Read Control\" to prevent easy access to the key without administrator permissions or requiring Privilege Escalation. (Citation: Palo Alto Office Test Sofacy)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Office Application Startup",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Office Suite"
+ ],
+ "subtechniques": [
+  "T1137.001",
+  "T1137.002",
+  "T1137.003",
+  "T1137.004",
+  "T1137.005",
+  "T1137.006"
+ ],
+ "tactics": [
+  "persistence"
+ ]
+}

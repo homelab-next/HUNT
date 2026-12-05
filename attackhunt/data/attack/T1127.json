@@ -1,0 +1,80 @@
+{
+ "description": "Adversaries may take advantage of trusted developer utilities to proxy execution of malicious payloads. There are many utilities used for software development related tasks that can be used to execute code in various forms to assist in development, debugging, and reverse engineering.(Citation: engima0x3 DNX Bypass)(Citation: engima0x3 RCSI Bypass)(Citation: Exploit Monday WinDbg)(Citation: LOLBAS Tracker) These utilities may often be signed with legitimate certificates that allow them to execute on a system and proxy execution of malicious code through a trusted process that effectively bypasses application control solutions.\n\nSmart App Control is a feature of Windows that blocks applications it considers potentially malicious from running by verifying unsigned applications against a known safe list from a Microsoft cloud service before executing them.(Citation: Microsoft Smart App Control) However, adversaries may leverage \"reputation hijacking\" to abuse an operating system’s trust of safe, signed applications that support the execution of arbitrary code. By leveraging [Trusted Developer Utilities Proxy Execution](https://attack.mitre.org/techniques/T1127) to run their malicious code, adversaries may bypass Smart App Control protections.(Citation: Elastic Security Labs)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "A trusted/signed developer utility (parent) is executed in a non-developer context and (a) spawns suspicious children (e.g., powershell.exe, cmd.exe, rundll32.exe, regsvr32.exe, wscript.exe), (b) loads unsigned/user-writable DLLs, (c) writes and then runs a new PE from user-writable paths, and/or (d) immediately makes outbound network connections.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "AppLocker audit/blocks showing developer utilities executing scripts/binaries outside policy",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "WinEventLog:AppLocker"
+     }
+    ],
+    "id": "AN0488",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Behavior-chain, platform-aware detection strategy for T1127 Trusted Developer Utilities Proxy Execution (Windows)",
+  "strategy_id": "DET0172"
+ },
+ "id": "T1127",
+ "mitigations": [
+  {
+   "description": "Consider disabling software installation or execution from the internet via developer utilities.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Certain developer utilities should be blocked or restricted if not required.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Specific developer utilities may not be necessary within a given environment and should be removed if not used.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Trusted Developer Utilities Proxy Execution",
+ "parent": null,
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1127.001",
+  "T1127.002",
+  "T1127.003"
+ ],
+ "tactics": [
+  "stealth",
+  "execution"
+ ]
+}

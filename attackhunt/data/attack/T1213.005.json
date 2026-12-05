@@ -1,0 +1,79 @@
+{
+ "description": "Adversaries may leverage chat and messaging applications, such as Microsoft Teams, Google Chat, and Slack, to mine valuable information.  \n\nThe following is a brief list of example information that may hold potential value to an adversary and may also be found on messaging applications: \n\n* Testing / development credentials (i.e., [Chat Messages](https://attack.mitre.org/techniques/T1552/008)) \n* Source code snippets \n* Links to network shares and other internal resources \n* Proprietary data(Citation: Guardian Grand Theft Auto Leak 2022)\n* Discussions about ongoing incident response efforts(Citation: SC Magazine Ragnar Locker 2021)(Citation: Microsoft DEV-0537)\n\nIn addition to exfiltrating data from messaging applications, adversaries may leverage data from chat messages in order to improve their targeting - for example, by learning more about an environment or evading ongoing incident response efforts.(Citation: Sentinel Labs NullBulge 2024)(Citation: Permiso Scattered Spider 2023)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Atypical access to Slack or Teams conversations via APIs, automation tokens, or bulk message export functionality, particularly after an account takeover or rare sign-in pattern. Often includes mass retrieval of chat history, download of message content, or scraping of workspace/channel metadata.",
+    "evidence": [
+     {
+      "channel": "conversations.history, files.list, users.info, audit_logs",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:slack"
+     },
+     {
+      "channel": "UserLoggedIn",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "m365:signinlogs"
+     }
+    ],
+    "id": "AN1565",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Suspicious access to Microsoft Teams chat messages via eDiscovery, Graph API, or export methods after rare or compromised sign-in. Often associated with excessive file access, sensitive content review, or anomaly from expected user behavior.",
+    "evidence": [
+     {
+      "channel": "TeamsMessagesAccessedViaEDiscovery, TeamsGraphMessageExport",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "UserLoggedIn",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "m365:signinlogs"
+     }
+    ],
+    "id": "AN1566",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detecting Unauthorized Collection from Messaging Applications in SaaS and Office Environments",
+  "strategy_id": "DET0567"
+ },
+ "id": "T1213.005",
+ "mitigations": [
+  {
+   "description": "Develop and publish policies that define acceptable information to be posted in chat applications. ",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Preemptively search through communication services to find inappropriately shared data, and take actions to reduce exposure when found. ",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Implement secure out-of-band communication channels to use as an alternative to in-network chat applications during a security incident. This ensures that critical communications remain secure even if primary messaging channels are compromised by adversaries.(Citation: TrustedSec OOB Communications)",
+   "id": "M1060",
+   "name": "Out-of-Band Communications Channel"
+  }
+ ],
+ "name": "Messaging Applications",
+ "parent": "T1213",
+ "platforms": [
+  "Office Suite",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

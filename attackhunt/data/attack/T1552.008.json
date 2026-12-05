@@ -1,0 +1,68 @@
+{
+ "description": "Adversaries may directly collect unsecured credentials stored or passed through user communication services. Credentials may be sent and stored in user chat communication applications such as email, chat services like Slack or Teams, collaboration tools like Jira or Trello, and any other services that support user communication. Users may share various forms of credentials (such as usernames and passwords, API keys, or authentication tokens) on private or public corporate internal communications channels.\n\nRather than accessing the stored chat logs (i.e., [Credentials In Files](https://attack.mitre.org/techniques/T1552/001)), adversaries may directly access credentials within these services on the user endpoint, through servers hosting the services, or through administrator portals for cloud hosted services. Adversaries may also compromise integration tools like Slack Workflows to automatically search through messages to extract user credentials. These credentials may then be abused to perform follow-on activities such as lateral movement or privilege escalation.(Citation: Slack Security Risks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection correlates message events in email and collaboration tools (e.g., Outlook, Teams) that contain regex-like patterns resembling credentials, API keys, or tokens. Anomalous forwarding or bulk copy activity of chat/email content containing secrets is flagged. Suspicious behavior includes users pasting secrets into direct messages or attaching config files with passwords.",
+    "evidence": [
+     {
+      "channel": "MessageSend, MessageRead, or FileAttached events containing credential-like patterns",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0309",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Detection monitors SaaS collaboration tools (e.g., Slack, Zoom, Jira) for messages or files containing credential-like patterns, or for suspicious API calls retrieving bulk chat histories by non-admin users. Identifies adversary behavior chains where chat logs are queried via APIs or integration bots to systematically extract sensitive material.",
+    "evidence": [
+     {
+      "channel": "chat.postMessage, files.upload, or discovery API calls involving token/credential regex",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:slack"
+     },
+     {
+      "channel": "Unusual OAuth app requesting message-read scopes for Slack/Teams/Jira",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:okta"
+     }
+    ],
+    "id": "AN0310",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detect Unsecured Credentials Shared in Chat Messages",
+  "strategy_id": "DET0111"
+ },
+ "id": "T1552.008",
+ "mitigations": [
+  {
+   "description": "Ensure that developers and system administrators are aware of the risk associated with sharing unsecured passwords across communication services.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Preemptively search through communication services to find shared unsecured credentials. Searching for common patterns like \"<code>password is </code>\", “<code>password=</code>” and take actions to reduce exposure when found. ",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Chat Messages",
+ "parent": "T1552",
+ "platforms": [
+  "SaaS",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

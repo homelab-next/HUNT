@@ -1,0 +1,103 @@
+{
+ "description": "Adversaries may use rootkits to hide the presence of programs, files, network connections, services, drivers, and other system components. Rootkits are programs that hide the existence of malware by intercepting/hooking and modifying operating system API calls that supply system information.(Citation: Symantec Windows Rootkits) \n\nRootkits or rootkit enabling functionality may reside at the user or kernel level in the operating system or lower, to include a hypervisor or [System Firmware](https://attack.mitre.org/techniques/T1542/001).(Citation: Wikipedia Rootkit) Rootkits have been seen for Windows, Linux, and Mac OS X systems.(Citation: CrowdStrike Linux Rootkit)(Citation: BlackHat Mac OSX Rootkit)\n\nRootkits that reside or modify boot sectors are known as [Bootkit](https://attack.mitre.org/techniques/T1542/003)s and specifically target the boot process of the operating system.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unauthorized or anomalous loading of kernel-mode drivers or DLLs, concealed services, or abnormal modification of boot components indicative of rootkit activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7045",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN1061",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Abnormal loading of kernel modules, direct tampering with /dev, /proc, or LD_PRELOAD behaviors hiding processes or files.",
+    "evidence": [
+     {
+      "channel": "file_events",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "kmod",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "None",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN1062",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of unsigned kernel extensions (KEXTs), tampering with LaunchDaemons, or userspace hooks into system libraries.",
+    "evidence": [
+     {
+      "channel": "Extensions",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "fs:fsevents"
+     },
+     {
+      "channel": "subsystem=com.apple.kextd",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launch_daemons",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1063",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Kernel/User-Level Rootkit Behavior Across Platforms",
+  "strategy_id": "DET0377"
+ },
+ "id": "T1014",
+ "mitigations": [],
+ "name": "Rootkit",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

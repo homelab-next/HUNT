@@ -1,0 +1,201 @@
+{
+ "description": "Adversaries may attempt to manipulate features of their artifacts to make them appear legitimate or benign to users and/or security tools. Masquerading occurs when the name or location of an object, legitimate or malicious, is manipulated or abused for the sake of evading defenses and observation. This may include manipulating file metadata, tricking users into misidentifying the file type, and giving legitimate task or service names.\n\nRenaming abusable system utilities to evade security monitoring is also a form of [Masquerading](https://attack.mitre.org/techniques/T1036).(Citation: LOLBAS Main Site)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary renames LOLBINs or deploys binaries with spoofed file names, internal PE metadata, or misleading icons to appear legitimate. File creation is followed by execution or service registration inconsistent with known usage.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7045",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN0355",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary drops renamed binaries in uncommon directories (e.g., /tmp, /dev/shm) or uses special characters in names (e.g., trailing space, Unicode RLO). Execution or cronjob registration follows shortly after file drop.",
+    "evidence": [
+     {
+      "channel": "file_events",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "rename",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0356",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary creates disguised launch daemons or apps with misleading names and bundle metadata (e.g., Info.plist values inconsistent with binary path or icon). Launch is correlated with user logon or persistence setup.",
+    "evidence": [
+     {
+      "channel": "/var/log/install.log",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "fs:fileevents"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "process",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0357",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary uses renamed container images, injects files into containers with misleading names or metadata (e.g., renamed system binaries), and executes them during startup or scheduled jobs.",
+    "evidence": [
+     {
+      "channel": "file_write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "ebpf:syscalls"
+     },
+     {
+      "channel": "docker.events.json",
+      "component": "Image Metadata",
+      "component_id": "image-metadata",
+      "source_name": "docker:events"
+     },
+     {
+      "channel": "/var/log/containers/*.log",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "containerd:runtime"
+     }
+    ],
+    "id": "AN0358",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Adversary places scripts or binaries with misleading names in /etc/rc.local.d or /var/spool/cron, or registers services with legitimate-sounding names not present in default ESXi builds.",
+    "evidence": [
+     {
+      "channel": "scripts or binaries with misleading names",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "registers services with legitimate-sounding names",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0359",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Masquerading Across Platforms via Metadata and Execution Discrepancy",
+  "strategy_id": "DET0127"
+ },
+ "id": "T1036",
+ "mitigations": [
+  {
+   "description": "Train users not to open email attachments or click unknown links (URLs). Such training fosters more secure habits within your organization and will limit many of the risks.  ",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Consider defining and enforcing a naming convention for user accounts to more easily spot generic account names that do not fit the typical schema.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Use file system access controls to protect folders such as C:\\\\Windows\\\\System32.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Use tools that restrict program execution via application control by attributes other than file name for common operating system utilities that are needed.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Implement security controls on the endpoint, such as a Host Intrusion Prevention System (HIPS), to identify and prevent execution of potentially malicious files (such as those with mismatching file signatures).",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Require signed binaries.",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Audit user accounts to ensure that each one has a defined purpose.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Anti-virus can be used to automatically quarantine suspicious files.",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Masquerading",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1036.001",
+  "T1036.002",
+  "T1036.003",
+  "T1036.004",
+  "T1036.005",
+  "T1036.006",
+  "T1036.007",
+  "T1036.008",
+  "T1036.009",
+  "T1036.010",
+  "T1036.011",
+  "T1036.012"
+ ],
+ "tactics": [
+  "stealth"
+ ]
+}

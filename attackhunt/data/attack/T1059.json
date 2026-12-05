@@ -1,0 +1,170 @@
+{
+ "description": "Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries. These interfaces and languages provide ways of interacting with computer systems and are a common feature across many different platforms. Most systems come with some built-in command-line interface and scripting capabilities, for example, macOS and Linux distributions include some flavor of [Unix Shell](https://attack.mitre.org/techniques/T1059/004) while Windows installations include the [Windows Command Shell](https://attack.mitre.org/techniques/T1059/003) and [PowerShell](https://attack.mitre.org/techniques/T1059/001).\n\nThere are also cross-platform interpreters such as [Python](https://attack.mitre.org/techniques/T1059/006), as well as those commonly associated with client applications such as [JavaScript](https://attack.mitre.org/techniques/T1059/007) and [Visual Basic](https://attack.mitre.org/techniques/T1059/005).\n\nAdversaries may abuse these technologies in various ways as a means of executing arbitrary commands. Commands and scripts can be embedded in [Initial Access](https://attack.mitre.org/tactics/TA0001) payloads delivered to victims as lure documents or as secondary payloads downloaded from an existing C2. Adversaries may also execute commands through interactive terminals/shells, as well as utilize various [Remote Services](https://attack.mitre.org/techniques/T1021) in order to achieve remote Execution.(Citation: Powershell Remote Commands)(Citation: Cisco IOS Software Integrity Assurance - Command History)(Citation: Remote Shell Execution in Python)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects the execution of scripting or command interpreters (e.g., powershell.exe, cmd.exe, wscript.exe) outside expected administrative time windows or from abnormal user contexts, often followed by encoded/obfuscated arguments or secondary execution events.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1428",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects use of shell interpreters (e.g., bash, sh, python, perl) initiated by users or processes not normally executing them, especially when chaining suspicious utilities like netcat, curl, or ssh.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1429",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects launch of command-line interpreters via Terminal, Automator, or hidden `osascript`, especially when parent process lineage deviates from user-initiated applications.",
+    "evidence": [
+     {
+      "channel": "log stream --info --predicate 'eventMessage CONTAINS \"exec\"'",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1430",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects use of 'esxcli system' or direct interpreter commands (e.g., busybox shell) invoked from SSH or host terminal unexpectedly.",
+    "evidence": [
+     {
+      "channel": "shell session start",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:vobd"
+     }
+    ],
+    "id": "AN1431",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Identifies CLI interpreter access (e.g., Cisco IOS, Juniper JUNOS) via `enable` mode or scripting-capable sessions used by uncommon accounts or from unknown IPs.",
+    "evidence": [
+     {
+      "channel": "shell command",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "authentication & authorization",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1432",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Command and Scripting Interpreter Abuse",
+  "strategy_id": "DET0516"
+ },
+ "id": "T1059",
+ "mitigations": [
+  {
+   "description": "Script blocking extensions can help prevent the execution of scripts and HTA files that may commonly be used during the exploitation process. For malicious code served up through ads, adblockers can help prevent that code from executing in the first place.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "When PowerShell is necessary, consider restricting PowerShell execution policy to administrators. Be aware that there are methods of bypassing the PowerShell execution policy, depending on environment configuration.(Citation: Netspi PowerShell Execution Policy Bypass)\n\nPowerShell JEA (Just Enough Administration) may also be used to sandbox administration and limit what commands admins/users can execute through remote PowerShell sessions.(Citation: Microsoft PS JEA)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Prevent user installation of unrequired command and scripting interpreters.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Use application control where appropriate. For example, PowerShell Constrained Language mode can be used to restrict access to sensitive or otherwise dangerous language elements such as those used to execute arbitrary Windows APIs or files (e.g., `Add-Type`).(Citation: Microsoft PowerShell CLM)",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent [Visual Basic](https://attack.mitre.org/techniques/T1059/005) and [JavaScript](https://attack.mitre.org/techniques/T1059/007) scripts from executing potentially malicious downloaded content (Citation: win10_asr).",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Disable or remove any unnecessary or unused shells or interpreters.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Where possible, only permit execution of signed scripts.",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Inventory systems for unauthorized command and scripting interpreter installations.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Anti-virus can be used to automatically quarantine suspicious files. ",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Command and Scripting Interpreter",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1059.001",
+  "T1059.002",
+  "T1059.003",
+  "T1059.004",
+  "T1059.005",
+  "T1059.006",
+  "T1059.007",
+  "T1059.008",
+  "T1059.009",
+  "T1059.010",
+  "T1059.011",
+  "T1059.012",
+  "T1059.013"
+ ],
+ "tactics": [
+  "execution"
+ ]
+}

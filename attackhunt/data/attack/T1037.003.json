@@ -1,0 +1,54 @@
+{
+ "description": "Adversaries may use network logon scripts automatically executed at logon initialization to establish persistence. Network logon scripts can be assigned using Active Directory or Group Policy Objects.(Citation: Petri Logon Script AD) These logon scripts run with the privileges of the user they are assigned to. Depending on the systems within the network, initializing one of these scripts could apply to more than one or potentially all systems.  \n \nAdversaries may use these scripts to maintain persistence on a network. Depending on the access configuration of the logon scripts, either local credentials or an administrator account may be necessary.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlates Group Policy updates that configure network logon scripts with subsequent remote file execution behaviors triggered by user logons to identify potential persistence or execution chains tied to adversarial manipulation of logon scripts.",
+    "evidence": [
+     {
+      "channel": "EventCode=5145",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4016, 5312",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN1034",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detect Network Logon Script Abuse via Multi-Event Correlation on Windows",
+  "strategy_id": "DET0367"
+ },
+ "id": "T1037.003",
+ "mitigations": [
+  {
+   "description": "Restrict write access to logon scripts to specific administrators.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  }
+ ],
+ "name": "Network Logon Script",
+ "parent": "T1037",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

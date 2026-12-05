@@ -1,0 +1,244 @@
+{
+ "description": "Adversaries may attempt to exploit a weakness in an Internet-facing host or system to initially access a network. The weakness in the system can be a software bug, a temporary glitch, or a misconfiguration.\n\nExploited applications are often websites/web servers, but can also include databases (like SQL), standard services (like SMB or SSH), network device administration and management protocols (like SNMP and Smart Install), and any other system with Internet-accessible open sockets.(Citation: NVD CVE-2016-6662)(Citation: CIS Multiple SMB Vulnerabilities)(Citation: US-CERT TA18-106A Network Infrastructure Devices 2018)(Citation: Cisco Blog Legacy Device Attacks)(Citation: NVD CVE-2014-7169) On ESXi infrastructure, adversaries may exploit exposed OpenSLP services; they may alternatively exploit exposed VMware vCenter servers.(Citation: Recorded Future ESXiArgs Ransomware 2023)(Citation: Ars Technica VMWare Code Execution Vulnerability 2021) Depending on the flaw being exploited, this may also involve [Exploitation for Stealth](https://attack.mitre.org/techniques/T1211) or [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203).\n\nIf an application is hosted on cloud-based infrastructure and/or is containerized, then exploiting it may lead to compromise of the underlying instance or container. This can allow an adversary a path to access the cloud or container APIs (e.g., via the [Cloud Instance Metadata API](https://attack.mitre.org/techniques/T1552/005)), exploit container host access via [Escape to Host](https://attack.mitre.org/techniques/T1611), or take advantage of weak identity and access management policies.\n\nAdversaries may also exploit edge network infrastructure and related appliances, specifically targeting devices that do not support robust host-based defenses.(Citation: Mandiant Fortinet Zero Day)(Citation: Wired Russia Cyberwar)\n\nFor websites and databases, the OWASP top 10 and CWE top 25 highlight the most common web-based vulnerabilities.(Citation: OWASP Top 10)(Citation: CWE top 25)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary sends crafted HTTP/S (or other service) input to an Internet-facing app (IIS/ASP.NET, API, device portal). Chain: (1) abnormal request patterns to public endpoint → (2) elevated 4xx/5xx or unusual methods/paths → (3) server process (w3wp.exe/other service) spawns shell/LOLbins or loads non-standard modules → (4) optional outbound callback from the host/container.",
+    "evidence": [
+     {
+      "channel": "IIS W3C logs in C:\\inetpub\\logs\\LogFiles\\W3SVC* (spikes in 5xx, RCE/SQLi/path traversal/JNDI patterns)",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "ApplicationLog:IIS"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0219",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary exploits Apache/Nginx/app servers. Chain: (1) suspicious requests in access logs → (2) spike of 5xx or WAF blocks → (3) web server or interpreter (apache2/nginx/php-fpm/node/python) spawns /bin/sh, curl, wget, socat, or writes webshell → (4) outbound callback.",
+    "evidence": [
+     {
+      "channel": "/var/log/httpd/access_log, /var/log/apache2/access.log, /var/log/nginx/access.log with exploit indicators and burst errors",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "ApplicationLog:WebServer"
+     },
+     {
+      "channel": "HTTP payloads with SQLi/LFI/JNDI/deserialization indicators",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0220",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary targets macOS-hosted public services (e.g., nginx, node). Chain: suspicious inbound request → service crash/5xx → service spawns shell or writes file → new outbound connection.",
+    "evidence": [
+     {
+      "channel": "App/web server logs ingested via unified logging or filebeat (nginx/apache/node).",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "outbound egress from web host after suspicious request",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "exec events where web process starts a shell/tooling",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0221",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary exploits containerized app via ingress or service. Chain: (1) suspicious request in ingress/app logs → (2) container process spawns a shell/exec/sidecar (kubectl exec/docker exec) → (3) egress to Internet or metadata service (169.254.169[.]254).",
+    "evidence": [
+     {
+      "channel": "Kubernetes NGINX/Envoy ingress controller logs with anomalous payloads and 5xx spikes",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "ApplicationLog:Ingress"
+     },
+     {
+      "channel": "Requests towards cloud metadata or command & control from pod IPs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Docker/Kubernetes audit of exec/attach (kubectl exec) or unexpected child processes inside container",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "docker:events"
+     }
+    ],
+    "id": "AN0222",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Adversary targets cloud-hosted public endpoints. Chain: (1) ALB/ELB/Cloud LB logs show exploit-like inputs or error spikes → (2) workload spawns shell or reaches metadata API → (3) egress to new external hosts.",
+    "evidence": [
+     {
+      "channel": "AWS ALB/ELB/GCP/Azure Application Gateway HTTP logs with unusual methods, long URIs, serialized payloads, 4xx/5xx bursts",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "ALB:HTTPLogs"
+     },
+     {
+      "channel": "VPC/NSG flow logs for pod/instance egress to Internet or metadata",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "AWS:VPCFlowLogs"
+     }
+    ],
+    "id": "AN0223",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Adversary exploits exposed OpenSLP on ESXi or vCenter public endpoints. Chain: inbound request pattern to mgmt service → hostd/vpxd error/crash/restart → unexpected process behavior or datastore access → outbound callback.",
+    "evidence": [
+     {
+      "channel": "/var/log/hostd.log anomalies (faults, crashes, restarts) around inbound connections",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Connections to TCP 427 (SLP) or vCenter web services from untrusted sources",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0224",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Adversary exploits public admin services on routers/firewalls/switches. Chain: anomalous HTTP/SNMP/SmartInstall inputs → device syslog errors/restarts → config changes/CLI spawn → egress to attacker C2.",
+    "evidence": [
+     {
+      "channel": "Syslog from edge devices with HTTP 500s on mgmt portal, SmartInstall events, unexpected CLI commands",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "networkdevice:controlplane"
+     },
+     {
+      "channel": "NetFlow/sFlow for odd egress to Internet from mgmt plane",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0225",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+  "strategy_id": "DET0080"
+ },
+ "id": "T1190",
+ "mitigations": [
+  {
+   "description": "Regularly scan externally facing systems for vulnerabilities and establish procedures to rapidly patch systems when critical vulnerabilities are discovered through scanning and through public disclosure.(Citation: OWASP Top 10)",
+   "id": "M1016",
+   "name": "Vulnerability Scanning"
+  },
+  {
+   "description": "Use least privilege for service accounts will limit what permissions the exploited process gets on the rest of the system.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Segment externally facing servers and services from the rest of the network with a DMZ or on separate hosting infrastructure.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Ensure that all publicly exposed services are actually intended to be so, and restrict access to any that should only be available internally. ",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  },
+  {
+   "description": "Restrict outbound network traffic from public-facing servers to prevent unauthorized connections from initiating communications with attacker-controlled infrastructure. While this may not prevent the initial exploitation, it limits the attacker's ability to verify and control the compromised server post-exploit, reducing the overall impact of the attack.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "Application isolation will limit what other processes and system features the exploited target can access.",
+   "id": "M1048",
+   "name": "Application Isolation and Sandboxing"
+  },
+  {
+   "description": "Web Application Firewalls may be used to limit exposure of applications to prevent exploit traffic from reaching the application.",
+   "id": "M1050",
+   "name": "Exploit Protection"
+  },
+  {
+   "description": "Update software regularly by employing patch management for externally exposed applications.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Exploit Public-Facing Application",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

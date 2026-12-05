@@ -1,0 +1,174 @@
+{
+ "description": "Adversaries may attempt to access detailed information about the password policy used within an enterprise network or cloud environment. Password policies are a way to enforce complex passwords that are difficult to guess or crack through [Brute Force](https://attack.mitre.org/techniques/T1110). This information may help the adversary to create a list of common passwords and launch dictionary and/or brute force attacks which adhere to the policy (e.g. if the minimum password length should be 8, then not trying passwords such as 'pass123'; not checking for more than 3-4 passwords per account if the lockout is set to 6 as to not lock out accounts).\n\nPassword policies can be set and discovered on Windows, Linux, and macOS systems via various command shell utilities such as <code>net accounts (/domain)</code>, <code>Get-ADDefaultDomainPasswordPolicy</code>, <code>chage -l <username></code>, <code>cat /etc/pam.d/common-password</code>, and <code>pwpolicy getaccountpolicies</code>.(Citation: Superuser Linux Password Policies)(Citation: Jamf User Password Policies) Adversaries may also leverage a [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) on network devices to discover password policy information (e.g. <code>show aaa</code>, <code>show aaa common-criteria policy all</code>).(Citation: US-CERT-TA18-106A)\n\nPassword policies can be discovered in cloud environments using available APIs such as <code>GetAccountPasswordPolicy</code> in AWS.(Citation: AWS GetPasswordPolicy)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Cause→effect chain: (1) a user or service spawns a shell/PowerShell that queries local/domain password policy via commands/cmdlets (e.g., `net accounts`, `Get-ADDefaultDomainPasswordPolicy`, `secedit /export`); (2) optional directory/LDAP reads from DCs; (3) same principal performs adjacent Discovery or credential-related actions within a short window. Correlate sysmon process creation with PowerShell ScriptBlock and Security logs.",
+    "evidence": [
+     {
+      "channel": "EventCode=4662",
+      "component": "Active Directory Object Access",
+      "component_id": "active-directory-object-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0455",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Chain: (1) interactive/non-interactive `chage -l`, `grep`/`cat` of PAM config (e.g., `/etc/pam.d/common-password`, `/etc/security/pwquality.conf`); (2) optional reads of `/etc/login.defs`; (3) same user performs account enumeration or password change attempts shortly after. Use auditd `execve` and file read events plus shell history collection.",
+    "evidence": [
+     {
+      "channel": "sudo chage|grep pam_pwquality|cat /etc/login.defs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "open,openat,read",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0456",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Chain: (1) execution of `pwpolicy` or MDM/DirectoryService reads of account policies; (2) optional read of `/Library/Preferences/com.apple.loginwindow` or config profiles; (3) follow-on credential probing or lateral movement by same user/session. Use unified logs and process telemetry.",
+    "evidence": [
+     {
+      "channel": "pwpolicy|PasswordPolicy",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec /usr/bin/pwpolicy",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "profiles -P|getaccountpolicies",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "macos:MDM"
+     }
+    ],
+    "id": "AN0457",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Chain: (1) cloud API calls that fetch tenant/organization password policy (e.g., AWS `GetAccountPasswordPolicy`, GCP/OCI equivalents or IAM settings reads); (2) within a short window, the same principal creates users, rotates creds, or changes auth settings. Use cloud audit logs.",
+    "evidence": [
+     {
+      "channel": "GetAccountPasswordPolicy",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0458",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Chain: (1) IdP policy/read operations by a principal (e.g., Microsoft Entra/Graph requests to read password or authentication policies); (2) adjacent risky changes (role assignment, app consent) by same principal. Use IdP audit logs.",
+    "evidence": [
+     {
+      "channel": "operation contains 'Get*Password*Policy' OR 'List*Authentication*Policy' OR 'Get-ADDefaultDomainPasswordPolicy'",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "azure:audit"
+     }
+    ],
+    "id": "AN0459",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Chain: (1) SaaS admin API or PowerShell remote session reads tenant password/authentication settings (e.g., M365 Unified Audit Log ‘Cmdlet’ with `Get-MsolPasswordPolicy`/`Get-OrganizationConfig` parameters that expose password settings); (2) same session proceeds to mailbox or tenant changes.",
+    "evidence": [
+     {
+      "channel": "Workload=AzureActiveDirectory OR Exchange AND (Operation=Cmdlet AND Parameters contains 'Password' AND (CmdletName='Get-*' OR CmdletName='Get-OrganizationConfig'))",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0460",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Chain: (1) privileged CLI sessions run read-only commands that dump AAA/password policies (e.g., `show aaa`, `show password-policy`); (2) same account changes AAA or user DB shortly after. Use network device AAA/command accounting or syslog.",
+    "evidence": [
+     {
+      "channel": "cmd='show aaa*' OR 'show running-config | include password|aaa' OR 'show aaa common-criteria policy all'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0461",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Password Policy Discovery – cross-platform behavior-chain analytics",
+  "strategy_id": "DET0161"
+ },
+ "id": "T1201",
+ "mitigations": [
+  {
+   "description": "Ensure only valid password filters are registered. Filter DLLs must be present in Windows installation directory (<code>C:\\Windows\\System32\\</code> by default) of a domain controller and/or local computer with a corresponding entry in <code>HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\Notification Packages</code>. (Citation: Microsoft Install Password Filter n.d)",
+   "id": "M1027",
+   "name": "Password Policies"
+  }
+ ],
+ "name": "Password Policy Discovery",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS",
+  "IaaS",
+  "Network Devices",
+  "Identity Provider",
+  "SaaS",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

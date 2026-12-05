@@ -1,0 +1,98 @@
+{
+ "description": "Adversaries may hook into Windows application programming interface (API) functions and Linux system functions to collect user credentials. Malicious hooking mechanisms may capture API or function calls that include parameters that reveal user authentication credentials.(Citation: Microsoft TrojanSpy:Win32/Ursnif.gen!I Sept 2017) Unlike [Keylogging](https://attack.mitre.org/techniques/T1056/001), this technique focuses specifically on API functions that include parameters that reveal user credentials. \n\nIn Windows, hooking involves redirecting calls to these functions and can be implemented via:\n\n* **Hooks procedures**, which intercept and execute designated code in response to events such as messages, keystrokes, and mouse inputs.(Citation: Microsoft Hook Overview)(Citation: Elastic Process Injection July 2017)\n* **Import address table (IAT) hooking**, which use modifications to a process’s IAT, where pointers to imported API functions are stored.(Citation: Elastic Process Injection July 2017)(Citation: Adlice Software IAT Hooks Oct 2014)(Citation: MWRInfoSecurity Dynamic Hooking 2015)\n* **Inline hooking**, which overwrites the first bytes in an API function to redirect code flow.(Citation: Elastic Process Injection July 2017)(Citation: HighTech Bridge Inline Hooking Sept 2011)(Citation: MWRInfoSecurity Dynamic Hooking 2015)\n\nIn Linux and macOS, adversaries may hook into system functions via the `LD_PRELOAD` (Linux) or `DYLD_INSERT_LIBRARIES` (macOS) environment variables, which enables loading shared libraries into a program’s address space. For example, an adversary may capture credentials by hooking into the `libc read` function leveraged by SSH or SCP.(Citation: Intezer Symbiote 2022)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects credential harvesting via userland API hooking (e.g., SetWindowsHookEx, IAT, or inline patching) by correlating memory modifications with hook installation functions and suspicious module loads in credential-sensitive processes like lsass.exe, explorer.exe, or winlogon.exe.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=8",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0389",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects credential interception via malicious LD_PRELOAD-based shared libraries loaded into ssh, sudo, or scp processes. Correlates environment variable injection, unexpected library loads, and memory patching behavior.",
+    "evidence": [
+     {
+      "channel": "LD_PRELOAD Logging",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0390",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects DYLD_INSERT_LIBRARIES abuse to hook credential-sensitive applications by correlating process spawns with unauthorized library injection and monitoring changes to the __TEXT segment (code) of credential handling binaries.",
+    "evidence": [
+     {
+      "channel": "File Access Monitor",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "DYLD event subsystem",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Memory Mappings",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0391",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Credential Harvesting via API Hooking",
+  "strategy_id": "DET0139"
+ },
+ "id": "T1056.004",
+ "mitigations": [],
+ "name": "Credential API Hooking",
+ "parent": "T1056",
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection",
+  "credential-access"
+ ]
+}

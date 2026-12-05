@@ -1,0 +1,116 @@
+{
+ "description": "Adversaries may attempt to subvert Kerberos authentication by stealing or forging Kerberos tickets to enable [Pass the Ticket](https://attack.mitre.org/techniques/T1550/003). Kerberos is an authentication protocol widely used in modern Windows domain environments. In Kerberos environments, referred to as “realms”, there are three basic participants: client, service, and Key Distribution Center (KDC).(Citation: ADSecurity Kerberos Ring Decoder) Clients request access to a service and through the exchange of Kerberos tickets, originating from KDC, they are granted access after having successfully authenticated. The KDC is responsible for both authentication and ticket granting.  Adversaries may attempt to abuse Kerberos by stealing tickets or forging tickets to enable unauthorized access.\n\nOn Windows, the built-in <code>klist</code> utility can be used to list and analyze cached Kerberos tickets.(Citation: Microsoft Klist)\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects anomalous Kerberos activity such as forged or stolen tickets by correlating malformed fields in logon events, RC4-encrypted TGTs, or TGS requests without corresponding TGT requests. Also detects suspicious processes accessing LSASS memory for ticket extraction.",
+    "evidence": [
+     {
+      "channel": "EventCode=4672, 4634",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1443",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects suspicious access to SSSD secrets database and Kerberos key material indicating ticket theft or replay attempts. Correlates anomalous file access with unusual Kerberos service ticket requests.",
+    "evidence": [
+     {
+      "channel": "Unusual kinit or klist activity",
+      "component": "Active Directory Credential Request",
+      "component_id": "active-directory-credential-request",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "Access to /var/lib/sss/secrets/secrets.ldb or .secrets.mkey",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1444",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects attempts to forge or replay Kerberos tickets by monitoring Unified Logs for anomalous kinit/klist activity and correlating unusual authentication sequences.",
+    "evidence": [
+     {
+      "channel": "Unusual Kerberos TGS-REQ without TGT or anomalous ticket lifetime",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1445",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Kerberos Ticket Theft or Forgery (T1558)",
+  "strategy_id": "DET0522"
+ },
+ "id": "T1558",
+ "mitigations": [
+  {
+   "description": "For containing the impact of a previously generated golden ticket, reset the built-in KRBTGT account password twice, which will invalidate any existing golden tickets that have been created with the KRBTGT hash and other Kerberos tickets derived from it. For each domain, change the KRBTGT account password once, force replication, and then change the password a second time. Consider rotating the KRBTGT account password every 180 days.(Citation: STIG krbtgt reset)",
+   "id": "M1015",
+   "name": "Active Directory Configuration"
+  },
+  {
+   "description": "Limit domain admin account permissions to domain controllers and limited servers. Delegate other admin functions to separate accounts.\n\nLimit service accounts to minimal required privileges, including membership in privileged groups such as Domain Administrators.(Citation: AdSecurity Cracking Kerberos Dec 2015)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure strong password length (ideally 25+ characters) and complexity for service accounts and that these passwords periodically expire.(Citation: AdSecurity Cracking Kerberos Dec 2015) Also consider using Group Managed Service Accounts or another third party product such as password vaulting.(Citation: AdSecurity Cracking Kerberos Dec 2015)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Enable AES Kerberos encryption (or another stronger encryption algorithm), rather than RC4, where possible.(Citation: AdSecurity Cracking Kerberos Dec 2015)",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "On Linux systems, protect resources with Security Enhanced Linux (SELinux) by defining entry points, process types, and file labels.(Citation: Brining MimiKatz to Unix) ",
+   "id": "M1043",
+   "name": "Credential Access Protection"
+  },
+  {
+   "description": "Perform audits or scans of systems, permissions, insecure software, insecure configurations, etc. to identify potential weaknesses.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Steal or Forge Kerberos Tickets",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1558.001",
+  "T1558.002",
+  "T1558.003",
+  "T1558.004",
+  "T1558.005"
+ ],
+ "tactics": [
+  "credential-access"
+ ]
+}

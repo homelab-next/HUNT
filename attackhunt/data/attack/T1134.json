@@ -1,0 +1,77 @@
+{
+ "description": "Adversaries may modify access tokens to operate under a different user or system security context to perform actions and bypass access controls. Windows uses access tokens to determine the ownership of a running process. A user can manipulate access tokens to make a running process appear as though it is the child of a different process or belongs to someone other than the user that started the process. When this occurs, the process also takes on the security context associated with the new token.\n\nAn adversary can use built-in Windows API functions to copy access tokens from existing processes; this is known as token stealing. These tokens can then be applied to an existing process (i.e. [Token Impersonation/Theft](https://attack.mitre.org/techniques/T1134/001)) or used to spawn a new process (i.e. [Create Process with Token](https://attack.mitre.org/techniques/T1134/002)). An adversary must already be in a privileged user context (i.e. administrator) to steal a token. However, adversaries commonly use token stealing to elevate their security context from the administrator level to the SYSTEM level. An adversary can then use a token to authenticate to a remote system as the account for that token if the account has appropriate permissions on the remote system.(Citation: Pentestlab Token Manipulation)\n\nAny standard user can use the <code>runas</code> command, and the Windows API functions, to create impersonation tokens; it does not require access to an administrator account. There are also other mechanisms, such as Active Directory fields, that can be used to modify access tokens.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of suspicious token manipulation chains: use of token-related APIs (e.g., LogonUser, DuplicateTokenEx) or commands (runas) → spawning of a new process under a different security context (e.g., SYSTEM) → mismatched parent-child process lineage or anomalies in Event Tracing for Windows (ETW) token/PPID data → abnormal lateral or privilege escalation activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=5136",
+      "component": "Active Directory Object Modification",
+      "component_id": "active-directory-object-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4672, 4634",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "token_analysis: API calls such as DuplicateTokenEx or ImpersonateLoggedOnUser",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "ETW:Token"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0786",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Behavior-chain detection for T1134 Access Token Manipulation on Windows",
+  "strategy_id": "DET0283"
+ },
+ "id": "T1134",
+ "mitigations": [
+  {
+   "description": "An adversary must already have administrator level access on the local system to make full use of this technique; be sure to restrict users and accounts to the least privileges they require.  ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Limit permissions so that users and user groups cannot create tokens. This setting should be defined for the local system account only. GPO: Computer Configuration > [Policies] > Windows Settings > Security Settings > Local Policies > User Rights Assignment: Create a token object. (Citation: Microsoft Create Token) Also define who can create a process level token to only the local and network service through GPO: Computer Configuration > [Policies] > Windows Settings > Security Settings > Local Policies > User Rights Assignment: Replace a process level token.(Citation: Microsoft Replace Process Token)\n\nAdministrators should log in as a standard user but run their tools with administrator privileges using the built-in access token manipulation command <code>runas</code>.(Citation: Microsoft runas)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  }
+ ],
+ "name": "Access Token Manipulation",
+ "parent": null,
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1134.001",
+  "T1134.002",
+  "T1134.003",
+  "T1134.004",
+  "T1134.005"
+ ],
+ "tactics": [
+  "stealth",
+  "privilege-escalation"
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "description": "Adversaries may attempt to take screen captures of the desktop to gather information over the course of an operation. Screen capturing functionality may be included as a feature of a remote access tool used in post-compromise operations. Taking a screenshot is also typically possible through native utilities or API calls, such as <code>CopyFromScreen</code>, <code>xwd</code>, or <code>screencapture</code>.(Citation: CopyFromScreen .NET)(Citation: Antiquated Mac Malware)\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual use of screen capture APIs (e.g., CopyFromScreen) or command-line tools to write image files to disk.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0980",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Invocation of built-in commands like screencapture or use of undocumented APIs from suspicious parent processes.",
+    "evidence": [
+     {
+      "channel": "process: exec",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0981",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Use of tools like xwd or import to generate screenshots, especially under non-GUI parent processes.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0982",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detect Screen Capture via Commands and API Calls",
+  "strategy_id": "DET0346"
+ },
+ "id": "T1113",
+ "mitigations": [],
+ "name": "Screen Capture",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

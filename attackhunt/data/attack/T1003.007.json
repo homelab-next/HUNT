@@ -1,0 +1,64 @@
+{
+ "description": "Adversaries may gather credentials from the proc filesystem or `/proc`. The proc filesystem is a pseudo-filesystem used as an interface to kernel data structures for Linux based systems managing virtual memory. For each process, the `/proc/<PID>/maps` file shows how memory is mapped within the process’s virtual address space. And `/proc/<PID>/mem`, exposed for debugging purposes, provides access to the process’s virtual address space.(Citation: Picus Labs Proc cump 2022)(Citation: baeldung Linux proc map 2022)\n\nWhen executing with root privileges, adversaries can search these memory locations for all processes on a system that contain patterns indicative of credentials. Adversaries may use regex patterns, such as <code>grep -E \"^[0-9a-f-]* r\" /proc/\"$pid\"/maps | cut -d' ' -f 1</code>, to look for fixed strings in memory structures or cached hashes.(Citation: atomic-red proc file system) When running without privileged access, processes can still view their own virtual memory locations. Some services or programs may save credentials in clear text inside the process’s memory.(Citation: MimiPenguin GitHub May 2017)(Citation: Polop Linux PrivEsc Gitbook)\n\nIf running as or with the permissions of a web browser, a process can search the `/maps` & `/mem` locations for common website credential patterns (that can also be used to find adjacent memory within the same structure) in which hashes or cleartext credentials may be located.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitoring adversary access to sensitive process memory via the /proc filesystem to extract credential material, often involving multi-step access to /proc/[pid]/mem or /proc/[pid]/maps combined with privilege escalation or credential scraping binaries.",
+    "evidence": [
+     {
+      "channel": "open, read",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ptrace or process_vm_readv",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:Sysmon"
+     }
+    ],
+    "id": "AN1631",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detecting OS Credential Dumping via /proc Filesystem Access on Linux",
+  "strategy_id": "DET0593"
+ },
+ "id": "T1003.007",
+ "mitigations": [
+  {
+   "description": "Follow best practices in restricting access to privileged accounts to avoid hostile programs from accessing sensitive information.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure that root accounts have complex, unique passwords across all systems on the network.",
+   "id": "M1027",
+   "name": "Password Policies"
+  }
+ ],
+ "name": "Proc Filesystem",
+ "parent": "T1003",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

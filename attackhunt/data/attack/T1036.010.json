@@ -1,0 +1,128 @@
+{
+ "description": "Adversaries may match or approximate the names of legitimate accounts to make newly created ones appear benign. This will typically occur during [Create Account](https://attack.mitre.org/techniques/T1136), although accounts may also be renamed at a later date. This may also coincide with [Account Access Removal](https://attack.mitre.org/techniques/T1531) if the actor first deletes an account before re-creating one with the same name.(Citation: Huntress MOVEit 2023)\n\nOften, adversaries will attempt to masquerade as service accounts, such as those associated with legitimate software, data backups, or container cluster management.(Citation: Elastic CUBA Ransomware 2022)(Citation: Aquasec Kubernetes Attack 2023) They may also give accounts generic, trustworthy names, such as “admin”, “help”, or “root.”(Citation: Invictus IR Cloud Ransomware 2024) Sometimes adversaries may model account names off of those already existing in the system, as a follow-on behavior to [Account Discovery](https://attack.mitre.org/techniques/T1087).  \n\nNote that this is distinct from [Impersonation](https://attack.mitre.org/techniques/T1684/001), which describes impersonating specific trusted individuals or organizations, rather than user or service account names.  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversary behavior where a newly created or renamed user account closely resembles existing service or administrator accounts to blend in and avoid detection. Common patterns include prefix/suffix modifications, homoglyphs, or use of names like 'admin1', 'adm1n', or 'backup_help'.",
+    "evidence": [
+     {
+      "channel": "EventCode=4720",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "User enumeration with creation/last modified timestamps",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "windows:osquery"
+     }
+    ],
+    "id": "AN1077",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects creation or renaming of accounts with names that closely match known service, root, or admin accounts. Behavior often follows account discovery or deletion, attempting to blend into system activity logs using trusted name conventions.",
+    "evidence": [
+     {
+      "channel": "adduser",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Listing of /etc/passwd and /etc/shadow metadata",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "usermod, or account rename system calls",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1078",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects adversary creation of cloud or IdP accounts whose names resemble existing privileged or service accounts. May indicate preparation for privilege escalation or defense evasion.",
+    "evidence": [
+     {
+      "channel": "Add user",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "azure:audit"
+     },
+     {
+      "channel": "User lifecycle events",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "saas:okta"
+     },
+     {
+      "channel": "Rename user",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "azure:audit"
+     }
+    ],
+    "id": "AN1079",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Monitors for the creation of accounts inside containers using names that resemble legitimate orchestrator or backup identities to mask adversary persistence.",
+    "evidence": [
+     {
+      "channel": "ExecCreate + usermod or useradd",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "docker:daemon"
+     }
+    ],
+    "id": "AN1080",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Masquerading via Account Name Similarity",
+  "strategy_id": "DET0383"
+ },
+ "id": "T1036.010",
+ "mitigations": [
+  {
+   "description": "Consider defining and enforcing a naming convention for user accounts to more easily spot generic account names that do not fit the typical schema. ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Audit user accounts to ensure that each one has a defined purpose.  ",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Masquerade Account Name",
+ "parent": "T1036",
+ "platforms": [
+  "Containers",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "description": "Adversaries may hijack a legitimate user's SSH session to move laterally within an environment. Secure Shell (SSH) is a standard means of remote access on Linux and macOS systems. It allows a user to connect to another system via an encrypted tunnel, commonly authenticating through a password, certificate or the use of an asymmetric encryption key pair.\n\nIn order to move laterally from a compromised host, adversaries may take advantage of trust relationships established with other systems via public key authentication in active SSH sessions by hijacking an existing connection to another system. This may occur through compromising the SSH agent itself or by having access to the agent's socket. If an adversary is able to obtain root access, then hijacking SSH sessions is likely trivial.(Citation: Slideshare Abusing SSH)(Citation: SSHjack Blackhat)(Citation: Clockwork SSH Agent Hijacking)(Citation: Breach Post-mortem SSH Hijack)\n\n[SSH Hijacking](https://attack.mitre.org/techniques/T1563/001) differs from use of [SSH](https://attack.mitre.org/techniques/T1021/004) because it hijacks an existing SSH session rather than creating a new session using [Valid Accounts](https://attack.mitre.org/techniques/T1078).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Suspicious reuse of SSH agent sockets across multiple users or processes, anomalous access to ~/.ssh/ or /tmp/ssh-* sockets, and abnormal patterns of lateral movement via SSH without new authentication events. Defender view: detect when one process accesses another user's SSH agent or when an existing SSH connection is used to pivot unexpectedly.",
+    "evidence": [
+     {
+      "channel": "Missing new login event but session activity continues",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "open or connect syscalls on /tmp/ssh-* or $SSH_AUTH_SOCK",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Execution of ssh/scp/sftp without corresponding authentication log",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN0710",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Unusual access to SSH agent sockets in /tmp/ or /private/tmp, process access to another user’s $SSH_AUTH_SOCK, and lateral SSH activity without corresponding login events. Defender view: correlation of socket access with anomalous network flows to internal systems.",
+    "evidence": [
+     {
+      "channel": "Session reuse without new auth event",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of ssh or sftp without corresponding login event",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Process opening SSH_AUTH_SOCK or /tmp/ssh-* socket not owned by same UID",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0711",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for SSH Session Hijacking",
+  "strategy_id": "DET0256"
+ },
+ "id": "T1563.001",
+ "mitigations": [
+  {
+   "description": "Ensure proper file permissions are set and harden system to prevent root privilege escalation opportunities.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Do not allow remote access via SSH as root or other privileged accounts.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure SSH key pairs have strong passwords and refrain from using key-store technologies such as ssh-agent unless they are properly protected.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Ensure that agent forwarding is disabled on systems that do not explicitly require this feature to prevent misuse. (Citation: Symantec SSH and ssh-agent)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "SSH Hijacking",
+ "parent": "T1563",
+ "platforms": [
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

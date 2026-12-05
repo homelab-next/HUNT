@@ -1,0 +1,85 @@
+{
+ "description": "Adversaries may employ various time-based methods to evade detection and analysis. These techniques often exploit system clocks, delays, or timing mechanisms to obscure malicious activity, blend in with benign activity, and avoid scrutiny. Adversaries can perform this behavior within virtualization/sandbox environments or natively on host systems. \n\nAdversaries may utilize programmatic `sleep` commands or native system scheduling functionality, for example [Scheduled Task/Job](https://attack.mitre.org/techniques/T1053). Benign commands or other operations may also be used to delay malware execution or ensure prior commands have had time to execute properly. Loops or otherwise needless repetitions of commands, such as `ping`, may be used to delay malware execution and potentially exceed time thresholds of automated analysis environments.(Citation: Revil Independence Day)(Citation: Netskope Nitol) Another variation, commonly referred to as API hammering, involves making various calls to Native API functions in order to delay execution (while also potentially overloading analysis environments with junk data).(Citation: Joe Sec Nymaim)(Citation: Joe Sec Trickbot)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlated use of sleep/delay mechanisms (e.g., kernel32!Sleep, NTDLL APIs) in short-lived processes, combined with parent processes invoking suspicious scripts (e.g., wscript, powershell) with minimal user interaction.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1048",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Shell scripts or binaries invoking repeated 'sleep', 'ping', or low-level syscalls (e.g., nanosleep) in short-lived execution chains with no user or system interaction. Frequently seen in malicious cron jobs or payload stagers.",
+    "evidence": [
+     {
+      "channel": "execve or nanosleep with no stdout/stderr I/O",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "scripting loop invoking sleep/ping",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "auditd:PROCTITLE"
+     }
+    ],
+    "id": "AN1049",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of AppleScript, bash, or launchd jobs that invoke delay functions (e.g., sleep, delay in AppleScript) with limited parent interaction and staged follow-on commands.",
+    "evidence": [
+     {
+      "channel": "delay/sleep library usage in user context",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launchd or osascript spawns process with delay command",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1050",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Multi-Platform Detection Strategy for T1678 - Delay Execution",
+  "strategy_id": "DET0372"
+ },
+ "id": "T1678",
+ "mitigations": [],
+ "name": "Delay Execution",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

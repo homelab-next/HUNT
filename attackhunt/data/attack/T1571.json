@@ -1,0 +1,124 @@
+{
+ "description": "Adversaries may communicate using a protocol and port pairing that are typically not associated (for example, HTTPS over port 8088(Citation: Symantec Elfin Mar 2019) or port 587(Citation: Fortinet Agent Tesla April 2018) as opposed to the traditional port 443). Adversaries may make changes to the standard port used by a protocol to bypass filtering or muddle analysis/parsing of network data.\n\nAdversaries may also make changes to victim systems to abuse non-standard ports. For example, Registry keys and other configuration settings can be used to modify protocol and port pairings.(Citation: change_rdp_port_conti)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes initiating outbound connections on uncommon ports or using protocols inconsistent with the assigned port. Correlating process creation with subsequent network connections reveals anomalies such as svchost.exe or Office applications using high, atypical ports.",
+    "evidence": [
+     {
+      "channel": "EventCode=5156, 5157",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0633",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Unusual daemons or user processes binding/listening on ports outside of standard ranges, or initiating client connections using mismatched protocol/port pairings.",
+    "evidence": [
+     {
+      "channel": "processes binding to non-standard ports or sshd configured on unexpected port",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "socket/connect syscalls",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "process listening or connecting on non-standard ports",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN0634",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Applications making outbound connections on non-standard ports or launchd services bound to ports inconsistent with system baselines.",
+    "evidence": [
+     {
+      "channel": "outbound TCP/UDP traffic over unexpected port",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launchd services binding to non-standard ports",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0635",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "VM services or management daemons communicating on ports not defined by VMware defaults, such as vpxa or hostd processes initiating traffic over high-numbered or unexpected ports.",
+    "evidence": [
+     {
+      "channel": "listening sockets bound to non-standard ports",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxcli:network"
+     },
+     {
+      "channel": "ESXi service connections on unexpected ports",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:vpxd"
+     }
+    ],
+    "id": "AN0636",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Non-Standard Ports",
+  "strategy_id": "DET0227"
+ },
+ "id": "T1571",
+ "mitigations": [
+  {
+   "description": "Properly configure firewalls and proxies to limit outgoing traffic to only necessary ports for that particular network segment.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Non-Standard Port",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

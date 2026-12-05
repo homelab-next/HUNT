@@ -1,0 +1,125 @@
+{
+ "description": "Adversaries may abuse Unix shell commands and scripts for execution. Unix shells are the primary command prompt on Linux, macOS, and ESXi systems, though many variations of the Unix shell exist (e.g. sh, ash, bash, zsh, etc.) depending on the specific OS or distribution.(Citation: DieNet Bash)(Citation: Apple ZShell) Unix shells can control every aspect of a system, with certain commands requiring elevated privileges.\n\nUnix shells also support scripts that enable sequential execution of commands as well as other typical programming operations such as conditionals and loops. Common uses of shell scripts include long or repetitive tasks, or the need to run the same set of commands on multiple systems.\n\nAdversaries may abuse Unix shells to execute various commands or payloads. Interactive shells may be accessed through command and control channels or during lateral movement such as with [SSH](https://attack.mitre.org/techniques/T1021/004). Adversaries may also leverage shell scripts to deliver and execute multiple commands on victims or as part of payloads used for persistence.\n\nSome systems, such as embedded devices, lightweight Linux distributions, and ESXi servers, may leverage stripped-down Unix shells via Busybox, a small executable that contains a variety of tools, including a simple shell.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects bash, sh, zsh, or BusyBox shell execution initiated via remote sessions, unauthorized users, or embedded within secondary script interpreters. Focus is on chained behavior: shell > suspicious commands > network discovery or persistence indicators.",
+    "evidence": [
+     {
+      "channel": "auth.log / secure.log",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "socket_events",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1081",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Identifies use of sh/bash/zsh in suspicious context, such as user scripts launched from non-standard apps (e.g., Preview.app), embedded in LaunchDaemons, or executed outside Terminal.app. Looks for misuse in Automator, LaunchAgents, or NSAppleScript-executed shell.",
+    "evidence": [
+     {
+      "channel": "launchd + process_events",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "log stream --predicate 'eventMessage contains \"exec\"'",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "system.log, asl.log",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "macos:syslog"
+     }
+    ],
+    "id": "AN1082",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects BusyBox or Ash shell execution from unauthorized logins or remote connections. Focus is on rare shell invocations from DCUI, SSH sessions, or remote management paths. Also watches for payload droppers or persistence artifacts using shell.",
+    "evidence": [
+     {
+      "channel": "DCUI shell start, BusyBox activity",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "Shell login or escalation",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "esxi:auth"
+     }
+    ],
+    "id": "AN1083",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detects Unix shell usage on network appliances (e.g., routers, firewalls, embedded Linux) through rare console commands, CLI interfaces, or script injection via exposed APIs or SSH.",
+    "evidence": [
+     {
+      "channel": "CLI Command Audit",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "remote access",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1084",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Unix Shell Execution",
+  "strategy_id": "DET0384"
+ },
+ "id": "T1059.004",
+ "mitigations": [
+  {
+   "description": "Use application control where appropriate. On ESXi hosts, the `execInstalledOnly` feature prevents binaries from being run unless they have been packaged and signed as part of a vSphere installation bundle (VIB).(Citation: Google Cloud Threat Intelligence ESXi Hardening 2023)",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  }
+ ],
+ "name": "Unix Shell",
+ "parent": "T1059",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

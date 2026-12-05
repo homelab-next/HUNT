@@ -1,0 +1,69 @@
+{
+ "description": "Adversaries may use [Valid Accounts](https://attack.mitre.org/techniques/T1078) to interact with remote systems using Windows Remote Management (WinRM). The adversary may then perform actions as the logged-on user.\n\nWinRM is the name of both a Windows service and a protocol that allows a user to interact with a remote system (e.g., run an executable, modify the Registry, modify services).(Citation: Microsoft WinRM) It may be called with the `winrm` command or by any number of programs such as PowerShell.(Citation: Jacobsen 2014) WinRM  can be used as a method of remotely interacting with [Windows Management Instrumentation](https://attack.mitre.org/techniques/T1047).(Citation: MSDN WMI)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversaries using WinRM to remotely execute commands, launch child processes, or access WMI. The detection chain includes service use, network activity, remote session logon, and process creation within a short temporal window.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Inbound on ports 5985/5986",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=6",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "WinEventLog:WinRM"
+     }
+    ],
+    "id": "AN1313",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of WinRM-Based Remote Access",
+  "strategy_id": "DET0477"
+ },
+ "id": "T1021.006",
+ "mitigations": [
+  {
+   "description": "If the service is necessary, lock down critical enclaves with separate WinRM accounts and permissions.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "If the service is necessary, lock down critical enclaves with separate WinRM infrastructure and follow WinRM best practices on use of host firewalls to restrict WinRM access to allow communication only to/from specific devices.(Citation: NSA Spotting)",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Disable the WinRM service.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Windows Remote Management",
+ "parent": "T1021",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "description": "Adversaries may use Windows logon scripts automatically executed at logon initialization to establish persistence. Windows allows logon scripts to be run whenever a specific user or group of users log into a system.(Citation: TechNet Logon Scripts) This is done via adding a path to a script to the <code>HKCU\\Environment\\UserInitMprLogonScript</code> Registry key.(Citation: Hexacorn Logon Scripts)\n\nAdversaries may use these scripts to maintain persistence on a single system. Depending on the access configuration of the logon scripts, either local credentials or an administrator account may be necessary. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversary use of logon script configuration via Group Policy or user object attributes, followed by script execution post-authentication. Behavior includes modification of script path or file, then process execution under user logon context.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1502, 1503",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN0199",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detect Logon Script Modifications and Execution",
+  "strategy_id": "DET0072"
+ },
+ "id": "T1037.001",
+ "mitigations": [
+  {
+   "description": "Ensure proper permissions are set for Registry hives to prevent users from modifying keys for logon scripts that may lead to persistence.",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  }
+ ],
+ "name": "Logon Script (Windows)",
+ "parent": "T1037",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "description": "Adversaries may inject malicious code into processes via ptrace (process trace) system calls in order to evade process-based defenses as well as possibly elevate privileges. Ptrace system call injection is a method of executing arbitrary code in the address space of a separate live process. \n\nPtrace system call injection involves attaching to and modifying a running process. The ptrace system call enables a debugging process to observe and control another process (and each individual thread), including changing memory and register values.(Citation: PTRACE man) Ptrace system call injection is commonly performed by writing arbitrary code into a running process (ex: <code>malloc</code>) then invoking that memory with <code>PTRACE_SETREGS</code> to set the register containing the next instruction to execute. Ptrace system call injection can also be done with <code>PTRACE_POKETEXT</code>/<code>PTRACE_POKEDATA</code>, which copy data to a specific address in the target processes’ memory (ex: the current address of the next instruction).(Citation: PTRACE man)(Citation: Medium Ptrace JUL 2018) \n\nPtrace system call injection may not be possible targeting processes that are non-child processes and/or have higher-privileges.(Citation: BH Linux Inject) \n\nRunning code in the context of another process may allow access to the process's memory, system/network resources, and possibly elevated privileges. Execution via ptrace system call injection may also evade detection from security products since the execution is masked under a legitimate process. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects ptrace-based process injection by correlating audit logs of ptrace syscalls, memory modifications (e.g., poketext, pokedata), and suspicious register manipulation on a target process not normally debugged by the originator. Alerts on processes attempting to ptrace non-child or privileged processes, especially those followed by abnormal memory or execution behavior.",
+    "evidence": [
+     {
+      "channel": "mmap, ptrace, process_vm_writev or direct memory ops",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "state=attached/debugged",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN0579",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Ptrace-Based Process Injection on Linux",
+  "strategy_id": "DET0203"
+ },
+ "id": "T1055.008",
+ "mitigations": [
+  {
+   "description": "Utilize Yama (ex: /proc/sys/kernel/yama/ptrace_scope) to mitigate ptrace based process injection by restricting the use of ptrace to privileged users only. Other mitigation controls involve the deployment of security kernel modules that provide advanced access control and process restrictions such as SELinux, grsecurity, and AppArmor. ",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Some endpoint security solutions can be configured to block some types of process injection based on common sequences of behavior that occur during the injection process. ",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  }
+ ],
+ "name": "Ptrace System Calls",
+ "parent": "T1055",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "privilege-escalation"
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "description": "\nAdversaries may deliver payloads to remote systems by adding content to shared storage locations, such as network drives or internal code repositories. Content stored on network drives or in other shared locations may be tainted by adding malicious programs, scripts, or exploit code to otherwise valid files. Once a user opens the shared tainted content, the malicious portion can be executed to run the adversary's code on a remote system. Adversaries may use tainted shared content to move laterally.\n\nA directory share pivot is a variation on this technique that uses several other techniques to propagate malware when users access a shared network directory. It uses [Shortcut Modification](https://attack.mitre.org/techniques/T1547/009) of directory .LNK files that use [Masquerading](https://attack.mitre.org/techniques/T1036) to look like the real directories, which are hidden through [Hidden Files and Directories](https://attack.mitre.org/techniques/T1564/001). The malicious .LNK-based directories have an embedded command that executes the hidden malware file in the directory and then opens the real intended directory so that the user's expected action still occurs. When used with frequently used network directories, the technique may result in frequent reinfections and broad access to systems and potentially to new and higher privileged accounts.(Citation: Retwin Directory Share Pivot)\n\nAdversaries may also compromise shared network directories through binary infections by appending or prepending its code to the healthy binary on the shared network directory. The malware may modify the original entry point (OEP) of the healthy binary to ensure that it is executed before the legitimate code. The infection could continue to spread via the newly infected file when it is executed by a remote system. These infections may target both binary and non-binary formats that end with extensions including, but not limited to, .EXE, .DLL, .SCR, .BAT, and/or .VBS.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversary tampering of shared directories via file drops (e.g., malicious LNK, EXE, VBS) followed by user execution or suspicious network activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5145",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1298",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects script or binary modification within shared NFS/SMB directories followed by process execution from those paths.",
+    "evidence": [
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "smb_files.log",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1299",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects modification of shared network folders via .app bundles or scripting files with hidden extensions (e.g., double extensions like docx.app).",
+    "evidence": [
+     {
+      "channel": "Directory events (kFSEventStreamEventFlagItemCreated)",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "fs:fsevents"
+     },
+     {
+      "channel": "file writes",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1300",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects upload of malicious or unusual file types into cloud-shared folders, followed by user downloads or interactions.",
+    "evidence": [
+     {
+      "channel": "drive.activity logs",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "gcp:workspaceaudit"
+     },
+     {
+      "channel": "FileUploaded, FileAccessed",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1301",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Detects embedded macros or scripts added to shared documents or use of external references to execute code.",
+    "evidence": [
+     {
+      "channel": "OfficeTelemetry or DLP",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "m365:defender"
+     }
+    ],
+    "id": "AN1302",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detection of Tainted Content Written to Shared Storage",
+  "strategy_id": "DET0471"
+ },
+ "id": "T1080",
+ "mitigations": [
+  {
+   "description": "Protect shared folders by minimizing users who have write access.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Identify potentially malicious software that may be used to taint content or may result from it and audit and/or block the unknown programs by using application control (Citation: Beechey 2010) tools, like AppLocker, (Citation: Windows Commands JPCERT) (Citation: NSA MS AppLocker) or Software Restriction Policies (Citation: Corio 2008) where appropriate. (Citation: TechNet Applocker vs SRP)",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Anti-virus can be used to automatically quarantine suspicious files.(Citation: Mandiant Cloudy Logs 2023)",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  },
+  {
+   "description": "Use utilities that detect or mitigate common features used in exploitation, such as the Microsoft Enhanced Mitigation Experience Toolkit (EMET).",
+   "id": "M1050",
+   "name": "Exploit Protection"
+  }
+ ],
+ "name": "Taint Shared Content",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "SaaS",
+  "Linux",
+  "macOS",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

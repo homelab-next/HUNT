@@ -1,0 +1,64 @@
+{
+ "description": "Adversaries may establish persistence by executing malicious content triggered by the execution of tainted binaries. Mach-O binaries have a series of headers that are used to perform certain operations when a binary is loaded. The LC_LOAD_DYLIB header in a Mach-O binary tells macOS and OS X which dynamic libraries (dylibs) to load during execution time. These can be added ad-hoc to the compiled binary as long as adjustments are made to the rest of the fields and dependencies.(Citation: Writing Bad Malware for OSX) There are tools available to perform these changes.\n\nAdversaries may modify Mach-O binary headers to load and execute malicious dylibs every time the binary is executed. Although any changes will invalidate digital signatures on binaries because the binary is being modified, this can be remediated by simply removing the LC_CODE_SIGNATURE command from the binary so that the signature isn’t checked at load time.(Citation: Malware Persistence on OS X)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on unauthorized modification of Mach-O binaries to include LC_LOAD_DYLIB headers pointing to malicious dylibs. Behavior is identified via a chain of file metadata changes, removal of code signatures, and subsequent anomalous dylib loads at runtime. Correlation of file changes with lack of authorized updates and process memory mapping of unrecognized or unsigned libraries is crucial.",
+    "evidence": [
+     {
+      "channel": "Code signature validation fails or is absent post-binary modification",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Mach-O binary modified or LC_LOAD_DYLIB segment inserted",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Process memory maps new dylib (dylib_load event)",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0607",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for LC_LOAD_DYLIB Modification in Mach-O Binaries on macOS",
+  "strategy_id": "DET0216"
+ },
+ "id": "T1546.006",
+ "mitigations": [
+  {
+   "description": "Allow applications via known hashes.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Enforce that all binaries be signed by the correct Apple Developer IDs.",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Binaries can also be baselined for what dynamic libraries they require, and if an app requires a new dynamic library that wasn't included as part of an update, it should be investigated.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "LC_LOAD_DYLIB Addition",
+ "parent": "T1546",
+ "platforms": [
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "privilege-escalation",
+  "persistence"
+ ]
+}

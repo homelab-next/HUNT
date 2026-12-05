@@ -1,0 +1,58 @@
+{
+ "description": "Adversaries may build capabilities that can be used during targeting. Rather than purchasing, freely downloading, or stealing capabilities, adversaries may develop their own capabilities in-house. This is the process of identifying development requirements and building solutions such as malware, exploits, and self-signed certificates. Adversaries may develop capabilities to support their operations throughout numerous phases of the adversary lifecycle.(Citation: Mandiant APT1)(Citation: Kaspersky Sofacy)(Citation: Bitdefender StrongPity June 2020)(Citation: Talos Promethium June 2020)\n\nAs with legitimate development efforts, different skill sets may be required for developing capabilities. The skills needed may be located in-house, or may need to be contracted out. Use of a contractor may be considered an extension of that adversary's development capabilities, provided the adversary plays a role in shaping requirements and maintains a degree of exclusivity to the capability. Adversaries may also employ the use of [Artificial Intelligence](https://attack.mitre.org/techniques/T1588/007) for development.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Consider analyzing malware for features that may be associated with the adversary and/or their developers, such as compiler used, debugging artifacts, or code similarities. Malware repositories can also be used to identify additional samples associated with the adversary and identify development patterns over time. Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Defense Evasion or Command and Control.\nMonitor for contextual data about a malicious payload, such as compilation times, file hashes, as well as watermarks or other identifiable configuration information. Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Defense Evasion or Command and Control.\nConsider use of services that may aid in the tracking of capabilities, such as certificates, in use on sites across the Internet. In some cases it may be possible to pivot on known pieces of information to uncover other adversary infrastructure.(Citation: Splunk Kovar Certificates 2017) Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Defense Evasion or Command and Control.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Malware Content",
+      "component_id": "malware-content",
+      "source_name": "Malware Repository"
+     },
+     {
+      "channel": "None",
+      "component": "Malware Metadata",
+      "component_id": "malware-metadata",
+      "source_name": "Malware Repository"
+     },
+     {
+      "channel": "None",
+      "component": "Response Content",
+      "component_id": "response-content",
+      "source_name": "Internet Scan"
+     }
+    ],
+    "id": "AN1985",
+    "platforms": [
+     "PRE"
+    ]
+   }
+  ],
+  "name": "Detection of Develop Capabilities",
+  "strategy_id": "DET0853"
+ },
+ "id": "T1587",
+ "mitigations": [
+  {
+   "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls.",
+   "id": "M1056",
+   "name": "Pre-compromise"
+  }
+ ],
+ "name": "Develop Capabilities",
+ "parent": null,
+ "platforms": [
+  "PRE"
+ ],
+ "subtechniques": [
+  "T1587.001",
+  "T1587.002",
+  "T1587.003",
+  "T1587.004"
+ ],
+ "tactics": [
+  "resource-development"
+ ]
+}

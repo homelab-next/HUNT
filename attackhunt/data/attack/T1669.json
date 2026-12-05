@@ -1,0 +1,123 @@
+{
+ "description": "Adversaries may gain initial access to target systems by connecting to wireless networks. They may accomplish this by exploiting open Wi-Fi networks used by target devices or by accessing secured Wi-Fi networks — requiring [Valid Accounts](https://attack.mitre.org/techniques/T1078) — belonging to a target organization.(Citation: DOJ GRU Charges 2018)(Citation: Nearest Neighbor Volexity) Establishing a connection to a Wi-Fi access point requires a certain level of proximity to both discover and maintain a stable network connection. \n\nAdversaries may establish a wireless connection through various methods, such as by physically positioning themselves near a Wi-Fi network to conduct close access operations. To bypass the need for physical proximity, adversaries may attempt to remotely compromise nearby third-party systems that have both wired and wireless network connections available (i.e., dual-homed systems). These third-party compromised devices can then serve as a bridge to connect to a target’s Wi-Fi network.(Citation: Nearest Neighbor Volexity)\n\nOnce an initial wireless connection is achieved, adversaries may leverage this access for follow-on activities in the victim network or further targeting of specific devices on the network. Adversaries may perform [Network Sniffing](https://attack.mitre.org/techniques/T1040) or [Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557) activities for [Credential Access](https://attack.mitre.org/tactics/TA0006) or [Discovery](https://attack.mitre.org/tactics/TA0007).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects anomalous wireless connections such as unexpected SSID associations, failed or repeated authentication attempts, and connections outside of known geofenced networks. Defenders should monitor wireless connection logs and event codes for network discovery, authentication, and association events.",
+    "evidence": [
+     {
+      "channel": "EventCode=8001, 8002, 8003",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Microsoft-Windows-WLAN-AutoConfig"
+     },
+     {
+      "channel": "EventCode=4776, 4625",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1476",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects unauthorized wireless associations by monitoring wpa_supplicant logs, NetworkManager events, and system calls related to interface state changes. Anomalies include repeated association failures, new SSIDs outside baselined values, and rogue AP connections.",
+    "evidence": [
+     {
+      "channel": "New Wi-Fi connection established or repeated association failures",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "ioctl: Changes to wireless network interfaces (up, down, reassociate)",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1477",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects unauthorized Wi-Fi associations and SSID scanning activity using unified logs and airport command telemetry. Anomalies include rapid SSID switching, connections to unapproved SSIDs, or repeated authentication failures.",
+    "evidence": [
+     {
+      "channel": "Association and authentication events including failures and new SSIDs",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "query: Historical list of associated SSIDs compared against baseline",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1478",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects rogue or suspicious wireless access attempts by monitoring firewall, WIDS/WIPS, and controller logs. Focus is on firewall rule changes, rogue AP detection, and anomalous MAC addresses connecting to access points.",
+    "evidence": [
+     {
+      "channel": "rule_modification: New or modified firewall rules related to wireless interfaces",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "NSM:Firewall"
+     },
+     {
+      "channel": "Unauthorized AP or anomalous MAC address connection attempts",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "WIDS:AssociationLogs"
+     }
+    ],
+    "id": "AN1479",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Wi-Fi Networks",
+  "strategy_id": "DET0536"
+ },
+ "id": "T1669",
+ "mitigations": [
+  {
+   "description": "Network segmentation can be used to isolate infrastructure components that do not require broad network access. Separate networking environments for Wi-Fi and Ethernet-wired networks, particularly where Ethernet-based networks allow for access to sensitive resources.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Harden access requirements for Wi-Fi networks through using two or more pieces of evidence to authenticate, such as a username and password in addition to a token from a physical smart card or token generator.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Ensure that all wired and/or wireless traffic is encrypted appropriately. Use best practices for authentication protocols, such as Kerberos, and ensure that web traffic that may contain credentials is protected by SSL/TLS.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  }
+ ],
+ "name": "Wi-Fi Networks",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "Network Devices",
+  "Windows",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

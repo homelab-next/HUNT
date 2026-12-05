@@ -1,0 +1,95 @@
+{
+ "description": "Once a payload is delivered, adversaries may reproduce copies of the same malware on the victim system to remove evidence of their presence and/or avoid defenses. Copying malware payloads to new locations may also be combined with [File Deletion](https://attack.mitre.org/techniques/T1070/004) to cleanup older artifacts.\n\nRelocating malware may be a part of many actions intended to evade defenses. For example, adversaries may copy and rename payloads to better blend into the local environment (i.e., [Match Legitimate Resource Name or Location](https://attack.mitre.org/techniques/T1036/005)).(Citation: DFIR Report Trickbot June 2023) Payloads may also be repositioned to target [File/Path Exclusions](https://attack.mitre.org/techniques/T1564/012) as well as specific locations associated with establishing [Persistence](https://attack.mitre.org/tactics/TA0003).(Citation: Latrodectus APR 2024)\n\nRelocating malicious payloads may also hinder defensive analysis, especially to separate these payloads from earlier events (such as [User Execution](https://attack.mitre.org/techniques/T1204) and [Phishing](https://attack.mitre.org/techniques/T1566)) that may have generated alerts or otherwise drawn attention from defenders. Moving payloads into target directories does not alter the Creation timestamp, thereby evading detection logic reliant on modifications to this artifact (i.e., [Timestomp](https://attack.mitre.org/techniques/T1070/006)).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects the relocation of malicious executables via copy/move actions across suspicious folders (e.g., from Downloads to System32), followed by deletion of the original source or renaming to blend into legitimate binaries.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=23",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1216",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects binary movement or copying between untrusted and trusted paths (e.g., /tmp/ → /usr/bin/ or /etc/init.d/) that may indicate persistence attempts or cleanup of origin traces.",
+    "evidence": [
+     {
+      "channel": "PATH",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1217",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects movement of binaries to `~/Library/`, `/System/`, or app bundle locations, especially after initial execution or download from Safari or Mail.",
+    "evidence": [
+     {
+      "channel": "log stream",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1218",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects firmware or script relocation attempts (e.g., CLI-based `copy`, `move`, or `rename`) between temporary partitions and config startup folders on routers or switches.",
+    "evidence": [
+     {
+      "channel": "command audit",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1219",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection of Malware Relocation via Suspicious File Movement",
+  "strategy_id": "DET0439"
+ },
+ "id": "T1070.010",
+ "mitigations": [],
+ "name": "Relocate Malware",
+ "parent": "T1070",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "description": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services.\n\nWeb service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes that normally do not initiate network communications suddenly making outbound HTTPS connections with high outbound-to-inbound data ratios. Defender view: correlation between process creation logs (e.g., Word, Excel, PowerShell) and subsequent anomalous network traffic volumes toward common web services (Dropbox, Google Drive, OneDrive).",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1511",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes (tar, curl, python scripts) accessing large file sets and initiating outbound HTTPS POST requests with payload sizes inconsistent with baseline activity. Defender perspective: detect abnormal sequence of file archival followed by encrypted uploads to external web services.",
+    "evidence": [
+     {
+      "channel": "curl or wget with POST/PUT options",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "open/read of sensitive directories (/etc, /home/*)",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "sustained outbound HTTPS sessions with high data volume",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1512",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Office apps or scripts writing files followed by xattr manipulation (to evade quarantine) and subsequent HTTPS uploads. Defender perspective: anomalous file modification + outbound TLS traffic originating from non-networking apps (Word, Excel, Preview).",
+    "evidence": [
+     {
+      "channel": "read/write of user documents prior to upload",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "outbound TLS connections to cloud storage providers",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execution of Office binaries with network activity",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1513",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Abnormal API calls from user accounts invoking file upload endpoints outside normal baselines (M365, Google Drive, Box). Defender perspective: monitor unified audit logs for elevated frequency of Upload, Create, or Copy operations from compromised accounts.",
+    "evidence": [
+     {
+      "channel": "FileUploaded or FileCopied events",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "API calls exceeding baseline thresholds",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "saas:box"
+     }
+    ],
+    "id": "AN1514",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "ESXi guest OS or management interface processes establishing unexpected external HTTPS connections. Defender perspective: monitor vmx or hostd processes making outbound web requests with significant data transfer.",
+    "evidence": [
+     {
+      "channel": "file copy or datastore upload via HTTPS",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "network session initiation with external HTTPS services",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN1515",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Exfiltration Over Web Service",
+  "strategy_id": "DET0548"
+ },
+ "id": "T1567",
+ "mitigations": [
+  {
+   "description": "Web proxies can be used to enforce an external network communication policy that prevents use of unauthorized external services.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Data loss prevention can be detect and block sensitive data being uploaded to web services via web browsers.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Exfiltration Over Web Service",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1567.001",
+  "T1567.002",
+  "T1567.003",
+  "T1567.004"
+ ],
+ "tactics": [
+  "exfiltration"
+ ]
+}

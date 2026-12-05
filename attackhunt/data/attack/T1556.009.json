@@ -1,0 +1,65 @@
+{
+ "description": "Adversaries may disable or modify conditional access policies to enable persistent access to compromised accounts. Conditional access policies are additional verifications used by identity providers and identity and access management systems to determine whether a user should be granted access to a resource.\n\nFor example, in Entra ID, Okta, and JumpCloud, users can be denied access to applications based on their IP address, device enrollment status, and use of multi-factor authentication.(Citation: Microsoft Conditional Access)(Citation: JumpCloud Conditional Access Policies)(Citation: Okta Conditional Access Policies) In some cases, identity providers may also support the use of risk-based metrics to deny sign-ins based on a variety of indicators. In AWS and GCP, IAM policies can contain `condition` attributes that verify arbitrary constraints such as the source IP, the date the request was made, and the nature of the resources or regions being requested.(Citation: AWS IAM Conditions)(Citation: GCP IAM Conditions) These measures help to prevent compromised credentials from resulting in unauthorized access to data or resources, as well as limit user permissions to only those required. \n\nBy modifying conditional access policies, such as adding additional trusted IP ranges, removing [Multi-Factor Authentication](https://attack.mitre.org/techniques/T1556/006) requirements, or allowing additional [Unused/Unsupported Cloud Regions](https://attack.mitre.org/techniques/T1535), adversaries may be able to ensure persistent access to accounts and circumvent defensive measures.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects modifications to IAM conditions or policies that alter authentication behavior, such as adding permissive trusted IPs, removing MFA requirements, or changing regional access restrictions. Behavioral detection focuses on anomalous policy updates tied to privileged accounts and subsequent suspicious logon activity from previously blocked regions or devices.",
+    "evidence": [
+     {
+      "channel": "PutUserPolicy, PutGroupPolicy, PutRolePolicy, CreatePolicyVersion",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0087",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects suspicious updates to conditional access or MFA enforcement policies in identity providers such as Entra ID, Okta, or JumpCloud. Focus is on removal of policy blocks, addition of broad exclusions, or registration of adversary-controlled MFA methods, followed by anomalous login activity that takes advantage of the modified policies.",
+    "evidence": [
+     {
+      "channel": "Update conditionalAccessPolicy",
+      "component": "Active Directory Object Modification",
+      "component_id": "active-directory-object-modification",
+      "source_name": "azure:activity"
+     },
+     {
+      "channel": "Conditional Access policy rule modified or MFA requirement disabled",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:okta"
+     }
+    ],
+    "id": "AN0088",
+    "platforms": [
+     "Identity Provider"
+    ]
+   }
+  ],
+  "name": "Detect Conditional Access Policy Modification in Identity and Cloud Platforms",
+  "strategy_id": "DET0030"
+ },
+ "id": "T1556.009",
+ "mitigations": [
+  {
+   "description": "Limit permissions to modify conditional access policies to only those required.",
+   "id": "M1018",
+   "name": "User Account Management"
+  }
+ ],
+ "name": "Conditional Access Policies",
+ "parent": "T1556",
+ "platforms": [
+  "IaaS",
+  "Identity Provider"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment",
+  "persistence",
+  "credential-access"
+ ]
+}

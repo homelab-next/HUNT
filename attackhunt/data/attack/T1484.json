@@ -1,0 +1,89 @@
+{
+ "description": "Adversaries may modify the configuration settings of a domain or identity tenant to evade defenses and/or escalate privileges in centrally managed environments. Such services provide a centralized means of managing identity resources such as devices and accounts, and often include configuration settings that may apply between domains or tenants such as trust relationships, identity syncing, or identity federation.\n\nModifications to domain or tenant settings may include altering domain Group Policy Objects (GPOs) in Microsoft Active Directory (AD) or changing trust settings for domains, including federation trust relationships between domains or tenants.\n\nWith sufficient permissions, adversaries can modify domain or tenant policy settings. Since configuration settings for these services apply to a large number of identity resources, there are a great number of potential malicious outcomes that can stem from this abuse. Examples of such abuse include:  \n\n* modifying GPOs to push a malicious [Scheduled Task](https://attack.mitre.org/techniques/T1053/005) to computers throughout the domain environment(Citation: ADSecurity GPO Persistence 2016)(Citation: Wald0 Guide to GPOs)(Citation: Harmj0y Abusing GPO Permissions)\n* modifying domain trusts to include an adversary-controlled domain, allowing adversaries to  forge access tokens that will subsequently be accepted by victim domain resources(Citation: Microsoft - Customer Guidance on Recent Nation-State Cyber Attacks)\n* changing configuration settings within the AD environment to implement a [Rogue Domain Controller](https://attack.mitre.org/techniques/T1207).\n* adding new, adversary-controlled federated identity providers to identity tenants, allowing adversaries to authenticate as any user managed by the victim tenant(Citation: Okta Cross-Tenant Impersonation 2023)\n\nAdversaries may temporarily modify domain or tenant policy, carry out a malicious action(s), and then revert the change to remove suspicious indicators.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary modifies Group Policy Objects (GPOs), domain trust, or directory service objects via GUI, CLI, or programmatic APIs. Behavior includes creation/modification of GPOs, delegation permissions, trust objects, or rogue domain controller registration.",
+    "evidence": [
+     {
+      "channel": "EventCode=5136",
+      "component": "Active Directory Object Modification",
+      "component_id": "active-directory-object-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0755",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary modifies tenant policy through changes to federation configuration, trust settings, or identity provider additions in Microsoft 365/AzureAD via Portal, PowerShell, or Graph API. Includes setting authentication to federated or updating federated domains.",
+    "evidence": [
+     {
+      "channel": "Set federation settings on domain|Set domain authentication|Add federated identity provider",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "OperationName=SetDomainAuthentication OR Set-FederatedDomain",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0756",
+    "platforms": [
+     "Identity Provider"
+    ]
+   }
+  ],
+  "name": "Detection of Domain or Tenant Policy Modifications via AD and Identity Provider",
+  "strategy_id": "DET0270"
+ },
+ "id": "T1484",
+ "mitigations": [
+  {
+   "description": "Consider implementing WMI and security filtering to further tailor which users and computers a GPO will apply to.(Citation: Wald0 Guide to GPOs)(Citation: Microsoft WMI Filters)(Citation: Microsoft GPO Security Filtering)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Use least privilege and protect administrative access to the Domain Controller and Active Directory Federation Services (AD FS) server. Do not create service accounts with administrative privileges.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Identify and correct GPO permissions abuse opportunities (ex: GPO modification privileges) using auditing tools such as [BloodHound](https://attack.mitre.org/software/S0521) (version 1.5.1 and later)(Citation: GitHub Bloodhound).",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Domain or Tenant Policy Modification",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Identity Provider"
+ ],
+ "subtechniques": [
+  "T1484.001",
+  "T1484.002"
+ ],
+ "tactics": [
+  "defense-impairment",
+  "privilege-escalation"
+ ]
+}

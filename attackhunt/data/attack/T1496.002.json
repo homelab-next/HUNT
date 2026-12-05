@@ -1,0 +1,129 @@
+{
+ "description": "Adversaries may leverage the network bandwidth resources of co-opted systems to complete resource-intensive tasks, which may impact system and/or hosted service availability. \n\nAdversaries may also use malware that leverages a system's network bandwidth as part of a botnet in order to facilitate [Network Denial of Service](https://attack.mitre.org/techniques/T1498) campaigns and/or to seed malicious torrents.(Citation: GoBotKR) Alternatively, they may engage in proxyjacking by selling use of the victims' network bandwidth and IP address to proxyware services.(Citation: Sysdig Proxyjacking) Finally, they may engage in internet-wide scanning in order to identify additional targets for compromise.(Citation: Unit 42 Leaked Environment Variables 2024)\n\nIn addition to incurring potential financial costs or availability disruptions, this technique may cause reputational damage if a victim’s bandwidth is used for illegal activities.(Citation: Sysdig Proxyjacking)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes invoking network-intensive child processes or uploading large data volumes, often from non-standard user or system contexts, with evidence of long-duration TCP/UDP sessions to unusual destinations.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0080",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "User-initiated processes generating sustained outbound traffic over common or non-standard ports, often outside business hours, potentially linked to scanning or proxyjacking. Includes curl, wget, masscan, or proxy clients.",
+    "evidence": [
+     {
+      "channel": "large outbound data flows or long-duration connections",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve calls with high-frequency or known bandwidth-intensive tools",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0081",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Suspicious long-lived or high-throughput connections by non-Apple signed apps or processes not commonly associated with network uploads. Detect background processes using open sockets for data egress.",
+    "evidence": [
+     {
+      "channel": "process + network metrics correlation for bandwidth saturation",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec or spawn calls to proxy tools or torrent clients",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0082",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Containerized apps or sidecar containers generating excessive outbound traffic or being leveraged for proxy networks. Includes sudden increases in network interface stats, especially in dormant or low-util apps.",
+    "evidence": [
+     {
+      "channel": "unusual network TX/RX byte deltas",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "docker:stats"
+     },
+     {
+      "channel": "bandwidth-intensive command execution from within a container namespace",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "containers:osquery"
+     }
+    ],
+    "id": "AN0083",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Virtual instances or workloads generating sustained outbound data rates, often to TOR, VPN, or proxy endpoints. Often coincides with unusual IAM usage or deployed scripts (e.g., cron jobs using proxy clients).",
+    "evidence": [
+     {
+      "channel": "StartInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "egress > 90th percentile or frequent connection reuse",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "AWS:VPCFlowLogs"
+     }
+    ],
+    "id": "AN0084",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detect Excessive or Unauthorized Bandwidth Usage for Botnet, Proxyjacking, or Scanning Purposes",
+  "strategy_id": "DET0028"
+ },
+ "id": "T1496.002",
+ "mitigations": [],
+ "name": "Bandwidth Hijacking",
+ "parent": "T1496",
+ "platforms": [
+  "Linux",
+  "Windows",
+  "macOS",
+  "IaaS",
+  "Containers"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

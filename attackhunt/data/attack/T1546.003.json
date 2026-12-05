@@ -1,0 +1,64 @@
+{
+ "description": "Adversaries may establish persistence and elevate privileges by executing malicious content triggered by a Windows Management Instrumentation (WMI) event subscription. WMI can be used to install event filters, providers, consumers, and bindings that execute code when a defined event occurs. Examples of events that may be subscribed to are the wall clock time, user login, or the computer's uptime.(Citation: Mandiant M-Trends 2015)\n\nAdversaries may use the capabilities of WMI to subscribe to an event and execute arbitrary code when that event occurs, providing persistence on a system.(Citation: FireEye WMI SANS 2015)(Citation: FireEye WMI 2015) Adversaries may also compile WMI scripts – using `mofcomp.exe`  –into Windows Management Object (MOF) files (.mof extension) that can be used to create a malicious subscription.(Citation: Dell WMI Persistence)(Citation: Microsoft MOF May 2018)\n\nWMI subscription execution is proxied by the WMI Provider Host process (WmiPrvSe.exe) and thus may result in elevated SYSTEM privileges.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor for creation of WMI EventFilter, EventConsumer, and FilterToConsumerBinding objects through WMI or MOF file execution. Detect command-line execution of `mofcomp.exe`, usage of `Register-WmiEvent` via PowerShell, and anomalous child processes of `WmiPrvSE.exe` that indicate triggered execution. Look for lateral anomalies in process lineage and WMI logging channels.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5857, 5858, 5860, 5861",
+      "component": "WMI Creation",
+      "component_id": "wmi-creation",
+      "source_name": "WinEventLog:WMI"
+     }
+    ],
+    "id": "AN0236",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Detect WMI Event Subscription for Persistence via WmiPrvSE Process and MOF Compilation",
+  "strategy_id": "DET0086"
+ },
+ "id": "T1546.003",
+ "mitigations": [
+  {
+   "description": "By default, only administrators are allowed to connect remotely using WMI; restrict other users that are allowed to connect, or disallow all users from connecting remotely to WMI.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Prevent credential overlap across systems of administrator and privileged accounts.(Citation: FireEye WMI 2015)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent malware from abusing WMI to attain persistence.(Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  }
+ ],
+ "name": "Windows Management Instrumentation Event Subscription",
+ "parent": "T1546",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "privilege-escalation",
+  "persistence"
+ ]
+}

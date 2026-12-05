@@ -1,0 +1,51 @@
+{
+ "description": "Adversaries may attempt to modify hierarchical structures in infrastructure-as-a-service (IaaS) environments in order to evade defenses.  \n\nIaaS environments often group resources into a hierarchy, enabling improved resource management and application of policies to relevant groups. Hierarchical structures differ among cloud providers. For example, in AWS environments, multiple accounts can be grouped under a single organization, while in Azure environments, multiple subscriptions can be grouped under a single management group.(Citation: AWS Organizations)(Citation: Microsoft Azure Resources)\n\nAdversaries may add, delete, or otherwise modify resource groups within an IaaS hierarchy. For example, in Azure environments, an adversary who has gained access to a Global Administrator account may create new subscriptions in which to deploy resources. They may also engage in subscription hijacking by transferring an existing pay-as-you-go subscription from a victim tenant to an adversary-controlled tenant. This will allow the adversary to use the victim’s compute resources without generating logs on the victim tenant.(Citation: Microsoft Peach Sandstorm 2023)(Citation: Microsoft Subscription Hijacking 2022)\n\nIn AWS environments, adversaries with appropriate permissions in a given account may call the `LeaveOrganization` API, causing the account to be severed from the AWS Organization to which it was tied and removing any Service Control Policies, guardrails, or restrictions imposed upon it by its former Organization. Alternatively, adversaries may call the `CreateAccount` API in order to create a new account within an AWS Organization. This account will use the same payment methods registered to the payment account but may not be subject to existing detections or Service Control Policies.(Citation: AWS re Inforce Trust Mod)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor for unauthorized or unusual modifications to cloud resource hierarchies such as AWS Organizations or Azure Management Groups. Defenders may observe anomalous calls to APIs like `LeaveOrganization`, `CreateAccount`, `MoveAccount`, or Azure subscription transfers. Correlate account activity with administrative role assignments, tenant transfers, or new subscription creation that deviates from organizational baselines. Multi-event correlation should track role elevation followed by hierarchy modifications within a short time window.",
+    "evidence": [
+     {
+      "channel": "LeaveOrganization: API calls severing accounts from AWS Organizations",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0442",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Modify Cloud Resource Hierarchy",
+  "strategy_id": "DET0155"
+ },
+ "id": "T1666",
+ "mitigations": [
+  {
+   "description": "Limit permissions to add, delete, or modify resource groups to only those required. ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Periodically audit resource groups in the cloud management console to ensure that only expected items exist, especially close to the top of the hierarchy (e.g., AWS accounts and Azure subscriptions). Typically, top-level accounts (such as the AWS management account) should not contain any workloads or resources.(Citation: AWS Management Account Best Practices)",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "In Azure environments, consider setting a policy to block subscription transfers.(Citation: Azure Subscription Policies) In AWS environments, consider using Service Control Policies to prevent the use of the `LeaveOrganization` API call.(Citation: AWS RE:Inforce Threat Detection 2024)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Modify Cloud Resource Hierarchy",
+ "parent": null,
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

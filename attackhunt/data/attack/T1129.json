@@ -1,0 +1,127 @@
+{
+ "description": "Adversaries may execute malicious payloads via loading shared modules. Shared modules are executable files that are loaded into processes to provide access to reusable code, such as specific custom functions or invoking OS API functions (i.e., [Native API](https://attack.mitre.org/techniques/T1106)).\n\nAdversaries may use this functionality as a way to execute arbitrary payloads on a victim system. For example, adversaries can modularize functionality of their malware into shared objects that perform various functions such as managing C2 network communications or execution of specific actions on objective.\n\nThe Linux & macOS module loader can load and execute shared objects from arbitrary local paths. This functionality resides in `dlfcn.h` in functions such as `dlopen` and `dlsym`. Although macOS can execute `.so` files, common practice uses `.dylib` files.(Citation: Apple Dev Dynamic Libraries)(Citation: Linux Shared Libraries)(Citation: RotaJakiro 2021 netlab360 analysis)(Citation: Unit42 OceanLotus 2017)\n\nThe Windows module loader can be instructed to load DLLs from arbitrary local paths and arbitrary Universal Naming Convention (UNC) network paths. This functionality resides in `NTDLL.dll` and is part of the Windows [Native API](https://attack.mitre.org/techniques/T1106) which is called from functions like `LoadLibrary` at run time.(Citation: Microsoft DLL)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "A process (often LOLBin or user-launched program) loads a DLL from a user-writable/UNC/Temp path or unsigned/invalid signer. Within a short window the DLL is (a) newly written to disk, (b) spawned as follow-on execution (rundll32/regsvr32), or (c) establishes outbound C2.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "CodeIntegrity/WDAC events indicating unsigned/invalid DLL loads",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "WinEventLog:Microsoft-Windows-CodeIntegrity/Operational"
+     }
+    ],
+    "id": "AN0052",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "A process loads a shared object (.so) via dlopen/LD_PRELOAD/open from non-standard or temporary locations (e.g., /tmp, /dev/shm), especially shortly after that .so is written or fetched, or linked via manipulated environment variables (LD_PRELOAD/LD_LIBRARY_PATH).",
+    "evidence": [
+     {
+      "channel": "openat/read/mmap: Open/mmap .so files from non-standard paths",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "http/file-xfer: Inbound/outbound transfer of ELF shared objects",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve: Processes launched with LD_PRELOAD/LD_LIBRARY_PATH pointing to non-system dirs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "sudo or service accounts invoking loaders with suspicious env vars",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0053",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "A process loads a non-system .dylib/.so via dyld (dlopen/dlsym) from user-writable locations (~/Library, /tmp) or after the library was recently created/downloaded, often followed by network egress or persistence.",
+    "evidence": [
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_OPEN: Open of .dylib/.so in user-writable locations",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "dyld/unified log entries indicating image load from non-system paths",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec: Process execution context for loaders calling dlopen/dlsym",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0054",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavior-chain, platform-aware detection strategy for T1129 Shared Modules",
+  "strategy_id": "DET0018"
+ },
+ "id": "T1129",
+ "mitigations": [
+  {
+   "description": "Identify and block potentially malicious software executed through this technique by using application control tools capable of preventing unknown modules from being loaded.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  }
+ ],
+ "name": "Shared Modules",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

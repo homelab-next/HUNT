@@ -1,0 +1,173 @@
+{
+ "description": "Adversaries may disable or modify multi-factor authentication (MFA) mechanisms to enable persistent access to compromised accounts.\n\nOnce adversaries have gained access to a network by either compromising an account lacking MFA or by employing an MFA bypass method such as [Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621), adversaries may leverage their access to modify or completely disable MFA defenses. This can be accomplished by abusing legitimate features, such as excluding users from Azure AD Conditional Access Policies, registering a new yet vulnerable/adversary-controlled MFA method, or by manually patching MFA programs and configuration files to bypass expected functionality.(Citation: Mandiant APT42)(Citation: Azure AD Conditional Access Exclusions)\n\nFor example, modifying the Windows hosts file (`C:\\windows\\system32\\drivers\\etc\\hosts`) to redirect MFA calls to localhost instead of an MFA server may cause the MFA process to fail. If a \"fail open\" policy is in place, any otherwise successful authentication attempt may be granted access without enforcing MFA.(Citation: Russians Exploit Default MFA Protocol - CISA March 2022) \n\nDepending on the scope, goals, and privileges of the adversary, MFA defenses may be disabled for individual accounts or for all accounts tied to a larger group, such as all domain accounts in a victim's network environment.(Citation: Russians Exploit Default MFA Protocol - CISA March 2022) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects registry and Group Policy modifications that disable or weaken MFA, suspicious PowerShell usage modifying MFA-related attributes, and anomalous login sessions succeeding without expected MFA challenge.",
+    "evidence": [
+     {
+      "channel": "EventCode=4739",
+      "component": "Active Directory Object Modification",
+      "component_id": "active-directory-object-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Set-ADUser or Set-ADAuthenticationPolicy with MFA attributes disabled",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "WinEventLog:PowerShell"
+     }
+    ],
+    "id": "AN0543",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects conditional access policy changes, exclusion of accounts from MFA enforcement, or registration of new MFA factors by non-admin or anomalous users.",
+    "evidence": [
+     {
+      "channel": "Modify Conditional Access Policy",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "azure:signinlogs"
+     },
+     {
+      "channel": "User excluded from MFA or MFA method registered",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0544",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Detects API calls to cloud secrets/MFA configurations where MFA enforcement policies are disabled or bypassed.",
+    "evidence": [
+     {
+      "channel": "UpdateIdentityPolicy or DisableMFA",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0545",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects PAM module modifications or removal of MFA hooks in /etc/pam.d/ configurations, correlated with successful authentications lacking MFA prompts.",
+    "evidence": [
+     {
+      "channel": "open/write to /etc/pam.d/*",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Successful login without expected MFA challenge",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "NSM:Connections"
+     }
+    ],
+    "id": "AN0546",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects modifications to authorization plugins responsible for MFA enforcement and correlates with suspicious login sessions missing MFA prompts.",
+    "evidence": [
+     {
+      "channel": "Modification of /Library/Security/SecurityAgentPlugins",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Login success without MFA step",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0547",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects suspicious MFA method changes, such as registration of weaker factors (e.g., SMS), or removal of MFA requirements for specific accounts or groups.",
+    "evidence": [
+     {
+      "channel": "DisableMFA or RegisterNewFactor",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "saas:zoom"
+     }
+    ],
+    "id": "AN0548",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Detects MFA bypass attempts by modifying tenant-wide authentication policies or excluding high-value accounts from MFA enforcement.",
+    "evidence": [
+     {
+      "channel": "Set-CsOnlineUser or UpdateAuthPolicy",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0549",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect MFA Modification or Disabling Across Platforms",
+  "strategy_id": "DET0190"
+ },
+ "id": "T1556.006",
+ "mitigations": [
+  {
+   "description": "Ensure that proper policies are implemented to dictate the secure enrollment and deactivation of MFA for user accounts.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Ensure that MFA and MFA policies and requirements are properly implemented for existing and deactivated or dormant accounts and devices. If possible, consider configuring MFA solutions to \"fail closed\" rather than grant access in case of serious errors.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Review MFA actions alongside authentication logs to ensure that MFA-based logins are functioning as intended. Review user accounts to ensure that all accounts have MFA enabled.(Citation: Mandiant Cloudy Logs 2023)",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Multi-Factor Authentication",
+ "parent": "T1556",
+ "platforms": [
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment",
+  "persistence",
+  "credential-access"
+ ]
+}

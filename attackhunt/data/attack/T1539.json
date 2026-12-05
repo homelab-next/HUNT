@@ -1,0 +1,166 @@
+{
+ "description": "An adversary may steal web application or service session cookies and use them to gain access to web applications or Internet services as an authenticated user without needing credentials. Web applications and services often use session cookies as an authentication token after a user has authenticated to a website.\n\nCookies are often valid for an extended period of time, even if the web application is not actively used. Cookies can be found on disk, in the process memory of the browser, and in network traffic to remote systems. Additionally, other applications on the targets machine might store sensitive authentication cookies in memory (e.g. apps which authenticate to cloud services). Session cookies can be used to bypasses some multi-factor authentication protocols.(Citation: Pass The Cookie)\n\nThere are several examples of malware targeting cookies from web browsers on the local system.(Citation: Kaspersky TajMahal April 2019)(Citation: Unit 42 Mac Crypto Cookies January 2019) Adversaries may also steal cookies by injecting malicious JavaScript content into websites or relying on [User Execution](https://attack.mitre.org/techniques/T1204) by tricking victims into running malicious JavaScript in their browser.(Citation: Talos Roblox Scam 2023)(Citation: Krebs Discord Bookmarks 2023)\n\nThere are also open source frameworks such as `Evilginx2` and `Muraena` that can gather session cookies through a malicious proxy (e.g., [Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557)) that can be set up by an adversary and used in phishing campaigns.(Citation: Github evilginx2)(Citation: GitHub Mauraena)\n\nAfter an adversary acquires a valid cookie, they can then perform a [Web Session Cookie](https://attack.mitre.org/techniques/T1550/004) technique to log in to the corresponding web application.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious access to browser session cookie storage (e.g., Chrome’s `Cookies` SQLite DB) or memory reads of browser processes. Anomalous injection or memory dump utilities targeting browser processes such as `chrome.exe`, `firefox.exe`, or `msedge.exe`.",
+    "evidence": [
+     {
+      "channel": "EventCode=2",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1402",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects access to known browser cookie files (e.g., `~/.mozilla/firefox/*.default/cookies.sqlite`, `~/.config/google-chrome/`) and suspicious reads of browser memory via `/proc/[pid]/mem` or ptrace.",
+    "evidence": [
+     {
+      "channel": "open or read to browser cookie storage",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ptrace syscall or access to /proc/*/mem",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1403",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects unauthorized access to browser cookie paths (e.g., `~/Library/Application Support/Google/Chrome/Default/Cookies`) or `task_for_pid`/`vm_read` calls to Safari/Chrome memory space.",
+    "evidence": [
+     {
+      "channel": "file open for known browser cookie paths",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "vm_read, task_for_pid, or file open to cookie databases",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1404",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects automation macros or VBA scripts in documents that access browser file paths, read cookie data, or attempt to exfiltrate browser session tokens over HTTP.",
+    "evidence": [
+     {
+      "channel": "RunMacro",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "EventCode=2",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1405",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Detects use of session cookies or authentication tokens from unusual user agents or locations. Identifies token reuse without reauthentication or attempts to bypass MFA using previously stolen cookies.",
+    "evidence": [
+     {
+      "channel": "session.token.reuse",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "saas:okta"
+     },
+     {
+      "channel": "login with reused session token and mismatched user agent or IP",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:googleworkspace"
+     }
+    ],
+    "id": "AN1406",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Web Session Cookie Theft via File, Memory, and Network Artifacts",
+  "strategy_id": "DET0509"
+ },
+ "id": "T1539",
+ "mitigations": [
+  {
+   "description": "Train users to identify aspects of phishing attempts where they're asked to enter credentials into a site that has the incorrect domain for the application they are logging into. Additionally, train users not to run untrusted JavaScript in their browser, such as by copying and pasting code or dragging and dropping bookmarklets.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Restrict or block web-based content that could be used to extract session cookies or credentials stored in browsers. Use browser security settings, such as disabling third-party cookies and restricting browser extensions, to limit the attack surface.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Deploy hardware-based token (e.g., YubiKey or FIDO key), which incorporates the target login domain as part of the negotiation protocol, will prevent session cookie theft through proxy methods.\n\nImplement Conditional Access policies to only allow logins from trusted devices, such as those enrolled in Intune or joined via Hybrid/Entra. This mitigates the risk of session cookie replay attacks by ensuring that stolen tokens cannot be reused on unauthorized devices.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Implement auditing for authentication activities and user logins to detect the use of stolen session cookies. Monitor for impossible travel scenarios and anomalous behavior that could indicate the use of compromised session tokens or cookies.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Regularly update web browsers, password managers, and all related software to the latest versions. Keeping software up-to-date reduces the risk of vulnerabilities being exploited by attackers to extract stored credentials or session cookies.",
+   "id": "M1051",
+   "name": "Update Software"
+  },
+  {
+   "description": "Configure browsers or tasks to regularly delete persistent cookies.\n\nAdditionally, minimize the length of time a web cookie is viable to potentially reduce the impact of stolen cookies while also increasing the needed frequency of cookie theft attempts – providing defenders with additional chances at detection.(Citation: Token tactics) For example, use non-persistent cookies to limit the duration a session ID will remain on the web client cache where an attacker could obtain it.(Citation: Session Management Cheat Sheet)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Steal Web Session Cookie",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

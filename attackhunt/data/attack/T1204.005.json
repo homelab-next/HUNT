@@ -1,0 +1,113 @@
+{
+ "description": "Adversaries may rely on a user installing a malicious library to facilitate execution. Threat actors may [Upload Malware](https://attack.mitre.org/techniques/T1608/001) to package managers such as NPM and PyPi, as well as to public code repositories such as GitHub. Users may install libraries without realizing they are malicious, thus bypassing techniques that specifically achieve Initial Access. This can lead to the execution of malicious code, such as code that establishes persistence, steals data, or mines cryptocurrency.(Citation: Datadog Security Labs Malicious PyPi Packages 2024)(Citation: Fortinet Malicious NPM Packages 2023)\n\nIn some cases, threat actors may compromise and backdoor existing popular libraries (i.e., [Compromise Software Dependencies and Development Tools](https://attack.mitre.org/techniques/T1195/001)). Alternatively, they may create entirely new packages and leverage behaviors such as typosquatting to encourage users to install them.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "User-initiated installation of Python (pip), NodeJS (npm), or other language libraries, followed by unexpected network connections, credential access, or startup file modifications. Defender sees `pip install` or `npm install` commands run by a non-root user, followed shortly by new `.py`, `.sh`, or `.js` files in hidden directories, or interpreter-based execution during boot/login.",
+    "evidence": [
+     {
+      "channel": "New .py/.js/.sh files written to ~/.local/, ~/.cache/, or /tmp/ within 5 min of package install",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "http::request: Network connection to package registry or C2 from interpreter shortly after install",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve: Execution of pip, npm, gem, or similar package managers",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0698",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of `pip.exe`, `npm.cmd`, or MSI installers within user context, followed by script interpreter startup (e.g., python.exe) or PowerShell with unusual child processes or file writes in `%APPDATA%`, `%TEMP%`, or `%LOCALAPPDATA%`. Defender correlates command-line install tools with Sysmon and Event Logs to trace downstream behavior.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0699",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Execution of Homebrew, pip3, npm, or manually downloaded PKGs from Terminal or shell, followed by the creation of startup agents, interpreter spawns, or outbound connections to unfamiliar domains. Defender links Terminal commands to plist creation, unsigned binary launches, and `python3` or `node` processes connecting to remote endpoints.",
+    "evidence": [
+     {
+      "channel": "Creation of new LaunchAgent or LoginItem plist files in ~/Library/LaunchAgents/",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Outbound HTTP/S initiated by newly installed interpreter process",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Command line invocation of pip3, brew install, npm install from interactive Terminal",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0700",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "User-Initiated Malicious Library Installation via Package Manager (T1204.005)",
+  "strategy_id": "DET0252"
+ },
+ "id": "T1204.005",
+ "mitigations": [
+  {
+   "description": "Train developers to be aware of the existence of malicious libraries and how to avoid installing them. ",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Network prevention intrusion systems and systems designed to scan and remove malicious downloads can be used to block activity. ",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Where possible, consider requiring developers to pull from internal repositories containing verified and approved packages rather than from external ones. ",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  }
+ ],
+ "name": "Malicious Library",
+ "parent": "T1204",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

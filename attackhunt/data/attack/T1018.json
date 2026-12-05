@@ -1,0 +1,117 @@
+{
+ "description": "Adversaries may attempt to get a listing of other systems by IP address, hostname, or other logical identifier on a network that may be used for Lateral Movement from the current system. Functionality could exist within remote access tools to enable this, but utilities available on the operating system could also be used such as  [Ping](https://attack.mitre.org/software/S0097), <code>net view</code> using [Net](https://attack.mitre.org/software/S0039), or, on ESXi servers, `esxcli network diag ping`.\n\nAdversaries may also analyze data from local host files (ex: <code>C:\\Windows\\System32\\Drivers\\etc\\hosts</code> or <code>/etc/hosts</code>) or other passive means (such as local [Arp](https://attack.mitre.org/software/S0099) cache entries) in order to discover the presence of remote systems in an environment.\n\nAdversaries may also target discovery of network infrastructure as well as leverage [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands on network devices to gather detailed information about systems within a network (e.g. <code>show cdp neighbors</code>, <code>show arp</code>).(Citation: US-CERT-TA18-106A)(Citation: CISA AR21-126A FIVEHANDS May 2021)  \n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Execution of network enumeration utilities (e.g., net.exe, ping.exe, tracert.exe) in short succession, often chained with lateral movement tools or system enumeration commands.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1583",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of bash scripts or interactive shells to issue sequential ping, arp, or traceroute commands to map remote hosts.",
+    "evidence": [
+     {
+      "channel": "network",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN1584",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of built-in or AppleScript-based system enumeration via `arp`, `netstat`, `ping`, and discovery of `/etc/hosts` contents.",
+    "evidence": [
+     {
+      "channel": "file_events",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "process",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1585",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi shell or SSH access issuing `esxcli network diag ping` or viewing routing tables to identify connected hosts.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN1586",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Execution of discovery commands like `show cdp neighbors`, `show arp`, and other interface-level introspection on Cisco or Juniper devices.",
+    "evidence": [
+     {
+      "channel": "syslog facility LOCAL7 or trap messages",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1587",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Remote System Enumeration Behavior",
+  "strategy_id": "DET0574"
+ },
+ "id": "T1018",
+ "mitigations": [],
+ "name": "Remote System Discovery",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

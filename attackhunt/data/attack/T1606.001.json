@@ -1,0 +1,140 @@
+{
+ "description": "Adversaries may forge web cookies that can be used to gain access to web applications or Internet services. Web applications and services (hosted in cloud SaaS environments or on-premise servers) often use session cookies to authenticate and authorize user access.\n\nAdversaries may generate these cookies in order to gain access to web resources. This differs from [Steal Web Session Cookie](https://attack.mitre.org/techniques/T1539) and other similar behaviors in that the cookies are new and forged by the adversary, rather than stolen or intercepted from legitimate users. Most common web applications have standardized and documented cookie values that can be generated using provided tools or interfaces.(Citation: Pass The Cookie) The generation of web cookies often requires secret values, such as passwords, [Private Keys](https://attack.mitre.org/techniques/T1552/004), or other cryptographic seed values.\n\nOnce forged, adversaries may use these web cookies to access resources ([Web Session Cookie](https://attack.mitre.org/techniques/T1550/004)), which may bypass multi-factor and other authentication protection mechanisms.(Citation: Volexity SolarWinds)(Citation: Pass The Cookie)(Citation: Unit 42 Mac Crypto Cookies January 2019)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Forged cookies in IaaS environments may appear as authentication attempts that bypass MFA, leveraging AssumeRole or session APIs with cookies that were never legitimately issued. Defenders should correlate cloud logs for cookie-based sessions without prior valid authentication, often followed by resource access from unfamiliar IP addresses.",
+    "evidence": [
+     {
+      "channel": "Web console logins using session cookies without corresponding MFA event",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "GetSessionToken, AssumeRoleWithWebIdentity",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0483",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Forged web cookies on Windows endpoints can be detected by monitoring unusual modifications of browser cookie stores (e.g., Chrome SQLite DB, Edge cache) by processes outside of browsers, followed by authentication events to SaaS or IaaS services. Defenders may observe processes writing directly to cookie storage paths or injecting tokens into browser sessions.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0484",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "On Linux, defenders may observe forged cookie activity as unauthorized modifications to browser cookie databases (e.g., ~/.mozilla/firefox/*/cookies.sqlite, ~/.config/chromium/Default/Cookies) or scripted injection of session tokens. Suspicious usage includes curl/wget commands embedding forged cookies in headers, correlated with abnormal session activity in SaaS or IaaS logs.",
+    "evidence": [
+     {
+      "channel": "Unusual processes accessing or modifying cookie databases",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0485",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Forged cookies on macOS may show up as abnormal access to Safari/Chrome cookie databases in ~/Library/Cookies, combined with unexpected logon sessions authenticated by those cookies. Unified Logs may show cookie injection events or abnormal access patterns to Keychain when linked to browser authentication flows.",
+    "evidence": [
+     {
+      "channel": "Abnormal process access to Safari or Chrome cookie storage",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "New session initiated using cookies without normal MFA or password validation",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0486",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Forged cookies in SaaS environments manifest as valid web sessions without matching login activity, MFA enforcement bypass, or cookies reused across multiple devices/IPs. Defenders should look for cookie replay, concurrent sessions from multiple geographies, or session tokens generated by unrecognized apps.",
+    "evidence": [
+     {
+      "channel": "Multiple concurrent logins using same cookie from different locations",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "saas:access"
+     },
+     {
+      "channel": "Session activity without correlated login event",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0487",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Forged Web Cookies",
+  "strategy_id": "DET0171"
+ },
+ "id": "T1606.001",
+ "mitigations": [
+  {
+   "description": "Administrators should perform an audit of all access lists and the permissions they have been granted to access web applications and services. This should be done extensively on all resources in order to establish a baseline, followed up on with periodic audits of new or updated resources. Suspicious accounts/credentials should be investigated and removed.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Configure browsers/applications to regularly delete persistent web cookies.",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Web Cookies",
+ "parent": "T1606",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "SaaS",
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

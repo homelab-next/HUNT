@@ -1,0 +1,107 @@
+{
+ "description": "Adversaries may check for Internet connectivity on compromised systems. This may be performed during automated discovery and can be accomplished in numerous ways such as using [Ping](https://attack.mitre.org/software/S0097), <code>tracert</code>, and GET requests to websites, or performing initial speed testing to confirm bandwidth.\n\nAdversaries may use the results and responses from these requests to determine if the system is capable of communicating with their C2 servers before attempting to connect to them. The results may also be used to identify routes, redirectors, and proxy servers.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Execution of utilities (e.g., ping, tracert, Test-NetConnection) or scripted methods to test Internet connectivity by interacting with external IPs/domains.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=5156, 5157",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1015",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Execution of ping, traceroute, or curl/wget against public IPs/domains to verify Internet reachability.",
+    "evidence": [
+     {
+      "channel": "network",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN1016",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of ping, traceroute, or network utility tools to external destinations; may include `scutil` or system_profiler.",
+    "evidence": [
+     {
+      "channel": "process",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1017",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Execution of `ping`, `vmkping`, or `curl` from shell or through automation jobs/scripts to verify Internet egress.",
+    "evidence": [
+     {
+      "channel": "process",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "None",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "esxi:shell"
+     }
+    ],
+    "id": "AN1018",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Internet Connection Discovery",
+  "strategy_id": "DET0357"
+ },
+ "id": "T1016.001",
+ "mitigations": [],
+ "name": "Internet Connection Discovery",
+ "parent": "T1016",
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

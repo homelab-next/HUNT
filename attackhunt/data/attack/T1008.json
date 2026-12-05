@@ -1,0 +1,113 @@
+{
+ "description": "Adversaries may use fallback or alternate communication channels if the primary channel is compromised or inaccessible in order to maintain reliable command and control and to avoid data transfer thresholds.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Establishing network connections on uncommon ports or protocols following C2 disruption or blocking. Often executed by processes that typically exhibit no network activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "uncommon ports",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1376",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Creation of outbound connections on alternate ports or using covert transport (e.g., ICMP, DNS) from non-network-intensive processes, following known disruption or blocked traffic.",
+    "evidence": [
+     {
+      "channel": "outbound connections",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "alternate ports",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1377",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Outbound fallback traffic from low-profile or background launch agents using unusual protocols or destinations after primary channel inactivity.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "None",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1378",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Outbound traffic from host management services or guest-to-host interactions over unusual interfaces (e.g., backdoor API endpoints or external VPN tunnels).",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "None",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:vpxd"
+     }
+    ],
+    "id": "AN1379",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Fallback or Alternate C2 Channels",
+  "strategy_id": "DET0499"
+ },
+ "id": "T1008",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific protocol used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools. (Citation: University of Birmingham C2)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Fallback Channels",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

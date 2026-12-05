@@ -1,0 +1,144 @@
+{
+ "description": "Adversaries may physically introduce computer accessories, networking hardware, or other computing devices into a system or network that can be used as a vector to gain access. Rather than just connecting and distributing payloads via removable storage (i.e. [Replication Through Removable Media](https://attack.mitre.org/techniques/T1091)), more robust hardware additions can be used to introduce new functionalities and/or features into a system that can then be abused.\n\nWhile public references of usage by threat actors are scarce, many red teams/penetration testers leverage hardware additions for initial access. Commercial and open source products can be leveraged with capabilities such as passive network tapping, network traffic modification (i.e. [Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557)), keystroke injection, kernel memory reading via DMA, addition of new wireless access points to an existing network, and others.(Citation: Ossmann Star Feb 2011)(Citation: Aleks Weapons Nov 2015)(Citation: Frisk DMA August 2016)(Citation: McMillan Pwn March 2012)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Chain: (1) a new external device is recognized by Windows (USB/Thunderbolt/PCIe) or a new block device appears; (2) within a short window, the same user/session spawns processes or the OS mounts a new volume; (3) optional follow-on activity such as HID keystroke injection, DMA driver load, or new network interface MAC on DHCP. Correlate Security EID 6416 / Kernel-PnP with sysmon and DHCP/network metadata.",
+    "evidence": [
+     {
+      "channel": "EventCode=6416",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Kernel-PnP 410/400 device install, disk added",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "DHCP Lease Granted",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "wineventlog:dhcp"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0185",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Chain: (1) udev / kernel logs show hot-plug (USB/Thunderbolt/PCIe); (2) block device created by udisks/diskarbitration; (3) optional: new network interface or DHCP lease observed. Correlate /var/log/messages|syslog, auditd SYSCALL open/creat on /dev, and DHCP/Zeek.",
+    "evidence": [
+     {
+      "channel": "usb * new|thunderbolt|pci .* added|block.*: new .* device",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "mknod,open,openat",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "LEASE_GRANTED",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0186",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Chain: (1) unified logs report IOUSBHost/IOThunderbolt device arrival; (2) diskarbitrationd attaches a new volume; (3) optional: config profile manipulation or new network interface MAC obtains a lease. Correlate unifiedlogs (subsystems: IOUSBHost, IOKit, diskarbitrationd), FSEvents, and DHCP/Zeek.",
+    "evidence": [
+     {
+      "channel": "Device attached|enumerated VID/PID",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "mounted|appeared|DA: disk* attached",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "MAC not in allow-list acquiring IP (DHCP)",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0187",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect unauthorized or suspicious Hardware Additions (USB/Thunderbolt/Network)",
+  "strategy_id": "DET0069"
+ },
+ "id": "T1200",
+ "mitigations": [
+  {
+   "description": "Block unknown devices and accessories by endpoint security configuration and monitoring agent.",
+   "id": "M1034",
+   "name": "Limit Hardware Installation"
+  },
+  {
+   "description": "Establish network access control policies, such as using device certificates and the 802.1x standard. (Citation: Wikipedia 802.1x) Restrict use of DHCP to registered devices to prevent unregistered devices from communicating with trusted systems.",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  }
+ ],
+ "name": "Hardware Additions",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

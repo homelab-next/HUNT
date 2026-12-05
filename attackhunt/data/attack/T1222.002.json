@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may modify file or directory permissions/attributes to evade access control lists (ACLs) and access protected files.(Citation: Hybrid Analysis Icacls1 June 2018)(Citation: Hybrid Analysis Icacls2 May 2018) File and directory permissions are commonly managed by ACLs configured by the file or directory owner, or users with the appropriate permissions. File and directory ACL implementations vary by platform, but generally explicitly designate which users or groups can perform which actions (read, write, execute, etc.).\n\nMost Linux and Linux-based platforms provide a standard set of permission groups (user, group, and other) and a standard set of permissions (read, write, and execute) that are applied to each group. While nuances of each platform’s permissions implementation may vary, most of the platforms provide two primary commands used to manipulate file and directory ACLs: <code>chown</code> (short for change owner), and <code>chmod</code> (short for change mode).\n\nAdversarial may use these commands to make themselves the owner of files and directories or change the mode if current permissions allow it. They could subsequently lock others out of the file. Specific file and directory modifications may be a required step for many techniques, such as establishing Persistence via [Unix Shell Configuration Modification](https://attack.mitre.org/techniques/T1546/004) or tainting/hijacking other instrumental binary/configuration files via [Hijack Execution Flow](https://attack.mitre.org/techniques/T1574).(Citation: 20 macOS Common Tools and Techniques) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Linux permission escalation behavioral chain: (1) Process creation of permission modification utilities (chmod, chown, chgrp, setfacl) with suspicious parameters indicating privilege escalation intent, (2) System call analysis revealing direct file metadata manipulation (chmod, fchmod, chown, fchown syscalls), (3) Extended attribute and ACL modifications targeting critical system paths, (4) Temporal correlation with subsequent file access or process execution from modified locations, (5) Anomalous permission patterns deviating from system baselines",
+    "evidence": [
+     {
+      "channel": "proctitle contains chmod, chown, chgrp, setfacl, or attr with suspicious parameters (777, 755, +x, -R)",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:PROCTITLE"
+     },
+     {
+      "channel": "syscall in (chmod, fchmod, fchmodat, chown, fchown, fchownat, lchown, setxattr, lsetxattr, fsetxattr, removexattr, lremovexattr, fremovexattr)",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "process execution events for permission modification utilities with command-line analysis",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN0998",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "macOS permission and attribute manipulation behavioral chain: (1) Process execution of permission utilities (chmod, chown, chgrp) or macOS-specific tools (chflags) with suspicious parameters, (2) System Integrity Protection (SIP) bypass attempts through permission modifications, (3) File flags manipulation (uchg, schg, hidden) for evasion or persistence, (4) Extended attribute (xattr) modifications affecting security metadata, (5) Unified log correlation with file system events and subsequent access patterns, (6) Gatekeeper and code signing bypass through permission/attribute manipulation",
+    "evidence": [
+     {
+      "channel": "BSM audit events for file permission, ownership, and attribute modifications with user context",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "OpenBSM:AuditTrail"
+     },
+     {
+      "channel": "file system events indicating permission, ownership, or extended attribute changes on critical paths. File system modification events with kFSEventStreamEventFlagItemChangeOwner, kFSEventStreamEventFlagItemXattrMod flags",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "fs:fsevents"
+     },
+     {
+      "channel": "process execution events for chmod, chown, chflags with parameter analysis and target path examination",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0999",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Unix-like File Permission Manipulation Behavioral Chain Detection Strategy",
+  "strategy_id": "DET0351"
+ },
+ "id": "T1222.002",
+ "mitigations": [
+  {
+   "description": "Applying more restrictive permissions to files and directories could prevent adversaries from modifying the access control lists.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensure critical system files as well as those known to be abused by adversaries have restrictive permissions and are owned by an appropriately privileged account, especially if access is not required by users nor will inhibit system functionality.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  }
+ ],
+ "name": "Linux and Mac Permissions",
+ "parent": "T1222",
+ "platforms": [
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

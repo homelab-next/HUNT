@@ -1,0 +1,121 @@
+{
+ "description": "Adversaries may attempt to exfiltrate data via a physical medium, such as a removable drive. In certain circumstances, such as an air-gapped network compromise, exfiltration could occur via a physical medium or device introduced by a user. Such media could be an external hard drive, USB drive, cellular phone, MP3 player, or other removable storage and processing device. The physical medium or device could be used as the final exfiltration point or to hop between otherwise disconnected systems.(Citation: USB Drives Threaten Enterprise Security)(Citation: Tropic Trooper’s USBferry)(Citation: APT37 Adds New Capabilities for Air-Gapped Networks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects removable drive insertion followed by unusual file access, compression, or staging activity by unauthorized users or unexpected processes.",
+    "evidence": [
+     {
+      "channel": "EventCode=1006, 10001",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0342",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects mounted external devices (via /media or /mnt) followed by large file read or copy operations by shell scripts, unauthorized users, or staging tools (e.g., tar, rsync).",
+    "evidence": [
+     {
+      "channel": "device event logs",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0343",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects mounting of external volumes followed by high-volume or sensitive file access via Finder, terminal, or third-party apps (e.g., rsync, zip).",
+    "evidence": [
+     {
+      "channel": "file system activity monitor",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "Volume Mount + File Read",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0344",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Data Exfiltration via Removable Media",
+  "strategy_id": "DET0123"
+ },
+ "id": "T1052",
+ "mitigations": [
+  {
+   "description": "Limit the use of USB devices and removable media within a network.",
+   "id": "M1034",
+   "name": "Limit Hardware Installation"
+  },
+  {
+   "description": "Disable Autorun if it is unnecessary. (Citation: Microsoft Disable Autorun) Disallow or restrict removable media at an organizational policy level if they are not required for business operations. (Citation: TechNet Removable Media Control)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Data loss prevention can detect and block sensitive data being copied to physical mediums.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Exfiltration Over Physical Medium",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1052.001"
+ ],
+ "tactics": [
+  "exfiltration"
+ ]
+}

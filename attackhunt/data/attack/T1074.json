@@ -1,0 +1,138 @@
+{
+ "description": "Adversaries may stage collected data in a central location or directory prior to Exfiltration. Data may be kept in separate files or combined into one file through techniques such as [Archive Collected Data](https://attack.mitre.org/techniques/T1560). Interactive command shells may be used, and common functionality within [cmd](https://attack.mitre.org/software/S0106) and bash may be used to copy data into a staging location.(Citation: PWC Cloud Hopper April 2017)\n\nIn cloud environments, adversaries may stage data within a particular instance or virtual machine before exfiltration. An adversary may [Create Cloud Instance](https://attack.mitre.org/techniques/T1578/002) and stage data in that instance.(Citation: Mandiant M-Trends 2020)\n\nAdversaries may choose to stage data from a victim network in a centralized location prior to Exfiltration to minimize the number of connections made to their C2 server and better evade detection.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects staging of sensitive files into temporary or public directories, compression with 7zip/WinRAR, or batch copy prior to exfiltration.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0040",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects script or user activity copying files to a central temp or /mnt directory followed by archive/compression utilities.",
+    "evidence": [
+     {
+      "channel": "creat",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0041",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects files collected into user temp or shared directories followed by compression with ditto, zip, or custom scripts.",
+    "evidence": [
+     {
+      "channel": "file events",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec logs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0042",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects virtual disk expansion or file copy operations to cloud buckets or mounted volumes from isolated instances.",
+    "evidence": [
+     {
+      "channel": "GetObject, CopyObject",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Write operations to storage",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "gcp:audit"
+     }
+    ],
+    "id": "AN0043",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects snapshots or data stored in VMFS volumes from root CLI or remote agents.",
+    "evidence": [
+     {
+      "channel": "snapshot create/copy, esxcli",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "VMFS access logs",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0044",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection of Data Staging Prior to Exfiltration",
+  "strategy_id": "DET0014"
+ },
+ "id": "T1074",
+ "mitigations": [],
+ "name": "Data Staged",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1074.001",
+  "T1074.002"
+ ],
+ "tactics": [
+  "collection"
+ ]
+}

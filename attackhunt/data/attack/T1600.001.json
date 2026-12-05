@@ -1,0 +1,47 @@
+{
+ "description": "Adversaries may reduce the level of effort required to decrypt data transmitted over the network by reducing the cipher strength of encrypted communications.(Citation: Cisco Synful Knock Evolution)\n\nAdversaries can weaken the encryption software on a compromised network device by reducing the key size used by the software to convert plaintext to ciphertext (e.g., from hundreds or thousands of bytes to just a couple of bytes). As a result, adversaries dramatically reduce the amount of effort needed to decrypt the protected information without the key.\n\nAdversaries may modify the key size used and other encryption parameters using specialized commands in a [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) introduced to the system through [Modify System Image](https://attack.mitre.org/techniques/T1601) to change the configuration of the device.(Citation: Cisco Blog Legacy Device Attacks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders may observe attempts to alter cryptographic settings on network devices that reduce key strength or allowable cipher suites. Suspicious indicators include configuration changes that downgrade encryption algorithms, key length parameters, or the disabling of strong encryption in favor of legacy ciphers. These activities often appear as CLI commands modifying crypto policies, firmware changes affecting crypto libraries, or unexpected updates to key management files. Correlation across device config logs and traffic analysis showing weaker ciphers provides higher confidence of malicious key space reduction.",
+    "evidence": [
+     {
+      "channel": "Execution of CLI commands altering crypto parameters (e.g., 'crypto key generate rsa modulus 512')",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "Configuration changes referencing 'crypto', 'key length', 'cipher', or downgrade of encryption settings",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "networkdevice:config"
+     },
+     {
+      "channel": "Observed downgrade in negotiated cipher suites or TLS/SSH versions across sessions",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0681",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Weaken Encryption: Reduce Key Space on Network Devices",
+  "strategy_id": "DET0243"
+ },
+ "id": "T1600.001",
+ "mitigations": [],
+ "name": "Reduce Key Space",
+ "parent": "T1600",
+ "platforms": [
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

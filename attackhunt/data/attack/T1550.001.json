@@ -1,0 +1,149 @@
+{
+ "description": "Adversaries may use stolen application access tokens to bypass the typical authentication process and access restricted accounts, information, or services on remote systems. These tokens are typically stolen from users or services and used in lieu of login credentials.\n\nApplication access tokens are used to make authorized API requests on behalf of a user or service and are commonly used to access resources in cloud, container-based applications, and software-as-a-service (SaaS).(Citation: Auth0 - Why You Should Always Use Access Tokens to Secure APIs Sept 2019) \n\nOAuth is one commonly implemented framework that issues tokens to users for access to systems. These frameworks are used collaboratively to verify the user and determine what actions the user is allowed to perform. Once identity is established, the token allows actions to be authorized, without passing the actual credentials of the user. Therefore, compromise of the token can grant the adversary access to resources of other sites through a malicious application.(Citation: okta)\n\nFor example, with a cloud-based email service, once an OAuth access token is granted to a malicious application, it can potentially gain long-term access to features of the user account if a \"refresh\" token enabling background access is awarded.(Citation: Microsoft Identity Platform Access 2019) With an OAuth access token an adversary can use the user-granted REST API to perform functions such as email searching and contact enumeration.(Citation: Staaldraad Phishing with OAuth 2017)\n\nCompromised access tokens may be used as an initial step in compromising other services. For example, if a token grants access to a victim’s primary email, the adversary may be able to extend access to all other services to which the target subscribes by triggering forgotten password routines. In AWS and GCP environments, adversaries can trigger a request for a short-lived access token with the privileges of another user account.(Citation: Google Cloud Service Account Credentials)(Citation: AWS Temporary Security Credentials) The adversary can then use this token to request data or perform actions the original account could not. If permissions for this feature are misconfigured – for example, by allowing all users to request a token for a particular account - an adversary may be able to gain initial access to a Cloud Account or escalate their privileges.(Citation: Rhino Security Labs Enumerating AWS Roles)\n\nDirect API access through a token negates the effectiveness of a second authentication factor and may be immune to intuitive countermeasures like changing passwords.  For example, in AWS environments, an adversary who compromises a user’s AWS API credentials may be able to use the `sts:GetFederationToken` API call to create a federated user session, which will have the same permissions as the original user but may persist even if the original user credentials are deactivated.(Citation: Crowdstrike AWS User Federation Persistence) Additionally, access abuse over an API channel can be difficult to detect even from the service provider end, as the access can still align well with a legitimate workflow.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Use of AWS STS or GCP IAM APIs to request temporary tokens or federation sessions inconsistent with normal account activity, including from unexpected principals or regions.",
+    "evidence": [
+     {
+      "channel": "sts:GetFederationToken",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "AssumeRole, GetFederationToken, GetSessionToken",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0526",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "OAuth or SAML access tokens reused across multiple sessions or clients without corresponding MFA or login activity.",
+    "evidence": [
+     {
+      "channel": "Delegated permission grants without user login event",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "TokenIssued, RefreshTokenUsed",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0527",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Application access tokens used to call APIs (e.g., Google Workspace, Salesforce) without interactive logins, often with unusual scopes or elevated permissions.",
+    "evidence": [
+     {
+      "channel": "API login using access_token without login history",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:salesforce"
+     },
+     {
+      "channel": "OAuthTokenGranted, APIRequest",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "saas:googleworkspace"
+     }
+    ],
+    "id": "AN0528",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "OAuth token usage for Exchange Online or SharePoint API access without preceding login or from unauthorized clients.",
+    "evidence": [
+     {
+      "channel": "OAuthTokenIssued, FileAccessed, MailItemsAccessed",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0529",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Compromised service account tokens mounted inside containers and reused for external API calls or lateral movement across services.",
+    "evidence": [
+     {
+      "channel": "AssumeRoleWithWebIdentity",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "serviceAccount token used in API requests not tied to workload identity",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "kubernetes:apiserver"
+     }
+    ],
+    "id": "AN0530",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection Strategy for Use Alternate Authentication Material: Application Access Token (T1550.001)",
+  "strategy_id": "DET0185"
+ },
+ "id": "T1550.001",
+ "mitigations": [
+  {
+   "description": "Consider implementing token binding strategies, such as Azure AD token protection or OAuth Proof of Possession, that cryptographically bind a token to a secret. This may prevent the token from being used without knowledge of the secret or possession of the device the token is tied to.(Citation: Microsoft Token Protection 2023)(Citation: Okta DPoP 2023)",
+   "id": "M1013",
+   "name": "Application Developer Guidance"
+  },
+  {
+   "description": "Update corporate policies to restrict what types of third-party applications may be added to any online service or tool that is linked to the company's information, accounts or network (e.g., Google, Microsoft, Dropbox, Basecamp, GitHub). However, rather than providing high-level guidance on this, be extremely specific—include a list of per-approved applications and deny all others not on the list. Administrators may also block end-user consent through administrative portals, such as the Azure Portal, disabling users from authorizing third-party apps through OAuth and forcing administrative consent.(Citation: Microsoft Azure AD Admin Consent)",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Where possible, consider restricting the use of access tokens outside of expected contexts. For example, in AWS environments, consider using data perimeters to prevent credential use outside of an expected network.(Citation: AWS Data Perimeters)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  },
+  {
+   "description": "File encryption should be enforced across email communications containing sensitive information that may be obtained through access to email services.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Administrators should audit all cloud and container accounts to ensure that they are necessary and that the permissions granted to them are appropriate. Where possible, the ability to request temporary account tokens on behalf of another accounts should be disabled. Additionally, administrators can leverage audit tools to monitor actions that can be conducted as a result of OAuth 2.0 access. For instance, audit reports enable admins to identify privilege escalation actions such as role creations or policy modifications, which could be actions performed after initial access.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Application Access Token",
+ "parent": "T1550",
+ "platforms": [
+  "Containers",
+  "IaaS",
+  "Identity Provider",
+  "Office Suite",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

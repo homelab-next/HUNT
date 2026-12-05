@@ -1,0 +1,57 @@
+{
+ "description": "Adversaries may input malicious prompts directly into an LLM’s user interface.(Citation: NIST Direct Prompt Injection) The prompts can be designed to bypass safeguards, manipulate context, override previous instructions, or coerce the LLM into unauthorized behavior.(Citation: OWASP Prompt Injection) \n\nAdversaries may use direct prompt injection to [Generate Content](https://attack.mitre.org/techniques/T1683) prohibited by the LLM's guardrails or to induce the system to utilize its capabilities in unintended or prohibited ways.(Citation: Gemini AI Misuse Jan 2025)(Citation: Palo Alto Prompt Injection) Adversaries may achieve this by instructing the LLM to ignore previous instructions or safety rules, or by impersonating a role such as a researcher or privileged user.(Citation: Cybersec Guru Prompt Injection) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "An analyst observes a user-originated instruction submitted to an AI application that attempts to override protected instructions or operational constraints. Within the same authenticated interaction, the AI system subsequently attempts a tool invocation, resource access, or workflow transition inconsistent with the authorized task or capability scope. The analyst correlates the originating instruction, subsequent operation, and authorization context to identify a potential successful instruction-boundary violation.",
+    "evidence": [
+     {
+      "channel": "CopilotInteraction",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN2292",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Instruction Override with Unauthorized AI Activity",
+  "strategy_id": "DET0941"
+ },
+ "id": "T1699",
+ "mitigations": [
+  {
+   "description": "Train users responsible for AI-enabled systems to recognize attempts to manipulate system instructions, role boundaries, or safety controls through user-provided prompts and to independently validate consequential AI-generated actions. ",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Associate AI interactions with authenticated identities and constrain AI-mediated actions to the permissions of the initiating user. Do not allow prompt content to establish or elevate the authorization context used by downstream tools or services. ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict access to privileged AI capabilities and require explicit authorization or human approval for AI-generated actions involving administrative functions, sensitive resources, or privileged tools. ",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Prevent user-supplied AI prompts from directly authorizing consequential actions. Enforce tool, API, command, and resource authorization outside the model and reject requested actions that exceed the permissions associated with the initiating user or agent task. ",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  }
+ ],
+ "name": "Direct Prompt Injection",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

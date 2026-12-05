@@ -1,0 +1,134 @@
+{
+ "description": "Adversaries may set up email forwarding rules to collect sensitive information. Adversaries may abuse email forwarding rules to monitor the activities of a victim, steal information, and further gain intelligence on the victim or the victim’s organization to use as part of further exploits or operations.(Citation: US-CERT TA18-068A 2018) Furthermore, email forwarding rules can allow adversaries to maintain persistent access to victim's emails even after compromised credentials are reset by administrators.(Citation: Pfammatter - Hidden Inbox Rules) Most email clients allow users to create inbox rules for various email functions, including forwarding to a different recipient. These rules may be created through a local email application, a web interface, or by command-line interface. Messages can be forwarded to internal or external recipients, and there are no restrictions limiting the extent of this rule. Administrators may also create forwarding rules for user accounts with the same considerations and outcomes.(Citation: Microsoft Tim McMichael Exchange Mail Forwarding 2)(Citation: Mac Forwarding Rules)\n\nAny user or administrator within the organization (or adversary with valid credentials) can create rules to automatically forward all received messages to another recipient, forward emails to different locations based on the sender, and more. Adversaries may also hide the rule by making use of the Microsoft Messaging API (MAPI) to modify the rule properties, making it hidden and not visible from Outlook, OWA or most Exchange Administration tools.(Citation: Pfammatter - Hidden Inbox Rules)\n\nIn some environments, administrators may be able to enable email forwarding rules that operate organization-wide rather than on individual inboxes. For example, Microsoft Exchange supports transport rules that evaluate all mail an organization receives against user-specified conditions, then performs a user-specified action on mail that adheres to those conditions.(Citation: Microsoft Mail Flow Rules 2023) Adversaries that abuse such features may be able to enable forwarding on all or specific mail an organization receives. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Creation of inbox rules via PowerShell (New-InboxRule) or transport rules using Exchange cmdlets. Correlates user behavior, cmdlet usage, and rule properties.",
+    "evidence": [
+     {
+      "channel": "Cmdlet - New-InboxRule",
+      "component": "Cloud Service Metadata",
+      "component_id": "cloud-service-metadata",
+      "source_name": "m365:exchange"
+     },
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1589",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Creation or modification of Apple Mail rules by accessing plist files or GUI automation (AppleScript).",
+    "evidence": [
+     {
+      "channel": "log stream --predicate",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "/Users/*/Library/Mail/V*/MailData/RulesActiveState.plist",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "fs:plist_monitoring"
+     }
+    ],
+    "id": "AN1590",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Creation of email forwarding/redirect rules in Exchange Online via New-InboxRule or transport rule cmdlets, including auto-forwarding address field usage.",
+    "evidence": [
+     {
+      "channel": "X-MS-Exchange-Organization-AutoForwarded",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:messagetrace"
+     },
+     {
+      "channel": "New-InboxRule, Set-InboxRule",
+      "component": "Cloud Service Metadata",
+      "component_id": "cloud-service-metadata",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1591",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Modification of Thunderbird message filters file or execution of CLI tools (e.g., formail/procmail) that alter .forward behavior.",
+    "evidence": [
+     {
+      "channel": "/home/*/.bash_history",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:cli"
+     },
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1592",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Email Forwarding Rule Abuse Detection Across Platforms",
+  "strategy_id": "DET0576"
+ },
+ "id": "T1114.003",
+ "mitigations": [
+  {
+   "description": "Use of encryption provides an added layer of security to sensitive information sent over email. Encryption using public key cryptography requires the adversary to obtain the private certificate along with an encryption key to decrypt messages.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Consider disabling external email forwarding.(Citation: Microsoft BEC Campaign)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Enterprise email solutions have monitoring mechanisms that may include the ability to audit auto-forwarding rules on a regular basis.\n\nIn an Exchange environment, Administrators can use `Get-InboxRule` / `Remove-InboxRule` and `Get-TransportRule` / `Remove-TransportRule` to discover and remove potentially malicious auto-fowarding and transport rules.(Citation: Microsoft Tim McMichael Exchange Mail Forwarding 2)(Citation: Microsoft Manage Mail Flow Rules 2023)(Citation: Microsoft Get-InboxRule) In addition to this, a MAPI Editor can be utilized to examine the underlying database structure and discover any modifications/tampering of the properties of auto-forwarding rules.(Citation: Pfammatter - Hidden Inbox Rules)",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Use secure out-of-band authentication methods to verify the authenticity of critical actions initiated via email, such as password resets, financial transactions, or access requests. \n\nFor highly sensitive information, utilize out-of-band communication channels instead of relying solely on email. This reduces the risk of sensitive data being collected through compromised email accounts.\n\nSet up out-of-band alerts to notify security teams of unusual email activities, such as mass forwarding or large attachments being sent, which could indicate email collection attempts.\n\nCreate plans for leveraging a secure out-of-band communications channel, rather than an existing in-network email server, in case of a security incident.(Citation: TrustedSec OOB Communications)",
+   "id": "M1060",
+   "name": "Out-of-Band Communications Channel"
+  }
+ ],
+ "name": "Email Forwarding Rule",
+ "parent": "T1114",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

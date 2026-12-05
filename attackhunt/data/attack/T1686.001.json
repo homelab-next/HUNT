@@ -1,0 +1,52 @@
+{
+ "description": "Adversaries may disable or modify a firewall within a cloud environment to bypass controls that limit access to cloud resources.\n\nCloud environments typically utilize restrictive security groups and firewall rules that only allow network activity from trusted IP addresses via expected ports and protocols. An adversary with appropriate permissions may introduce new firewall rules or policies to allow access into a victim cloud environment and/or move laterally from the cloud control plane to the data plane.\n\nFor example, an adversary may use a script or utility that creates new ingress rules in existing security groups (or creates new security groups entirely) to allow any TCP/IP connectivity to a cloud-hosted instance. They may also remove networking limitations to support traffic associated with malicious activity (such as cryptomining).(Citation: Palo Alto Unit 42 Compromised Cloud Compute Credentials 2022)(Citation: Expel AWS)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Creation, deletion, or modification of security groups and firewall rules in cloud control plane logs that expand access to cloud resources beyond expected baselines. Defender view: unexpected ingress/egress rules permitting 0.0.0[.]0/0 or opening atypical ports, often correlated with privileged role or API key activity.",
+    "evidence": [
+     {
+      "channel": "Removal of restrictive egress rules from a security group",
+      "component": "Firewall Disable",
+      "component_id": "firewall-disable",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Ingress rule creation or modification for security group",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1188",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Disable or Modify Cloud Firewall",
+  "strategy_id": "DET0424"
+ },
+ "id": "T1686.001",
+ "mitigations": [
+  {
+   "description": "Ensure least privilege principles are applied to Identity and Access Management (IAM) security policies.(Citation: Expel IO Evil in AWS)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Routinely check account role permissions to ensure only expected users and roles have permission to modify cloud firewalls. ",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Cloud Firewall",
+ "parent": "T1686",
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

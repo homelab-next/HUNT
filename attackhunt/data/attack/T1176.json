@@ -1,0 +1,138 @@
+{
+ "description": "Adversaries may abuse software extensions to establish persistent access to victim systems. Software extensions are modular components that enhance or customize the functionality of software applications, including web browsers, Integrated Development Environments (IDEs), and other platforms.(Citation: Chrome Extension C2 Malware)(Citation: Abramovsky VSCode Security) Extensions are typically installed via official marketplaces, app stores, or manually loaded by users, and they often inherit the permissions and access levels of the host application. \n\n  \nMalicious extensions can be introduced through various methods, including social engineering, compromised marketplaces, or direct installation by users or by adversaries who have already gained access to a system. Malicious extensions can be named similarly or identically to benign extensions in marketplaces. Security mechanisms in extension marketplaces may be insufficient to detect malicious components, allowing adversaries to bypass automated scanners or exploit trust established during the installation process. Adversaries may also abuse benign extensions to achieve their objectives, such as using legitimate functionality to tunnel data or bypass security controls. \n\nThe modular nature of extensions and their integration with host applications make them an attractive target for adversaries seeking to exploit trusted software ecosystems. Detection can be challenging due to the inherent trust placed in extensions during installation and their ability to blend into normal application workflows. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Installation or execution of a malicious browser or IDE extension, followed by abnormal registry entries or outbound network connections from the host application",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0251",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Installation of configuration profiles or plist entries associated with malicious or unauthorized browser extensions",
+    "evidence": [
+     {
+      "channel": "Execution of 'profiles install -type=configuration'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Creation of .plist under /Library/Managed Preferences/",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Suspicious outbound traffic from browser binary to non-standard domains",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0252",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Manual or script-based installation of extension-like modules into browser config directories or IDE plugin paths, followed by suspicious network activity",
+    "evidence": [
+     {
+      "channel": "creat",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "fs:fileevents"
+     },
+     {
+      "channel": "Abnormal browser traffic volume or destination",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0253",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection of Malicious or Unauthorized Software Extensions",
+  "strategy_id": "DET0092"
+ },
+ "id": "T1176",
+ "mitigations": [
+  {
+   "description": "Train users to minimize extension use, and to only install trusted extensions. ",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Only install extensions from trusted sources that can be verified.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Set an extension allow or deny list as appropriate for your security policy. ",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Ensure extensions that are installed are the intended ones, as many malicious extensions may masquerade as legitimate ones. ",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Ensure operating systems and software are using the most current version. ",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Software Extensions",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1176.001",
+  "T1176.002"
+ ],
+ "tactics": [
+  "persistence"
+ ]
+}

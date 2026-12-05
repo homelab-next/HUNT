@@ -1,0 +1,41 @@
+{
+ "description": "Adversaries may abuse hypervisor command line interpreters (CLIs) to execute malicious commands. Hypervisor CLIs typically enable a wide variety of functionality for managing both the hypervisor itself and the guest virtual machines it hosts. \n\nFor example, on ESXi systems, tools such as `esxcli` and `vim-cmd` allow administrators to configure firewall rules and log forwarding on the hypervisor, list virtual machines, start and stop virtual machines, and more.(Citation: Broadcom ESXCLI Reference)(Citation: Crowdstrike Hypervisor Jackpotting Pt 2 2021)(Citation: LOLESXi) Adversaries may be able to leverage these tools in order to support further actions, such as [File and Directory Discovery](https://attack.mitre.org/techniques/T1083) or [Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious use of ESXi native CLI tools like esxcli and vim-cmd by unauthorized users or outside expected maintenance windows. Focus is on actions such as stopping VMs, reconfiguring network/firewall settings, and enabling SSH or logging.",
+    "evidence": [
+     {
+      "channel": "esxcli, vim-cmd invocation",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "SSH session/login",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "esxi:auth"
+     }
+    ],
+    "id": "AN1537",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for ESXi Hypervisor CLI Abuse",
+  "strategy_id": "DET0558"
+ },
+ "id": "T1059.012",
+ "mitigations": [],
+ "name": "Hypervisor CLI",
+ "parent": "T1059",
+ "platforms": [
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

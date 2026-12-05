@@ -1,0 +1,163 @@
+{
+ "description": "Adversaries may passively sniff network traffic to capture information about an environment, including authentication material passed over the network. Network sniffing refers to using the network interface on a system to monitor or capture information sent over a wired or wireless connection. An adversary may place a network interface into promiscuous mode to passively access data in transit over the network, or use span ports to capture a larger amount of data.\n\nData captured via this technique may include user credentials, especially those sent over an insecure, unencrypted protocol. Techniques for name service resolution poisoning, such as [Name Resolution Poisoning and SMB Relay](https://attack.mitre.org/techniques/T1557/001), can also be used to capture credentials to websites, proxies, and internal systems by redirecting traffic to an adversary.\n\nNetwork sniffing may reveal configuration details, such as running services, version numbers, and other network characteristics (e.g. IP addresses, hostnames, VLAN IDs) necessary for subsequent [Lateral Movement](https://attack.mitre.org/tactics/TA0008) and/or [Stealth](https://attack.mitre.org/tactics/TA0005) activities. Adversaries may likely also utilize network sniffing during [Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557) (AiTM) to passively gain additional knowledge about the environment.\n\nIn cloud-based environments, adversaries may still be able to use traffic mirroring services to sniff network traffic from virtual machines. For example, AWS Traffic Mirroring, GCP Packet Mirroring, and Azure vTap allow users to define specified instances to collect traffic from and specified targets to send collected traffic to.(Citation: AWS Traffic Mirroring)(Citation: GCP Packet Mirroring)(Citation: Azure Virtual Network TAP) Often, much of this traffic will be in cleartext due to the use of TLS termination at the load balancer level to reduce the strain of encrypting and decrypting traffic.(Citation: Rhino Security Labs AWS VPC Traffic Mirroring)(Citation: SpecterOps AWS Traffic Mirroring) The adversary can then use exfiltration techniques such as Transfer Data to Cloud Account in order to access the sniffed traffic.(Citation: Rhino Security Labs AWS VPC Traffic Mirroring)\n\nOn network devices, adversaries may perform network captures using [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands such as `monitor capture`.(Citation: US-CERT-TA18-106A)(Citation: capture_embedded_packet_on_software)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious execution of network monitoring tools (e.g., Wireshark, tshark, Microsoft Message Analyzer), driver loading indicative of promiscuous mode, or non-admin user privilege escalation to access NICs for capture.",
+    "evidence": [
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=7045",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN0875",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Correlates interface mode changes to promiscuous with execution of sniffing tools like tcpdump, tshark, or custom pcap libraries. Detects abnormal NIC configurations and unauthorized sniffing from non-root sessions.",
+    "evidence": [
+     {
+      "channel": "promiscuous mode transitions (ioctl or ifconfig)",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "interface flag PROMISC, netstat | ip link | ethtool",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "networkconfig "
+     },
+     {
+      "channel": "execve, setifflags",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0876",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects enabling of interface sniffing via packet capture tools or AppleScript triggering `tcpdump`. Leverages Unified Logs and process lineage to identify suspicious use of `pfctl`, `tcpdump`, or `libpcap` libraries.",
+    "evidence": [
+     {
+      "channel": "access to BPF devices or interface IOCTLs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "eventMessage = 'promiscuous'",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process_events where path like '%tcpdump%'",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0877",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects creation of traffic mirroring sessions (e.g., AWS VPC Traffic Mirroring, Azure vTAP) that redirect traffic from critical assets to other virtual instances, often followed by file creation or session establishment.",
+    "evidence": [
+     {
+      "channel": "CreateTrafficMirrorSession / ModifyTrafficMirrorTarget",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0878",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects execution of capture commands via CLI (`monitor capture`, `debug packet`, etc.) or unauthorized CLI access followed by logging configuration changes on Cisco/Juniper/Arista gear.",
+    "evidence": [
+     {
+      "channel": "exec command='monitor capture'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "config change (e.g., logging buffered, pcap buffers)",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "admin login events",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0879",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Network Sniffing Across Platforms",
+  "strategy_id": "DET0314"
+ },
+ "id": "T1040",
+ "mitigations": [
+  {
+   "description": "In cloud environments, ensure that users are not granted permissions to create or modify traffic mirrors unless this is explicitly required.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Deny direct access of broadcasts and multicast sniffing, and prevent attacks such as [Name Resolution Poisoning and SMB Relay](https://attack.mitre.org/techniques/T1557/001)",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use multi-factor authentication wherever possible.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Ensure that all wired and/or wireless traffic is encrypted appropriately. Use best practices for authentication protocols, such as Kerberos, and ensure web traffic that may contain credentials is protected by SSL/TLS.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  }
+ ],
+ "name": "Network Sniffing",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access",
+  "discovery"
+ ]
+}

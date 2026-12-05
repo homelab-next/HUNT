@@ -1,0 +1,163 @@
+{
+ "description": "Adversaries may destroy data and files on specific systems or in large numbers on a network to interrupt availability to systems, services, and network resources. Data destruction is likely to render stored data irrecoverable by forensic techniques through overwriting files or data on local and remote drives.(Citation: Symantec Shamoon 2012)(Citation: FireEye Shamoon Nov 2016)(Citation: Palo Alto Shamoon Nov 2016)(Citation: Kaspersky StoneDrill 2017)(Citation: Unit 42 Shamoon3 2018)(Citation: Talos Olympic Destroyer 2018) Common operating system file deletion commands such as <code>del</code> and <code>rm</code> often only remove pointers to files without wiping the contents of the files themselves, making the files recoverable by proper forensic methodology. This behavior is distinct from [Disk Content Wipe](https://attack.mitre.org/techniques/T1561/001) and [Disk Structure Wipe](https://attack.mitre.org/techniques/T1561/002) because individual files are destroyed rather than sections of a storage disk or the disk's logical structure.\n\nAdversaries may attempt to overwrite files and directories with randomly generated data to make it irrecoverable.(Citation: Kaspersky StoneDrill 2017)(Citation: Unit 42 Shamoon3 2018) In some cases politically oriented image files have been used to overwrite data.(Citation: FireEye Shamoon Nov 2016)(Citation: Palo Alto Shamoon Nov 2016)(Citation: Kaspersky StoneDrill 2017)\n\nTo maximize impact on the target organization in operations where network-wide availability interruption is the goal, malware designed for destroying data may have worm-like features to propagate across a network by leveraging additional techniques like [Valid Accounts](https://attack.mitre.org/techniques/T1078), [OS Credential Dumping](https://attack.mitre.org/techniques/T1003), and [SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002).(Citation: Symantec Shamoon 2012)(Citation: FireEye Shamoon Nov 2016)(Citation: Palo Alto Shamoon Nov 2016)(Citation: Kaspersky StoneDrill 2017)(Citation: Talos Olympic Destroyer 2018)\n\nIn cloud environments, adversaries may leverage access to delete cloud storage objects, machine images, database instances, and other infrastructure crucial to operations to damage an organization or their customers.(Citation: Data Destruction - Threat Post)(Citation: DOJ  - Cisco Insider) Similarly, they may delete virtual machines from on-prem virtualized environments.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary spawns command-line tools (e.g., del, cipher /w, SDelete) or scripts to recursively delete or overwrite user/system files. This may be correlated with abnormal file IO activity, registry writes, or tampering in critical system directories.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=23",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0411",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Massive recursive deletions or overwrites via `rm -rf`, `shred`, `dd`, or wiper binaries. May include unlink syscalls, deletion of known config/data paths, or sequential overwrite patterns.",
+    "evidence": [
+     {
+      "channel": "unlink, unlinkat, openat, write",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0412",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Destruction via `rm -rf`, overwrite with `dd` or `srm`, often executed by script in /tmp or /private/tmp, may also involve file overwrite to political or decoy image data.",
+    "evidence": [
+     {
+      "channel": "exec rm -rf|dd if=/dev|srm|file unlink",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process.*exit.*code",
+      "component": "Process Termination",
+      "component_id": "process-termination",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0413",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary deletes critical infrastructure: EC2 instances, S3 buckets, snapshots, or volumes using elevated IAM credentials. Frequently includes batch API calls with `Delete*` or `TerminateInstances`.",
+    "evidence": [
+     {
+      "channel": "DeleteBucket, DeleteDBCluster, DeleteSnapshot, TerminateInstances",
+      "component": "Cloud Storage Deletion",
+      "component_id": "cloud-storage-deletion",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0414",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Adversary destroys virtual disks (VMDK), images, or VMs by invoking `vim-cmd`, deleting datastore contents, or purging snapshots.",
+    "evidence": [
+     {
+      "channel": "file delete|datastore purge",
+      "component": "Volume Deletion",
+      "component_id": "volume-deletion",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0415",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Container process executes destructive file operations inside volume mounts or host paths. Includes `rm -rf /mnt/volumes/`, container breakout followed by host deletion attempts.",
+    "evidence": [
+     {
+      "channel": "container exec rm|container stop --force",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "docker:events"
+     },
+     {
+      "channel": "unlink, unlinkat, rmdir",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0416",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detection of Data Destruction Across Platforms via Mass Overwrite and Deletion Patterns",
+  "strategy_id": "DET0146"
+ },
+ "id": "T1485",
+ "mitigations": [
+  {
+   "description": "In cloud environments, limit permissions to modify cloud bucket lifecycle policies (e.g., `PutLifecycleConfiguration` in AWS) to only those accounts that require it. In AWS environments, consider using Service Control policies to limit the use of the `PutBucketLifecycle` API call. ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Implement multi-factor authentication (MFA) delete for cloud storage resources, such as AWS S3 buckets, to prevent unauthorized deletion of critical data and infrastructure. MFA delete requires additional authentication steps, making it significantly more difficult for adversaries to destroy data without proper credentials. This additional security layer helps protect against the impact of data destruction in cloud environments by ensuring that only authenticated actions can irreversibly delete storage or machine images.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery.",
+   "id": "M1053",
+   "name": "Data Backup"
+  }
+ ],
+ "name": "Data Destruction",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1485.001"
+ ],
+ "tactics": [
+  "impact"
+ ]
+}

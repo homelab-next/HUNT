@@ -1,0 +1,103 @@
+{
+ "description": "An adversary can leverage a computer's peripheral devices (e.g., microphones and webcams) or applications (e.g., voice and video call services) to capture audio recordings for the purpose of listening into sensitive conversations to gather information.(Citation: ESET Attor Oct 2019)\n\nMalware or scripts may be used to interact with the devices through an available API provided by the operating system or an application to capture audio. Audio files may be written to disk and exfiltrated later.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual or unauthorized processes accessing microphone APIs (e.g., winmm.dll, avrt.dll) followed by audio file writes to user-accessible or temp directories.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0619",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes accessing ALSA/PulseAudio devices or executing audio capture binaries like 'arecord', followed by file creation or suspicious child process spawning.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:Sysmon"
+     }
+    ],
+    "id": "AN0620",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Processes invoking AVFoundation or CoreAudio frameworks, accessing input devices via TCC logs or Unified Logs, followed by writing AIFF/WAV/MP3 files to disk.",
+    "evidence": [
+     {
+      "channel": "File IO",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "audio APIs",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Microphone Access Events",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "Apple TCC Logs"
+     }
+    ],
+    "id": "AN0621",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection Strategy for T1123 Audio Capture Across Windows, Linux, macOS",
+  "strategy_id": "DET0221"
+ },
+ "id": "T1123",
+ "mitigations": [],
+ "name": "Audio Capture",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "description": "Adversaries may use email rules to hide inbound emails in a compromised user's mailbox. Many email clients allow users to create inbox rules for various email functions, including moving emails to other folders, marking emails as read, or deleting emails. Rules may be created or modified within email clients or through external features such as the <code>New-InboxRule</code> or <code>Set-InboxRule</code> [PowerShell](https://attack.mitre.org/techniques/T1059/001) cmdlets on Windows systems.(Citation: Microsoft Inbox Rules)(Citation: MacOS Email Rules)(Citation: Microsoft New-InboxRule)(Citation: Microsoft Set-InboxRule)\n\nAdversaries may utilize email rules within a compromised user's mailbox to delete and/or move emails to less noticeable folders. Adversaries may do this to hide security alerts, C2 communication, or responses to [Internal Spearphishing](https://attack.mitre.org/techniques/T1534) emails sent from the compromised account.\n\nAny user or administrator within the organization (or adversary with valid credentials) may be able to create rules to automatically move or delete emails. These rules can be abused to impair/delay detection had the email content been immediately seen by a user or defender. Malicious rules commonly filter out emails based on key words (such as <code>malware</code>, <code>suspicious</code>, <code>phish</code>, and <code>hack</code>) found in message bodies and subject lines.(Citation: Microsoft Cloud App Security)\n\nIn some environments, administrators may be able to enable email rules that operate organization-wide rather than on individual inboxes. For example, Microsoft Exchange supports transport rules that evaluate all mail an organization receives against user-specified conditions, then performs a user-specified action on mail that adheres to those conditions.(Citation: Microsoft Mail Flow Rules 2023) Adversaries that abuse such features may be able to automatically modify or delete all emails related to specific topics (such as internal security incident notifications).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Suspicious creation or modification of inbox rules through PowerShell (New-InboxRule, Set-InboxRule) to automatically delete, move, or hide emails. Defender perspective: unusual rule activity correlated with mailbox access and filtering patterns.",
+    "evidence": [
+     {
+      "channel": "New-InboxRule or Set-InboxRule events recorded in Exchange Online",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     }
+    ],
+    "id": "AN0551",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Alterations to plist configuration files (RulesActiveState.plist, SyncedRules.plist, UnsyncedRules.plist, MessageRules.plist) that define email hiding or filtering rules. Defender perspective: unexpected changes in these files associated with Mail.app processes.",
+    "evidence": [
+     {
+      "channel": "Modifications to Mail.app plist files controlling message rules",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Mail.app executing with parameters updating rules state",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0552",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Rule manipulation through local email clients (e.g., Evolution, Thunderbird) or server-side filtering scripts (e.g., sieve) creating conditions to move or discard emails with security-related keywords.",
+    "evidence": [
+     {
+      "channel": "Unexpected additions of sieve rules or filtering directives",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "ApplicationLog:MailServer"
+     },
+     {
+      "channel": "execve calls modifying local mail filter configuration files",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0553",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Suspicious rule creation within Outlook or Exchange clients, including auto-move or delete conditions tied to incident or security alert keywords. Defender perspective: correlation between missing inbound emails and newly added mailbox rules.",
+    "evidence": [
+     {
+      "channel": "Transport rule or inbox rule creation events",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0554",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Email Hiding Rules",
+  "strategy_id": "DET0192"
+ },
+ "id": "T1564.008",
+ "mitigations": [
+  {
+   "description": "Enterprise email solutions may have monitoring mechanisms that may include the ability to audit inbox rules on a regular basis. \n\nIn an Exchange environment, Administrators can use `Get-InboxRule` / `Remove-InboxRule` and `Get-TransportRule` / `Remove-TransportRule` to discover and remove potentially malicious inbox and transport rules.(Citation: Microsoft Get-InboxRule)(Citation: Microsoft Manage Mail Flow Rules 2023)",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Email Hiding Rules",
+ "parent": "T1564",
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

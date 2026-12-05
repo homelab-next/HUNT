@@ -1,0 +1,95 @@
+{
+ "description": "An adversary may disable or modify cloud logging capabilities and integrations to limit what data is collected on their activities and avoid detection. Cloud environments allow for collection and analysis of audit and application logs that provide insight into what activities a user does within the environment. If an adversary has sufficient permissions, they can disable or modify logging to avoid detection of their activities. \n\nFor example, in AWS an adversary may disable CloudWatch/CloudTrail integrations prior to conducting further malicious activity. They may alternatively tamper with logging functionality, for example, by removing any associated SNS topics, disabling multi-region logging, or disabling settings that validate and/or encrypt log files.(Citation: AWS Cloud Trail)(Citation: Pacu Detection Disruption Module) In Office 365, an adversary may disable logging on mail collection activities for specific users by using the Set-MailboxAuditBypassAssociation cmdlet, by disabling M365 Advanced Auditing for the user, or by downgrading the user’s license from an Enterprise E5 to an Enterprise E3 license.(Citation: Dark Reading)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Cloud API events where logging services are stopped, deleted, or modified in a way that disables audit visibility. Defender view: unauthorized StopLogging, DeleteTrail, or UpdateSink operations correlated with privileged user activity.",
+    "evidence": [
+     {
+      "channel": "Stop logging for an existing CloudTrail",
+      "component": "Cloud Service Disable",
+      "component_id": "cloud-service-disable",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "UpdateSink request modifying log export destinations",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "gcp:config"
+     }
+    ],
+    "id": "AN0801",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Disabling or modifying sign-in or audit log collection for user activities. Defender view: policy or configuration updates removing logging coverage for critical accounts.",
+    "evidence": [
+     {
+      "channel": "DisableAuditLogs or ConditionalAccess logging changes",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "azure:policy"
+     }
+    ],
+    "id": "AN0802",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Disabling mailbox or tenant-level audit logging, often using Set-MailboxAuditBypassAssociation or downgrading license tiers. Defender view: sudden absence of mailbox activity logging for monitored users.",
+    "evidence": [
+     {
+      "channel": "Set-MailboxAuditBypassAssociation or disabling Advanced Auditing",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0803",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Disabling or altering security and audit logs in SaaS admin panels (e.g., Slack, Zoom, Salesforce). Defender view: API calls or admin console changes that stop event exports or logging integrations.",
+    "evidence": [
+     {
+      "channel": "Log export integration removed or disabled",
+      "component": "Cloud Service Disable",
+      "component_id": "cloud-service-disable",
+      "source_name": "saas:audit"
+     }
+    ],
+    "id": "AN0804",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Disable or Modify Cloud Log",
+  "strategy_id": "DET0289"
+ },
+ "id": "T1685.002",
+ "mitigations": [
+  {
+   "description": "Configure default account policy to enable logging. Manage policies to ensure only necessary users have permissions to make changes to logging policies.",
+   "id": "M1018",
+   "name": "User Account Management"
+  }
+ ],
+ "name": "Disable or Modify Cloud Log",
+ "parent": "T1685",
+ "platforms": [
+  "IaaS",
+  "SaaS",
+  "Identity Provider",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

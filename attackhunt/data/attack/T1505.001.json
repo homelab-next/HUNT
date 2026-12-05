@@ -1,0 +1,85 @@
+{
+ "description": "Adversaries may abuse SQL stored procedures to establish persistent access to systems. SQL Stored Procedures are code that can be saved and reused so that database users do not waste time rewriting frequently used SQL queries. Stored procedures can be invoked via SQL statements to the database using the procedure name or via defined events (e.g. when a SQL server application is started/restarted).\n\nAdversaries may craft malicious stored procedures that can provide a persistence mechanism in SQL database servers.(Citation: NetSPI Startup Stored Procedures)(Citation: Kaspersky MSSQL Aug 2019) To execute operating system commands through SQL syntax the adversary may have to enable additional functionality, such as xp_cmdshell for MSSQL Server.(Citation: NetSPI Startup Stored Procedures)(Citation: Kaspersky MSSQL Aug 2019)(Citation: Microsoft xp_cmdshell 2017) \n\nMicrosoft SQL Server can enable common language runtime (CLR) integration. With CLR integration enabled, application developers can write stored procedures using any .NET framework language (e.g. VB .NET, C#, etc.).(Citation: Microsoft CLR Integration 2017) Adversaries may craft or modify CLR assemblies that are linked to stored procedures since these CLR assemblies can be made to execute arbitrary commands.(Citation: NetSPI SQL Server CLR) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Creation or modification of stored procedures invoking xp_cmdshell or CLR assemblies for command execution and persistence.",
+    "evidence": [
+     {
+      "channel": "CLR Assembly creation, loading, or modification logs via MSSQL CLR integration",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Stored procedure creation, modification, or xp_cmdshell invocation via SQL logs or SQL Server auditing",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "WinEventLog:Application"
+     }
+    ],
+    "id": "AN0511",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "SQL stored procedures that invoke OS-level commands via `xp_cmdshell` equivalent or via UDF (User-Defined Functions) mechanisms.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Stored procedure creation or modification with shell invocation (e.g., system(), exec())",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "ApplicationLogs:SQL"
+     }
+    ],
+    "id": "AN0512",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for SQL Stored Procedures Abuse via T1505.001",
+  "strategy_id": "DET0181"
+ },
+ "id": "T1505.001",
+ "mitigations": [
+  {
+   "description": "Do not allow administrator accounts that have permissions to add component software on these services to be used for day-to-day operations that may expose them to potential adversaries on unprivileged systems. ",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure all application component binaries are signed by the correct application developers. ",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Regularly check component software on critical services that adversaries may target for persistence to verify the integrity of the systems and identify if unexpected changes have been made. ",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "SQL Stored Procedures",
+ "parent": "T1505",
+ "platforms": [
+  "Windows",
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

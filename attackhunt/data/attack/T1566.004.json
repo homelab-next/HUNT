@@ -1,0 +1,89 @@
+{
+ "description": "Adversaries may use voice communications to ultimately gain access to victim systems. Spearphishing voice is a specific variant of spearphishing. It is different from other forms of spearphishing in that it employs the use of manipulating a user into providing access to systems through a phone call or other forms of voice communications. Spearphishing frequently involves social engineering techniques, such as posing as a trusted source (ex: [Impersonation](https://attack.mitre.org/techniques/T1684/001)) and/or creating a sense of urgency or alarm for the recipient.\n\nAll forms of phishing are electronically delivered social engineering. In this scenario, adversaries are not directly sending malware to a victim vice relying on [User Execution](https://attack.mitre.org/techniques/T1204) for delivery and execution. For example, victims may receive phishing messages that instruct them to call a phone number where they are directed to visit a malicious URL, download malware,(Citation: sygnia Luna Month)(Citation: CISA Remote Monitoring and Management Software) or install adversary-accessible remote management tools ([Remote Access Tools](https://attack.mitre.org/techniques/T1219)) onto their computer.(Citation: Unit42 Luna Moth)\n\nAdversaries may also combine voice phishing with [Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621) in order to trick users into divulging MFA credentials or accepting authentication prompts.(Citation: Proofpoint Vishing)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor call log records from corporate devices for unusual or unauthorized numbers, especially repeated calls to/from known malicious phone numbers. Correlate with subsequent system events (e.g., browser navigation, remote management tool execution).",
+    "evidence": [
+     {
+      "channel": "Outbound or inbound calls to high-risk or blocklisted numbers",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "ApplicationLog:CallRecords"
+     }
+    ],
+    "id": "AN0683",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Audit VoIP/SIP logs for suspicious outbound calls or call setup messages to unusual endpoints. Correlate with user activity such as browser execution or package installation following the call.",
+    "evidence": [
+     {
+      "channel": "SIP REGISTER, INVITE, or unusual call destination metadata",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0684",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitor Facetime, iMessage, or SIP client logs for anomalous voice call attempts. Link to subsequent user execution events (downloads, RMM installs) triggered post-call.",
+    "evidence": [
+     {
+      "channel": "Outgoing or incoming calls with non-standard caller IDs or unusual metadata",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0685",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Correlate MFA push fatigue or unusual consent grant attempts with call activity where adversaries may have socially engineered the user over voice.",
+    "evidence": [
+     {
+      "channel": "Unusual MFA requests or OAuth consent events temporally aligned with user-reported vishing call",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0686",
+    "platforms": [
+     "Identity Provider"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Spearphishing Voice across OS platforms",
+  "strategy_id": "DET0245"
+ },
+ "id": "T1566.004",
+ "mitigations": [
+  {
+   "description": "Users can be trained to identify and report social engineering techniques and spearphishing attempts, while also being suspicious of and verifying the identify of callers.(Citation: CISA Phishing)",
+   "id": "M1017",
+   "name": "User Training"
+  }
+ ],
+ "name": "Spearphishing Voice",
+ "parent": "T1566",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "Identity Provider"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

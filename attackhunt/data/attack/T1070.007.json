@@ -1,0 +1,130 @@
+{
+ "description": "Adversaries may clear or remove evidence of malicious network connections in order to clean up traces of their operations. Configuration settings as well as various artifacts that highlight connection history may be created on a system and/or in application logs from behaviors that require network connections, such as [Remote Services](https://attack.mitre.org/techniques/T1021) or [External Remote Services](https://attack.mitre.org/techniques/T1133). Defenders may use these artifacts to monitor or otherwise analyze network connections created by adversaries.\n\nNetwork connection history may be stored in various locations. For example, RDP connection history may be stored in Windows Registry values under:\n\n* <code>HKEY_CURRENT_USER\\Software\\Microsoft\\Terminal Server Client\\Default</code>(Citation: Microsoft RDP Removal)\n* <code>HKEY_CURRENT_USER\\Software\\Microsoft\\Terminal Server Client\\Servers</code>(Citation: Microsoft RDP Removal)\n\nWindows may also store information about recent RDP connections in files such as <code>C:\\Users\\\\%username%\\Documents\\Default.rdp</code> and `C:\\Users\\%username%\\AppData\\Local\\Microsoft\\Terminal\nServer Client\\Cache\\`.(Citation: Moran RDPieces) Similarly, macOS and Linux hosts may store information highlighting connection history in system logs (such as those stored in `/Library/Logs` and/or `/var/log/`).(Citation: Apple Culprit Access)(Citation: FreeDesktop Journal)(Citation: Apple Unified Log Analysis Remote Login and Screen Sharing)\n\nMalicious network connections may also require changes to third-party applications or network configuration settings, such as [Disable or Modify System Firewall](https://attack.mitre.org/techniques/T1686) or tampering to enable [Proxy](https://attack.mitre.org/techniques/T1090). Adversaries may delete or modify this data to conceal indicators and/or impede defensive analysis.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects attempts to clear RDP/network history and modify network configuration artifacts through command execution, registry key deletion, firewall rule changes, and suspicious file deletions (e.g., Default.rdp, registry edits to Terminal Server Client keys).",
+    "evidence": [
+     {
+      "channel": "Command Line Telemetry",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "EDR:cli"
+     },
+     {
+      "channel": "Firewall Rule Modification",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0133",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects deletion or overwriting of logs/configs that store SSH or proxy activity, such as /var/log/auth.log or custom .bash_history clearing tied to SSH sessions or firewall rule changes.",
+    "evidence": [
+     {
+      "channel": "PATH",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0134",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects removal of Remote Login or Screen Sharing logs in Unified Logging, deletion of `com.apple.UTun`, or suspicious Terminal use of `rm`, `sudo pfctl -F all` to clear network state/config history.",
+    "evidence": [
+     {
+      "channel": "log stream --predicate 'eventMessage contains \"loginwindow\" or \"pfctl\"'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0135",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects firewall rule modifications or reset of logs/connection tables (e.g., `clear logging`, `erase startup-config`, `write erase`) following remote access activity on routers, switches, or VPN appliances.",
+    "evidence": [
+     {
+      "channel": "Command Audit / Configuration Change",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "Session History Reset",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0136",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Network History and Configuration Tampering",
+  "strategy_id": "DET0049"
+ },
+ "id": "T1070.007",
+ "mitigations": [
+  {
+   "description": "Protect generated event files and logs that are stored locally with proper permissions and authentication and limit opportunities for adversaries to increase privileges by preventing Privilege Escalation opportunities.",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  },
+  {
+   "description": "Automatically forward events to a log server or data repository to prevent conditions in which the adversary can locate and manipulate data on the local system. When possible, minimize time delay on event reporting to avoid prolonged storage on the local system.",
+   "id": "M1029",
+   "name": "Remote Data Storage"
+  }
+ ],
+ "name": "Clear Network Connection History and Configurations",
+ "parent": "T1070",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "description": "Adversaries may create a cloud account to maintain access to victim systems. With a sufficient level of access, such accounts may be used to establish secondary credentialed access that does not require persistent remote access tools to be deployed on the system.(Citation: Microsoft O365 Admin Roles)(Citation: Microsoft Support O365 Add Another Admin, October 2019)(Citation: AWS Create IAM User)(Citation: GCP Create Cloud Identity Users)(Citation: Microsoft Azure AD Users)\n\nIn addition to user accounts, cloud accounts may be associated with services. Cloud providers handle the concept of service accounts in different ways. In Azure, service accounts include service principals and managed identities, which can be linked to various resources such as OAuth applications, serverless functions, and virtual machines in order to grant those resources permissions to perform various activities in the environment.(Citation: Microsoft Entra ID Service Principals) In GCP, service accounts can also be linked to specific resources, as well as be impersonated by other accounts for [Temporary Elevated Cloud Access](https://attack.mitre.org/techniques/T1548/005).(Citation: GCP Service Accounts) While AWS has no specific concept of service accounts, resources can be directly granted permission to assume roles.(Citation: AWS Instance Profiles)(Citation: AWS Lambda Execution Role)\n\nAdversaries may create accounts that only have access to specific cloud services, which can reduce the chance of detection.\n\nOnce an adversary has created a cloud account, they can then manipulate that account to ensure persistence and allow access to additional resources - for example, by adding [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) or assigning [Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversaries create user accounts via identity provider APIs or admin portals (e.g., Azure AD, Okta). These accounts may be assigned elevated privileges or used in chained authentication. Detection monitors Add User activity from suspicious IPs or automation sources, followed by role/permission escalation.",
+    "evidence": [
+     {
+      "channel": "Login from newly created account",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     },
+     {
+      "channel": "Add user",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "azure:audit"
+     },
+     {
+      "channel": "Add member to role",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "azure:audit"
+     }
+    ],
+    "id": "AN0899",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Adversaries use cloud API, CLI, or console to create IAM users or roles. Initial CreateUser is followed by policy/role attachment. Detection monitors temporal chains involving IAM:CreateUser, AttachUserPolicy, and credential generation, especially from automation or foreign IP ranges.",
+    "evidence": [
+     {
+      "channel": "CreateUser",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "AttachUserPolicy",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0900",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Adversaries create SaaS accounts via admin dashboards or integrations (e.g., Zoom, Salesforce, Slack). Monitor lifecycle.create or account provisioning events from non-standard sources or times.",
+    "evidence": [
+     {
+      "channel": "New user created",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "saas:zoom"
+     }
+    ],
+    "id": "AN0901",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Adversaries leverage M365 or Google Workspace APIs to create users, service accounts, or guest accounts. Follow-on behaviors include login activity, role escalation, or service principal token generation.",
+    "evidence": [
+     {
+      "channel": "Add member to group",
+      "component": "Group Modification",
+      "component_id": "group-modification",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Add user",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0902",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for T1136.003 - Cloud Account Creation across IaaS, IdP, SaaS, Office",
+  "strategy_id": "DET0319"
+ },
+ "id": "T1136.003",
+ "mitigations": [
+  {
+   "description": "Limit the number of accounts with permissions to create other accounts. Do not allow privileged accounts to be used for day-to-day operations that may expose them to potential adversaries on unprivileged systems.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Configure access controls and firewalls to limit access to critical systems and domain controllers. Most cloud environments support separate virtual private cloud (VPC) instances that enable further segmentation of cloud systems.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use multi-factor authentication for user and privileged accounts.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Cloud Account",
+ "parent": "T1136",
+ "platforms": [
+  "IaaS",
+  "SaaS",
+  "Office Suite",
+  "Identity Provider"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

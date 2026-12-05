@@ -1,0 +1,47 @@
+{
+ "description": "Adversaries may enumerate objects in cloud storage infrastructure. Adversaries may use this information during automated discovery to shape follow-on behaviors, including requesting all or specific objects from cloud storage.  Similar to [File and Directory Discovery](https://attack.mitre.org/techniques/T1083) on a local host, after identifying available storage services (i.e. [Cloud Infrastructure Discovery](https://attack.mitre.org/techniques/T1580)) adversaries may access the contents/objects stored in cloud infrastructure.\n\nCloud service providers offer APIs allowing users to enumerate objects stored within cloud storage. Examples include ListObjectsV2 in AWS(Citation: ListObjectsV2) and List Blobs in Azure.(Citation: List Blobs)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of suspicious enumeration of cloud storage objects via API calls such as AWS S3 ListObjectsV2, Azure List Blobs, or GCP ListObjects. Correlate access with account role, user context, and prior authentication activity to identify anomalous usage patterns (e.g., unusual account, unexpected regions, or large-scale enumeration in short time windows).",
+    "evidence": [
+     {
+      "channel": "GetObject, CopyObject",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ListObjectsV2",
+      "component": "Cloud Storage Enumeration",
+      "component_id": "cloud-storage-enumeration",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1594",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Cloud Storage Object Discovery",
+  "strategy_id": "DET0578"
+ },
+ "id": "T1619",
+ "mitigations": [
+  {
+   "description": "Restrict granting of permissions related to listing objects in cloud storage to necessary accounts.",
+   "id": "M1018",
+   "name": "User Account Management"
+  }
+ ],
+ "name": "Cloud Storage Object Discovery",
+ "parent": null,
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

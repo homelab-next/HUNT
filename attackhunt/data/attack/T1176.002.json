@@ -1,0 +1,129 @@
+{
+ "description": "Adversaries may abuse an integrated development environment (IDE) extension to establish persistent access to victim systems.(Citation: Mnemonic misuse visual studio) IDEs such as Visual Studio Code, IntelliJ IDEA, and Eclipse support extensions - software components that add features like code linting, auto-completion, task automation, or integration with tools like Git and Docker. A malicious extension can be installed through an extension marketplace (i.e., [Compromise Software Dependencies and Development Tools](https://attack.mitre.org/techniques/T1195/001)) or side-loaded directly into the IDE.(Citation: Abramovsky VSCode Security)(Citation: Lakshmanan Visual Studio Marketplace)   \n\nIn addition to installing malicious extensions, adversaries may also leverage benign ones. For example, adversaries may establish persistent SSH tunnels via the use of the VSCode Remote SSH extension (i.e., [IDE Tunneling](https://attack.mitre.org/techniques/T1219/001)).  \n\nTrust is typically established through the installation process; once installed, the malicious extension is run every time that the IDE is launched. The extension can then be used to execute arbitrary code, establish a backdoor, mine cryptocurrency, or exfiltrate data.(Citation: ExtensionTotal VSCode Extensions  2025)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary installs or side-loads an IDE extension (VS Code, IntelliJ/JetBrains, Eclipse) or enables IDE tunneling. Chain: (1) IDE binary starts on a non-developer endpoint or server, often with install/force/tunnel flags → (2) extension files/registrations appear under user profile → (3) browser/IDE initiates outbound connections to extension marketplaces, update endpoints, or IDE remote/tunnel services → (4) optional child tools (ssh, node, powershell) execute under the IDE context.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1548",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary installs or abuses IDE extensions via CLI or direct write to profile directories and then communicates with marketplaces or remote tunnel services. Chain: auditd execve (code/idea/eclipse) with install/update flags or writes under ~/.vscode/extensions, ~/.config/JetBrains → outbound flows to *.visualstudio.com, marketplace.visualstudio.com, *.jetbrains.com, githubusercontent.com, or SSH/WebSocket tunnel endpoints → optional ssh/node processes spawned by IDE.",
+    "evidence": [
+     {
+      "channel": "open,creat,rename,write",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Connections from IDE hosts to marketplace/tunnel domains",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1549",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary adds IDE extensions or plugins (VS Code, JetBrains Toolbox/EAP, Eclipse) via GUI or CLI, possibly via managed profiles. Chain: process start with install/update flags → plist/extension folder changes under ~/Library/Application Support/Code or ~/Library/Application Support/JetBrains → outbound connections to marketplaces/tunnel services → optional helper (ssh/node) spawned.",
+    "evidence": [
+     {
+      "channel": "Writes under ~/Library/Application Support/Code*/extensions or JetBrains plugins",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Outbound connections from IDE processes to marketplace/tunnel domains",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of Code.app, idea, JetBrainsToolbox, eclipse with install/extension flags",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1550",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect malicious IDE extension install/usage and IDE tunneling",
+  "strategy_id": "DET0561"
+ },
+ "id": "T1176.002",
+ "mitigations": [
+  {
+   "description": "Train users to minimize IDE extension use, and to only install trusted extensions. ",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Only install IDE extensions from trusted sources that can be verified.  ",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Set an IDE extension allow or deny list as appropriate for your security policy.  ",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Ensure extensions that are installed are the intended ones, as many malicious extensions may masquerade as legitimate ones. ",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Ensure operating systems and IDEs are using the most current version. ",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "IDE Extensions",
+ "parent": "T1176",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

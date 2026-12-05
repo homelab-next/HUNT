@@ -1,0 +1,136 @@
+{
+ "description": "Adversaries may search for common password storage locations to obtain user credentials.(Citation: F-Secure The Dukes) Passwords are stored in several places on a system, depending on the operating system or application holding the credentials. There are also specific applications and services that store passwords to make them easier for users to manage and maintain, such as password managers and cloud secrets vaults. Once credentials are obtained, they can be used to perform lateral movement and access restricted information.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitors suspicious access to password stores such as LSASS, DPAPI, Windows Credential Manager, or browser credential databases. Detects anomalous process-to-process access (e.g., Mimikatz accessing LSASS) and correlation of credential store file reads with execution of non-standard processes.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1198",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects access to known password store files (e.g., /etc/shadow, GNOME Keyring, KWallet, browser credential databases). Monitors anomalous process read attempts and suspicious API calls that attempt to extract stored credentials.",
+    "evidence": [
+     {
+      "channel": "open/read",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN1199",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitors Keychain database access and suspicious invocations of security and osascript utilities. Correlates process execution with attempts to dump or unlock Keychain data.",
+    "evidence": [
+     {
+      "channel": "access to keychain database",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execution of security or osascript",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1200",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects attempts to access or enumerate cloud password/secrets storage services such as AWS Secrets Manager, Azure Key Vault, or GCP Secret Manager. Monitors API calls for abnormal enumeration or bulk retrieval of secrets.",
+    "evidence": [
+     {
+      "channel": "GetSecretValue",
+      "component": "Cloud Service Enumeration",
+      "component_id": "cloud-service-enumeration",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Decrypt",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1201",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detect Credentials Access from Password Stores",
+  "strategy_id": "DET0430"
+ },
+ "id": "T1555",
+ "mitigations": [
+  {
+   "description": "Limit the number of accounts and services with permission to query information from password stores to only those required. Ensure that accounts and services with permissions to query password stores only have access to the secrets they require.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "The password for the user's login keychain can be changed from the user's login password. This increases the complexity for an adversary because they need to know an additional password.\n\nOrganizations may consider weighing the risk of storing credentials in password stores and web browsers. If system, software, or web browser credential disclosure is a significant concern, technical controls, policy, and user training may be used to prevent storage of credentials in improper locations.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Perform regular software updates to mitigate exploitation risk.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Credentials from Password Stores",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1555.001",
+  "T1555.002",
+  "T1555.003",
+  "T1555.004",
+  "T1555.005",
+  "T1555.006"
+ ],
+ "tactics": [
+  "credential-access"
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "description": "Adversaries may attempt to get a listing of open application windows. Window listings could convey information about how the system is used.(Citation: Prevailion DarkWatchman 2021) For example, information about application windows could be used to identify potential data to collect as well as identifying security tooling ([Security Software Discovery](https://attack.mitre.org/techniques/T1518/001)) to evade.(Citation: ESET Grandoreiro April 2020)\n\nAdversaries typically abuse system features for this type of enumeration. For example, they may gather information through native system features such as [Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059) commands and [Native API](https://attack.mitre.org/techniques/T1106) functions.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes using Win32 API calls (e.g., EnumWindows, GetForegroundWindow) or scripting tools (e.g., PowerShell, VBScript) to enumerate open windows. These often appear with reconnaissance or data collection TTPs.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0271",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Scripted or binary usage of X11 utilities (e.g., xdotool, wmctrl) or direct /proc/*/window mappings to discover open GUI windows and active desktops.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN0272",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Processes that utilize AppleScript, `CGWindowListCopyWindowInfo`, or `NSRunningApplication` APIs to list active application windows and foreground processes.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0273",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Application Window Enumeration via API or Scripting",
+  "strategy_id": "DET0097"
+ },
+ "id": "T1010",
+ "mitigations": [],
+ "name": "Application Window Discovery",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

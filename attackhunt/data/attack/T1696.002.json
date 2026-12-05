@@ -1,0 +1,39 @@
+{
+ "description": "Adversaries may avoid CAPTCHA challenges by mimicking human behavior. Automation tests, such as CAPTCHA, are typically used by defenders to detect and prevent bot and spam traffic from accessing protected webpages. CAPTCHAs are often placed before login screens or form fields. Traditional CAPTCHAs ask the user to decipher a string of characters, type the characters into a box, and submit the form. reCAPTCHA asks the user to identify images, click a checkbox, or evaluate the user’s behavior from mouse movement and device cookies.(Citation: CAPTCHAS Cloudflare) \n\nAdversaries may attempt to avoid CAPTCHA challenges by constructing a bot that mimics human behavior through browser automation. The automated browser may mimic a human by [Masquerading](https://attack.mitre.org/techniques/T1036) a [Browser Fingerprint](https://attack.mitre.org/techniques/T1036/012) and through attributes such as session history, IP reputation, and the use of browser APIs.(Citation: CAPTCHA Bypass Olostep) For example, adversaries may use Selenium browsers to simulate a human user. In the Selenium browsers, JavaScript is injected into the website’s Document Object Model (DOM). The injected script may modify browser attributes such as Audio Context and Voice engines, graphic rendering, installed fonts, and browser navigator objects.(Citation: Sentinel CAPTCHA Bypass)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "No target-side behavioral Detection Strategy exists for Avoid CAPTCHA based solely on CAPTCHA telemetry.",
+    "evidence": [],
+    "id": "AN2105",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Avoid CAPTCHA",
+  "strategy_id": "DET0938"
+ },
+ "id": "T1696.002",
+ "mitigations": [
+  {
+   "description": "Deploy layered inline controls that prevent automated access based on observed request and session behavior rather than relying solely on challenge presentation. Use silent challenges, browser/client validation, rate controls, and bot-management signals to prevent clients that mimic legitimate users from obtaining unrestricted access to protected functionality.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Apply bot-management and application-layer filtering independently of whether a CAPTCHA challenge is triggered. Evaluate protected requests using behavioral, client/session, rate, reputation, token, and automation signals, and block or rate-limit activity that violates policy even when no CAPTCHA was presented.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  }
+ ],
+ "name": "Avoid CAPTCHA",
+ "parent": "T1696",
+ "platforms": [
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

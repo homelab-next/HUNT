@@ -1,0 +1,133 @@
+{
+ "description": "An adversary may attempt to get detailed information about the operating system and hardware, including version, patches, hotfixes, service packs, and architecture. Adversaries may use this information to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions. This behavior is distinct from [Local Storage Discovery](https://attack.mitre.org/techniques/T1680) which is an adversary's discovery of local drive, disks and/or volumes.\n\nTools such as [Systeminfo](https://attack.mitre.org/software/S0096) can be used to gather detailed system information. If running with privileged access, a breakdown of system data can be gathered through the <code>systemsetup</code> configuration tool on macOS. Adversaries may leverage a [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) on network devices to gather detailed system information (e.g. <code>show version</code>).(Citation: US-CERT-TA18-106A) On ESXi servers, threat actors may gather system information from various esxcli utilities, such as `system hostname get` and `system version get`.(Citation: Crowdstrike Hypervisor Jackpotting Pt 2 2021)(Citation: Varonis)\n\nInfrastructure as a Service (IaaS) cloud providers such as AWS, GCP, and Azure allow access to instance and virtual machine information via APIs. Successful authenticated API calls can return data such as the operating system platform and status of a particular instance or the model view of a virtual machine.(Citation: Amazon Describe Instance)(Citation: Google Instances Resource)(Citation: Microsoft Virutal Machine API)\n\n[System Information Discovery](https://attack.mitre.org/techniques/T1082) combined with information gathered from other forms of discovery and reconnaissance can drive payload development and concealment.(Citation: OSX.FairyTale)(Citation: 20 macOS Common Tools and Techniques) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of processes executing system environment inspection operations followed by access to OS configuration APIs or registry locations that expose OS version, architecture, patch level, or hardware characteristics. Defenders observe process execution retrieving system configuration metadata immediately after process startup.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1452",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Execution of system enumeration commands such as `uname`, `df`, `uptime`, `hostname`, `lscpu`, and `cat /etc/os-release` through local terminal or scripts.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1453",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of system info utilities like `systemsetup`, `sw_vers`, `uname`, or `sysctl` by terminal or scripted processes.",
+    "evidence": [
+     {
+      "channel": "log show --predicate 'process == <utility>'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1454",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Execution of `esxcli system hostname get`, `esxcli system version get`, or `esxcli hardware` commands through SSH or local shell.",
+    "evidence": [
+     {
+      "channel": "/var/log/vmkernel.log",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN1455",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Use of cloud API calls (e.g., AWS EC2 DescribeInstances, Azure VM Inventory) to enumerate system configurations across assets.",
+    "evidence": [
+     {
+      "channel": "DescribeInstances, GetConsoleOutput, DescribeImages",
+      "component": "Instance Enumeration",
+      "component_id": "instance-enumeration",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1456",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Execution of `show version`, `show hardware`, or `show system` commands through CLI via SSH or console.",
+    "evidence": [
+     {
+      "channel": "Privilege-level command execution",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1457",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "System Discovery via Native and Remote Utilities",
+  "strategy_id": "DET0525"
+ },
+ "id": "T1082",
+ "mitigations": [],
+ "name": "System Information Discovery",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "description": "Adversaries may attempt to get a listing of network connections to or from the compromised system they are currently accessing or from remote systems by querying for information over the network. \n\nAn adversary who gains access to a system that is part of a cloud-based environment may map out Virtual Private Clouds or Virtual Networks in order to determine what systems and services are connected. The actions performed are likely the same types of discovery techniques depending on the operating system, but the resulting information may include details about the networked cloud environment relevant to the adversary's goals. Cloud providers may have different ways in which their virtual networks operate.(Citation: Amazon AWS VPC Guide)(Citation: Microsoft Azure Virtual Network Overview)(Citation: Google VPC Overview) Similarly, adversaries who gain access to network devices may also perform similar discovery activities to gather information about connected systems and services.\n\nUtilities and commands that acquire this information include [netstat](https://attack.mitre.org/software/S0104), \"net use,\" and \"net session\" with [Net](https://attack.mitre.org/software/S0039). In Mac and Linux, [netstat](https://attack.mitre.org/software/S0104) and <code>lsof</code> can be used to list current connections. <code>who -a</code> and <code>w</code> can be used to show which users are currently logged in, similar to \"net session\". Additionally, built-in features native to network devices and [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) may be used (e.g. <code>show ip sockets</code>, <code>show tcp brief</code>).(Citation: US-CERT-TA18-106A) On ESXi servers, the command `esxi network ip connection list` can be used to list active network connections.(Citation: Sygnia ESXi Ransomware 2025)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects usage of commands or binaries (e.g., netstat, PowerShell Get-NetTCPConnection) and WMI or API calls to enumerate local or remote network connections.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0903",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects use of netstat, ss, lsof, or custom shell scripts to list current network connections. Often paired with privilege escalation or staging.",
+    "evidence": [
+     {
+      "channel": "command logging",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:cli"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0904",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects shell-based enumeration of active connections using `netstat`, `lsof -i`, or AppleScript-based system discovery.",
+    "evidence": [
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0905",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects shell or API usage of `esxcli network ip connection list` or `netstat` to enumerate ESXi host connections.",
+    "evidence": [
+     {
+      "channel": "command log",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0906",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detects interactive or automated use of CLI commands like `show ip sockets`, `show tcp brief`, or SNMP queries for active sessions on routers/switches.",
+    "evidence": [
+     {
+      "channel": "command logs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "management queries",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "snmp:trap"
+     }
+    ],
+    "id": "AN0907",
+    "platforms": [
+     "Network Devices"
+    ]
+   },
+   {
+    "description": "Detects enumeration of cloud network interfaces, VPCs, subnets, or peer connections using CLI or SDKs (e.g., AWS CLI, Azure CLI, GCloud CLI).",
+    "evidence": [
+     {
+      "channel": "networkInsightsLogs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "azure:activity"
+     },
+     {
+      "channel": "Describe* or List* API calls",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0908",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection of System Network Connections Discovery Across Platforms",
+  "strategy_id": "DET0320"
+ },
+ "id": "T1049",
+ "mitigations": [],
+ "name": "System Network Connections Discovery",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "description": "Adversaries may modify visual content available internally or externally to an enterprise network, thus affecting the integrity of the original content. Reasons for [Defacement](https://attack.mitre.org/techniques/T1491) include delivering messaging, intimidation, or claiming (possibly false) credit for an intrusion. Disturbing or offensive images may be used as a part of [Defacement](https://attack.mitre.org/techniques/T1491) in order to cause user discomfort, or to pressure compliance with accompanying messages.(Citation: Defacement Attacks)\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary modifies website or application-hosted content via unauthorized file changes or script injections, often by exploiting web servers or CMS access.",
+    "evidence": [
+     {
+      "channel": "Unexpected web application errors or CMS logs showing modification to index.html, default.aspx, or other public-facing files",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0662",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary gains shell access or uploads a malicious script to deface hosted web content in Nginx, Apache, or other services.",
+    "evidence": [
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Unusual HTTP POST or PUT requests to paths such as '/uploads/', '/admin/', or CMS plugin folders",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "apache:access_log"
+     },
+     {
+      "channel": "Unauthorized sudo or shell access, especially leading to file changes in /var/www or /srv/http",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0663",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary modifies internal or external site content through manipulated application bundles, hosted content, or web server configs.",
+    "evidence": [
+     {
+      "channel": "File creation or overwrite in common web-hosting folders",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of unexpected terminal or web scripts modifying /Library/WebServer/Documents",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0664",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary defaces internal VM-hosted portals or web UIs by modifying static content on datastore-mounted paths.",
+    "evidence": [
+     {
+      "channel": "Unauthorized file modifications within datastore volumes via shell access or vCLI",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0665",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Adversary uses compromised instance credentials or web application access to deface content hosted in S3 buckets, Azure Blob Storage, or GCP Buckets.",
+    "evidence": [
+     {
+      "channel": "GetObject, CopyObject",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "PutObject",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "CloudTrail:PutObject"
+     }
+    ],
+    "id": "AN0666",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Defacement via File and Web Content Modification Across Platforms",
+  "strategy_id": "DET0238"
+ },
+ "id": "T1491",
+ "mitigations": [
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery.\n",
+   "id": "M1053",
+   "name": "Data Backup"
+  }
+ ],
+ "name": "Defacement",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "ESXi"
+ ],
+ "subtechniques": [
+  "T1491.001",
+  "T1491.002"
+ ],
+ "tactics": [
+  "impact"
+ ]
+}

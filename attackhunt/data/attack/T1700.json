@@ -1,0 +1,118 @@
+{
+ "description": "Adversaries may utilize [Direct Prompt Injection](https://attack.mitre.org/techniques/T1699), [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) or other methods to instruct enterprise AI agents to exfiltrate data.(Citation: Prompt-Injection Exfil)(Citation: Anthropic Report Sep 2026) When enterprise systems incorporate the use of AI assistants or other AI agents, adversaries may abuse these systems to weaponize sanctioned tools available to the agent.(Citation: Google Security State of Prompt Injections) \n\nAs an AI agent processes queries or ingests data, an injected prompt can cause the agent to use its tool connections in unauthorized or unintended ways. When AI agents are induced to exfiltrate data, other exfiltration techniques likely apply as well to transfer the information out of the network, such as [Exfiltration to Code Repository](https://attack.mitre.org/techniques/T1567/001) or [Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567).(Citation: Google Cloud AI Risk Sep 2026)(Citation: Barracuda Prompt Injection Phishing Emails)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "An analyst observes an AI agent access $ProtectedDataScope$, invoke a tool/API using that information or a derived payload, and the destination service record a successful transfer to a recipient, repository, tenant, domain, or service outside $AuthorizedAIDataFlows$.",
+    "evidence": [
+     {
+      "channel": "AgentTrace.actionGroupInvocationInput",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:bedrock"
+     },
+     {
+      "channel": "AgentTrace.knowledgeBaseLookupInput",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:bedrock"
+     },
+     {
+      "channel": "Actual send/share/upload/write operation",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:audit"
+     }
+    ],
+    "id": "AN2078",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "An analyst observes an AI-associated process access data outside $AuthorizedAIDataScope$, followed within $EndpointExfilWindow$ by transfer-capable execution and an outbound connection to a destination outside $AuthorizedAIEndpoints$ from the same process lineage.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "WinEventLog:PowerShell"
+     }
+    ],
+    "id": "AN2079",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "An analyst observes an AI-associated process access data outside $AuthorizedAIDataScope$, followed within $EndpointExfilWindow$ by transfer-capable execution and an outbound connection from the same lineage to a destination outside $AuthorizedAIEndpoints$.",
+    "evidence": [
+     {
+      "channel": "open/read",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "connect",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "EXECVE",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN2080",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detect AI-Enabled Exfiltration",
+  "strategy_id": "DET0927"
+ },
+ "id": "T1700",
+ "mitigations": [
+  {
+   "description": "Employ user training to include the implications of AI agent use within corporate environments ",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Restrict file permissions to limit the exposure of sensitive data from AI agents. ",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensuring that LLM/AI systems are contained to only within the organizational network with no outside access can contain the exfiltration of sensitive data to within an organizational network.  ",
+   "id": "M1048",
+   "name": "Application Isolation and Sandboxing"
+  }
+ ],
+ "name": "AI-Enabled Exfiltration",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

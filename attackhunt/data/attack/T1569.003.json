@@ -1,0 +1,59 @@
+{
+ "description": "Adversaries may abuse systemctl to execute commands or programs. Systemctl is the primary interface for systemd, the Linux init system and service manager. Typically invoked from a shell, Systemctl can also be integrated into scripts or applications.   \n\nAdversaries may use systemctl to execute commands or programs as [Systemd Service](https://attack.mitre.org/techniques/T1543/002)s. Common subcommands include: `systemctl start`, `systemctl stop`, `systemctl enable`, `systemctl disable`, and `systemctl status`.(Citation: Red Hat Systemctl 2022)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Abuse of systemctl to execute commands or manage systemd services. Defender perspective: correlate suspicious service creation or modification with execution of systemctl subcommands such as start, enable, or status. Detect cases where systemctl is used to load services from unusual locations (e.g., /tmp, /dev/shm) or where new service units are created outside of expected administrative workflows.",
+    "evidence": [
+     {
+      "channel": "execution of systemctl with subcommands start, stop, enable, disable",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "open/write of .service unit files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "systemctl spawning managed processes",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "creation or modification of systemd services",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "auditd:CONFIG_CHANGE"
+     }
+    ],
+    "id": "AN0200",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for System Services: Systemctl",
+  "strategy_id": "DET0073"
+ },
+ "id": "T1569.003",
+ "mitigations": [
+  {
+   "description": "Limit user access to `systemctl` to only users who have a legitimate need.",
+   "id": "M1018",
+   "name": "User Account Management"
+  }
+ ],
+ "name": "Systemctl",
+ "parent": "T1569",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "description": "Adversaries may obtain and abuse credentials of a local account as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Local accounts are those configured by an organization for use by users, remote support, services, or for administration on a single system or service.\n\nLocal Accounts may also be abused to elevate privileges and harvest credentials through [OS Credential Dumping](https://attack.mitre.org/techniques/T1003). Password reuse may allow the abuse of local accounts across a set of machines on a network for the purposes of Privilege Escalation and Lateral Movement. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects anomalous usage of local accounts to log into a system, especially accounts not typically used interactively or outside business hours.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4672",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1137",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects interactive or service logins from local accounts outside expected operational context or at anomalous times.",
+    "evidence": [
+     {
+      "channel": "USER_LOGIN",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "auditd:USER_LOGIN"
+     },
+     {
+      "channel": "sshd login",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "linux:auth"
+     }
+    ],
+    "id": "AN1138",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects abnormal or rare logins via local accounts through system or remote mechanisms such as SSH.",
+    "evidence": [
+     {
+      "channel": "loginwindow or sshd",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1139",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Local Account Abuse for Initial Access and Persistence",
+  "strategy_id": "DET0407"
+ },
+ "id": "T1078.003",
+ "mitigations": [
+  {
+   "description": "Enforce user account management practices for local accounts to limit access and remove inactive or unused accounts. By doing so, you reduce the attack surface available to adversaries and prevent unauthorized access to local systems.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Audit local accounts permission levels routinely to look for situations that could allow an adversary to gain wide access by obtaining credentials of a privileged account. (Citation: TechNet Credential Theft) (Citation: TechNet Least Privilege) Limit the usage of local administrator accounts to be used for day-to-day operations that may expose them to potential adversaries. \n\nFor example, audit the use of service accounts in Kubernetes, and avoid automatically granting them access to the Kubernetes API if this is not required.(Citation: Kubernetes Service Accounts) Implementing LAPS may also help prevent reuse of local administrator credentials across a domain.(Citation: Microsoft Remote Use of Local)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure that local administrator accounts have complex, unique passwords across all systems on the network.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Enable multi-factor authentication (MFA) for local accounts to add an extra layer of protection against credential theft and misuse. MFA can be implemented using methods like mobile-based authenticators or hardware tokens, even in environments that do not rely on domain controllers or cloud services. This additional security measure can help reduce the risk of adversaries gaining unauthorized access to local systems and resources.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Local Accounts",
+ "parent": "T1078",
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "persistence",
+  "privilege-escalation",
+  "initial-access"
+ ]
+}

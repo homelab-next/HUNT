@@ -1,0 +1,63 @@
+{
+ "description": "\nAdversaries may leverage Confluence repositories to mine valuable information.(Citation: Confluence Standards in Data Engineering) Often found in development environments alongside Atlassian JIRA, Confluence is generally used to store development-related documentation; however, it may contain more diverse categories of useful information, such as:\n\n* Policies, procedures, and standards\n* Physical / logical network diagrams\n* System architecture diagrams\n* Technical system documentation\n* Testing / development credentials (i.e., [Unsecured Credentials](https://attack.mitre.org/techniques/T1552))\n* Work / project schedules\n* Source code snippets\n* Links to network shares and other internal resources\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of excessive or programmatic access to Confluence spaces or pages, particularly by privileged users, through a combination of access logs, API usage, and identity context. Correlates logon sessions, user roles, and abnormal document viewing or export behavior. Identifies burst access patterns and tools/scripts abusing the Confluence API for mass enumeration or data scraping.",
+    "evidence": [
+     {
+      "channel": "access.content",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:confluence"
+     },
+     {
+      "channel": "logon",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "saas:confluence"
+     },
+     {
+      "channel": "REST API access from non-browser agents",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "saas:confluence"
+     }
+    ],
+    "id": "AN1019",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Programmatic and Excessive Access to Confluence Documentation",
+  "strategy_id": "DET0358"
+ },
+ "id": "T1213.001",
+ "mitigations": [
+  {
+   "description": "Develop and publish policies that define acceptable information to be stored in Confluence repositories.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Enforce the principle of least-privilege. Consider implementing access control mechanisms that include both authentication and authorization.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Consider periodic review of accounts and privileges for critical and sensitive Confluence repositories.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Confluence",
+ "parent": "T1213",
+ "platforms": [
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "description": "An adversary may create a new instance or virtual machine (VM) within the compute service of a cloud account to evade defenses. Creating a new instance may allow an adversary to bypass firewall rules and permissions that exist on instances currently residing within an account. An adversary may [Create Snapshot](https://attack.mitre.org/techniques/T1578/001) of one or more volumes in an account, create a new instance, mount the snapshots, and then apply a less restrictive security policy to collect [Data from Local System](https://attack.mitre.org/techniques/T1005) or for [Remote Data Staging](https://attack.mitre.org/techniques/T1074/002).(Citation: Mandiant M-Trends 2020)\n\nCreating a new instance may also allow an adversary to carry out malicious activity within an environment without affecting the execution of current running instances.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on abnormal or unauthorized cloud instance creation events. From a defender’s perspective, suspicious behavior includes VM/instance creation by rarely used or newly created accounts, creation events from unusual geolocations, or rapid sequences of snapshot creation followed by instance creation and mounting. Unexpected network or IAM policy changes applied to new instances can indicate adversarial use rather than legitimate provisioning.",
+    "evidence": [
+     {
+      "channel": "MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE",
+      "component": "Instance Creation",
+      "component_id": "instance-creation",
+      "source_name": "azure:activity"
+     },
+     {
+      "channel": "DescribeInstances",
+      "component": "Instance Metadata",
+      "component_id": "instance-metadata",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "RunInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1242",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Modify Cloud Compute Infrastructure: Create Cloud Instance",
+  "strategy_id": "DET0449"
+ },
+ "id": "T1578.002",
+ "mitigations": [
+  {
+   "description": "Limit permissions for creating new instances in accordance with least privilege. Organizations should limit the number of users within the organization with an IAM role that has administrative privileges, strive to reduce all permanent privileged role assignments, and conduct periodic entitlement reviews on IAM users, roles and policies.(Citation: Mandiant M-Trends 2020)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Routinely check user permissions to ensure only the expected users have the capability to create new instances.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Create Cloud Instance",
+ "parent": "T1578",
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

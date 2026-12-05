@@ -1,0 +1,122 @@
+{
+ "description": "Adversaries may wipe or corrupt raw disk data on specific systems or in large numbers in a network to interrupt availability to system and network resources. With direct write access to a disk, adversaries may attempt to overwrite portions of disk data. Adversaries may opt to wipe arbitrary portions of disk data and/or wipe disk structures like the master boot record (MBR). A complete wipe of all disk sectors may be attempted.\n\nTo maximize impact on the target organization in operations where network-wide availability interruption is the goal, malware used for wiping disks may have worm-like features to propagate across a network by leveraging additional techniques like [Valid Accounts](https://attack.mitre.org/techniques/T1078), [OS Credential Dumping](https://attack.mitre.org/techniques/T1003), and [SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002).(Citation: Novetta Blockbuster Destructive Malware)\n\nOn network devices, adversaries may wipe configuration files and other data from the device using [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands such as `erase`.(Citation: erase_cmd_cisco)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual direct disk access attempts (e.g., use of \\\\.\\PhysicalDrive notation), abnormal writes to MBR/boot sectors, and installation of kernel drivers that grant raw disk access. Correlate anomalous process creation with disk modification attempts and driver loads.",
+    "evidence": [
+     {
+      "channel": "Raw disk write access via \\\\.\\PhysicalDrive* or \\\\.\\C:",
+      "component": "Drive Modification",
+      "component_id": "drive-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4673",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0384",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes invoking destructive commands (dd, shred, wipe) with raw device targets (e.g., /dev/sda, /dev/nvme0n1). Detect direct writes to disk partitions and abnormal superblock or bootloader modifications. Correlate shell execution with subsequent block device I/O.",
+    "evidence": [
+     {
+      "channel": "open/write syscalls on /dev/sd* or /dev/nvme*",
+      "component": "Drive Access",
+      "component_id": "drive-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Execution of dd, shred, wipe targeting block devices",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN0385",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Abnormal invocation of diskutil, asr, or low-level APIs (IOKit) to erase/partition drives. Correlate process execution with unified log entries showing destructive disk operations.",
+    "evidence": [
+     {
+      "channel": "diskutil eraseDisk / asr restore with destructive flags",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "IOKit disk write calls targeting raw devices",
+      "component": "Drive Modification",
+      "component_id": "drive-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0386",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Execution of destructive CLI commands such as 'erase startup-config', 'erase flash:' or 'format disk' on routers/switches. Detect privilege level escalation preceding destructive commands.",
+    "evidence": [
+     {
+      "channel": "erase flash:, erase startup-config, format disk",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "User privilege escalation to level 15/root prior to destructive commands",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0387",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Disk Wipe via Direct Disk Access and Destructive Commands",
+  "strategy_id": "DET0137"
+ },
+ "id": "T1561",
+ "mitigations": [
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery.",
+   "id": "M1053",
+   "name": "Data Backup"
+  }
+ ],
+ "name": "Disk Wipe",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "Network Devices"
+ ],
+ "subtechniques": [
+  "T1561.001",
+  "T1561.002"
+ ],
+ "tactics": [
+  "impact"
+ ]
+}

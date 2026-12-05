@@ -1,0 +1,131 @@
+{
+ "description": "Adversaries may exfiltrate data to a code repository rather than over their primary command and control channel. Code repositories are often accessible via an API (ex: https://api.github.com). Access to these APIs is often over HTTPS, which gives the adversary an additional level of protection.\n\nExfiltration to a code repository can also provide a significant amount of cover to the adversary if it is a popular service already used by hosts within the network. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes such as PowerShell, Git, or curl initiating outbound HTTPS POST requests to known code repository APIs (e.g., github.com, gitlab.com) immediately following large file reads. Defender view: correlation between file access of sensitive directories (e.g., Documents, Finance) and abnormal data uploads to repository domains.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0895",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes like git, curl, or python scripts executing commands that package files (tar, gzip) followed by HTTPS uploads to code repository endpoints. Defender view: detect unusual git push activity or scripted HTTPS requests outside normal developer work hours.",
+    "evidence": [
+     {
+      "channel": "git push, curl -X POST",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "open/read of sensitive directories",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "large outbound HTTPS uploads to repo domains",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0896",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Office or scripting applications initiating unusual HTTPS traffic to code repository APIs with high outbound-to-inbound ratios. Defender perspective: monitor for sensitive file access in combination with network connections to github.com, gitlab.com, or bitbucket.org.",
+    "evidence": [
+     {
+      "channel": "read of user document directories",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "outbound HTTPS connections to code repository APIs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execution of curl, git, or Office processes with network connections",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0897",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi host processes (vmx, hostd) initiating HTTPS sessions toward external code repositories. Defender perspective: detect datastore reads followed by outbound web traffic inconsistent with administrative baselines.",
+    "evidence": [
+     {
+      "channel": "datastore file access",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "HTTPS traffic to repository domains",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0898",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Exfiltration to Code Repository",
+  "strategy_id": "DET0318"
+ },
+ "id": "T1567.001",
+ "mitigations": [
+  {
+   "description": "Web proxies can be used to enforce an external network communication policy that prevents use of unauthorized external services.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  }
+ ],
+ "name": "Exfiltration to Code Repository",
+ "parent": "T1567",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

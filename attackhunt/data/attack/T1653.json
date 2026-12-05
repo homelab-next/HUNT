@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may impair a system's ability to hibernate, reboot, or shut down in order to extend access to infected machines. When a computer enters a dormant state, some or all software and hardware may cease to operate which can disrupt malicious activity.(Citation: Sleep, shut down, hibernate)\n\nAdversaries may abuse system utilities and configuration settings to maintain access by preventing machines from entering a state, such as standby, that can terminate malicious activity.(Citation: Microsoft: Powercfg command-line options)(Citation: systemdsleep Linux)\n\nFor example, `powercfg` controls all configurable power system settings on a Windows system and can be abused to prevent an infected host from locking or shutting down.(Citation: Two New Monero Malware Attacks Target Windows and Android Users) Adversaries may also extend system lock screen timeout settings.(Citation: BATLOADER: The Evasive Downloader Malware) Other relevant settings, such as disk and hibernate timeout, can be similarly abused to keep the infected machine running even if no user is active.(Citation: CoinLoader: A Sophisticated Malware Loader Campaign)\n\nAware that some malware cannot survive system reboots, adversaries may entirely delete files used to invoke system shut down or reboot.(Citation: Condi-Botnet-binaries)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor command execution of powercfg.exe with arguments modifying sleep, hibernate, or display timeouts. Abnormal or repeated modifications to power settings outside administrative baselines may indicate persistence attempts. Correlate process creation with registry and system configuration changes to build behavioral chains.",
+    "evidence": [
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1174",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detect execution of system utilities (systemctl, systemd-inhibit, systemdsleep) modifying sleep or hibernate behavior. Abnormal edits to system configuration files (e.g., /etc/systemd/sleep.conf) should be correlated with process execution to identify persistence techniques.",
+    "evidence": [
+     {
+      "channel": "execve: Execution of systemctl, loginctl, or systemd-inhibit commands related to sleep/hibernate",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write: File modifications to /etc/systemd/sleep.conf or related power configuration files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:PATH"
+     }
+    ],
+    "id": "AN1175",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitor pmset command executions altering sleep/hibernate/standby parameters. Unexpected modifications to /Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist or similar files should be correlated with process activity.",
+    "evidence": [
+     {
+      "channel": "write: File modification to com.apple.PowerManagement.plist or related system preference files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Process creation events where command line = pmset with arguments affecting sleep, hibernatemode, displaysleep",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1176",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Power Settings Abuse",
+  "strategy_id": "DET0417"
+ },
+ "id": "T1653",
+ "mitigations": [
+  {
+   "description": "Periodically inspect systems for abnormal and unexpected power settings that may indicate malicious activty.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Power Settings",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS",
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

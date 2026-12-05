@@ -1,0 +1,130 @@
+{
+ "description": "Adversaries may clear artifacts associated with previously established persistence on a host system to remove evidence of their activity. This may involve various actions, such as removing services, deleting executables, [Modify Registry](https://attack.mitre.org/techniques/T1112), [Plist File Modification](https://attack.mitre.org/techniques/T1647), or other methods of cleanup to prevent defenders from collecting evidence of their persistent presence.(Citation: Cylance Dust Storm) Adversaries may also delete accounts previously created to maintain persistence (i.e. [Create Account](https://attack.mitre.org/techniques/T1136)).(Citation: Talos - Cisco Attack 2022)\n\nIn some instances, artifacts of persistence may also be removed once an adversary’s persistence is executed in order to prevent errors with the new instance of the malware.(Citation: NCC Group Team9 June 2020)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects adversary activity that removes persistence artifacts such as services, registry keys, scheduled tasks, user accounts, and binaries through commands like `sc delete`, `schtasks /delete`, or `reg delete`.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=106",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "WinEventLog:TaskScheduler"
+     },
+     {
+      "channel": "EventCode=4726, 4657",
+      "component": "User Account Deletion",
+      "component_id": "user-account-deletion",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4657",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0113",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects removal of persistence artifacts such as crontab entries, systemd service units, and malicious user accounts through commands like `crontab -r`, `rm /etc/systemd/system/*.service`, or `userdel`.",
+    "evidence": [
+     {
+      "channel": "file deletion",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0114",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects deletion of launch agents (~/Library/LaunchAgents/) and launch daemons (/Library/LaunchDaemons/), especially after suspicious process execution or when tied to known persistence methods.",
+    "evidence": [
+     {
+      "channel": "log stream",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0115",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects adversary removal of persistence implants (e.g., rc.local entries or crontab injections) via CLI (`rm`, `sed`, `crontab -r`) and deletion of startup or management scripts.",
+    "evidence": [
+     {
+      "channel": "/var/log/vmkernel.log",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "shell history",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "esxi:shell"
+     }
+    ],
+    "id": "AN0116",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection of Persistence Artifact Removal Across Host Platforms",
+  "strategy_id": "DET0040"
+ },
+ "id": "T1070.009",
+ "mitigations": [
+  {
+   "description": "Protect generated event files that are stored locally with proper permissions and authentication and limit opportunities for adversaries to increase privileges by preventing Privilege Escalation opportunities. ",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Automatically forward events to a log server or data repository to prevent conditions in which the adversary can locate and manipulate data on the local system. When possible, minimize time delay on event reporting to avoid prolonged storage on the local system. ",
+   "id": "M1029",
+   "name": "Remote Data Storage"
+  }
+ ],
+ "name": "Clear Persistence",
+ "parent": "T1070",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

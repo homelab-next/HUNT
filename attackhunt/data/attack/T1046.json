@@ -1,0 +1,131 @@
+{
+ "description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system.(Citation: CISA AR21-126A FIVEHANDS May 2021)   \n\nWithin cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to an on-premises environment, adversaries may be able to identify services running on non-cloud systems as well.\n\nWithin macOS environments, adversaries may use the native Bonjour application to discover services running on other macOS hosts within a network. The Bonjour mDNSResponder daemon automatically registers and advertises a host’s registered services on the network. For example, adversaries can use a mDNS query (such as <code>dns-sd -B _ssh._tcp .</code>) to find other systems broadcasting the ssh service.(Citation: apple doco bonjour description)(Citation: macOS APT Activity Bradley)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects processes performing network enumeration (e.g., port scans, service probing) by correlating process creation, socket connections, and sequential destination IP probing within a time window.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1057",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects use of network scanning utilities or scripts performing rapid connections to multiple services or hosts using auditd and netflow/pcap telemetry.",
+    "evidence": [
+     {
+      "channel": "Outbound TCP SYN or UDP to multiple ports/hosts",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1058",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects Bonjour-based mDNS enumeration or use of system tools (e.g., dns-sd, nmap) to find active services via multicast probing or targeted scans.",
+    "evidence": [
+     {
+      "channel": "dns-sd, mDNSResponder, socket activity",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1059",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects lateral discovery or container breakout attempts using netcat, curl, or custom binaries probing other services within the same namespace or VPC subnet.",
+    "evidence": [
+     {
+      "channel": "socket connect",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "ebpf:syscalls"
+     },
+     {
+      "channel": "container-level outbound traffic events",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "containerd:runtime"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "ebpf:syscalls"
+     }
+    ],
+    "id": "AN1060",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection Strategy for Network Service Discovery Across Platforms",
+  "strategy_id": "DET0376"
+ },
+ "id": "T1046",
+ "mitigations": [
+  {
+   "description": "Ensure proper network segmentation is followed to protect critical servers and devices.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use network intrusion detection/prevention systems to detect and prevent remote service scans.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Ensure that unnecessary ports and services are closed to prevent risk of discovery and potential exploitation.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Network Service Discovery",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

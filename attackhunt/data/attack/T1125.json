@@ -1,0 +1,139 @@
+{
+ "description": "An adversary can leverage a computer's peripheral devices (e.g., integrated cameras or webcams) or applications (e.g., video call services) to capture video recordings for the purpose of gathering information. Images may also be captured from devices or applications, potentially in specified intervals, in lieu of video files.\n\nMalware or scripts may be used to interact with the devices through an available API provided by the operating system or an application to capture video or images. Video or image files may be written to disk and exfiltrated later. This technique differs from [Screen Capture](https://attack.mitre.org/techniques/T1113) due to use of specific devices or applications for video recording rather than capturing the victim's screen.\n\nIn macOS, there are a few different malware samples that record the user's webcam such as FruitFly and Proton.(Citation: objective-see 2017 review)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "A non-standard process (or script-hosted process) loads camera/video-capture libraries (e.g., avicap32.dll, mf.dll, ksproxy.ax), opens the Camera Frame Server/device, writes video/image artifacts (e.g., .mp4/.avi/.yuv) to unusual locations, and optionally initiates outbound transfer shortly after.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Process session start/stop events for camera pipeline by unexpected executables",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "WinEventLog:Microsoft-Windows-Windows Camera Frame Server/Operational"
+     }
+    ],
+    "id": "AN0568",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "A process opens/reads /dev/video* (V4L2), performs ioctl/read loops, writes large/continuous video artifacts to disk, and/or quickly establishes outbound connections for exfiltration.",
+    "evidence": [
+     {
+      "channel": "sudo execution of ffmpeg/gst-launch/v4l2-ctl by non-standard user",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "PATH records referencing /dev/video*",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "http/file-xfer: Outbound transfer of large video-like MIME types soon after capture",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "openat/read/ioctl: openat/read/ioctl on /dev/video* by uncommon user/process",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "select: path LIKE '/dev/video%'",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN0569",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "A non-whitelisted process receives TCC camera entitlement (kTCCServiceCamera), opens AppleCamera/AVFoundation device handles, writes .mov/.mp4 artifacts to unusual locations, and/or beacons/exfiltrates soon after.",
+    "evidence": [
+     {
+      "channel": "open: Process opens AppleCamera/IOUSB device nodes or AVFoundation frameworks",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "Process wrote large .mov/.mp4 in user temp/hidden dirs",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Access decisions to kTCCServiceCamera for unexpected binaries",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec: Exec of ffmpeg, avfoundation-based binaries, or custom signed apps accessing camera",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0570",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavior-chain, platform-aware detection strategy for T1125 Video Capture",
+  "strategy_id": "DET0197"
+ },
+ "id": "T1125",
+ "mitigations": [],
+ "name": "Video Capture",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "description": "Adversaries may attempt to exfiltrate data over a USB connected physical device. In certain circumstances, such as an air-gapped network compromise, exfiltration could occur via a USB device introduced by a user. The USB device could be used as the final exfiltration point or to hop between otherwise disconnected systems.(Citation: A USB data exfiltration case study)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects USB device insertion followed by high-volume or sensitive file access and staging activity by suspicious processes or accounts.",
+    "evidence": [
+     {
+      "channel": "EventCode=2003",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0616",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects USB block device mount followed by file access in sensitive directories or high-volume copy operations by user-controlled processes.",
+    "evidence": [
+     {
+      "channel": "Kernel Device Events - USB Block Devices",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "open, read",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0617",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects external volume mount with Finder, Terminal, or script-initiated file copy from user profiles, sensitive folders, or cloud storage sync directories to USB.",
+    "evidence": [
+     {
+      "channel": "Volume Mount + Process Trace + File Read",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Disk Activity Tracing",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0618",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of USB-Based Data Exfiltration",
+  "strategy_id": "DET0220"
+ },
+ "id": "T1052.001",
+ "mitigations": [
+  {
+   "description": "Limit the use of USB devices and removable media within a network.",
+   "id": "M1034",
+   "name": "Limit Hardware Installation"
+  },
+  {
+   "description": "Disable Autorun if it is unnecessary. (Citation: Microsoft Disable Autorun) Disallow or restrict removable media at an organizational policy level if they are not required for business operations. (Citation: TechNet Removable Media Control)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Data loss prevention can detect and block sensitive data being copied to USB devices.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Exfiltration over USB",
+ "parent": "T1052",
+ "platforms": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

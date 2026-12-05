@@ -1,0 +1,69 @@
+{
+ "description": "Adversaries may attempt to get a listing of email addresses and accounts. Adversaries may try to dump Exchange address lists such as global address lists (GALs).(Citation: Microsoft Exchange Address Lists)\n\nIn on-premises Exchange and Exchange Online, the <code>Get-GlobalAddressList</code> PowerShell cmdlet can be used to obtain email addresses and accounts from a domain using an authenticated session.(Citation: Microsoft getglobaladdresslist)(Citation: Black Hills Attacking Exchange MailSniper, 2016)\n\nIn Google Workspace, the GAL is shared with Microsoft Outlook users through the Google Workspace Sync for Microsoft Outlook (GWSMO) service. Additionally, the Google Workspace Directory allows for users to get a listing of other users within the organization.(Citation: Google Workspace Global Access List)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Enumeration of global address lists or email account metadata via PowerShell cmdlets (e.g., Get-GlobalAddressList) or MAPI/RPC from non-admin, non-mailserver systems.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0641",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Suspicious querying of organization-wide directory data via Google Workspace Directory API or Outlook GAL sync in high volume from abnormal users, service accounts, or unknown device contexts.",
+    "evidence": [
+     {
+      "channel": "GAL Lookup or Address Book download",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Unusual Token Usage or Application Consent",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     },
+     {
+      "channel": "Directory API Access: users.list or groups.list",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "gcp:audit"
+     }
+    ],
+    "id": "AN0642",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Enumeration of Global Address Lists via Email Account Discovery",
+  "strategy_id": "DET0229"
+ },
+ "id": "T1087.003",
+ "mitigations": [],
+ "name": "Email Account",
+ "parent": "T1087",
+ "platforms": [
+  "Windows",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

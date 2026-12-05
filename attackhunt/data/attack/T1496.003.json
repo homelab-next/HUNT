@@ -1,0 +1,47 @@
+{
+ "description": "Adversaries may leverage messaging services for SMS pumping, which may impact system and/or hosted service availability.(Citation: Twilio SMS Pumping) SMS pumping is a type of telecommunications fraud whereby a threat actor first obtains a set of phone numbers from a telecommunications provider, then leverages a victim’s messaging infrastructure to send large amounts of SMS messages to numbers in that set. By generating SMS traffic to their phone number set, a threat actor may earn payments from the telecommunications provider.(Citation: Twilio SMS Pumping Fraud)\n\nThreat actors often use publicly available web forms, such as one-time password (OTP) or account verification fields, in order to generate SMS traffic. These fields may leverage services such as Twilio, AWS SNS, and Amazon Cognito in the background.(Citation: Twilio SMS Pumping)(Citation: AWS RE:Inforce Threat Detection 2024) In response to the large quantity of requests, SMS costs may increase and communication channels may become overwhelmed.(Citation: Twilio SMS Pumping)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Automated and repetitive triggering of SMS messages through OTP/account verification fields on SaaS platforms, leveraging background messaging APIs such as Twilio, AWS SNS, or Amazon Cognito to generate traffic toward attacker-controlled numbers.",
+    "evidence": [
+     {
+      "channel": "High-frequency invocation of SMS-related API endpoints from publicly accessible OTP or verification forms (e.g., Twilio: SendMessage, Cognito: AdminCreateUser) with irregular destination patterns.",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:application"
+     },
+     {
+      "channel": "Repeated requests to SMS-generating endpoints using anomalous or new user agents, IP ranges, or geographies.",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:audit"
+     }
+    ],
+    "id": "AN0443",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Resource Hijacking: SMS Pumping via SaaS Application Logs",
+  "strategy_id": "DET0156"
+ },
+ "id": "T1496.003",
+ "mitigations": [
+  {
+   "description": "Consider implementing CAPTCHA protection on forms that send messages via SMS. ",
+   "id": "M1013",
+   "name": "Application Developer Guidance"
+  }
+ ],
+ "name": "SMS Pumping",
+ "parent": "T1496",
+ "platforms": [
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

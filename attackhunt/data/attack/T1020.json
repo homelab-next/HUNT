@@ -1,0 +1,94 @@
+{
+ "description": "Adversaries may exfiltrate data, such as sensitive documents, through the use of automated processing after being gathered during Collection.(Citation: ESET Gamaredon June 2020) \n\nWhen automated exfiltration is used, other exfiltration techniques likely apply as well to transfer the information out of the network, such as [Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041) and [Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of automated tools or scripts periodically transmitting data to external destinations using scheduled tasks or background processes.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1113",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Background scripts (e.g., via cron) or daemons transmitting data repeatedly to remote IPs or URLs.",
+    "evidence": [
+     {
+      "channel": "Outbound Connections",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1114",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Observation of LaunchAgents or LaunchDaemons establishing periodic external connections indicative of automated data transfer.",
+    "evidence": [
+     {
+      "channel": "network",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process: exec",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "cron/launchd",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "macos:cron"
+     }
+    ],
+    "id": "AN1115",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Automated Exfiltration Detection Strategy",
+  "strategy_id": "DET0397"
+ },
+ "id": "T1020",
+ "mitigations": [],
+ "name": "Automated Exfiltration",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1020.001"
+ ],
+ "tactics": [
+  "exfiltration"
+ ]
+}

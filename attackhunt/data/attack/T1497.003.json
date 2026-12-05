@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may employ various time-based methods to detect virtualization and analysis environments, particularly those that attempt to manipulate time mechanisms to simulate longer elapses of time. This may include enumerating time-based properties, such as uptime or the system clock. \n\nAdversaries may use calls like `GetTickCount` and `GetSystemTimeAsFileTime` to discover if they are operating within a virtual machine or sandbox, or may be able to identify a sandbox accelerating time by sampling and calculating the expected value for an environment's timestamp before and after execution of a sleep function.(Citation: ISACA Malware Tricks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Process creation involving suspicious delays (e.g., Sleep, ping -n loops, WaitForSingleObject), followed by sensitive system access or lateral movement behaviors.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0396",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Script-based execution of sleep loops or time delay commands (e.g., sleep, ping delay, while-loops) followed by file creation or network connections.",
+    "evidence": [
+     {
+      "channel": "file write after sleep delay",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve of sleep or ping command within script interpreted by bash/python",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0397",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Use of `usleep`, `nanosleep`, or `NSTimer` calls in executables or binaries with no GUI interaction, especially followed by disk/network activity.",
+    "evidence": [
+     {
+      "channel": "application logs referencing NSTimer, sleep, or launchd delays",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0398",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Time-Based Evasion via Sleep, Timer Loops, and Delayed Execution",
+  "strategy_id": "DET0141"
+ },
+ "id": "T1497.003",
+ "mitigations": [],
+ "name": "Time Based Checks",
+ "parent": "T1497",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "discovery"
+ ]
+}

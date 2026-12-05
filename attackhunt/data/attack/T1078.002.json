@@ -1,0 +1,136 @@
+{
+ "description": "Adversaries may obtain and abuse credentials of a domain account as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion.(Citation: TechNet Credential Theft) Domain accounts are those managed by Active Directory Domain Services where access and permissions are configured across systems and services that are part of that domain. Domain accounts can cover users, administrators, and services.(Citation: Microsoft AD Accounts)\n\nAdversaries may compromise domain accounts, some with a high level of privileges, through various means such as [OS Credential Dumping](https://attack.mitre.org/techniques/T1003) or password reuse, allowing access to privileged resources of the domain.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of suspicious logon behavior using valid domain accounts across multiple hosts, off-hours, or simultaneous sessions from geographically distant locations.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4625, 4768, 4769",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0590",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of domain accounts via sssd or winbind for logon activity outside of typical patterns, especially on sensitive systems or with lateral movement tools.",
+    "evidence": [
+     {
+      "channel": "sssd / sudo logs",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "pam_authenticate, sshd",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0591",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Domain logins using network accounts or mobile accounts via Open Directory or Active Directory plugins, especially outside business hours or on atypical endpoints.",
+    "evidence": [
+     {
+      "channel": "log show --predicate 'eventMessage contains \"Authentication\"'",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0592",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Login to vSphere or ESXi hosts using domain accounts, especially those associated with vpxuser or unexpected group memberships.",
+    "evidence": [
+     {
+      "channel": "/var/log/hostd.log",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "/var/log/vmware/vpxd.log",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "esxi:vpxd"
+     }
+    ],
+    "id": "AN0593",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Abuse of Domain Accounts",
+  "strategy_id": "DET0210"
+ },
+ "id": "T1078.002",
+ "mitigations": [
+  {
+   "description": "Applications may send push notifications to verify a login as a form of multi-factor authentication (MFA). Train users to only accept valid push notifications and to report suspicious push notifications.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Regularly review and manage domain accounts to ensure that only active, necessary accounts exist. Remove or disable inactive and unnecessary accounts to reduce the risk of adversaries abusing these accounts to gain unauthorized access or move laterally within the network.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Audit domain account permission levels routinely to look for situations that could allow an adversary to gain wide access by obtaining credentials of a privileged account. Do not put user or admin domain accounts in the local administrator groups across systems unless they are tightly controlled and use of accounts is segmented, as this is often equivalent to having a local administrator account with the same password on all systems. Follow best practices for design and administration of an enterprise network to limit privileged account use across administrative tiers. Limit credential overlap across systems to prevent access if account credentials are obtained.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Implement and enforce strong password policies for domain accounts to ensure passwords are complex, unique, and regularly rotated. This reduces the likelihood of password guessing, credential stuffing, and other attack methods that rely on weak or static credentials.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Integrating multi-factor authentication (MFA) as part of organizational policy can greatly reduce the risk of an adversary gaining control of valid credentials that may be used for additional tactics such as initial access, lateral movement, and collecting information. MFA can also be used to restrict access to cloud resources and APIs.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Domain Accounts",
+ "parent": "T1078",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "persistence",
+  "privilege-escalation",
+  "initial-access"
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "description": "Adversaries may attempt to get a listing of software and software versions that are installed on a system or in a cloud environment. Adversaries may use the information from [Software Discovery](https://attack.mitre.org/techniques/T1518) during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions.\n\nSuch software may be deployed widely across the environment for configuration management or security reasons, such as [Software Deployment Tools](https://attack.mitre.org/techniques/T1072), and may allow adversaries broad access to infect devices or move laterally.\n\nAdversaries may attempt to enumerate software for a variety of reasons, such as figuring out what security measures are present or if the compromised system has a version of software that is vulnerable to [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary spawns a process or script to enumerate installed software using WMI, registry, or PowerShell, potentially followed by additional discovery or evasion behavior.",
+    "evidence": [
+     {
+      "channel": "Execution of 'Get-WmiObject Win32_Product' or similar PowerShell cmdlets",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1100",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary invokes 'dpkg -l', 'rpm -qa', or other package managers via shell or script to enumerate installed software.",
+    "evidence": [
+     {
+      "channel": "Manual invocation of software enumeration commands via interactive shell",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:shell"
+     },
+     {
+      "channel": "Execution of dpkg, rpm, or other package manager with list flag",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1101",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary runs 'system_profiler SPApplicationsDataType' or queries plist files to enumerate software via Terminal or scripts.",
+    "evidence": [
+     {
+      "channel": "Command line arguments including SPApplicationsDataType",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Execution of system_profiler or osascript invoking enumeration",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1102",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary uses cloud-native APIs or CLI (e.g., AWS Systems Manager, Azure Resource Graph) to list installed software on cloud workloads.",
+    "evidence": [
+     {
+      "channel": "ssm:ListInventoryEntries",
+      "component": "Cloud Service Enumeration",
+      "component_id": "cloud-service-enumeration",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ssm:GetCommandInvocation",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1103",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Adversary uses 'esxcli software vib list' to enumerate installed VIBs, drivers, and modules.",
+    "evidence": [
+     {
+      "channel": "Host daemon command log entries related to vib enumeration",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "esxcli software vib list",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     }
+    ],
+    "id": "AN1104",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Multi-Platform Software Discovery Behavior Chain",
+  "strategy_id": "DET0392"
+ },
+ "id": "T1518",
+ "mitigations": [],
+ "name": "Software Discovery",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1518.001",
+  "T1518.002"
+ ],
+ "tactics": [
+  "discovery"
+ ]
+}

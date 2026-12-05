@@ -1,0 +1,113 @@
+{
+ "description": "Adversaries may stage collected data in a central location or directory on the local system prior to Exfiltration. Data may be kept in separate files or combined into one file through techniques such as [Archive Collected Data](https://attack.mitre.org/techniques/T1560). Interactive command shells may be used, and common functionality within [cmd](https://attack.mitre.org/software/S0106) and bash may be used to copy data into a staging location.\n\nAdversaries may also stage collected data in various available formats/locations of a system, including local storage databases/repositories or the Windows Registry.(Citation: Prevailion DarkWatchman 2021)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects file reads across locations followed by writes to temp or staging directories, often compressed or encrypted, indicating local staging behavior.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0724",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects aggregation of files from different directories into /tmp, /mnt, or user-specified directories with archiving tools like tar or gzip.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0725",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects staged data aggregated in /Users[/]Shared, /private/tmp with compression tools like ditto or zip, initiated via Terminal or AppleScript.",
+    "evidence": [
+     {
+      "channel": "file events",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec logs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0726",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects local staging behavior via snapshot creation or files written into VMFS partitions by scripts or unauthorized shell access.",
+    "evidence": [
+     {
+      "channel": "CLI usage logs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "snapshot create/write events",
+      "component": "Snapshot Creation",
+      "component_id": "snapshot-creation",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0727",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection of Local Data Staging Prior to Exfiltration",
+  "strategy_id": "DET0261"
+ },
+ "id": "T1074.001",
+ "mitigations": [],
+ "name": "Local Data Staging",
+ "parent": "T1074",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

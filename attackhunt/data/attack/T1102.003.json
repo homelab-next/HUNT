@@ -1,0 +1,112 @@
+{
+ "description": "Adversaries may use an existing, legitimate external Web service as a means for sending commands to a compromised system without receiving return output over the Web service channel. Compromised systems may leverage popular websites and social media to host command and control (C2) instructions. Those infected systems may opt to send the output from those commands back over a different C2 channel, including to another distinct Web service. Alternatively, compromised systems may return no output at all in cases where adversaries want to send instructions to systems and do not want a response.\n\nPopular websites and social media acting as a mechanism for C2 may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to a compromise. Using common services, such as those offered by Google or Twitter, makes it easier for adversaries to hide in expected noise. Web service providers commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Suspicious process initiating outbound connections to web services without corresponding response or return traffic, indicative of one-way command channels.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "WinINet API telemetry",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "etw:Microsoft-Windows-WinINet"
+     }
+    ],
+    "id": "AN1599",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Curl, wget, or custom HTTP clients initiated by uncommon user accounts or cron jobs to popular web services, with no observed response parsing logic.",
+    "evidence": [
+     {
+      "channel": "OUTBOUND",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "iptables:LOG"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1600",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Process using URLSession or similar API to fetch from web services without any response handling, indicative of one-way C2 channels.",
+    "evidence": [
+     {
+      "channel": "process, network",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN1601",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi shell or scheduled tasks initiating outbound HTTPS to known public services without inbound return or loggable response, used to fetch instructions.",
+    "evidence": [
+     {
+      "channel": "CLI network calls",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN1602",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detect One-Way Web Service Command Channels",
+  "strategy_id": "DET0581"
+ },
+ "id": "T1102.003",
+ "mitigations": [
+  {
+   "description": "Web proxies can be used to enforce external network communication policy that prevents use of unauthorized external services.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "One-Way Communication",
+ "parent": "T1102",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

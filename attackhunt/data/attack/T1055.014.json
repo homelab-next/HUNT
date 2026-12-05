@@ -1,0 +1,60 @@
+{
+ "description": "Adversaries may inject malicious code into processes via VDSO hijacking in order to evade process-based defenses as well as possibly elevate privileges. Virtual dynamic shared object (vdso) hijacking is a method of executing arbitrary code in the address space of a separate live process. \n\nVDSO hijacking involves redirecting calls to dynamically linked shared libraries. Memory protections may prevent writing executable code to a process via [Ptrace System Calls](https://attack.mitre.org/techniques/T1055/008). However, an adversary may hijack the syscall interface code stubs mapped into a process from the vdso shared object to execute syscalls to open and map a malicious shared object. This code can then be invoked by redirecting the execution flow of the process via patched memory address references stored in a process' global offset table (which stores absolute addresses of mapped library functions).(Citation: ELF Injection May 2009)(Citation: Backtrace VDSO)(Citation: VDSO Aug 2005)(Citation: Syscall 2014)\n\nRunning code in the context of another process may allow access to the process's memory, system/network resources, and possibly elevated privileges. Execution via VDSO hijacking may also evade detection from security products since the execution is masked under a legitimate process.  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects the redirection of syscall execution flow via modification of VDSO code stubs or GOT entries to load and execute a malicious shared object through mmap and ptrace.",
+    "evidence": [
+     {
+      "channel": "open of suspicious .so from non-standard paths",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "auditd:file-events"
+     },
+     {
+      "channel": "ptrace, mmap, mprotect, open, dlopen",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "child process invoking dynamic linker post-ptrace",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "change from PROT_READ|PROT_WRITE to PROT_EXEC",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "auditd:memprotect"
+     }
+    ],
+    "id": "AN1241",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for VDSO Hijacking on Linux",
+  "strategy_id": "DET0448"
+ },
+ "id": "T1055.014",
+ "mitigations": [
+  {
+   "description": "Some endpoint security solutions can be configured to block some types of process injection based on common sequences of behavior that occur during the injection process. ",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  }
+ ],
+ "name": "VDSO Hijacking",
+ "parent": "T1055",
+ "platforms": [
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "privilege-escalation"
+ ]
+}

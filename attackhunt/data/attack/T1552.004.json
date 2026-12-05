@@ -1,0 +1,128 @@
+{
+ "description": "Adversaries may search for private key certificate files on compromised systems for insecurely stored credentials. Private cryptographic keys and certificates are used for authentication, encryption/decryption, and digital signatures.(Citation: Wikipedia Public Key Crypto) Common key and certificate file extensions include: .key, .pgp, .gpg, .ppk, .p12, .pem, .pfx, .cer, .p7b, .asc. \n\nAdversaries may also look in common key directories, such as <code>~/.ssh</code> for SSH keys on * nix-based systems or <code>C:&#92;Users&#92;(username)&#92;.ssh&#92;</code> on Windows. Adversary tools may also search compromised systems for file extensions relating to cryptographic keys and certificates.(Citation: Kaspersky Careto)(Citation: Palo Alto Prince of Persia)\n\nWhen a device is registered to Entra ID, a device key and a transport key are generated and used to verify the device’s identity.(Citation: Microsoft Primary Refresh Token) An adversary with access to the device may be able to export the keys in order to impersonate the device.(Citation: AADInternals Azure AD Device Identities)\n\nOn network devices, private keys may be exported via [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands such as `crypto pki export`.(Citation: cisco_deploy_rsa_keys) \n\nSome private keys require a password or passphrase for operation, so an adversary may also use [Input Capture](https://attack.mitre.org/techniques/T1056) for keylogging or attempt to [Brute Force](https://attack.mitre.org/techniques/T1110) the passphrase off-line. These private keys can be used to authenticate to [Remote Services](https://attack.mitre.org/techniques/T1021) like SSH or for use in decrypting other collected files such as email.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "A process (non-system or user-initiated) accesses private key files in user profile paths or system certificate stores followed by potential network connections or compression activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5145",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1516",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "User or script-based access to ~/.ssh or other directories containing private keys followed by unusual shell activity or network connections.",
+    "evidence": [
+     {
+      "channel": "openat",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN1517",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Access to user private key directories (e.g., /Users/*/.ssh) via Terminal, scripting engines, or non-default processes.",
+    "evidence": [
+     {
+      "channel": "open/read access to private key files (id_rsa, *.pem, *.p12)",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launch of bash/zsh/python/osascript targeting key file locations",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1518",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "CLI-based export of private key material (e.g., 'crypto pki export') with anomalous user session or AAA role escalation.",
+    "evidence": [
+     {
+      "channel": "Detected CLI command to export key material",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1519",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detect Suspicious Access to Private Key Files and Export Attempts Across Platforms",
+  "strategy_id": "DET0549"
+ },
+ "id": "T1552.004",
+ "mitigations": [
+  {
+   "description": "Ensure permissions are properly set on folders containing sensitive private keys to prevent unintended access. Additionally, on Cisco devices, set the `nonexportable` flag during RSA key pair generation.(Citation: cisco_deploy_rsa_keys)",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Use strong passphrases for private keys to make cracking difficult.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "When possible, store keys on separate cryptographic hardware instead of on the local system. For example, on Windows systems use a TPM to secure keys and other sensitive credential material.(Citation: Microsoft Primary Refresh Token)",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Ensure only authorized keys are allowed access to critical resources and audit access lists regularly.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Private Keys",
+ "parent": "T1552",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

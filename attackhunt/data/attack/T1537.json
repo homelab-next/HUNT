@@ -1,0 +1,130 @@
+{
+ "description": "Adversaries may exfiltrate data by transferring the data, including through sharing/syncing and creating backups of cloud environments, to another cloud account they control on the same service.\n\nA defender who is monitoring for large transfers to outside the cloud environment through normal file transfers or over command and control channels may not be watching for data transfers to another account within the same cloud provider. Such transfers may utilize existing cloud provider APIs and the internal address space of the cloud provider to blend into normal traffic or avoid data transfers over external network interfaces.(Citation: TLDRSec AWS Attacks)\n\nAdversaries may also use cloud-native mechanisms to share victim data with adversary-controlled cloud accounts, such as creating anonymous file sharing links or, in Azure, a shared access signature (SAS) URI.(Citation: Microsoft Azure Storage Shared Access Signature)\n\nIncidents have been observed where adversaries have created backups of cloud instances and transferred them to separate accounts.(Citation: DOJ GRU Indictment Jul 2018) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects snapshot sharing, backup exports, or data object transfers from victim-owned cloud accounts to other cloud identities within the same provider (e.g., AWS, Azure) using snapshot sharing, S3 bucket policy updates, or SAS URI generation.",
+    "evidence": [
+     {
+      "channel": "PutBucketPolicy",
+      "component": "Cloud Storage Modification",
+      "component_id": "cloud-storage-modification",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "High volume internal-to-internal IP transfer or cross-account cloud transfer",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "AWS:VPCFlowLogs"
+     },
+     {
+      "channel": "CreateSnapshot",
+      "component": "Snapshot Creation",
+      "component_id": "snapshot-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "CopySnapshot",
+      "component": "Snapshot Metadata",
+      "component_id": "snapshot-metadata",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ModifySnapshotAttribute",
+      "component": "Snapshot Modification",
+      "component_id": "snapshot-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1580",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects user activity that shares or syncs files with external domains via link generation, OneDrive external sharing, or file transfer actions involving non-whitelisted partner tenants.",
+    "evidence": [
+     {
+      "channel": "FileAccessed",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "AnonymousLinkCreated",
+      "component": "Cloud Storage Metadata",
+      "component_id": "cloud-storage-metadata",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "SharingSet",
+      "component": "Cloud Storage Modification",
+      "component_id": "cloud-storage-modification",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1581",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Detects use of built-in SaaS sharing mechanisms to transfer ownership or share access of critical data to external tenants or untrusted users through API calls or link generation features.",
+    "evidence": [
+     {
+      "channel": "collaboration.invite",
+      "component": "Cloud Storage Metadata",
+      "component_id": "cloud-storage-metadata",
+      "source_name": "saas:box"
+     },
+     {
+      "channel": "drive.permission.add",
+      "component": "Cloud Storage Modification",
+      "component_id": "cloud-storage-modification",
+      "source_name": "saas:googledrive"
+     }
+    ],
+    "id": "AN1582",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Cross-Platform Detection of Data Transfer to Cloud Account",
+  "strategy_id": "DET0573"
+ },
+ "id": "T1537",
+ "mitigations": [
+  {
+   "description": "Limit user account and IAM policies to the least privileges required.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Implement network-based filtering restrictions to prohibit data transfers to untrusted VPCs.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "Configure appropriate data sharing restrictions in cloud services. For example, external sharing in Microsoft SharePoint and Google Drive can be turned off altogether, blocked for certain domains, or restricted to certain users.(Citation: Google Workspace External Sharing) (Citation: Microsoft 365 External Sharing)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  },
+  {
+   "description": "Data loss prevention can prevent and block sensitive data from being shared with individuals outside an organization.(Citation: Microsoft Purview Data Loss Prevention) (Citation: Google Workspace Data Loss Prevention)",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Transfer Data to Cloud Account",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "Office Suite",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

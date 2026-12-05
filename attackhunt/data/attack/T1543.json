@@ -1,0 +1,166 @@
+{
+ "description": "Adversaries may create or modify system-level processes to repeatedly execute malicious payloads as part of persistence. When operating systems boot up, they can start processes that perform background system functions. On Windows and Linux, these system processes are referred to as services.(Citation: TechNet Services) On macOS, launchd processes known as [Launch Daemon](https://attack.mitre.org/techniques/T1543/004) and [Launch Agent](https://attack.mitre.org/techniques/T1543/001) are run to finish system initialization and load user specific parameters.(Citation: AppleDocs Launch Agent Daemons) \n\nAdversaries may install new services, daemons, or agents that can be configured to execute at startup or a repeatable interval in order to establish persistence. Similarly, adversaries may modify existing services, daemons, or agents to achieve the same effect.  \n\nServices, daemons, or agents may be created with administrator privileges but executed under root/SYSTEM privileges. Adversaries may leverage this functionality to create or modify system processes in order to escalate privileges.(Citation: OSX Malware Detection)  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects command-line or API-based creation/modification of Windows Services via `sc.exe`, `powershell.exe`, `services.exe`, or `ChangeServiceConfig`. Looks for creation/modification of autostart services via registry changes, file drops to `System32\\services`, and anomalous parent-child process trees.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4697",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1575",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects creation or modification of `systemd` service units, addition of cron jobs that invoke binaries on boot, or suspicious writes to `/etc/init.d/`. Monitors `chmod +x` and `systemctl` execution paths, especially from non-root parent processes.",
+    "evidence": [
+     {
+      "channel": "execution of systemctl or service with enable/start/modify",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write or rename to /etc/systemd/system or /etc/init.d",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1576",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects creation or modification of `LaunchDaemon` or `LaunchAgent` plist files under `/Library/LaunchDaemons/`, `~/Library/LaunchAgents/`, or similar. Monitors execution of `launchctl`, property list edits, and file permission changes.",
+    "evidence": [
+     {
+      "channel": "launchctl load/unload or plist file modification",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file write to launchd plist paths",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "fs:fsusage"
+     }
+    ],
+    "id": "AN1577",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects creation of new container system processes via `docker run --restart`, `kubectl exec` to init containers, or modification of container init specs. Flags container images that override entrypoints to embed persistence behaviors.",
+    "evidence": [
+     {
+      "channel": "docker run with restart=always or modifying init",
+      "component": "Container Creation",
+      "component_id": "container-creation",
+      "source_name": "docker:events"
+     },
+     {
+      "channel": "modification of entrypoint scripts or init containers",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1578",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detection of System Process Creation or Modification Across Platforms",
+  "strategy_id": "DET0571"
+ },
+ "id": "T1543",
+ "mitigations": [
+  {
+   "description": "Limit privileges of user accounts and groups so that only authorized administrators can interact with system-level process changes and service configurations.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict read/write access to system-level process files to only select privileged users who have a legitimate need to manage system services.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Manage the creation, modification, use, and permissions associated to privileged accounts, including SYSTEM and root.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure that Driver Signature Enforcement is enabled to restrict unsigned drivers from being installed. ",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Restrict software installation to trusted repositories only and be cautious of orphaned software packages.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent an application from writing a signed vulnerable driver to the system.(Citation: Malicious Driver Reporting Center) On Windows 10 and 11, enable Microsoft Vulnerable Driver Blocklist to assist in hardening against third party-developed drivers.(Citation: Microsoft driver block rules)  ",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Enforce registration and execution of only legitimately signed service drivers where possible.",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Use auditing tools capable of detecting privilege and service abuse opportunities on systems within an enterprise and correct them.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Where possible, consider enforcing the use of container services in rootless mode to limit the possibility of privilege escalation or malicious effects on the host running the container.",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Create or Modify System Process",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1543.001",
+  "T1543.002",
+  "T1543.003",
+  "T1543.004",
+  "T1543.005"
+ ],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

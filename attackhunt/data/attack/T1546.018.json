@@ -1,0 +1,56 @@
+{
+ "description": "Adversaries may achieve persistence by leveraging Python’s startup mechanisms, including path configuration (`.pth`) files and the `sitecustomize.py` or `usercustomize.py` modules. These files are automatically processed during the initialization of the Python interpreter, allowing for the execution of arbitrary code whenever Python is invoked.(Citation: Volexity GlobalProtect CVE 2024)\n\nPath configuration files are designed to extend Python’s module search paths through the use of import statements. If a `.pth` file is placed in Python's `site-packages` or `dist-packages` directories, any lines beginning with `import` will be executed automatically on Python invocation.(Citation: DFIR Python Persistence 2025) Similarly, if `sitecustomize.py` or `usercustomize.py` is present in the Python path, these files will be imported during interpreter startup, and any code they contain will be executed.(Citation: Python Site Configuration Hook)\n\nAdversaries may abuse these mechanisms to establish persistence on systems where Python is widely used (e.g., for automation or scripting in production environments).  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defender observes unauthorized modification or creation of Python hook files such as `.pth`, `sitecustomize.py`, or `usercustomize.py` in Python `site-packages`, `dist-packages`, or user paths. This is often correlated with subsequent unexpected interpreter execution (e.g., python3 running without user interaction), changes in interpreter behavior (e.g., malicious imports), and outbound connections initiated from Python. Defender links write/modify actions on hook files with execve of python process and/or anomalous child process or network activity.",
+    "evidence": [
+     {
+      "channel": "chmod or chown of hook files indicating privilege escalation or execution permission change",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:CONFIG_CHANGE"
+     },
+     {
+      "channel": "write or create events on *.pth, sitecustomize.py, usercustomize.py in site-packages or dist-packages",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "http::request: Outbound HTTP initiated by Python interpreter",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve: execve where exe=/usr/bin/python3 or similar interpreter",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0713",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Linux Python Startup Hook Persistence via .pth and Customize Files (T1546.018)",
+  "strategy_id": "DET0258"
+ },
+ "id": "T1546.018",
+ "mitigations": [],
+ "name": "Python Startup Hooks",
+ "parent": "T1546",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "description": "Adversaries may search freely available websites and/or domains for information about victims that can be used during targeting. Information about victims may be available in various online sites, such as social media, news sites, or those hosting information about business operations such as hiring or requested/rewarded contracts.(Citation: Cyware Social Media)(Citation: SecurityTrails Google Hacking)(Citation: ExploitDB GoogleHacking)\n\nAdversaries may search in different online sites depending on what information they seek to gather. Information from these sources may reveal opportunities for other forms of reconnaissance (ex: [Phishing for Information](https://attack.mitre.org/techniques/T1598) or [Search Open Technical Databases](https://attack.mitre.org/techniques/T1596)), establishing operational resources (ex: [Establish Accounts](https://attack.mitre.org/techniques/T1585) or [Compromise Accounts](https://attack.mitre.org/techniques/T1586)), and/or initial access (ex: [External Remote Services](https://attack.mitre.org/techniques/T1133) or [Phishing](https://attack.mitre.org/techniques/T1566)).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access.",
+    "evidence": [],
+    "id": "AN1988",
+    "platforms": [
+     "PRE"
+    ]
+   }
+  ],
+  "name": "Detection of Search Open Websites/Domains",
+  "strategy_id": "DET0856"
+ },
+ "id": "T1593",
+ "mitigations": [
+  {
+   "description": "Application developers uploading to public code repositories should be careful to avoid publishing sensitive information such as credentials and API keys.",
+   "id": "M1013",
+   "name": "Application Developer Guidance"
+  },
+  {
+   "description": "Scan public code repositories for exposed credentials or other sensitive information before making commits. Ensure that any leaked credentials are removed from the commit history, not just the current latest version of the code.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Search Open Websites/Domains",
+ "parent": null,
+ "platforms": [
+  "PRE"
+ ],
+ "subtechniques": [
+  "T1593.001",
+  "T1593.002",
+  "T1593.003"
+ ],
+ "tactics": [
+  "reconnaissance"
+ ]
+}

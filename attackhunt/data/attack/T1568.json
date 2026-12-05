@@ -1,0 +1,116 @@
+{
+ "description": "Adversaries may dynamically establish connections to command and control infrastructure to evade common detections and remediations. This may be achieved by using malware that shares a common algorithm with the infrastructure the adversary uses to receive the malware's communications. These calculations can be used to dynamically adjust parameters such as the domain name, IP address, or port number the malware uses for command and control.\n\nAdversaries may use dynamic resolution for the purpose of [Fallback Channels](https://attack.mitre.org/techniques/T1008). When contact is lost with the primary command and control server malware may employ dynamic resolution as a means to reestablishing command and control.(Citation: Talos CCleanup 2017)(Citation: FireEye POSHSPY April 2017)(Citation: ESET Sednit 2017 Activity)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlate high-frequency or anomalous DNS query activity with processes that do not normally generate network requests (e.g., Office apps, system utilities). Detect pseudo-random or high-entropy domain lookups indicative of domain generation algorithms (DGAs).",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0109",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitor /var/log/audit/audit.log and DNS resolver logs for repeated failed lookups or connections to high-entropy domain names. Correlate suspicious DNS queries with process lineage (e.g., Python, bash, or unusual system daemons).",
+    "evidence": [
+     {
+      "channel": "Query to suspicious domain with high entropy or low reputation",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "socket/connect",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0110",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Inspect unified logs for anomalous DNS resolutions triggered by non-network applications. Flag repeated connections to newly registered or algorithmically generated domains. Correlate with endpoint process telemetry.",
+    "evidence": [
+     {
+      "channel": "DNS query with pseudo-random subdomain patterns",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Unexpected applications generating outbound DNS queries",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0111",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Monitor esxcli and syslog records for DNS resolver changes or repeated queries to unusual external domains by management agents. Detect unauthorized changes to VM or host network settings that redirect DNS lookups.",
+    "evidence": [
+     {
+      "channel": "esxcli network vswitch or DNS resolver configuration updates",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "esxi:syslog"
+     }
+    ],
+    "id": "AN0112",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Dynamic Resolution across OS Platforms",
+  "strategy_id": "DET0039"
+ },
+ "id": "T1568",
+ "mitigations": [
+  {
+   "description": "In some cases a local DNS sinkhole may be used to help prevent behaviors associated with dynamic resolution.",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Malware researchers can reverse engineer malware variants that use dynamic resolution and determine future C2 infrastructure that the malware will attempt to contact, but this is a time and resource intensive effort.(Citation: Cybereason Dissecting DGAs)(Citation: Cisco Umbrella DGA Brute Force)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Dynamic Resolution",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1568.001",
+  "T1568.002",
+  "T1568.003"
+ ],
+ "tactics": [
+  "command-and-control"
+ ]
+}

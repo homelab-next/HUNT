@@ -1,0 +1,134 @@
+{
+ "description": "Adversaries may inject code into processes in order to evade process-based defenses as well as possibly elevate privileges. Process injection is a method of executing arbitrary code in the address space of a separate live process. Running code in the context of another process may allow access to the process's memory, system/network resources, and possibly elevated privileges. Execution via process injection may also evade detection from security products since the execution is masked under a legitimate process. \n\nThere are many different ways to inject code into a process, many of which abuse legitimate functionalities. These implementations exist for every major OS but are typically platform specific. \n\nMore sophisticated samples may perform multiple process injections to segment modules and further evade detection, utilizing named pipes or other inter-process communication (IPC) mechanisms as a communication channel. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects process injection by correlating memory manipulation API calls (e.g., VirtualAllocEx, WriteProcessMemory), suspicious thread creation (e.g., CreateRemoteThread), and unusual DLL loads within another process's context.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "API calls",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "etw:Microsoft-Windows-Kernel-Process"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1399",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects ptrace- or memfd-based process injection through audit logs capturing system calls (e.g., ptrace, mmap) targeting running processes along with suspicious file descriptors or memory writes.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ptrace, mmap, process_vm_writev",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "/proc/[pid]/maps, /proc/[pid]/mem",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "linux:procfs"
+     }
+    ],
+    "id": "AN1400",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects memory-based injection by monitoring `task_for_pid`, `mach_vm_write`, and dylib injection patterns through `DYLD_INSERT_LIBRARIES` or manual memory mapping.",
+    "evidence": [
+     {
+      "channel": "DYLD_INSERT_LIBRARIES anomalies",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:syslog"
+     },
+     {
+      "channel": "subsystem=com.apple.security, library=libsystem_kernel.dylib",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC, ES_EVENT_TYPE_NOTIFY_MMAP",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN1401",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Process Injection Across Platforms",
+  "strategy_id": "DET0508"
+ },
+ "id": "T1055",
+ "mitigations": [
+  {
+   "description": "Utilize Yama (ex: /proc/sys/kernel/yama/ptrace_scope) to mitigate ptrace based process injection by restricting the use of ptrace to privileged users only. Other mitigation controls involve the deployment of security kernel modules that provide advanced access control and process restrictions such as SELinux, grsecurity, and AppArmor.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Some endpoint security solutions can be configured to block some types of process injection based on common sequences of behavior that occur during the injection process. For example, on Windows 10, Attack Surface Reduction (ASR) rules may prevent Office applications from code injection. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  }
+ ],
+ "name": "Process Injection",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1055.001",
+  "T1055.002",
+  "T1055.003",
+  "T1055.004",
+  "T1055.005",
+  "T1055.008",
+  "T1055.009",
+  "T1055.011",
+  "T1055.012",
+  "T1055.013",
+  "T1055.014",
+  "T1055.015"
+ ],
+ "tactics": [
+  "stealth",
+  "privilege-escalation"
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "description": "Adversaries may create cloud instances in unused geographic service regions in order to evade detection. Access is usually obtained through compromising accounts used to manage cloud infrastructure.\n\nCloud service providers often provide infrastructure throughout the world in order to improve performance, provide redundancy, and allow customers to meet compliance requirements. Oftentimes, a customer will only use a subset of the available regions and may not actively monitor other regions. If an adversary creates resources in an unused region, they may be able to operate undetected.\n\nA variation on this behavior takes advantage of differences in functionality across cloud regions. An adversary could utilize regions which do not support advanced detection services in order to avoid detection of their activity.\n\nAn example of adversary use of unused AWS regions is to mine cryptocurrency through [Resource Hijacking](https://attack.mitre.org/techniques/T1496), which can cost organizations substantial amounts of money over time depending on the processing power used.(Citation: CloudSploit - Unused AWS Regions)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects creation of cloud instances, services, or resources in normally unused or unsupported regions, especially following initial account access or credential use from known regions. Correlates resource provisioning across regions with absence of historical usage and alerting from standard logging services (e.g., GuardDuty not enabled in that region).",
+    "evidence": [
+     {
+      "channel": "CreateBucket",
+      "component": "Cloud Storage Creation",
+      "component_id": "cloud-storage-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "RunInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "High outbound traffic from new region resource",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "AWS:VPCFlowLogs"
+     },
+     {
+      "channel": "GetCallerIdentity",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "CloudTrail:GetCallerIdentity"
+     }
+    ],
+    "id": "AN0690",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Adversary Use of Unused or Unsupported Cloud Regions (IaaS)",
+  "strategy_id": "DET0247"
+ },
+ "id": "T1535",
+ "mitigations": [
+  {
+   "description": "Cloud service providers may allow customers to deactivate unused regions.(Citation: CloudSploit - Unused AWS Regions)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Unused/Unsupported Cloud Regions",
+ "parent": null,
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

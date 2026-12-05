@@ -1,0 +1,106 @@
+{
+ "description": "Adversaries may create a domain account to maintain access to victim systems. Domain accounts are those managed by Active Directory Domain Services where access and permissions are configured across systems and services that are part of that domain. Domain accounts can cover user, administrator, and service accounts. With a sufficient level of access, the <code>net user /add /domain</code> command can be used to create a domain account.(Citation: Savill 1999)\n\nSuch accounts may be used to establish secondary credentialed access that does not require persistent remote access tools to be deployed on the system.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses built-in tools such as 'net user /add /domain' or PowerShell to create a domain user account. The behavior chain includes: (1) suspicious process execution on a domain controller followed by (2) user account creation event (Event ID 4720) on the same host.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4720",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0006",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary with access to domain management tools (e.g., `realmd`, `samba-tool`, `ldapmodify`) creates a new domain user via command-line utilities. Behavior chain: LDAP command or script triggers → user entry added in AD via Kerberos/LDAP traffic.",
+    "evidence": [
+     {
+      "channel": "execution of realmd, samba-tool, or ldapmodify with user-related arguments",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "TGS-REQ and AS-REQ seen for new user shortly after domain-modifying process",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0007",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "macOS clients joined to AD via LDAP may script account provisioning via `dsconfigad`, `dscl`, or LDAP scripts. Detection occurs when such tools run on a domain-joined system, followed by authentication attempts by a previously unseen account.",
+    "evidence": [
+     {
+      "channel": "dsconfigad or dscl with create or append options for AD-bound users",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "UserLoggedIn",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0008",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "T1136.002 Detection Strategy - Domain Account Creation Across Platforms",
+  "strategy_id": "DET0003"
+ },
+ "id": "T1136.002",
+ "mitigations": [
+  {
+   "description": "Limit the number of accounts with permissions to create other accounts. Do not allow domain administrator accounts to be used for day-to-day operations that may expose them to potential adversaries on unprivileged systems.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Protect domain controllers by ensuring proper security configuration for critical servers.",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Configure access controls and firewalls to limit access to domain controllers and systems used to create and manage accounts.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use multi-factor authentication for user and privileged accounts.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Domain Account",
+ "parent": "T1136",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

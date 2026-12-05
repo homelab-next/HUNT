@@ -1,0 +1,131 @@
+{
+ "description": "An adversary may use a cloud service dashboard GUI with stolen credentials to gain useful information from an operational cloud environment, such as specific services, resources, and features. For example, the GCP Command Center can be used to view all assets, review findings of potential security risks, and run additional queries, such as finding public IP addresses and open ports.(Citation: Google Command Center Dashboard)\n\nDepending on the configuration of the environment, an adversary may be able to enumerate more information via the graphical dashboard than an API. This also allows the adversary to gain information without manually making any API requests.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects web console login events followed by read-only or metadata retrieval activity from GUI sources (e.g., browser session, mobile client) rather than API/CLI sources. Correlates across CloudTrail, IAM identity logs, and user-agent context.",
+    "evidence": [
+     {
+      "channel": "Post-authentication metadata enumeration from GUI session",
+      "component": "Cloud Storage Metadata",
+      "component_id": "cloud-storage-metadata",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ConsoleLogin",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0808",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects successful login to cloud identity portals (e.g., Okta, Azure AD, Google Identity) from atypical geolocations, devices, or user agents immediately followed by dashboard/portal navigation to sensitive pages such as user or app configuration.",
+    "evidence": [
+     {
+      "channel": "WebUI access to administrator dashboard",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:okta"
+     },
+     {
+      "channel": "user.session.start",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "saas:okta"
+     },
+     {
+      "channel": "Sign-in with unfamiliar location/device + portal navigation",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0809",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Detects login to admin consoles (e.g., Microsoft 365 Admin Center) from unrecognized users, devices, or geolocations followed by non-API data review or configuration read actions that suggest GUI dashboard use.",
+    "evidence": [
+     {
+      "channel": "Read-only configuration review from GUI",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "ViewAdminReport",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "UserLoginSuccess",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "m365:signinlogs"
+     }
+    ],
+    "id": "AN0810",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Detects SaaS web login followed by dashboard or web GUI page views from unfamiliar locations, devices, or access patterns. Identifies use of sensitive reporting or configuration consoles accessed from high-risk accounts.",
+    "evidence": [
+     {
+      "channel": "User navigated to admin interface",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:box"
+     },
+     {
+      "channel": "Zoom Admin Dashboard accessed from unfamiliar IP/device",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "saas:zoom"
+     },
+     {
+      "channel": "Login",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:salesforce"
+     }
+    ],
+    "id": "AN0811",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Cloud Service Dashboard Usage via GUI-Based Cloud Access",
+  "strategy_id": "DET0291"
+ },
+ "id": "T1538",
+ "mitigations": [
+  {
+   "description": "Enforce the principle of least-privilege by limiting dashboard visibility to only the resources required. This may limit the discovery value of the dashboard in the event of a compromised account.",
+   "id": "M1018",
+   "name": "User Account Management"
+  }
+ ],
+ "name": "Cloud Service Dashboard",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "SaaS",
+  "Office Suite",
+  "Identity Provider"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

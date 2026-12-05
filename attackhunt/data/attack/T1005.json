@@ -1,0 +1,129 @@
+{
+ "description": "Adversaries may search local system sources, such as file systems, configuration files, local databases, virtual machine files, or process memory, to find files of interest and sensitive data prior to Exfiltration.\n\nAdversaries may do this using a [Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059), such as [cmd](https://attack.mitre.org/software/S0106) as well as a [Network Device CLI](https://attack.mitre.org/techniques/T1059/008), which have functionality to interact with the file system to gather information.(Citation: show_run_config_cmd_cisco) Adversaries may also use [Automated Collection](https://attack.mitre.org/techniques/T1119) on the local system.\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversaries collecting local files via PowerShell, WMI, or direct file API calls often include recursive file listings, targeted file reads, and temporary file staging.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1070",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversaries using bash scripts or tools to recursively enumerate user home directories, config files, or SSH keys.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1071",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary use of bash/zsh or AppleScript to locate files and exfil targets like user keychains or documents.",
+    "evidence": [
+     {
+      "channel": "read/write",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "process:spawn",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1072",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Collection of device configuration via CLI commands (e.g., `show running-config`, `copy flash`, `more`), often followed by TFTP/SCP transfers.",
+    "evidence": [
+     {
+      "channel": "command logging",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     }
+    ],
+    "id": "AN1073",
+    "platforms": [
+     "Network Devices"
+    ]
+   },
+   {
+    "description": "Adversaries accessing datastore or configuration files via `vim-cmd`, `esxcli`, or SCP to extract logs, VMs, or host configurations.",
+    "evidence": [
+     {
+      "channel": "Command Execution",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Datastore Access",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxis:vmkernel"
+     }
+    ],
+    "id": "AN1074",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection of Local Data Collection Prior to Exfiltration",
+  "strategy_id": "DET0380"
+ },
+ "id": "T1005",
+ "mitigations": [
+  {
+   "description": "Data loss prevention can restrict access to sensitive data and detect sensitive data that is unencrypted.",
+   "id": "M1057",
+   "name": "Data Loss Prevention"
+  }
+ ],
+ "name": "Data from Local System",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

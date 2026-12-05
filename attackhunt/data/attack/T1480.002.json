@@ -1,0 +1,91 @@
+{
+ "description": "Adversaries may constrain execution or actions based on the presence of a mutex associated with malware. A mutex is a locking mechanism used to synchronize access to a resource. Only one thread or process can acquire a mutex at a given time.(Citation: Microsoft Mutexes)\n\nWhile local mutexes only exist within a given process, allowing multiple threads to synchronize access to a resource, system mutexes can be used to synchronize the activities of multiple processes.(Citation: Microsoft Mutexes) By creating a unique system mutex associated with a particular malware, adversaries can verify whether or not a system has already been compromised.(Citation: Sans Mutexes 2012)\n\nIn Linux environments, malware may instead attempt to acquire a lock on a mutex file. If the malware is able to acquire the lock, it continues to execute; if it fails, it exits to avoid creating a second instance of itself.(Citation: Intezer RedXOR 2021)(Citation: Deep Instinct BPFDoor 2023)\n\nMutex names may be hard-coded or dynamically generated using a predictable algorithm.(Citation: ICS Mutexes 2015)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary-created named mutex using system APIs (e.g., CreateMutexW) followed by conditional process termination or alternate code path indicating malware avoiding reinfection.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0372",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "File lock acquired via open() + flock() or lockf() on predictable path (e.g., /tmp/.lock123) followed by conditional early exit or divergent process behavior.",
+    "evidence": [
+     {
+      "channel": "open, flock, fcntl, unlink",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "exit_group",
+      "component": "Process Termination",
+      "component_id": "process-termination",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0373",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "User-mode application uses flock() or NSDistributedLock to gain exclusive access to a resource file (e.g., /tmp/guard.lock), conditional logic alters execution if already locked.",
+    "evidence": [
+     {
+      "channel": "flock|NSDistributedLock|FileHandle.*lockForWriting",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process.*exit.*code",
+      "component": "Process Termination",
+      "component_id": "process-termination",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0374",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Mutex-Based Execution Guardrails Across Platforms",
+  "strategy_id": "DET0132"
+ },
+ "id": "T1480.002",
+ "mitigations": [
+  {
+   "description": "[Execution Guardrails](https://attack.mitre.org/techniques/T1480) likely should not be mitigated with preventative controls because it may protect unintended targets from being compromised. If targeted, efforts should be focused on preventing adversary tools from running earlier in the chain of activity and on identifying subsequent malicious behavior if compromised. ",
+   "id": "M1055",
+   "name": "Do Not Mitigate"
+  }
+ ],
+ "name": "Mutual Exclusion",
+ "parent": "T1480",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

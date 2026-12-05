@@ -1,0 +1,147 @@
+{
+ "description": "After they already have access to accounts or systems within the environment, adversaries may use internal spearphishing to gain access to additional information or compromise other users within the same organization. Internal spearphishing is multi-staged campaign where a legitimate account is initially compromised either by controlling the user's device or by compromising the account credentials of the user. Adversaries may then attempt to take advantage of the trusted internal account to increase the likelihood of tricking more victims into falling for phish attempts, often incorporating [Impersonation](https://attack.mitre.org/techniques/T1684/001).(Citation: Trend Micro - Int SP)\n\nFor example, adversaries may leverage [Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001) or [Spearphishing Link](https://attack.mitre.org/techniques/T1566/002) as part of internal spearphishing to deliver a payload or redirect to an external site to capture credentials through [Input Capture](https://attack.mitre.org/techniques/T1056) on sites that mimic login interfaces.\n\nAdversaries may also leverage internal chat apps, such as Microsoft Teams, to spread malicious content or engage users in attempts to capture sensitive information and/or credentials.(Citation: Int SP - chat apps)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Sequence of internal email sent from a recently compromised user account (preceded by abnormal logon or device activity), with attachments or links leading to execution or credential harvesting. Defender observes: internal mail delivery to peers with high entropy attachments, followed by click events, process initiation, or credential prompts.",
+    "evidence": [
+     {
+      "channel": "SendOnBehalf, MessageSend, ClickThrough, MailItemsAccessed",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4672",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4625",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0147",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Delivery of suspicious internal communication (e.g., Thunderbird, Evolution) using compromised internal accounts. Sequence of: unexpected user activity + mail transfer logs + download or execution of attachments.",
+    "evidence": [
+     {
+      "channel": "smtpd$.*$: .*from=[.*@internaldomain.com](mailto:.*@internaldomain.com) to=[.*@internaldomain.com](mailto:.*@internaldomain.com)",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "Application:Mail"
+     },
+     {
+      "channel": "curl|wget|python .*http",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0148",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Abnormal Apple Mail use, including internal email relays followed by file execution or script events (e.g., attachments launched via Preview, terminal triggered from Mail.app)",
+    "evidence": [
+     {
+      "channel": "curl|osascript.*open location",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "com.apple.mail.* exec.*",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0149",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Internal spearphishing via SaaS applications (e.g., Slack, Teams, Gmail): message sent from compromised user with attachment or URL, followed by click and credential access behavior.",
+    "evidence": [
+     {
+      "channel": "file_upload, message_send, message_click",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:slack"
+     }
+    ],
+    "id": "AN0150",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Outlook or Word used to forward suspicious internal attachments with macro content. Defender observes attachment forwarding, auto-opening behaviors, or macro prompt interactions.",
+    "evidence": [
+     {
+      "channel": "SendOnBehalf, MessageSend, AttachmentPreviewed",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0151",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Internal Spearphishing via Trusted Accounts",
+  "strategy_id": "DET0054"
+ },
+ "id": "T1534",
+ "mitigations": [],
+ "name": "Internal Spearphishing",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

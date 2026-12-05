@@ -1,0 +1,147 @@
+{
+ "description": "Adversaries may leverage the compute resources of co-opted systems to complete resource-intensive tasks, which may impact system and/or hosted service availability. \n\nOne common purpose for [Compute Hijacking](https://attack.mitre.org/techniques/T1496/001) is to validate transactions of cryptocurrency networks and earn virtual currency. Adversaries may consume enough system resources to negatively impact and/or cause affected machines to become unresponsive.(Citation: Kaspersky Lazarus Under The Hood Blog 2017) Servers and cloud-based systems are common targets because of the high potential for available resources, but user endpoint systems may also be compromised and used for [Compute Hijacking](https://attack.mitre.org/techniques/T1496/001) and cryptocurrency mining.(Citation: CloudSploit - Unused AWS Regions) Containerized environments may also be targeted due to the ease of deployment via exposed APIs and the potential for scaling mining activities by deploying or compromising multiple containers within an environment or cluster.(Citation: Unit 42 Hildegard Malware)(Citation: Trend Micro Exposed Docker APIs)\n\nAdditionally, some cryptocurrency mining malware identify then kill off processes for competing malware to ensure it’s not competing for resources.(Citation: Trend Micro War of Crypto Miners)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Sustained execution of resource-intensive processes (e.g., cryptocurrency miners), often launched via scheduled tasks, WMI, or PowerShell. These processes frequently establish persistent external connections and attempt to evade detection using masqueraded or renamed binaries.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4698",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1489",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Unusual long-running processes consuming high CPU cycles (e.g., via 'top' or 'ps') initiated via cron, shell scripts, or Docker. Connections to known mining pools or DNS over HTTPS usage as evasion.",
+    "evidence": [
+     {
+      "channel": "Outbound connection to mining pool port (3333, 4444, 5555)",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Scheduled execution of unknown or unusual script/binary",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "linux:cron"
+     }
+    ],
+    "id": "AN1490",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Persistent or background daemons (e.g., plist or launchd jobs) spawning high-CPU processes like xmrig or cpuminer. Outbound encrypted traffic to IPs/domains commonly used by mining proxies.",
+    "evidence": [
+     {
+      "channel": "Persistent outbound connections with consistent periodicity",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launchd or cron spawning mining binaries",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1491",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Ephemeral or unauthorized container instantiation using public images (e.g., from DockerHub) that initiate high CPU usage shortly after startup. Often scheduled via Kubernetes or Docker socket abuse.",
+    "evidence": [
+     {
+      "channel": "create",
+      "component": "Container Creation",
+      "component_id": "container-creation",
+      "source_name": "containerd:events"
+     },
+     {
+      "channel": "Outbound traffic to mining pool upon container launch",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1492",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Unauthorized instance creation in unmonitored or unused regions. Burst of compute-intensive jobs in spot instances or sudden spike in resource usage in legitimate VMs.",
+    "evidence": [
+     {
+      "channel": "Unusual CPU burst or metric anomalies",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "AWS:CloudWatch"
+     },
+     {
+      "channel": "RunInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1493",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Multi-Platform Behavioral Detection for Compute Hijacking",
+  "strategy_id": "DET0540"
+ },
+ "id": "T1496.001",
+ "mitigations": [],
+ "name": "Compute Hijacking",
+ "parent": "T1496",
+ "platforms": [
+  "Windows",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Containers"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

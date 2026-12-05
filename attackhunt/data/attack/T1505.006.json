@@ -1,0 +1,63 @@
+{
+ "description": "Adversaries may abuse vSphere Installation Bundles (VIBs) to establish persistent access to ESXi hypervisors. VIBs are collections of files used for software distribution and virtual system management in VMware environments. Since ESXi uses an in-memory filesystem where changes made to most files are stored in RAM rather than in persistent storage, these modifications are lost after a reboot. However, VIBs can be used to create startup tasks, apply custom firewall rules, or deploy binaries that persist across reboots. Typically, administrators use VIBs for updates and system maintenance.\n\nVIBs can be broken down into three components:(Citation: VMware VIBs)\n\n* VIB payload: a `.vgz` archive containing the directories and files to be created and executed on boot when the VIBs are loaded.  \n* Signature file: verifies the host acceptance level of a VIB, indicating what testing and validation has been done by VMware or its partners before publication of a VIB. By default, ESXi hosts require a minimum acceptance level of PartnerSupported for VIB installation, meaning the VIB is published by a trusted VMware partner. However, privileged users can change the default acceptance level using the `esxcli` command line interface. Additionally, VIBs are able to be installed regardless of acceptance level by using the <code> esxcli software vib install --force</code> command. \n* XML descriptor file: a configuration file containing associated VIB metadata, such as the name of the VIB and its dependencies.  \n\nAdversaries may leverage malicious VIB packages to maintain persistent access to ESXi hypervisors, allowing system changes to be executed upon each bootup of ESXi – such as using  `esxcli` to enable firewall rules for backdoor traffic, creating listeners on hard coded ports, and executing backdoors.(Citation: Google Cloud Threat Intelligence ESXi VIBs 2022) Adversaries may also masquerade their malicious VIB files as PartnerSupported by modifying the XML descriptor file.(Citation: Google Cloud Threat Intelligence ESXi VIBs 2022)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Malicious VIB installation for persistence via `esxcli software vib install` using `--force` or `--no-sig-check`, enabling custom startup scripts or firewall rules. Behavior chain: (1) unsigned/suspicious VIB installation → (2) startup script or binary placed in persistent boot path → (3) persistence across reboot via /etc/rc.local.d or other boot hook).",
+    "evidence": [
+     {
+      "channel": "/var/log/esxupdate.log contains VIB installed with `--force` or `--no-sig-check` and non-standard acceptance levels",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "esxi:esxupdate"
+     },
+     {
+      "channel": "`esxcli software vib install` with `--force` or `--no-sig-check` from shell history or `shell.log`",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "Changes to /etc/rc.local.d/local.sh or creation of unexpected startup files in persistent partitions (/etc/init.d, /store, /locker)",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "linux:fim"
+     }
+    ],
+    "id": "AN1475",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detect Abuse of vSphere Installation Bundles (VIBs) for Persistent Access",
+  "strategy_id": "DET0535"
+ },
+ "id": "T1505.006",
+ "mitigations": [
+  {
+   "description": "Enabling the `execInstalledOnly` feature prevents unsigned binaries from being run on ESXi hosts.(Citation: Google Cloud Threat Intelligence ESXi Hardening 2023)",
+   "id": "M1045",
+   "name": "Code Signing"
+  },
+  {
+   "description": "Enabling secure boot allows ESXi to validate software and drivers during initial system boot.(Citation: Google Cloud Threat Intelligence ESXi Hardening 2023)",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  },
+  {
+   "description": "Periodically audit ESXi hosts to ensure that only approved VIBs are installed. The command `esxcli software vib list` lists installed VIBs, while the command `esxcli software vib signature verify` verifies the signatures of installed VIBs.(Citation: Google Cloud Threat Intelligence ESXi VIBs 2022)",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "vSphere Installation Bundles",
+ "parent": "T1505",
+ "platforms": [
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

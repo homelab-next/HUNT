@@ -1,0 +1,131 @@
+{
+ "description": "An adversary may deface systems external to an organization in an attempt to deliver messaging, intimidate, or otherwise mislead an organization or users. [External Defacement](https://attack.mitre.org/techniques/T1491/002) may ultimately cause users to distrust the systems and to question/discredit the system’s integrity. Externally-facing websites are a common victim of defacement; often targeted by adversary and hacktivist groups in order to push a political message or spread propaganda.(Citation: FireEye Cyber Threats to Media Industries)(Citation: Kevin Mandia Statement to US Senate Committee on Intelligence)(Citation: Anonymous Hackers Deface Russian Govt Site) [External Defacement](https://attack.mitre.org/techniques/T1491/002) may be used as a catalyst to trigger events, or as a response to actions taken by an organization or government. Similarly, website defacement may also be used as setup, or a precursor, for future attacks such as [Drive-by Compromise](https://attack.mitre.org/techniques/T1189).(Citation: Trend Micro Deep Dive Into Defacement)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary modifies externally-facing web content by accessing and overwriting hosted HTML/JS/CSS files, typically following web shell deployment, credential abuse, or exploitation of web application vulnerabilities.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Unusual POST requests to admin or upload endpoints",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1622",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary compromises a Linux-based web server and modifies hosted web files by exploiting upload vulnerabilities, remote code execution, or replacing index.html via SSH/webshell.",
+    "evidence": [
+     {
+      "channel": "open/write syscalls targeting web directory files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Successful sudo or ssh from unknown IPs",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "Suspicious POSTs to upload endpoints",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1623",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Adversary modifies web-facing content on macOS via web development environments like MAMP or misconfigured Apache instances, typically with access to the hosting user account or via persistence tools.",
+    "evidence": [
+     {
+      "channel": "Terminal/Editor processes modifying web folder",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "loginwindow or sshd events with external IP",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1624",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary modifies content in cloud-hosted websites (e.g., AWS S3-backed, Azure Blob-hosted sites) by gaining access to management consoles or APIs and uploading altered HTML/JS files.",
+    "evidence": [
+     {
+      "channel": "GetObject, CopyObject",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ListBuckets",
+      "component": "Cloud Storage Enumeration",
+      "component_id": "cloud-storage-enumeration",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "PutObject",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1625",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of External Website Defacement across Platforms",
+  "strategy_id": "DET0590"
+ },
+ "id": "T1491.002",
+ "mitigations": [
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery.",
+   "id": "M1053",
+   "name": "Data Backup"
+  }
+ ],
+ "name": "External Defacement",
+ "parent": "T1491",
+ "platforms": [
+  "Windows",
+  "IaaS",
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

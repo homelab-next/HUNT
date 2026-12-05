@@ -1,0 +1,129 @@
+{
+ "description": "Adversaries may overwrite or corrupt the flash memory contents of system BIOS or other firmware in devices attached to a system in order to render them inoperable or unable to boot, thus denying the availability to use the devices and/or the system.(Citation: Symantec Chernobyl W95.CIH) Firmware is software that is loaded and executed from non-volatile memory on hardware devices in order to initialize and manage device functionality. These devices may include the motherboard, hard drive, or video cards.\n\nIn general, adversaries may manipulate, overwrite, or corrupt firmware in order to deny the use of the system or devices. For example, corruption of firmware responsible for loading the operating system for network devices may render the network devices inoperable.(Citation: dhs_threat_to_net_devices)(Citation: cisa_malware_orgs_ukraine) Depending on the device, this attack may also result in [Data Destruction](https://attack.mitre.org/techniques/T1485). ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Firmware flash utility invoked with elevated privileges followed by raw access to firmware device path or changes to boot configuration.",
+    "evidence": [
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Firmware integrity validation failed or boot configuration tampered",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "WinEventLog:Microsoft-Windows-Kernel-Boot"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0474",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Direct write access to /dev/mem or /sys/firmware combined with usage of firmware flashing utilities (e.g., flashrom).",
+    "evidence": [
+     {
+      "channel": "write access to /dev/mem or /sys/firmware/efi/efivars",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execution of known flash tools (e.g., flashrom, fwupd)",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0475",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "EFI updates executed via system processes or binaries outside of expected patch windows or using unsigned firmware packages.",
+    "evidence": [
+     {
+      "channel": "boot failure events or SMC validation errors",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "com.apple.firmwareupdater activity or update-firmware binary invoked",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0476",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Firmware image uploaded via TFTP/SCP or web interface followed by reboot or unexpected loss of connectivity.",
+    "evidence": [
+     {
+      "channel": "Firmware update initiated or bootloader tampering detected",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "networkdevice:firmware"
+     },
+     {
+      "channel": "large upload to firmware interface port or path",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0477",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Firmware Modification via Flash Tool or Corrupted Firmware Upload",
+  "strategy_id": "DET0167"
+ },
+ "id": "T1495",
+ "mitigations": [
+  {
+   "description": "Prevent adversary access to privileged accounts or access necessary to replace system firmware.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Check the integrity of the existing BIOS and device firmware to determine if it is vulnerable to modification.",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  },
+  {
+   "description": "Patch the BIOS and other firmware as necessary to prevent successful use of known vulnerabilities.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Firmware Corruption",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

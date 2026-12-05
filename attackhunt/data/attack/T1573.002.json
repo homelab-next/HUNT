@@ -1,0 +1,146 @@
+{
+ "description": "Adversaries may employ a known asymmetric encryption algorithm to conceal command and control traffic rather than relying on any inherent protections provided by a communication protocol. Asymmetric cryptography, also known as public key cryptography, uses a keypair per party: one public that can be freely distributed, and one private. Due to how the keys are generated, the sender encrypts data with the receiver’s public key and the receiver decrypts the data with their private key. This ensures that only the intended recipient can read the encrypted data. Common public key encryption algorithms include RSA and ElGamal.\n\nFor efficiency, many protocols (including SSL/TLS) use symmetric cryptography once a connection is established, but use asymmetric cryptography to establish or transmit a key. As such, these protocols are classified as [Asymmetric Cryptography](https://attack.mitre.org/techniques/T1573/002).(Citation: What is asymmetric encryption)(Citation: Symmetric vs Asymmetric Cryptography)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes not typically associated with encryption loading asymmetric crypto libraries (e.g., rsaenh.dll, crypt32.dll) and subsequently initiating outbound TLS/SSL connections with abnormal certificate chains or handshakes. Defender correlates process creation, module load, and unusual encrypted sessions.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1496",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes (e.g., bash, python, custom binaries) dynamically linking libcrypto/libssl for RSA key exchange, then creating external connections with abnormal certificate validation or handshake anomalies. Defender observes syscall traces and outbound asymmetric key exchanges from non-SSL-native processes.",
+    "evidence": [
+     {
+      "channel": "Non-standard processes negotiating SSL/TLS key exchanges",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "Processes linked with libssl/libcrypto performing network activity",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "execve or socket/connect system calls for processes using RSA handshake",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1497",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Applications or launchd services invoking RSA or public-key routines from the Security framework, followed by outbound SSL/TLS sessions with unrecognized certs or anomalous handshakes. Defender observes unified logs of API calls and suspicious network entropy.",
+    "evidence": [
+     {
+      "channel": "TLS connections with abnormal handshake sequence or self-signed cert",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Process invoking SecKeyCreateRandomKey or asymmetric crypto APIs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1498",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "VMware services (hostd, vpxa) unexpectedly negotiating asymmetric crypto sessions to external endpoints outside vCenter or update servers. Defender sees encrypted handshakes in logs inconsistent with baseline ESXi communication patterns.",
+    "evidence": [
+     {
+      "channel": "ESXi process initiating asymmetric handshake with external host",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "esxi:vpxd"
+     },
+     {
+      "channel": "Socket inspection showing RSA key exchange outside baseline endpoints",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxcli:network"
+     }
+    ],
+    "id": "AN1499",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Encrypted sessions detected with asymmetric key exchange anomalies on non-standard ports or with invalid/malformed certs. Defender correlates NetFlow/IPFIX with IDS/IPS detecting RSA exchanges outside expected TLS flows.",
+    "evidence": [
+     {
+      "channel": "Malformed certs, incomplete asymmetric handshakes, or invalid CAs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "IDS:TLSInspection"
+     },
+     {
+      "channel": "Flow records with RSA key exchange on unexpected port",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1500",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Encrypted Channel via Asymmetric Cryptography across OS Platforms",
+  "strategy_id": "DET0543"
+ },
+ "id": "T1573.002",
+ "mitigations": [
+  {
+   "description": "SSL/TLS inspection can be used to see the contents of encrypted sessions to look for network-based indicators of malware communication protocols.",
+   "id": "M1020",
+   "name": "SSL/TLS Inspection"
+  },
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Asymmetric Cryptography",
+ "parent": "T1573",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

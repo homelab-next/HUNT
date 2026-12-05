@@ -1,0 +1,164 @@
+{
+ "description": "Adversaries may attempt to dump credentials to obtain account login and credential material, normally in the form of a hash or a clear text password. Credentials can be obtained from OS caches, memory, or structures.(Citation: Brining MimiKatz to Unix) Credentials can then be used to perform [Lateral Movement](https://attack.mitre.org/tactics/TA0008) and access restricted information.\n\nSeveral of the tools mentioned in associated sub-techniques may be used by both adversaries and professional security testers. Additional custom tools likely exist as well.\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes accessing LSASS memory or SAM registry hives outside of trusted security tools, often followed by file creation or lateral movement. Detects unauthorized access to sensitive OS subsystems for credential extraction.",
+    "evidence": [
+     {
+      "channel": "EventCode=4662",
+      "component": "Active Directory Object Access",
+      "component_id": "active-directory-object-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0648",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Processes opening /proc/*/mem or /proc/*/maps targeting credential-storing services like sshd or login. Behavior often includes high privilege escalation and memory inspection tools such as gcore or gdb.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ptrace",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0649",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Unsigned processes accessing system memory or launching known credential scraping tools (e.g., osascript, dylib injections) to access the Keychain or sensitive memory regions.",
+    "evidence": [
+     {
+      "channel": "Access to Keychain DB or system.keychain",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:keychain"
+     },
+     {
+      "channel": "Invocation of osascript or dylib injection",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "Code Execution & Entitlement Access",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0650",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Credential Dumping via Sensitive Memory and Registry Access Correlation",
+  "strategy_id": "DET0234"
+ },
+ "id": "T1003",
+ "mitigations": [
+  {
+   "description": "\nManage the access control list for “Replicating Directory Changes All” and other permissions associated with domain controller replication. (Citation: AdSecurity DCSync Sept 2015) (Citation: Microsoft Replication ACL) Consider adding users to the \"Protected Users\" Active Directory security group. This can help limit the caching of users' plaintext credentials.(Citation: Microsoft Protected Users Security Group)",
+   "id": "M1015",
+   "name": "Active Directory Configuration"
+  },
+  {
+   "description": "Limit credential overlap across accounts and systems by training users and administrators not to use the same password for multiple accounts.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "\nOn Windows 8.1 and Windows Server 2012 R2, enable Protected Process Light for LSA.(Citation: Microsoft LSA)",
+   "id": "M1025",
+   "name": "Privileged Process Integrity"
+  },
+  {
+   "description": "Windows:\nDo not put user or admin domain accounts in the local administrator groups across systems unless they are tightly controlled, as this is often equivalent to having a local administrator account with the same password on all systems. Follow best practices for design and administration of an enterprise network to limit privileged account use across administrative tiers.(Citation: Microsoft Securing Privileged Access)\n\nLinux:\nScraping the passwords from memory requires root privileges. Follow best practices in restricting access to privileged accounts to avoid hostile programs from accessing such sensitive regions of memory.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Ensure that local administrator accounts have complex, unique passwords across all systems on the network.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "\nConsider disabling or restricting NTLM.(Citation: Microsoft Disable NTLM Nov 2012) Consider disabling WDigest authentication.(Citation: Microsoft WDigest Mit)",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to secure LSASS and prevent credential stealing. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Ensure Domain Controller backups are properly secured.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "With Windows 10, Microsoft implemented new protections called Credential Guard to protect the LSA secrets that can be used to obtain credentials through forms of credential dumping. It is not configured by default and has hardware and firmware system requirements. (Citation: TechNet Credential Guard) It also does not protect against all forms of credential dumping. (Citation: GitHub SHB Credential Guard)",
+   "id": "M1043",
+   "name": "Credential Access Protection"
+  }
+ ],
+ "name": "OS Credential Dumping",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1003.001",
+  "T1003.002",
+  "T1003.003",
+  "T1003.004",
+  "T1003.005",
+  "T1003.006",
+  "T1003.007",
+  "T1003.008"
+ ],
+ "tactics": [
+  "credential-access"
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "description": "An adversary may deface systems internal to an organization in an attempt to intimidate or mislead users, thus discrediting the integrity of the systems. This may take the form of modifications to internal websites or server login messages, or directly to user systems with the replacement of the desktop wallpaper.(Citation: Novetta Blockbuster)(Citation: Varonis) Disturbing or offensive images may be used as a part of [Internal Defacement](https://attack.mitre.org/techniques/T1491/001) in order to cause user discomfort, or to pressure compliance with accompanying messages. Since internally defacing systems exposes an adversary's presence, it often takes place after other intrusion goals have been accomplished.(Citation: Novetta Blockbuster Destructive Malware)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary modifies internal UI messages (e.g., login banners, desktop wallpapers) or hosted intranet web pages by creating or altering content files using scripts or unauthorized access. Often preceded by privilege escalation or web shell deployment.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=2",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0229",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary leverages root or sudo access to alter system banners, web content directories (e.g., /var/www/html), or login configurations (/etc/issue). File creation or overwrites may coincide with suspicious script execution or cron job activity.",
+    "evidence": [
+     {
+      "channel": "open/write/unlink",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "sudo or su access prior to content change",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0230",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Modification of user desktop backgrounds, login screen messages, or system banners by adversaries using admin privileges or script execution. May coincide with tampering in /Library/Desktop Pictures/ or use of AppleScript.",
+    "evidence": [
+     {
+      "channel": "loginwindow or desktopservices modified settings or files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "osascript or AppleScript invocation modifying UI",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0231",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Adversary modifies ESXi host login banner or MOTD file (/etc/motd), either through SSH or host console access. May involve configuration file overwrite or API calls from compromised vSphere clients.",
+    "evidence": [
+     {
+      "channel": "modification of config files or shell command execution",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "changes to /etc/motd or /etc/vmware/welcome",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "ESXiLogs:messages"
+     }
+    ],
+    "id": "AN0232",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Internal Website and System Content Defacement via UI or Messaging Modifications",
+  "strategy_id": "DET0082"
+ },
+ "id": "T1491.001",
+ "mitigations": [
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery.",
+   "id": "M1053",
+   "name": "Data Backup"
+  }
+ ],
+ "name": "Internal Defacement",
+ "parent": "T1491",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

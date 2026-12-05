@@ -1,0 +1,52 @@
+{
+ "description": "An adversary may create a snapshot or data backup within a cloud account to evade defenses. A snapshot is a point-in-time copy of an existing cloud compute component such as a virtual machine (VM), virtual hard drive, or volume. An adversary may leverage permissions to create a snapshot in order to bypass restrictions that prevent access to existing compute service infrastructure, unlike in [Revert Cloud Instance](https://attack.mitre.org/techniques/T1578/004) where an adversary may revert to a snapshot to evade detection and remove evidence of their presence.\n\nAn adversary may [Create Cloud Instance](https://attack.mitre.org/techniques/T1578/002), mount one or more created snapshots to that instance, and then apply a policy that allows the adversary access to the created instance, such as a firewall policy that allows them inbound and outbound SSH access.(Citation: Mandiant M-Trends 2020)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on correlating snapshot creation events with subsequent instance creation and mounting activities. From a defender perspective, suspicious sequences include snapshot creation by unexpected or newly created IAM users, snapshots created from sensitive volumes without preceding change-control activity, or snapshots immediately followed by mounting to unauthorized instances. Cross-referencing with user behavior, IP geolocation, and automation context helps distinguish benign backup operations from adversary-driven snapshot exploitation.",
+    "evidence": [
+     {
+      "channel": "CreateSnapshot",
+      "component": "Snapshot Creation",
+      "component_id": "snapshot-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "DescribeSnapshots",
+      "component": "Snapshot Metadata",
+      "component_id": "snapshot-metadata",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1187",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Modify Cloud Compute Infrastructure: Create Snapshot",
+  "strategy_id": "DET0423"
+ },
+ "id": "T1578.001",
+ "mitigations": [
+  {
+   "description": "Limit permissions for creating snapshots or backups in accordance with least privilege. Organizations should limit the number of users within the organization with an IAM role that has administrative privileges, strive to reduce all permanent privileged role assignments, and conduct periodic entitlement reviews on IAM users, roles and policies.(Citation: Mandiant M-Trends 2020)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Routinely check user permissions to ensure only the expected users have the capability to create snapshots and backups.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Create Snapshot",
+ "parent": "T1578",
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

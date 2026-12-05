@@ -1,0 +1,163 @@
+{
+ "description": "Adversaries may manipulate products or product delivery mechanisms prior to receipt by a final consumer for the purpose of data or system compromise.\n\nSupply chain compromise can take place at any stage of the supply chain including:\n\n* Manipulation of development tools\n* Manipulation of a development environment\n* Manipulation of source code repositories (public or private)\n* Manipulation of source code in open-source dependencies\n* Manipulation of software update/distribution mechanisms\n* Compromised/infected system images (removable media infected at the factory)(Citation: IBM Storwize)(Citation: Schneider Electric USB Malware) \n* Replacement of legitimate software with modified versions\n* Sales of modified/counterfeit products to legitimate distributors\n* Shipment interdiction\n\nWhile supply chain compromise can impact any component of hardware or software, adversaries looking to gain execution have often focused on malicious additions to legitimate software in software distribution or update channels.(Citation: Avast CCleaner3 2018)(Citation: Microsoft Dofoil 2018)(Citation: Command Five SK 2011) Adversaries may limit targeting to a desired victim set or distribute malicious software to a broad set of consumers but only follow up with specific victims.(Citation: Symantec Elderwood Sept 2012)(Citation: Avast CCleaner3 2018)(Citation: Command Five SK 2011) Popular open-source projects that are used as dependencies in many applications may also be targeted as a means to add malicious code to users of the dependency.(Citation: Trendmicro NPM Compromise)\n\nIn some cases, adversaries may conduct “second-order” supply chain compromises by leveraging the access gained from an initial supply chain compromise to further compromise a software component.(Citation: Krebs 3cx overview 2023) This may allow the threat actor to spread to even more victims.  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "1) New or updated software is delivered/installed from atypical sources or with signature/hash mismatches; 2) installer/updater writes binaries to unexpected paths or replaces existing signed files; 3) first run causes unsigned/abnormally signed modules to load or child processes to execute, optionally followed by network egress to new destinations.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "CodeIntegrity reports 'Invalid image hash' or 'Unsigned image' for new/updated binaries",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Microsoft-Windows-CodeIntegrity/Operational"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "First-time egress from host after new install to unknown update endpoints",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1480",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "1) Package manager or curl/wget installs/upgrades from non-approved repos or unsigned packages; 2) new ELF written into PATH directories or replacement of existing binaries/libraries; 3) first run leads to unexpected child processes or outbound connections.",
+    "evidence": [
+     {
+      "channel": "dpkg/apt install, remove, upgrade events",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "journald:package"
+     },
+     {
+      "channel": "First-time egress to unknown registries/mirrors immediately after install",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve, unlink",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "open, rename",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1481",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "1) pkg/notarization installs from atypical sources or with Gatekeeper/AMFI warnings; 2) new Mach-O written into /Applications or ~/Library paths or substitution of signed components; 3) first run from installer spawns unsigned children or exfil.",
+    "evidence": [
+     {
+      "channel": "installer or system_installd 'PackageKit: install succeeded/failed' with non-notarized or unknown signer",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "write, rename",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "New egress from app just installed to unknown update endpoints",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "launchd, processes",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1482",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavioral detection for Supply Chain Compromise (package/update tamper → install → first-run)",
+  "strategy_id": "DET0537"
+ },
+ "id": "T1195",
+ "mitigations": [
+  {
+   "description": "Application developers should be cautious when selecting third-party libraries to integrate into their application. Additionally, where possible, developers should lock software dependencies to specific versions rather than pulling the latest version on build.(Citation: Cider Security Top 10 CICD Security Risks)",
+   "id": "M1013",
+   "name": "Application Developer Guidance"
+  },
+  {
+   "description": "Continuous monitoring of vulnerability sources and the use of automatic and manual code review tools should also be implemented as well.(Citation: OWASP Top 10)",
+   "id": "M1016",
+   "name": "Vulnerability Scanning"
+  },
+  {
+   "description": "Implement robust user account management practices to limit permissions associated with software execution. Ensure that software runs with the lowest necessary privileges, avoiding the use of root or administrator accounts when possible. By restricting permissions, you can minimize the risk of propagation and unauthorized actions in the event of a supply chain compromise, reducing the attack surface for adversaries to exploit within compromised systems.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Where possible, consider requiring developers to pull from internal repositories containing verified and approved packages rather than from external ones.(Citation: Cider Security Top 10 CICD Security Risks)",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Use secure methods to boot a system and verify the integrity of the operating system and loading mechanisms.",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  },
+  {
+   "description": "A patch management process should be implemented to check unused dependencies, unmaintained and/or previously vulnerable dependencies, unnecessary features, components, files, and documentation.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Supply Chain Compromise",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "Windows",
+  "macOS",
+  "SaaS"
+ ],
+ "subtechniques": [
+  "T1195.001",
+  "T1195.002",
+  "T1195.003"
+ ],
+ "tactics": [
+  "initial-access"
+ ]
+}

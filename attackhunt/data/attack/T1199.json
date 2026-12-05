@@ -1,0 +1,225 @@
+{
+ "description": "Adversaries may breach or otherwise leverage organizations who have access to intended victims. Access through trusted third party relationship abuses an existing connection that may not be protected or receives less scrutiny than standard mechanisms of gaining access to a network.\n\nOrganizations often grant elevated access to second or third-party external providers in order to allow them to manage internal systems as well as cloud-based environments. Some examples of these relationships include IT services contractors, managed security providers, infrastructure contractors (e.g. HVAC, elevators, physical security). The third-party provider's access may be intended to be limited to the infrastructure being maintained, but may exist on the same network as the rest of the enterprise. As such, [Valid Accounts](https://attack.mitre.org/techniques/T1078) used by the other party for access to internal network systems may be compromised and used.(Citation: CISA IT Service Providers)\n\nIn Office 365 environments, organizations may grant Microsoft partners or resellers delegated administrator permissions. By compromising a partner or reseller account, an adversary may be able to leverage existing delegated administrator relationships or send new delegated administrator offers to clients in order to gain administrative control over the victim tenant.(Citation: Office 365 Delegated Administration)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Behavioral chain: (1) a login from a third-party account or untrusted source network establishes an interactive/remote session; (2) the session acquires elevated privileges or accesses sensitive resources atypical for that account; (3) subsequent lateral movement or data access occurs from the same session/device. Correlate Windows logon events, token elevation/privileged use, and resource access with third-party context.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4776, 4771, 4770",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1344",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Behavioral chain: (1) sshd or federated SSO logins from third-party networks or identities; (2) rapid sudo/su privilege elevation; (3) access to sensitive paths or east-west SSH. Correlate auth logs, process execution, and network flows.",
+    "evidence": [
+     {
+      "channel": "Accepted publickey/password for * from * port * ssh2",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve,socket,connect,openat",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ssh connections originating from third-party CIDRs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1345",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Behavioral chain: (1) third-party interactive login or mobileconfig-based device enrollment; (2) privilege use or admin group change; (3) lateral movement mounts/ssh. Correlate unified logs and network telemetry.",
+    "evidence": [
+     {
+      "channel": "loginwindow or sshd successful login events",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Group membership change for admin or wheel",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "ssh/smb connections to internal resources from third-party devices",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1346",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Behavioral chain: (1) delegated admin or external identity establishes session (e.g., partner/reseller DAP, B2B guest, SAML/OAuth trust); (2) role elevation or app consent/permission grant; (3) downstream privileged actions in the tenant. Correlate IdP sign-in, admin/role assignment, and consent/admin-on-behalf events.",
+    "evidence": [
+     {
+      "channel": "Set-PartnerOfRecord / CompanyAdministrator role assignments / New-DelegatedAdminRelationship",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "InteractiveUser, ServicePrincipalSignIn",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "azure:signinlogs"
+     },
+     {
+      "channel": "Add delegated admin / Assign admin roles / Update application consent",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "azure:audit"
+     }
+    ],
+    "id": "AN1347",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Behavioral chain: (1) cross-account or third-party principal assumes a role into the tenant/subscription/project; (2) privileged API calls are made in short succession; (3) access originates from unfamiliar networks or geos. Correlate assume-role/federation events with sensitive API usage.",
+    "evidence": [
+     {
+      "channel": "CreateUser|AttachRolePolicy|CreateAccessKey|UpdateAssumeRolePolicy|CreateLoginProfile",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "AssumeRole,AssumeRoleWithSAML,AssumeRoleWithWebIdentity",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "google.iam.credentials.generateAccessToken / serviceAccountTokenCreator",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "gcp:audit"
+     }
+    ],
+    "id": "AN1348",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Behavioral chain: (1) third-party app or admin connects via OAuth/marketplace install; (2) high-privilege scopes granted; (3) anomalous actions (mass read/exports, admin changes).",
+    "evidence": [
+     {
+      "channel": "OAuth2 authorization grants / Admin role assignments",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:googleworkspace"
+     },
+     {
+      "channel": "ConnectedApp OAuth policy change / Login as user",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "saas:salesforce"
+     }
+    ],
+    "id": "AN1349",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Behavioral chain: (1) delegated administration offers/relationships created or modified by partner tenants; (2) mailbox delegation/impersonation enabled; (3) follow-on access from partner IPs.",
+    "evidence": [
+     {
+      "channel": "Add-DelegatedAdmin, Set-PartnerOfRecord, Add-MailboxPermission, Set-OrganizationRelationship",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "InteractiveUser, NonInteractiveUser",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1350",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+  "strategy_id": "DET0488"
+ },
+ "id": "T1199",
+ "mitigations": [
+  {
+   "description": "Properly manage accounts and permissions used by parties in trusted relationships to minimize potential abuse by the party and if the party is compromised by an adversary. In Office 365 environments, partner relationships and roles can be viewed under the “Partner Relationships” page.(Citation: Office 365 Partner Relationships)\n",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Network segmentation can be used to isolate infrastructure components that do not require broad network access.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Require MFA for all delegated administrator accounts.(Citation: Microsoft Nobelium Admin Privileges)",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Trusted Relationship",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

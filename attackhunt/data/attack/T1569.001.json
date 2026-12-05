@@ -1,0 +1,59 @@
+{
+ "description": "Adversaries may abuse launchctl to execute commands or programs. Launchctl interfaces with launchd, the service management framework for macOS. Launchctl supports taking subcommands on the command-line, interactively, or even redirected from standard input.(Citation: Launchctl Man)\n\nAdversaries use launchctl to execute commands and programs as [Launch Agent](https://attack.mitre.org/techniques/T1543/001)s or [Launch Daemon](https://attack.mitre.org/techniques/T1543/004)s. Common subcommands include: <code>launchctl load</code>,<code>launchctl unload</code>, and <code>launchctl start</code>. Adversaries can use scripts or manually run the commands <code>launchctl load -w \"%s/Library/LaunchAgents/%s\"</code> or <code>/bin/launchctl load</code> to execute [Launch Agent](https://attack.mitre.org/techniques/T1543/001)s or [Launch Daemon](https://attack.mitre.org/techniques/T1543/004)s.(Citation: Sofacy Komplex Trojan)(Citation: 20 macOS Common Tools and Techniques)\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Abuse of launchctl to execute or manage Launch Agents and Daemons. Defender perspective: correlation of suspicious plist file creation or modification in LaunchAgents/LaunchDaemons directories with subsequent execution of the launchctl command. Abnormal executable paths (e.g., /tmp, /Shared) or launchctl activity followed by network connections are highly suspicious.",
+    "evidence": [
+     {
+      "channel": "execution of launchctl load/unload/start commands",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "write of plist files in /Library/LaunchAgents or /Library/LaunchDaemons",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launchctl spawning new processes",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "creation or loading of new launchd services",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0736",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for System Services: Launchctl",
+  "strategy_id": "DET0265"
+ },
+ "id": "T1569.001",
+ "mitigations": [
+  {
+   "description": "Prevent users from installing their own launch agents or launch daemons.",
+   "id": "M1018",
+   "name": "User Account Management"
+  }
+ ],
+ "name": "Launchctl",
+ "parent": "T1569",
+ "platforms": [
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

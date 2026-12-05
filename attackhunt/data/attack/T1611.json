@@ -1,0 +1,127 @@
+{
+ "description": "Adversaries may break out of a container or virtualized environment to gain access to the underlying host. This can allow an adversary access to other containerized or virtualized resources from the host level or to the host itself. In principle, containerized / virtualized resources should provide a clear separation of application functionality and be isolated from the host environment.(Citation: Docker Overview)\n\nThere are multiple ways an adversary may escape from a container to a host environment. Examples include creating a container configured to mount the host’s filesystem using the bind parameter, which allows the adversary to drop payloads and execute control utilities such as cron on the host; utilizing a privileged container to run commands or load a malicious kernel module on the underlying host; or abusing system calls such as `unshare` and `keyctl` to escalate privileges and steal secrets.(Citation: Docker Bind Mounts)(Citation: Trend Micro Privileged Container)(Citation: Intezer Doki July 20)(Citation: Container Escape)(Citation: Crowdstrike Kubernetes Container Escape)(Citation: Keyctl-unmask)\n\nAdditionally, an adversary may be able to exploit a compromised container with a mounted container management socket, such as `docker.sock`, to break out of the container via a [Container Administration Command](https://attack.mitre.org/techniques/T1609).(Citation: Container Escape) Adversaries may also escape via [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068), such as exploiting vulnerabilities in global symbolic links in order to access the root directory of a host machine.(Citation: Windows Server Containers Are Open)\n\nIn ESXi environments, an adversary may exploit a vulnerability in order to escape from a virtual machine into the hypervisor.(Citation: Broadcom VMSA-2025-004)\n\nGaining access to the host may provide the adversary with the opportunity to achieve follow-on objectives, such as establishing persistence, moving laterally within the environment, accessing other containers or virtual machines running on the host, or setting up a command and control channel on the host.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of container escape attempts via bind mounts, privileged containers, or abuse of docker.sock. Defenders may observe anomalous volume mount configurations (e.g., hostPath to / or /proc), unexpected privileged container launches, or use of container administration commands to access host resources. These events typically correlate with subsequent process execution on the host outside of normal container isolation.",
+    "evidence": [
+     {
+      "channel": "container create/start with privileged flag or host volume mount",
+      "component": "Container Creation",
+      "component_id": "container-creation",
+      "source_name": "docker:daemon"
+     },
+     {
+      "channel": "Pod spec with hostPath or privileged securityContext",
+      "component": "Volume Modification",
+      "component_id": "volume-modification",
+      "source_name": "kubernetes:apiserver"
+     }
+    ],
+    "id": "AN0612",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Detection of Linux container escape attempts via syscalls (`unshare`, `keyctl`, `mount`) or process execution outside container namespaces. Defenders may correlate unusual system calls from containerized processes with subsequent process creation on the host or modification of host resources.",
+    "evidence": [
+     {
+      "channel": "unshare, mount, keyctl, setns syscalls executed by containerized processes",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "process creation events linked to container namespaces executing host-level binaries",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:Sysmon"
+     }
+    ],
+    "id": "AN0613",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of Windows container escape attempts by observing processes accessing host directories, symbolic link abuse, or privilege escalation attempts. Defenders may detect anomalous process execution with access to system-level directories outside of container boundaries.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0614",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of ESXi escape attempts by monitoring for anomalies in hypervisor logs such as unexpected VM operations, privilege escalation events, or attempts to load malicious kernel modules within the hypervisor environment.",
+    "evidence": [
+     {
+      "channel": "VM exit/entry anomalies, unexpected hypercalls, or kernel module loading",
+      "component": "Kernel Module Load",
+      "component_id": "kernel-module-load",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0615",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Escape to Host",
+  "strategy_id": "DET0219"
+ },
+ "id": "T1611",
+ "mitigations": [
+  {
+   "description": "Ensure containers are not running as root by default and do not use unnecessary privileges or mounted components. In Kubernetes environments, consider defining Pod Security Standards that prevent pods from running privileged containers.(Citation: Kubernetes Hardening Guide)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Use read-only containers, read-only file systems, and minimal images when possible to prevent the running of commands.(Citation: Kubernetes Hardening Guide) Where possible, also consider using application control and software restriction tools (such as those provided by SELinux) to restrict access to files, processes, and system calls in containers.(Citation: Kubernetes Security Context)",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Remove unnecessary tools and software from containers.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Consider utilizing seccomp, seccomp-bpf, or a similar solution that restricts certain system calls such as mount. In Kubernetes environments, consider defining Pod Security Standards that limit container access to host process namespaces, the host network, and the host file system.(Citation: Kubernetes Hardening Guide)",
+   "id": "M1048",
+   "name": "Application Isolation and Sandboxing"
+  },
+  {
+   "description": "Ensure that hosts are kept up-to-date with security patches. ",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Escape to Host",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Linux",
+  "Containers",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "privilege-escalation"
+ ]
+}

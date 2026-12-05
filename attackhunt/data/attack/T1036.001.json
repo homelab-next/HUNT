@@ -1,0 +1,81 @@
+{
+ "description": "Adversaries may attempt to mimic features of valid code signatures to increase the chance of deceiving a user, analyst, or tool. Code signing provides a level of authenticity on a binary from the developer and a guarantee that the binary has not been tampered with. Adversaries can copy the metadata and signature information from a signed program, then use it as a template for an unsigned program. Files with invalid code signatures will fail digital signature validation checks, but they may appear more legitimate to users and security tools may improperly handle these files.(Citation: Threatexpress MetaTwin 2017)\n\nUnlike [Code Signing](https://attack.mitre.org/techniques/T1553/002), this activity will not result in a valid signature.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Execution of binaries with invalid digital signatures, where metadata claims code is signed but validation fails. Behavior is often correlated with suspicious parent processes or unexpected execution paths.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "Operational log",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Windows Defender"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0089",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Binaries or applications executed with tampered or unverifiable code signatures. Often tied to Gatekeeper bypasses, App Translocation, or use of unsigned launch daemons by untrusted users.",
+    "evidence": [
+     {
+      "channel": "subsystem:syspolicyd",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "/var/log/install.log",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "fs:fileevents"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0090",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Invalid Code Signature Execution Detection via Metadata and Behavioral Context",
+  "strategy_id": "DET0031"
+ },
+ "id": "T1036.001",
+ "mitigations": [
+  {
+   "description": "Require signed binaries.",
+   "id": "M1045",
+   "name": "Code Signing"
+  }
+ ],
+ "name": "Invalid Code Signature",
+ "parent": "T1036",
+ "platforms": [
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

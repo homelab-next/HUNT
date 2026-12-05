@@ -1,0 +1,142 @@
+{
+ "description": "Adversaries may disable or modify host-based or network firewalls to impair defensive mechanisms and enable further action. Once an adversary has gathered sufficient privileges, they can tamper with firewall services, policies, or rule sets to remove restrictions on inbound or outbound traffic. For example, this may include turning off firewall profiles, altering existing rules to permit previously blocked ports or protocols, or adding new rules that create covert communication paths (e.g., adding a new firewall rule for a well-known protocol (such as RDP) using a non-traditional and potentially less secure port).(Citation: change_rdp_port_conti)\n\nAdversaries may disable or modify firewalls using different behaviors, depending on the platform. For example, in ESXi, firewall rules may be modified directly via the esxcli (e.g., via esxcli network firewall set) or via the vCenter user interface.(Citation: Broadcom ESXi Firewall)(Citation: Trellix Rnasomhouse 2024)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of firewall tampering by monitoring processes executing netsh, PowerShell Set-NetFirewallProfile, or sc stop mpssvc. Registry modifications under HKLM\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy also indicate adversarial actions.",
+    "evidence": [
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0406",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of iptables, nftables, or firewalld rule modifications. Correlation of sudden drops in active firewall rules with suspicious processes suggests adversarial evasion.",
+    "evidence": [
+     {
+      "channel": "execve: iptables, nft, firewall-cmd modifications",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execution of known firewall binaries",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN0407",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of PF firewall rule modifications via pfctl, socketfilterfw, or defaults write to com.apple.alf. Adversaries often disable firewall profiles entirely or whitelist malicious processes.",
+    "evidence": [
+     {
+      "channel": "pfctl -d, socketfilterfw --setglobalstate off, or modifications to com.apple.alf",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0408",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detection of firewall changes using esxcli network firewall set or vSphere API modifications. Sudden disabling of firewall rules across management interfaces is a strong adversarial signal.",
+    "evidence": [
+     {
+      "channel": "esxcli network firewall set commands",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "vSphere API calls modifying firewall settings",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0409",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detection of firewall ACL or rule base changes through CLI (e.g., no access-list, permit any any). Monitor configuration commits from unusual users or sessions.",
+    "evidence": [
+     {
+      "channel": "firewall disable commands or suspicious ACL modifications",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "networkdevice:cli"
+     }
+    ],
+    "id": "AN0410",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection of Disabled or Modified System Firewalls across OS Platforms.",
+  "strategy_id": "DET0145"
+ },
+ "id": "T1686",
+ "mitigations": [
+  {
+   "description": "Ensure proper user permissions are in place to prevent adversaries from disabling or modifying firewall settings.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Ensure proper process and file permissions are in place to prevent adversaries from disabling or modifying firewall settings.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensure proper Registry permissions are in place to prevent adversaries from disabling or modifying firewall settings.",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  },
+  {
+   "description": "Routinely check account role permissions to ensure only expected users and roles have permission to modify system firewalls.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Disable or Modify System Firewall",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1686.001",
+  "T1686.002",
+  "T1686.003"
+ ],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

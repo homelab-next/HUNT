@@ -1,0 +1,123 @@
+{
+ "description": "Adversaries may enumerate files and directories or may search in specific locations of a host or network share for certain information within a file system. Adversaries may use the information from [File and Directory Discovery](https://attack.mitre.org/techniques/T1083) during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions.\n\nMany command shell utilities can be used to obtain this information. Examples include <code>dir</code>, <code>tree</code>, <code>ls</code>, <code>find</code>, and <code>locate</code>.(Citation: Windows Commands JPCERT) Custom tools may also be used to gather file and directory information and interact with the [Native API](https://attack.mitre.org/techniques/T1106). Adversaries may also leverage a [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) on network devices to gather file and directory information (e.g. <code>dir</code>, <code>show flash</code>, and/or <code>nvram</code>).(Citation: US-CERT-TA18-106A)\n\nSome files and directories may require elevated or specific user permissions to access.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Execution of file enumeration commands (e.g., 'dir', 'tree') from non-standard processes or unusual user contexts, followed by recursive directory traversal or access to sensitive locations.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1040",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of file enumeration commands (e.g., 'ls', 'find', 'locate') executed by suspicious users or scripts accessing broad file hierarchies or restricted directories.",
+    "evidence": [
+     {
+      "channel": "PATH",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1041",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of file or directory discovery commands (e.g., 'ls', 'find') from terminal or script-based tooling, especially outside normal user workflows.",
+    "evidence": [
+     {
+      "channel": "Filesystem Call Monitoring",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "log collect --predicate",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1042",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Execution of esxcli commands to enumerate datastore, configuration files, or directory structures by unauthorized or remote users.",
+    "evidence": [
+     {
+      "channel": "Shell Access/Command Execution",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "vSphere File API Access",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN1043",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Execution of file discovery commands (e.g., 'dir', 'show flash', 'nvram:') from CLI interfaces, especially by unauthorized users or from abnormal source IPs.",
+    "evidence": [
+     {
+      "channel": "CLI Command Logging",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1044",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Recursive Enumeration of Files and Directories Across Privilege Contexts",
+  "strategy_id": "DET0370"
+ },
+ "id": "T1083",
+ "mitigations": [],
+ "name": "File and Directory Discovery",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

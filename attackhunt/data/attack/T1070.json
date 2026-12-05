@@ -1,0 +1,183 @@
+{
+ "description": "Adversaries may selectively delete or modify artifacts generated to reduce indications of their presence and blend in with legitimate activity. Rather than broadly removing evidence, adversaries may target specific artifacts that appear anomalous or are likely to draw scrutiny, while leaving sufficient data intact to maintain the appearance of normal system behavior.\n\nArtifacts such as command histories, log entries, or file metadata may be altered in ways that align with expected user or system activity. Location, format, and type of artifact (such as command or login history) are often platform-specific, allowing adversaries to tailor modifications that minimize suspicion.\n\nThese actions may not prevent detection entirely but can delay recognition of malicious activity or reduce the fidelity of alerts by making events appear benign or consistent with routine operations. Additionally, selectively removed or modified artifacts may still be recoverable through deeper forensic analysis, though their absence or alteration can complicate timeline reconstruction and attribution.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitors sequences involving deletion/modification of logs, registry keys, scheduled tasks, or prefetch files following suspicious process activity or elevated access escalation.",
+    "evidence": [
+     {
+      "channel": "EventCode=1102",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=23",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0520",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects deletion or overwriting of bash history, syslog, audit logs, and .ssh metadata following privilege elevation or suspicious process spawning.",
+    "evidence": [
+     {
+      "channel": "cleared or truncated .bash_history",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:cli"
+     },
+     {
+      "channel": "unlink, rename, open",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0521",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects clearing of unified logs, deletion of plist files tied to persistence, and manipulation of Terminal history after initial execution.",
+    "evidence": [
+     {
+      "channel": "log stream cleared or truncated",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "unlink, fs_delete",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "File modifications in ~/Library/Preferences/",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0522",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Monitors tampering with audit logs, volumes, or mounted storage often used for side-channel logging (e.g., /var/log inside containers) post-compromise.",
+    "evidence": [
+     {
+      "channel": "container file operations",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "docker:daemon"
+     },
+     {
+      "channel": "Unexpected container volume unmount + file deletion",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "ebpf:syscalls"
+     }
+    ],
+    "id": "AN0523",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Tracks suspicious use of ESXi shell commands or PowerCLI to delete logs, rotate system files, or tamper with hostd/vpxa history.",
+    "evidence": [
+     {
+      "channel": "rm, clearlogs, logrotate",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0524",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detects deletion or hiding of security-related mail rules, audit mailboxes, or calendar/log sync artifacts indicative of tampering post-intrusion.",
+    "evidence": [
+     {
+      "channel": "PurgeAuditLogs, Remove-MailboxAuditLog",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Remove-InboxRule, Clear-Mailbox",
+      "component": "Scheduled Job Modification",
+      "component_id": "scheduled-job-modification",
+      "source_name": "m365:exchange"
+     }
+    ],
+    "id": "AN0525",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Indicator Removal Across Platforms",
+  "strategy_id": "DET0184"
+ },
+ "id": "T1070",
+ "mitigations": [
+  {
+   "description": "Protect generated event files that are stored locally with proper permissions and authentication and limit opportunities for adversaries to increase privileges by preventing Privilege Escalation opportunities.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Automatically forward events to a log server or data repository to prevent conditions in which the adversary can locate and manipulate data on the local system. When possible, minimize time delay on event reporting to avoid prolonged storage on the local system. ",
+   "id": "M1029",
+   "name": "Remote Data Storage"
+  },
+  {
+   "description": "Obfuscate/encrypt event files locally and in transit to avoid giving feedback to an adversary.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  }
+ ],
+ "name": "Indicator Removal",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Office Suite",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1070.003",
+  "T1070.004",
+  "T1070.005",
+  "T1070.006",
+  "T1070.007",
+  "T1070.008",
+  "T1070.009",
+  "T1070.010"
+ ],
+ "tactics": [
+  "stealth"
+ ]
+}

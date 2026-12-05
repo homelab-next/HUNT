@@ -1,0 +1,175 @@
+{
+ "description": "Adversaries may attempt to make an executable or file difficult to discover or analyze by encrypting, encoding, or otherwise obfuscating its contents on the system or in transit. This is common behavior that can be used across different platforms and the network to evade defenses. \n\nPayloads may be compressed, archived, or encrypted in order to avoid detection. These payloads may be used during Initial Access or later to mitigate detection. Sometimes a user's action may be required to open and [Deobfuscate/Decode Files or Information](https://attack.mitre.org/techniques/T1140) for [User Execution](https://attack.mitre.org/techniques/T1204). The user may also be required to input a password to open a password protected compressed/encrypted file that was provided by the adversary.(Citation: Volexity PowerDuke November 2016) Adversaries may also use compressed or archived scripts, such as JavaScript. \n\nPortions of files can also be encoded to hide the plain-text strings that would otherwise help defenders with discovery.(Citation: Linux/Cdorked.A We Live Security Analysis) Payloads may also be split into separate, seemingly benign files that only reveal malicious functionality when reassembled.(Citation: Carbon Black Obfuscation Sept 2016)\n\nAdversaries may also abuse [Command Obfuscation](https://attack.mitre.org/techniques/T1027/010) to obscure commands executed from payloads or directly via [Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059). Environment variables, aliases, characters, and other platform/language specific semantics can be used to evade signature based detections and application control mechanisms.(Citation: FireEye Obfuscation June 2017)(Citation: FireEye Revoke-Obfuscation July 2017)(Citation: PaloAlto EncodedCommand March 2017) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlates script execution or suspicious parent processes with creation or modification of encoded, compressed, or encrypted file formats (e.g., .zip, .7z, .enc) and abnormal command-line syntax or PowerShell obfuscation.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1064",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects use of gzip, base64, tar, or openssl in scripts or commands that encode/encrypt files after file staging or system enumeration.",
+    "evidence": [
+     {
+      "channel": "Shell history logs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:cli"
+     },
+     {
+      "channel": "open, write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1065",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitors use of archive or encryption tools (zip, openssl) tied to user-scripted activity or binaries writing encoded payloads under /Users or /Volumes.",
+    "evidence": [
+     {
+      "channel": "log stream --predicate 'processImagePath contains \"zip\" OR \"base64\"'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1066",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Identifies transfer of base64, uuencoded, or high-entropy files over HTTP, FTP, or custom protocols in lateral movement or exfiltration streams.",
+    "evidence": [
+     {
+      "channel": "content inspection / PCAP / HTTP body",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "networkdevice:IDS"
+     }
+    ],
+    "id": "AN1067",
+    "platforms": [
+     "Network Devices"
+    ]
+   },
+   {
+    "description": "Detects encoded PowerCLI or Base64-encoded payloads staged via datastore uploads or shell access (e.g., ESXi Shell or backdoored VIBs).",
+    "evidence": [
+     {
+      "channel": "Datastore modification events",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "Remote access API calls and file uploads",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN1068",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Obfuscated Files or Information",
+  "strategy_id": "DET0378"
+ },
+ "id": "T1027",
+ "mitigations": [
+  {
+   "description": "Ensure that a finite amount of ingress points to a software deployment system exist with restricted access for those required to allow and enable newly deployed software.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "On Windows 10+, enable Attack Surface Reduction (ASR) rules to prevent execution of potentially obfuscated payloads. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Consider periodic review of common fileless storage locations (such as the Registry or WMI repository) to potentially identify abnormal and malicious data.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Anti-virus can be used to automatically detect and quarantine suspicious files. Consider utilizing the Antimalware Scan Interface (AMSI) on Windows 10+ to analyze commands after being processed/interpreted. (Citation: Microsoft AMSI June 2015)",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Obfuscated Files or Information",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1027.001",
+  "T1027.002",
+  "T1027.003",
+  "T1027.004",
+  "T1027.005",
+  "T1027.006",
+  "T1027.007",
+  "T1027.008",
+  "T1027.009",
+  "T1027.010",
+  "T1027.011",
+  "T1027.012",
+  "T1027.013",
+  "T1027.014",
+  "T1027.015",
+  "T1027.016",
+  "T1027.017",
+  "T1027.018"
+ ],
+ "tactics": [
+  "stealth"
+ ]
+}

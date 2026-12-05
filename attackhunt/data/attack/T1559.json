@@ -1,0 +1,120 @@
+{
+ "description": "Adversaries may abuse inter-process communication (IPC) mechanisms for local code or command execution. IPC is typically used by processes to share data, communicate with each other, or synchronize execution. IPC is also commonly used to avoid situations such as deadlocks, which occur when processes are stuck in a cyclic waiting pattern. \n\nAdversaries may abuse IPC to execute arbitrary code or commands. IPC mechanisms may differ depending on OS, but typically exists in a form accessible through programming languages/libraries or native interfaces such as Windows [Dynamic Data Exchange](https://attack.mitre.org/techniques/T1559/002) or [Component Object Model](https://attack.mitre.org/techniques/T1559/001). Linux environments support several different IPC mechanisms, two of which being sockets and pipes.(Citation: Linux IPC) Higher level execution mediums, such as those of [Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059)s, may also leverage underlying IPC mechanisms. Adversaries may also use [Remote Services](https://attack.mitre.org/techniques/T1021) such as [Distributed Component Object Model](https://attack.mitre.org/techniques/T1021/003) to facilitate remote IPC execution.(Citation: Fireeye Hunting COM June 2019)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects anomalous use of COM, DDE, or named pipes for execution. Correlates creation or access of IPC mechanisms (e.g., named pipes, COM objects) with unusual parent-child process relationships or code injection patterns (e.g., Office spawning cmd.exe via DDE).",
+    "evidence": [
+     {
+      "channel": "EventCode=17",
+      "component": "Named Pipe Metadata",
+      "component_id": "named-pipe-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1357",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects abuse of UNIX domain sockets, pipes, or message queues for unauthorized code execution. Correlates unexpected socket creation with suspicious binaries, abnormal shell pipelines, or injected processes establishing IPC channels.",
+    "evidence": [
+     {
+      "channel": "open: Access to named pipes or FIFO in /tmp or /dev/shm by unexpected processes",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "socket: Suspicious creation of AF_UNIX sockets outside expected daemons",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1358",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects anomalous use of Mach ports, Apple Events, or XPC services for inter-process execution or code injection. Focuses on unexpected processes attempting to send privileged Apple Events (e.g., automation scripts injecting into security-sensitive apps).",
+    "evidence": [
+     {
+      "channel": "Unusual Mach port registration or access attempts between unrelated processes",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "exec: Unexpected execution of osascript or AppleScript targeting sensitive apps",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1359",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Abuse of Inter-Process Communication (T1559)",
+  "strategy_id": "DET0493"
+ },
+ "id": "T1559",
+ "mitigations": [
+  {
+   "description": "Enable the Hardened Runtime capability when developing applications. Do not include the <code>com.apple.security.get-task-allow</code> entitlement with the value set to any variation of true. ",
+   "id": "M1013",
+   "name": "Application Developer Guidance"
+  },
+  {
+   "description": "Modify Registry settings (directly or using Dcomcnfg.exe) in `HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Classes\\\\AppID\\\\{AppID_GUID}` associated with the process-wide security of individual COM applications.(Citation: Microsoft Process Wide Com Keys)\n\nModify Registry settings (directly or using Dcomcnfg.exe) in `HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Microsoft\\\\Ole` associated with system-wide security defaults for all COM applications that do no set their own process-wide security.(Citation: Microsoft System Wide Com Keys) (Citation: Microsoft COM ACL)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent DDE attacks and spawning of child processes from Office programs.(Citation: Microsoft ASR Nov 2017)(Citation: Enigma Reviving DDE Jan 2018)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "Registry keys specific to Microsoft Office feature control security can be set to disable automatic DDE/OLE execution. (Citation: Microsoft DDE Advisory Nov 2017)(Citation: BleepingComputer DDE Disabled in Word Dec 2017)(Citation: GitHub Disable DDEAUTO Oct 2017) Microsoft also created, and enabled by default, Registry keys to completely disable DDE execution in Word and Excel.(Citation: Microsoft ADV170021 Dec 2017)",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Ensure all COM alerts and Protected View are enabled.(Citation: Microsoft Protected View)",
+   "id": "M1048",
+   "name": "Application Isolation and Sandboxing"
+  },
+  {
+   "description": "Consider disabling embedded files in Office programs, such as OneNote, that do not work with Protected View.(Citation: Enigma Reviving DDE Jan 2018)(Citation: GitHub Disable DDEAUTO Oct 2017)",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Inter-Process Communication",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1559.001",
+  "T1559.002",
+  "T1559.003"
+ ],
+ "tactics": [
+  "execution"
+ ]
+}

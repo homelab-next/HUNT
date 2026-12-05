@@ -1,0 +1,64 @@
+{
+ "description": "Adversaries may abuse the ROM Monitor (ROMMON) by loading an unauthorized firmware with adversary code to provide persistent access and manipulate device behavior that is difficult to detect.(Citation: Cisco Synful Knock Evolution)(Citation: Cisco Blog Legacy Device Attacks)\n\n\nROMMON is a Cisco network device firmware that functions as a boot loader, boot image, or boot helper to initialize hardware and software when the platform is powered on or reset. Similar to [TFTP Boot](https://attack.mitre.org/techniques/T1542/005), an adversary may upgrade the ROMMON image locally or remotely (for example, through TFTP) with adversary code and restart the device in order to overwrite the existing ROMMON image. This provides adversaries with the means to update the ROMMON to gain persistence on a system in a way that may be difficult to detect.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of anomalous ROMMON image changes or upgrades, unexpected reboots following firmware updates, and unauthorized use of firmware upgrade commands or TFTP transfers. Correlation of config modification, privilege escalation, and boot cycle anomalies provides visibility into ROMMON tampering attempts.",
+    "evidence": [
+     {
+      "channel": "Log entries indicating ROMMON image upgrade commands (boot system, upgrade rom-monitor)",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "networkdevice:config"
+     },
+     {
+      "channel": "Outbound or inbound TFTP file transfers of ROMMON or firmware binaries",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "Unexpected reload, crashinfo, or boot message not tied to scheduled maintenance",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0497",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for T1542.004 Pre-OS Boot: ROMMONkit",
+  "strategy_id": "DET0175"
+ },
+ "id": "T1542.004",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific protocols, such as TFTP, can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific technique used by a particular adversary or tool, and will likely be different across various network configurations.  ",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  },
+  {
+   "description": "Enable secure boot features to validate the digital signature of the boot environment and system image using a special purpose hardware device. If the validation check fails, the device will fail to boot preventing loading of unauthorized software. (Citation: Cisco IOS Software Integrity Assurance - Secure Boot) ",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  },
+  {
+   "description": "Periodically check the integrity of system image to ensure it has not been modified. (Citation: Cisco IOS Software Integrity Assurance - Image File Integrity) (Citation: Cisco IOS Software Integrity Assurance - Image File Verification) (Citation: Cisco IOS Software Integrity Assurance - Change Control) ",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "ROMMONkit",
+ "parent": "T1542",
+ "platforms": [
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "persistence"
+ ]
+}

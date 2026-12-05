@@ -1,0 +1,125 @@
+{
+ "description": "Adversaries may add junk data to protocols used for command and control to make detection more difficult.(Citation: FireEye SUNBURST Backdoor December 2020) By adding random or meaningless data to the protocols used for command and control, adversaries can prevent trivial methods for decoding, deciphering, or otherwise analyzing the traffic. Examples may include appending/prepending data with junk characters or writing junk characters between significant characters. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes generating large outbound connections with disproportionate send/receive ratios, often to uncommon ports or hosts, potentially inserting meaningless data into protocol payloads.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "TCP/UDP",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0030",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Outbound traffic with anomalous payload sizes and patterns from non-networking processes, often observed via packet inspection or connection logs.",
+    "evidence": [
+     {
+      "channel": "TCP session tracking",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve network tools",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0031",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Previously unseen applications generating outbound connections with atypical data flow characteristics, such as excessive data with no return response.",
+    "evidence": [
+     {
+      "channel": "connection attempts",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "session behavior",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0032",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Anomalous traffic from ESXi host management daemons (like hostd or vpxa) embedding non-standard payloads in management protocols (e.g., HTTPS) or beaconing behavior.",
+    "evidence": [
+     {
+      "channel": "System service interactions",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Network activity",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0033",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detecting Junk Data in C2 Channels via Behavioral Analysis",
+  "strategy_id": "DET0011"
+ },
+ "id": "T1001.001",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate some obfuscation activity at the network level. ",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Junk Data",
+ "parent": "T1001",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

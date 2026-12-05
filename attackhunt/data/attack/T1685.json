@@ -1,0 +1,211 @@
+{
+ "description": "Adversaries may disable, degrade, or tamper with security tools or applications (e.g., endpoint detection and response (EDR) tools, intrusion detection systems (IDS), antivirus, logging agents, sensors, etc.) to impair or reduce visibility of defensive capabilities. This may include stopping specific services, killing processes, modifying or deleting tool configuration files and Registry keys, or preventing tools from updating. This may also include impairing defenses more broadly by disrupting preventative, detection, and response mechanisms across host, network, and cloud environments.(Citation: SCADAfence_ransomware) \n\nIn addition to directly targeting tools, adversaries may block or manipulate indicators and telemetry used for detection. This includes maliciously disabling or redirecting sensors such as Event Tracing for Windows (ETW), modifying event log configurations (e.g., redirecting Security logs), or interfering with logging pipelines and forwarding mechanisms (e.g., SIEM ingestion).(Citation: Microsoft Lamin Sept 2017)(Citation: ETW Palantir)\n\nMore advanced techniques include leveraging legitimate drivers or debugging mechanisms to render tools non-functional, bypassing anti-tampering protections, and targeting specific defenses such as Sysmon or cloud monitoring agents. Adversaries may also disrupt broader defensive operations, including update mechanisms, logging infrastructure (e.g., syslog), or event aggregation, further degrading an organization’s ability to detect and respond to malicious activity.(Citation: Cocomazzi FIN7 Reboot)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of adversary behavior that disables or modifies security tools, including killing AV/EDR processes, stopping services, altering Sysmon registry keys, or tampering with exclusion lists. Defenders observe process/service termination, registry modification, and abnormal absence of expected telemetry.",
+    "evidence": [
+     {
+      "channel": "EventCode=5",
+      "component": "Process Termination",
+      "component_id": "process-termination",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7045",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1369",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects kill/systemctl/service commands against EDR, auditd, falco, osquery, rsyslog, journald, or agent processes; configuration edits disabling startup; module unload attempts; abrupt cessation of logs after privileged shell execution.",
+    "evidence": [
+     {
+      "channel": "execve: systemctl stop, service stop, or kill -9 on security daemons (e.g., falcon-sensor, auditd)",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "delete: Modification of systemd unit files or config for security agents",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "auditd:CONFIG_CHANGE"
+     }
+    ],
+    "id": "AN1370",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of adversary disabling endpoint security tools by unloading launch agents/daemons, modifying configuration profiles, or disabling Gatekeeper/XProtect/logging settings, or removing endpoint agents followed by telemetry loss.",
+    "evidence": [
+     {
+      "channel": "Execution of launchctl unload, kill, or removal of security agent daemons",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Modification of system configuration profiles affecting security tools",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1371",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Correlates control-plane API actions disabling cloud-native monitoring or sensor agents (CloudTrail, GuardDuty, Security Hub, Defender, monitoring agents), role abuse preceding disablement, or instance agent uninstall events",
+    "evidence": [
+     {
+      "channel": "Delete* / Stop*: DeleteAlarms, StopLogging, or DisableMonitoring API calls",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1372",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detects disabling container runtime security controls, removing sidecar sensors, modifying seccomp/AppArmor profiles, mounting host proc/sys paths to interfere with host logging, or killing in-container monitoring agents.",
+    "evidence": [
+     {
+      "channel": "kubectl delete or patch of security pods/admission controllers",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "kubernetes:audit"
+     }
+    ],
+    "id": "AN1373",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Detects disabling AAA, syslog, SNMP traps, ACL logging, or security features on routers/switches/firewalls; correlates privileged login followed by configuration commit reducing visibility.",
+    "evidence": [
+     {
+      "channel": "no logging host, no aaa new-model, no snmp-server, commit",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "networkdevice:syslog"
+     },
+     {
+      "channel": "write: Startup configuration changes disabling security checks",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "networkdevice:config"
+     }
+    ],
+    "id": "AN1374",
+    "platforms": [
+     "Network Devices"
+    ]
+   },
+   {
+    "description": "Detects esxcli commands disabling syslog, firewall, lockdown mode, or stopping hostd/vpxa; correlates command execution with reduced forwarding activity.",
+    "evidence": [
+     {
+      "channel": "esxcli system syslog config set/reload, services.sh restart/stop",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "service state change",
+      "component": "Service Modification",
+      "component_id": "service-modification",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN2044",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Detection of Defense Impairment through Disabled or Modified Tools across OS Platforms.",
+  "strategy_id": "DET0497"
+ },
+ "id": "T1685",
+ "mitigations": [
+  {
+   "description": "Ensure proper user permissions are in place to prevent adversaries from disabling or interfering with security services.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Ensure proper process and file permissions are in place to prevent adversaries from disabling or interfering with security services.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensure proper Registry permissions are in place to prevent adversaries from disabling or interfering with security services.",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  },
+  {
+   "description": "Use application control where appropriate, especially regarding the execution of tools outside of the organization's security policies (such as rootkit removal tools) that have been abused to impair system defenses. Ensure that only approved security applications are used and running on enterprise systems.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Consider removing previous versions of tools that are unnecessary to the environment when possible.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  },
+  {
+   "description": "Periodically verify that tools are functioning appropriately – for example, that all expected hosts with EDRs or monitoring agents are checking in to the central console. Check EDRs to ensure that no unexpected exclusion paths have been added. In Microsoft Defender for Endpoint, exclusions can be reviewed with the `Get-MpPreference` cmdlet.(Citation: CodeX Microsoft Defender 2021)",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Consider automatically relaunching forwarding mechanisms at recurring intervals (ex: temporal, on-logon, etc.) as well as applying appropriate change management to firewall rules and other related system configurations.",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Disable or Modify Tools",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1685.001",
+  "T1685.002",
+  "T1685.003",
+  "T1685.004",
+  "T1685.005",
+  "T1685.006",
+  "T1685.007"
+ ],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "description": "Adversaries may attempt to bypass multi-factor authentication (MFA) mechanisms and gain access to accounts by generating MFA requests sent to users.\n\nAdversaries in possession of credentials to [Valid Accounts](https://attack.mitre.org/techniques/T1078) may be unable to complete the login process if they lack access to the 2FA or MFA mechanisms required as an additional credential and security control. To circumvent this, adversaries may abuse the automatic generation of push notifications to MFA services such as Duo Push, Microsoft Authenticator, Okta, or similar services to have the user grant access to their account. If adversaries lack credentials to victim accounts, they may also abuse automatic push notification generation when this option is configured for self-service password reset (SSPR).(Citation: Obsidian SSPR Abuse 2023)\n\nIn some cases, adversaries may continuously repeat login attempts in order to bombard users with MFA push notifications, SMS messages, and phone calls, potentially resulting in the user finally accepting the authentication request in response to “MFA fatigue.”(Citation: Russian 2FA Push Annoyance - Cimpanu)(Citation: MFA Fatigue Attacks - PortSwigger)(Citation: Suspected Russian Activity Targeting Government and Business Entities Around the Globe)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor for excessive or anomalous MFA push notifications or token requests, especially when login attempts originate from unusual IPs or geolocations and do not correspond to legitimate user-initiated sessions.",
+    "evidence": [
+     {
+      "channel": "PushNotificationSent",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "Multiple MFA challenge requests without successful primary login",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0449",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Detect abnormal MFA activity within cloud service provider logs, such as repeated generation of MFA challenges for the same user session or mismatched MFA device and login origin.",
+    "evidence": [
+     {
+      "channel": "AssumeRole or ConsoleLogin with repeated MFA failures followed by repeated MFA requests",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0450",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Detect repeated failed login events followed by MFA challenges triggered in rapid succession, especially if originating from service accounts or anomalous IP addresses.",
+    "evidence": [
+     {
+      "channel": "EventCode=4625",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0451",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitor PAM and syslog entries for unusual frequency of login attempts that trigger MFA prompts, particularly when MFA challenges do not match expected user behavior.",
+    "evidence": [
+     {
+      "channel": "pam_unix or pam_google_authenticator invoked repeatedly within short interval",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "auditd:AUTH"
+     }
+    ],
+    "id": "AN0452",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detect anomalous OAuth or SSO logins that repeatedly generate MFA challenges, particularly where MFA approvals are denied or timed out by the user.",
+    "evidence": [
+     {
+      "channel": "MFAChallengeIssued",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:okta"
+     }
+    ],
+    "id": "AN0453",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Detect user account logon attempts that trigger multiple MFA challenges through enterprise identity integrations, especially if MFA push requests are generated without successful interactive login.",
+    "evidence": [
+     {
+      "channel": "authd generating multiple MFA token requests",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0454",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Multi-Factor Authentication Request Generation (T1621)",
+  "strategy_id": "DET0160"
+ },
+ "id": "T1621",
+ "mitigations": [
+  {
+   "description": "Train users to only accept 2FA/MFA requests from login attempts they initiated, to review source location of the login attempt prompting the 2FA/MFA requests, and to report suspicious/unsolicited prompts.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Implement more secure 2FA/MFA mechanisms in replacement of simple push or one-click 2FA/MFA options. For example, having users enter a one-time code provided by the login screen into the 2FA/MFA application or utilizing other out-of-band 2FA/MFA mechanisms (such as rotating code-based hardware tokens providing rotating codes that need an accompanying user pin) may be more secure. Furthermore, change default configurations and implement limits upon the maximum number of 2FA/MFA request prompts that can be sent to users in period of time.(Citation: MFA Fatigue Attacks - PortSwigger)",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Enable account restrictions to prevent login attempts, and the subsequent 2FA/MFA service requests, from being initiated from suspicious locations or when the source of the login attempts do not match the location of the 2FA/MFA smart device. Use conditional access policies to block logins from non-compliant devices or from outside defined organization IP ranges.(Citation: Microsoft Common Conditional Access Policies)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  }
+ ],
+ "name": "Multi-Factor Authentication Request Generation",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS",
+  "IaaS",
+  "SaaS",
+  "Office Suite",
+  "Identity Provider"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

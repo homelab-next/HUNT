@@ -1,0 +1,65 @@
+{
+ "description": "Adversaries may use `JamPlus` to proxy the execution of a malicious script. `JamPlus` is a build utility tool for code and data build systems. It works with several popular compilers and can be used for generating workspaces in code editors such as Visual Studio.(Citation: JamPlus manual)\n\nAdversaries may abuse the `JamPlus` build utility to execute malicious scripts via a `.jam` file, which describes the build process and required dependencies. Because the malicious script is executed from a reputable developer tool, it may subvert application control security systems such as Smart App Control.(Citation: Cyble)(Citation: Elastic Security Labs)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Abuse of JamPlus.exe to launch malicious payloads via crafted .jam files, resulting in abnormal process creation, command execution, or artifact generation outside of standard development workflows.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Unsigned or untrusted modules loaded during JamPlus.exe runtime",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "WinEventLog:Microsoft-Windows-CodeIntegrity/Operational"
+     }
+    ],
+    "id": "AN1610",
+    "platforms": [
+     "Windows"
+    ]
+   }
+  ],
+  "name": "Behavior-chain detection strategy for T1127.003 Trusted Developer Utilities Proxy Execution: JamPlus (Windows)",
+  "strategy_id": "DET0585"
+ },
+ "id": "T1127.003",
+ "mitigations": [
+  {
+   "description": "Consider blocking or restricting JamPlus if not required.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "JamPlus may not be necessary within a given environment and should be removed if not used.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "JamPlus",
+ "parent": "T1127",
+ "platforms": [
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "execution"
+ ]
+}

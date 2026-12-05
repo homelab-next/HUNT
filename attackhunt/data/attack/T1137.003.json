@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may abuse Microsoft Outlook forms to obtain persistence on a compromised system. Outlook forms are used as templates for presentation and functionality in Outlook messages. Custom Outlook forms can be created that will execute code when a specifically crafted email is sent by an adversary utilizing the same custom Outlook form.(Citation: SensePost Outlook Forms)\n\nOnce malicious forms have been added to the user’s mailbox, they will be loaded when Outlook is started. Malicious forms will execute when an adversary sends a specifically crafted email to the user.(Citation: SensePost Outlook Forms)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses a tool like Ruler to insert a malicious custom form into the user's Outlook mailbox. The form is designed to auto-execute on Outlook startup or on receipt of a specially crafted email. This results in child processes launched from outlook.exe and possibly network connections or payload loading.",
+    "evidence": [
+     {
+      "channel": "Outlook errors loading or processing custom form templates",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "Execution of Microsoft script to enumerate custom forms in Outlook mailbox",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0085",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Outlook form execution upon message receipt or client launch results in automated code execution within user session. Form definitions deviate from standard templates and include script logic or COM object calls embedded in form fields.",
+    "evidence": [
+     {
+      "channel": "Unusual form activity within Outlook client, including load of non-default forms",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Inbound email triggers execution of mailbox-stored custom form",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "m365:messagetrace"
+     }
+    ],
+    "id": "AN0086",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect Persistence via Outlook Custom Forms Triggered by Malicious Email",
+  "strategy_id": "DET0029"
+ },
+ "id": "T1137.003",
+ "mitigations": [
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent Office applications from creating child processes and from writing potentially malicious executable content to disk. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  },
+  {
+   "description": "For the Outlook methods, blocking macros may be ineffective as the Visual Basic engine used for these features is separate from the macro scripting engine.(Citation: SensePost Outlook Forms) Microsoft has released patches to try to address each issue. Ensure KB3191938 which blocks Outlook Visual Basic and displays a malicious code warning, KB4011091 which disables custom forms by default, and KB4011162 which removes the legacy Home Page feature, are applied to systems.(Citation: SensePost Outlook Home Page)",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Outlook Forms",
+ "parent": "T1137",
+ "platforms": [
+  "Windows",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

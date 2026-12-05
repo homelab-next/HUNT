@@ -1,0 +1,180 @@
+{
+ "description": "Adversaries may leverage the resources of co-opted systems to complete resource-intensive tasks, which may impact system and/or hosted service availability. \n\nResource hijacking may take a number of different forms. For example, adversaries may:\n\n* Leverage compute resources in order to mine cryptocurrency\n* Sell network bandwidth to proxy networks\n* Generate SMS traffic for profit\n* Abuse cloud-based messaging services to send large quantities of spam messages\n\nIn some cases, adversaries may leverage multiple types of Resource Hijacking at once.(Citation: Sysdig Cryptojacking Proxyjacking 2023)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Persistent high CPU utilization combined with suspicious command-line execution (e.g., mining tools or obfuscated scripts) and outbound connections to mining/proxy networks.",
+    "evidence": [
+     {
+      "channel": "High sustained CPU usage by a single process",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "Windows:perfmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0741",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Abnormal CPU/memory usage by unauthorized processes with outbound connections to known mining pools or using cron jobs/scripts to maintain persistence.",
+    "evidence": [
+     {
+      "channel": "Sustained high /proc/[pid]/stat usage",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "linux:procfs"
+     },
+     {
+      "channel": "Outbound traffic to mining pools or proxies",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0742",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Background launch agents/daemons with high CPU use and network access to external mining services.",
+    "evidence": [
+     {
+      "channel": "Persistent outbound traffic to mining domains",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launchctl activity and process creation",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0743",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Sudden spikes in cloud VM CPU usage with outbound traffic to mining pools and unauthorized instance creation.",
+    "evidence": [
+     {
+      "channel": "Sustained EC2 CPU usage above normal baseline",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "AWS:CloudWatch"
+     },
+     {
+      "channel": "RunInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Outbound flow logs to known mining pools",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "AWS:VPCFlowLogs"
+     }
+    ],
+    "id": "AN0744",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "High CPU usage by unauthorized containers running mining binaries or public proxy tools.",
+    "evidence": [
+     {
+      "channel": "Container CPU/Memory usage exceeding threshold",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "prometheus:metrics"
+     },
+     {
+      "channel": "Outbound network traffic to mining proxies",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "container:cni"
+     },
+     {
+      "channel": "New container with suspicious image name or high resource usage",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "containerd:events"
+     }
+    ],
+    "id": "AN0745",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Abuse of cloud messaging platforms to send mass spam or consume quota-based resources.",
+    "evidence": [
+     {
+      "channel": "High-volume API calls or traffic via messaging or webhook service",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:application"
+     },
+     {
+      "channel": "SendMessage",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0746",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Resource Hijacking Detection Strategy",
+  "strategy_id": "DET0267"
+ },
+ "id": "T1496",
+ "mitigations": [],
+ "name": "Resource Hijacking",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Containers",
+  "SaaS"
+ ],
+ "subtechniques": [
+  "T1496.001",
+  "T1496.002",
+  "T1496.003",
+  "T1496.004"
+ ],
+ "tactics": [
+  "impact"
+ ]
+}

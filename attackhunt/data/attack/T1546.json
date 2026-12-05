@@ -1,0 +1,200 @@
+{
+ "description": "Adversaries may establish persistence and/or elevate privileges using system mechanisms that trigger execution based on specific events. Various operating systems have means to monitor and subscribe to events such as logons or other user activity such as running specific applications/binaries. Cloud environments may also support various functions and services that monitor and can be invoked in response to specific cloud events.(Citation: Backdooring an AWS account)(Citation: Varonis Power Automate Data Exfiltration)(Citation: Microsoft DART Case Report 001)\n\nAdversaries may abuse these mechanisms as a means of maintaining persistent access to a victim via repeatedly executing malicious code. After gaining access to a victim system, adversaries may create/modify event triggers to point to malicious content that will be executed whenever the event trigger is invoked.(Citation: FireEye WMI 2015)(Citation: Malware Persistence on OS X)(Citation: amnesia malware)\n\nSince the execution can be proxied by an account with higher permissions, such as SYSTEM or service accounts, an adversary may be able to abuse these triggered execution mechanisms to escalate their privileges. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlates unexpected modifications to WMI event filters, scheduled task triggers, or registry autorun keys with subsequent execution of non-standard binaries by SYSTEM-level processes.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4698",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4657",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "Creation or modification of __EventFilter, __FilterToConsumerBinding, or CommandLineEventConsumer",
+      "component": "WMI Creation",
+      "component_id": "wmi-creation",
+      "source_name": "WinEventLog:WMI"
+     }
+    ],
+    "id": "AN0024",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects inotify or auditd configuration changes that monitor system files coupled with execution of script interpreters or binaries by cron or systemd timers.",
+    "evidence": [
+     {
+      "channel": "Execution of script interpreters by systemd timer (ExecStart)",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Inotify watch creation or auditctl changes on /etc/cron* or /lib/systemd/system/",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Execution of non-standard script or binary by cron",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0025",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Correlates launchd plist modifications with subsequent unauthorized script execution or anomalous parent-child process trees involving user agents.",
+    "evidence": [
+     {
+      "channel": "Modification of ~/Library/LaunchAgents or /Library/LaunchDaemons plist",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of launchctl with suspicious arguments",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0026",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Monitors cloud function creation triggered by specific audit log events (e.g., IAM changes, object creation), followed by anomalous behavior from new service accounts.",
+    "evidence": [
+     {
+      "channel": "CreateFunction",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "InvokeFunction",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0027",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Correlates Power Automate or similar logic app workflows triggered by SaaS file uploads or email rules with data forwarding or anomalous access patterns.",
+    "evidence": [
+     {
+      "channel": "Creation of Power Automate flow triggered by OneDrive or Exchange event",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "Automated forwarding or file sync initiated by a logic app",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0028",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Detects macros or VBA triggers set to execute on document open or close events, often correlating with embedded payloads or C2 traffic shortly after execution.",
+    "evidence": [
+     {
+      "channel": "External HTTP/DNS connection from Office binary shortly after macro trigger",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "m365:office"
+     },
+     {
+      "channel": "VBA auto_open, auto_close, or document_open events",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "m365:office"
+     }
+    ],
+    "id": "AN0029",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Event Triggered Execution Across Platforms",
+  "strategy_id": "DET0010"
+ },
+ "id": "T1546",
+ "mitigations": [
+  {
+   "description": "Manage the creation, modification, use, and permissions associated to privileged accounts, including SYSTEM and root.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Perform regular software updates to mitigate exploitation risk.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Event Triggered Execution",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "SaaS",
+  "IaaS",
+  "Office Suite"
+ ],
+ "subtechniques": [
+  "T1546.001",
+  "T1546.002",
+  "T1546.003",
+  "T1546.004",
+  "T1546.005",
+  "T1546.006",
+  "T1546.007",
+  "T1546.008",
+  "T1546.009",
+  "T1546.010",
+  "T1546.011",
+  "T1546.012",
+  "T1546.013",
+  "T1546.014",
+  "T1546.015",
+  "T1546.016",
+  "T1546.017",
+  "T1546.018"
+ ],
+ "tactics": [
+  "privilege-escalation",
+  "persistence"
+ ]
+}

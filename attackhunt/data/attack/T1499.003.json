@@ -1,0 +1,131 @@
+{
+ "description": "Adversaries may target resource intensive features of applications to cause a denial of service (DoS), denying availability to those applications. For example, specific features in web applications may be highly resource intensive. Repeated requests to those features may be able to exhaust system resources and deny access to the application or the server itself.(Citation: Arbor AnnualDoSreport Jan 2018)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Repeated invocation of high-resource application endpoints or GUI components causing CPU and memory spikes, logged as elevated request volumes, prolonged handle locks, or frequent crash recoveries.",
+    "evidence": [
+     {
+      "channel": "High-frequency errors or hangs from resource-intensive application components (e.g., .NET, IIS, Office Suite)",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "Sudden spikes in CPU/Memory usage linked to specific application processes",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "Windows:perfmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1165",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Automated scripts or repeated CLI/API requests that trigger application backends to consume high CPU or memory (e.g., Apache/PHP, MySQL, mail servers), resulting in syslog errors and excessive process spawning.",
+    "evidence": [
+     {
+      "channel": "Error/warning logs from services indicating load spike or worker exhaustion",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "Sustained abnormal inbound request rate targeting application ports (e.g., 80/443/25)",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1166",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Repetitive triggering of GUI or backend application workflows that cause increased CPU/memory usage, logged in unified logs as spin reports or crash dumps.",
+    "evidence": [
+     {
+      "channel": "Application errors or resource contention from excessive frontend or script invocation",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Rapid spawning of resource-heavy applications (e.g., Preview, Safari, Office)",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1167",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Automated abuse of cloud-hosted applications (e.g., web apps, REST endpoints, internal APIs) causing compute exhaustion, high 5xx error rates, or frequent autoscaling triggers logged in app insights or cloudwatch.",
+    "evidence": [
+     {
+      "channel": "Elevated 5xx response rates in application logs or gateway layer",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:CloudWatch"
+     },
+     {
+      "channel": "InvokeFunction",
+      "component": "Cloud Service Metadata",
+      "component_id": "cloud-service-metadata",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Autoscaling, memory/cpu alarms, or instance unhealthiness",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "AWS:CloudMetrics"
+     }
+    ],
+    "id": "AN1168",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Application Exhaustion Flood Detection Across Platforms",
+  "strategy_id": "DET0415"
+ },
+ "id": "T1499.003",
+ "mitigations": [
+  {
+   "description": "Leverage services provided by Content Delivery Networks (CDN) or providers specializing in DoS mitigations to filter traffic upstream from services.(Citation: CERT-EU DDoS March 2017) Filter boundary traffic by blocking source addresses sourcing the attack, blocking ports that are being targeted, or blocking protocols being used for transport.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  }
+ ],
+ "name": "Application Exhaustion Flood",
+ "parent": "T1499",
+ "platforms": [
+  "Windows",
+  "IaaS",
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

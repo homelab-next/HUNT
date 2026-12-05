@@ -1,0 +1,67 @@
+{
+ "description": "Adversaries may attempt to find local system groups and permission settings. The knowledge of local system permission groups can help adversaries determine which groups exist and which users belong to a particular group. Adversaries may use this information to determine which users have elevated permissions, such as the users found within the local administrators group.\n\nCommands such as <code>net localgroup</code> of the [Net](https://attack.mitre.org/software/S0039) utility, <code>dscl . -list /Groups</code> on macOS, and <code>groups</code> on Linux can list local groups.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects attempts to enumerate local groups via Net.exe, PowerShell, or native API calls that precede lateral movement or privilege abuse.",
+    "evidence": [
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0317",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects enumeration of local groups using common binaries (groups, getent, cat /etc/group) or scripting with suspicious lineage.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0318",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects use of dscl or id/group commands to enumerate local system groups, often by post-exploitation tools or persistence checks.",
+    "evidence": [
+     {
+      "channel": "process:exec",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0319",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection of Local Group Enumeration Across OS Platforms",
+  "strategy_id": "DET0114"
+ },
+ "id": "T1069.001",
+ "mitigations": [],
+ "name": "Local Groups",
+ "parent": "T1069",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

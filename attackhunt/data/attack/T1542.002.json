@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may modify component firmware to persist on systems. Some adversaries may employ sophisticated means to compromise computer components and install malicious firmware that will execute adversary code outside of the operating system and main system firmware or BIOS. This technique may be similar to [System Firmware](https://attack.mitre.org/techniques/T1542/001) but conducted upon other system components/devices that may not have the same capability or level of integrity checking.\n\nMalicious component firmware could provide both a persistent level of access to systems despite potential typical failures to maintain access and hard disk re-images, as well as a way to evade host software-based defenses and integrity checks.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of anomalous driver and firmware interactions, including unsigned or unexpected firmware updates, driver loads linked to hardware components, and suspicious use of privileged APIs to read/write firmware or controller memory.",
+    "evidence": [
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Firmware integrity verification failures or mismatches against expected UEFI/firmware image baselines",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "firmware:integrity "
+     }
+    ],
+    "id": "AN0916",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of suspicious use of ioctl/sysfs calls to access device firmware, unexpected flashing tools execution, and anomalous firmware checksums logged by SMART or kernel audit mechanisms.",
+    "evidence": [
+     {
+      "channel": "Driver load events or firmware load failures for hardware devices",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "ioctl/write: Direct firmware update or device memory manipulation syscalls",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0917",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of EFI/firmware manipulation attempts via abnormal driver loads, unsigned kexts, or tampered NVRAM variables associated with component firmware configuration.",
+    "evidence": [
+     {
+      "channel": "Firmware update events or kernel extension (kext) loads not signed by Apple",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0918",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for T1542.002 Pre-OS Boot: Component Firmware",
+  "strategy_id": "DET0323"
+ },
+ "id": "T1542.002",
+ "mitigations": [
+  {
+   "description": "Perform regular firmware updates to mitigate risks of exploitation and/or abuse.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Component Firmware",
+ "parent": "T1542",
+ "platforms": [
+  "Windows",
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "persistence"
+ ]
+}

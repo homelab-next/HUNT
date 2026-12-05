@@ -1,0 +1,47 @@
+{
+ "description": "An adversary may revert changes made to a cloud instance after they have performed malicious activities in attempt to evade detection and remove evidence of their presence. In highly virtualized environments, such as cloud-based infrastructure, this may be accomplished by restoring virtual machine (VM) or data storage snapshots through the cloud management dashboard or cloud APIs.\n\nAnother variation of this technique is to utilize temporary storage attached to the compute instance. Most cloud providers provide various types of storage including persistent, local, and/or ephemeral, with the ephemeral types often reset upon stop/restart of the VM.(Citation: Tech Republic - Restore AWS Snapshots)(Citation: Google - Restore Cloud Snapshot)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders can detect suspicious reversion of cloud compute instances by monitoring for unusual snapshot restores, rollback actions, or ephemeral storage resets that occur outside expected administrative workflows. From a defender’s perspective, relevant detection chains include: a snapshot restore triggered by a new or rarely used account, a sequence of snapshot creation immediately followed by a restore and instance start, or rollbacks performed from anomalous geographic or network locations. These patterns may indicate attempts to remove forensic evidence or re-establish a clean execution state for persistence.",
+    "evidence": [
+     {
+      "channel": "RevertSnapshot",
+      "component": "Instance Modification",
+      "component_id": "instance-modification",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "StartInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "StopInstances",
+      "component": "Instance Stop",
+      "component_id": "instance-stop",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0953",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Modify Cloud Compute Infrastructure: Revert Cloud Instance",
+  "strategy_id": "DET0337"
+ },
+ "id": "T1578.004",
+ "mitigations": [],
+ "name": "Revert Cloud Instance",
+ "parent": "T1578",
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

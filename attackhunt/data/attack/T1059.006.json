@@ -1,0 +1,134 @@
+{
+ "description": "Adversaries may abuse Python commands and scripts for execution. Python is a very popular scripting/programming language, with capabilities to perform many functions. Python can be executed interactively from the command-line (via the <code>python.exe</code> interpreter) or via scripts (.py) that can be written and distributed to different systems. Python code can also be compiled into binary executables.(Citation: Zscaler APT31 Covid-19 October 2020)\n\nPython comes with many built-in packages to interact with the underlying system, such as file operations and device I/O. Adversaries can use these libraries to download and execute commands or other scripts as well as perform various malicious behaviors.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects Python execution via python.exe or py.exe with anomalous parent lineage (e.g., Office macros, LOLBAS), execution from unusual directories, or chained network/PowerShell/system-level activity.",
+    "evidence": [
+     {
+      "channel": "Advanced Hunting: DeviceProcessEvents + DeviceNetworkEvents",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "EDR:hunting"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0172",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects native Python or framework-based execution from Terminal, embedded apps, or launchd jobs. Flags network calls, persistence writes, or system enumeration after Python launch.",
+    "evidence": [
+     {
+      "channel": "system.log",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:syslog"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "log stream --predicate 'eventMessage contains \"python\"'",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0173",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects Python execution from non-standard user contexts or cron jobs that invoke outbound traffic, access sensitive files, or perform process injection (e.g., ptrace or /proc memory maps).",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "/var/log/syslog",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0174",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects Python script or interpreter execution on ESXi hosts via embedded BusyBox shells, nested installations, or dropped files via SSH or datastore mount. Flags unusual scripting or post-compromise enumeration behavior.",
+    "evidence": [
+     {
+      "channel": "/var/log/hostd.log",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "/var/log/vobd.log",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "esxi:vobd"
+     }
+    ],
+    "id": "AN0175",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Cross-Platform Behavioral Detection of Python Execution",
+  "strategy_id": "DET0063"
+ },
+ "id": "T1059.006",
+ "mitigations": [
+  {
+   "description": "Prevent users from installing Python where not required.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Denylist Python where not required.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Inventory systems for unauthorized Python installations.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Anti-virus can be used to automatically quarantine suspicious files. ",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Python",
+ "parent": "T1059",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

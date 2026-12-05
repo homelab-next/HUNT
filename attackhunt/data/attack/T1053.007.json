@@ -1,0 +1,60 @@
+{
+ "description": "Adversaries may abuse task scheduling functionality provided by container orchestration tools such as Kubernetes to schedule deployment of containers configured to execute malicious code. Container orchestration jobs run these automated tasks at a specific date and time, similar to cron jobs on a Linux system. Deployments of this type can also be configured to maintain a quantity of containers over time, automating the process of maintaining persistence within a cluster.\n\nIn Kubernetes, a CronJob may be used to schedule a Job that runs one or more containers to perform specific tasks.(Citation: Kubernetes Jobs)(Citation: Kubernetes CronJob) An adversary therefore may utilize a CronJob to schedule deployment of a Job that executes malicious code in various nodes within a cluster.(Citation: Threat Matrix for Kubernetes)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects abuse of container orchestration platforms (e.g., Kubernetes) where adversaries create CronJobs to maintain persistence or execute malicious Jobs across the cluster.",
+    "evidence": [
+     {
+      "channel": "container start/stop activity via Docker, containerd, or CRI-O",
+      "component": "Container Creation",
+      "component_id": "container-creation",
+      "source_name": "kubernetes:events"
+     },
+     {
+      "channel": "outbound/inbound network activity from spawned pods",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "container:proxy"
+     },
+     {
+      "channel": "verb=create, resource=cronjobs, group=batch",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "kubernetes:apiserver"
+     }
+    ],
+    "id": "AN0582",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detection of Malicious Kubernetes CronJob Scheduling",
+  "strategy_id": "DET0206"
+ },
+ "id": "T1053.007",
+ "mitigations": [
+  {
+   "description": "Limit privileges of user accounts and remediate privilege escalation vectors so only authorized administrators can create container orchestration jobs.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Ensure containers are not running as root by default. In Kubernetes environments, consider defining Pod Security Standards that prevent pods from running privileged containers.(Citation: Kubernetes Hardening Guide)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  }
+ ],
+ "name": "Container Orchestration Job",
+ "parent": "T1053",
+ "platforms": [
+  "Containers"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution",
+  "persistence",
+  "privilege-escalation"
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "description": "Adversaries may flood targeted email addresses with an overwhelming volume of messages. This may bury legitimate emails in a flood of spam and disrupt business operations.(Citation: sophos-bombing)(Citation: krebs-email-bombing)\n\nAn adversary may accomplish email bombing by leveraging an automated bot to register a targeted address for e-mail lists that do not validate new signups, such as online newsletters. The result can be a wave of thousands of e-mails that effectively overloads the victim’s inbox.(Citation: krebs-email-bombing)(Citation: hhs-email-bombing)\n\nBy sending hundreds or thousands of e-mails in quick succession, adversaries may successfully divert attention away from and bury legitimate messages including security alerts, daily business processes like help desk tickets and client correspondence, or ongoing scams.(Citation: hhs-email-bombing) This behavior can also be used as a tool of harassment.(Citation: krebs-email-bombing)\n\nThis behavior may be a precursor for [Spearphishing Voice](https://attack.mitre.org/techniques/T1566/004). For example, an adversary may email bomb a target and then follow up with a phone call to fraudulently offer assistance. This social engineering may lead to the use of [Remote Access Software](https://attack.mitre.org/techniques/T1663) to steal credentials, deploy ransomware, conduct [Financial Theft](https://attack.mitre.org/techniques/T1657)(Citation: sophos-bombing), or engage in other malicious activity.(Citation: rapid7-email-bombing)\n",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detect abnormally high volume of inbound email messages or repetitive attachments being delivered to a single mailbox within a short time window. Defenders should look for anomalous spikes in message counts and repetitive attachment file creation events correlated with targeted users.",
+    "evidence": [
+     {
+      "channel": "Send/Receive: Unusual spikes in inbound messages to a single recipient",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1008",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitor mail server logs (e.g., Postfix, Sendmail) for excessive connections or inbound message counts targeting a single recipient. Correlate with repetitive attachment storage in /var/mail or /var/spool/mail directories.",
+    "evidence": [
+     {
+      "channel": "High-frequency inbound mail activity to a specific recipient address",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "Application:Mail"
+     },
+     {
+      "channel": "File creation events in /var/mail or /var/spool/mail exceeding baseline thresholds",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1009",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detect abnormal use of email clients (e.g., Outlook, Thunderbird) showing mass arrival of messages or repetitive attachments being locally stored. Correlate message volume with file creation activity in mail cache directories.",
+    "evidence": [
+     {
+      "channel": "MailDelivery: High-frequency delivery of messages or attachments to a single recipient",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:exchange"
+     }
+    ],
+    "id": "AN1010",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Monitor unified logs and Mail.app activity for repetitive incoming messages with attachments. Defenders should look for large volumes of incoming mail stored under ~/Library/Mail with unusual timing or repetitive subjects.",
+    "evidence": [
+     {
+      "channel": "Repetitive inbound email delivery activity logged within a short time window",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "create: Attachment file creation in ~/Library/Mail directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "fs:fsusage"
+     }
+    ],
+    "id": "AN1011",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Email Bombing",
+  "strategy_id": "DET0355"
+ },
+ "id": "T1667",
+ "mitigations": [
+  {
+   "description": "Train users to be aware of access or manipulation attempts by an adversary to reduce the risk of successful social engineering via e-mail bombing.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing) Note that additional filtering may be necessary if emails are coming from legitimate sources. ",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Email Bombing",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "Office Suite",
+  "Windows",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

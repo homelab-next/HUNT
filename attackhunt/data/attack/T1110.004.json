@@ -1,0 +1,185 @@
+{
+ "description": "Adversaries may use credentials obtained from breach dumps of unrelated accounts to gain access to target accounts through credential overlap. Occasionally, large numbers of username and password pairs are dumped online when a website or service is compromised and the user account credentials accessed. The information may be useful to an adversary attempting to compromise accounts by taking advantage of the tendency for users to use the same passwords across personal and business accounts.\n\nCredential stuffing is a risky option because it could cause numerous authentication failures and account lockouts, depending on the organization's login failure policies.\n\nTypically, management services over commonly used ports are used when stuffing credentials. Commonly targeted services include the following:\n\n* SSH (22/TCP)\n* Telnet (23/TCP)\n* FTP (21/TCP)\n* NetBIOS / SMB / Samba (139/TCP & 445/TCP)\n* LDAP (389/TCP)\n* Kerberos (88/TCP)\n* RDP / Terminal Services (3389/TCP)\n* HTTP/HTTP Management Services (80/TCP & 443/TCP)\n* MSSQL (1433/TCP)\n* Oracle (1521/TCP)\n* MySQL (3306/TCP)\n* VNC (5900/TCP)\n\nIn addition to management services, adversaries may \"target single sign-on (SSO) and cloud-based applications utilizing federated authentication protocols,\" as well as externally facing email applications, such as Office 365.(Citation: US-CERT TA18-068A 2018)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Multiple failed authentication attempts using distinct username/password pairs from a single IP address or session within a short time window, targeting common services like RDP or SMB",
+    "evidence": [
+     {
+      "channel": "EventCode=4625",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1262",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Rapid login failures across different users from a single IP address, targeting SSH or PAM login with distinct username-password pairs",
+    "evidence": [
+     {
+      "channel": "SSH failed login",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN1263",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Burst of failed authentications with rotating usernames against loginwindow or remote management service using reused breached credentials",
+    "evidence": [
+     {
+      "channel": "Login failure / authorization denied",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1264",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Same source IP performing multiple authentication attempts using known breached username/password combinations across different identities in Azure AD, Okta, or Duo",
+    "evidence": [
+     {
+      "channel": "status = failure",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1265",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Multiple sign-in failures against cloud-based applications using username/password combinations leaked from unrelated domains",
+    "evidence": [
+     {
+      "channel": "login_failure",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas-app:auth"
+     }
+    ],
+    "id": "AN1266",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Router/firewall/syslog logs showing authentication failures with unique usernames and reused credentials from same source IP",
+    "evidence": [
+     {
+      "channel": "AAA, RADIUS, or TACACS authentication",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1267",
+    "platforms": [
+     "Network Devices"
+    ]
+   },
+   {
+    "description": "Credential stuffing attempts against Kubernetes API or containerized login shells using stolen or leaked user credentials",
+    "evidence": [
+     {
+      "channel": "authentication.k8s.io/v1beta1",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "kubernetes:apiserver"
+     }
+    ],
+    "id": "AN1268",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Use of leaked credential pairs against Outlook Web Access (OWA), Microsoft 365, or Exchange from a single client IP with multiple failures",
+    "evidence": [
+     {
+      "channel": "Logon failure",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "m365:exchange"
+     }
+    ],
+    "id": "AN1269",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Burst of failed login attempts across VM instances using leaked credential pairs from single IP in public cloud environments",
+    "evidence": [
+     {
+      "channel": "eventName=ConsoleLogin | eventType=AwsConsoleSignIn",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1270",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Credential Stuffing Detection via Reused Breached Credentials Across Services",
+  "strategy_id": "DET0460"
+ },
+ "id": "T1110.004",
+ "mitigations": [
+  {
+   "description": "Proactively reset accounts that are known to be part of breached credentials either immediately, or after detecting bruteforce attempts.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Refer to NIST guidelines when creating password policies. (Citation: NIST 800-63-3)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Use multi-factor authentication. Where possible, also enable multi-factor authentication on externally facing services.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Set account lockout policies after a certain number of failed login attempts to prevent passwords from being guessed. Too strict a policy may create a denial of service condition and render environments un-usable, with all accounts used in the brute force being locked-out. Use conditional access policies to block logins from non-compliant devices or from outside defined organization IP ranges.(Citation: Microsoft Common Conditional Access Policies) Consider blocking risky authentication requests, such as those originating from anonymizing services/proxies.(Citation: Okta Block Anonymizing Services)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  }
+ ],
+ "name": "Credential Stuffing",
+ "parent": "T1110",
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

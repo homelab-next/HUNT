@@ -1,0 +1,135 @@
+{
+ "description": "Adversaries may abuse internet browser extensions to establish persistent access to victim systems. Browser extensions or plugins are small programs that can add functionality to and customize aspects of internet browsers. They can be installed directly via a local file or custom URL or through a browser's app store - an official online platform where users can browse, install, and manage extensions for a specific web browser. Extensions generally inherit the web browser's permissions previously granted.(Citation: Wikipedia Browser Extension)(Citation: Chrome Extensions Definition) \n \nMalicious extensions can be installed into a browser through malicious app store downloads masquerading as legitimate extensions, through social engineering, or by an adversary that has already compromised a system. Security can be limited on browser app stores, so it may not be difficult for malicious extensions to defeat automated scanners.(Citation: Malicious Chrome Extension Numbers) Depending on the browser, adversaries may also manipulate an extension's update url to install updates from an adversary-controlled server or manipulate the mobile configuration file to silently install additional extensions. \n\nAdversaries may abuse how chromium-based browsers load extensions by modifying or replacing the Preferences and/or Secure Preferences files to silently install malicious extensions. When the browser is not running, adversaries can alter these files, ensuring the extension is loaded, granted desired permissions, and will persist in browser sessions. This method does not require user consent and extensions are silently loaded in the background from disk or from the browser's trusted store.(Citation: Pulsedive)\n  \nPrevious to macOS 11, adversaries could silently install browser extensions via the command line using the <code>profiles</code> tool to install malicious <code>.mobileconfig</code> files. In macOS 11+, the use of the <code>profiles</code> tool can no longer install configuration profiles; however, <code>.mobileconfig</code> files can be planted and installed with user interaction.(Citation: xorrior chrome extensions macOS) \n \nOnce the extension is installed, it can browse to websites in the background, steal all information that a user enters into a browser (including credentials), and be used as an installer for a RAT for persistence.(Citation: Chrome Extension Crypto Miner)(Citation: ICEBRG Chrome Extensions)(Citation: Banker Google Chrome Extension Steals Creds)(Citation: Catch All Chrome Extension) \n\nThere have also been instances of botnets using a persistent backdoor through malicious Chrome extensions for [Command and Control](https://attack.mitre.org/tactics/TA0011).(Citation: Stantinko Botnet)(Citation: Chrome Extension C2 Malware) Adversaries may also use browser extensions to modify browser permissions and components, privacy settings, and other security controls for [Stealth](https://attack.mitre.org/tactics/TA0005).(Citation: Browers FriarFox)(Citation: Browser Adrozek) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Installation of a new browser extension followed by suspicious file writes or outbound network connections to untrusted domains by the browser process.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0123",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Installation of malicious .mobileconfig profiles or browser extension plist entries followed by abnormal browser child process activity.",
+    "evidence": [
+     {
+      "channel": "profiles install -type=configuration",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Creation or modification of browser extension .plist files",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Unexpected child process of Safari or Chrome",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0124",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Manual or scripted installation of Chrome extensions using user scripts or config files, followed by unexpected network connections from browser processes.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Browser connections to known C2 or dynamic DNS domains",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0125",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Detecting Malicious Browser Extensions Across Platforms",
+  "strategy_id": "DET0044"
+ },
+ "id": "T1176.001",
+ "mitigations": [
+  {
+   "description": "Close out all browser sessions when finished using them to prevent any potentially malicious extensions from continuing to run.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Only install browser extensions from trusted sources that can be verified. Browser extensions for some browsers can be controlled through Group Policy. Change settings to prevent the browser from installing extensions without sufficient permissions.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Set a browser extension allow or deny list as appropriate for your security policy.(Citation: Technospot Chrome Extensions GP)",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": " Ensure extensions that are installed are the intended ones, as many malicious extensions will masquerade as legitimate ones.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Ensure operating systems and browsers are using the most current version. ",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Browser Extensions",
+ "parent": "T1176",
+ "platforms": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

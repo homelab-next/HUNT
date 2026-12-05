@@ -1,0 +1,47 @@
+{
+ "description": "Adversaries disable a network device’s dedicated hardware encryption, which may enable them to leverage weaknesses in software encryption in order to reduce the effort involved in collecting, manipulating, and exfiltrating transmitted data.\n\nMany network devices such as routers, switches, and firewalls, perform encryption on network traffic to secure transmission across networks. Often, these devices are equipped with special, dedicated encryption hardware to greatly increase the speed of the encryption process as well as to prevent malicious tampering. When an adversary takes control of such a device, they may disable the dedicated hardware, for example, through use of [Modify System Image](https://attack.mitre.org/techniques/T1601), forcing the use of software to perform encryption on general processors. This is typically used in conjunction with attacks to weaken the strength of the cipher in software (e.g., [Reduce Key Space](https://attack.mitre.org/techniques/T1600/001)).(Citation: Cisco Blog Legacy Device Attacks)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders may observe attempts to disable dedicated crypto hardware on network devices, often visible through anomalous CLI commands, unexpected firmware or configuration updates, and degraded encryption performance. Suspicious indicators include commands that alter hardware acceleration settings (e.g., disabling AES-NI or crypto engines), modification of system image files, or logs showing fallback from hardware to software encryption. Network traffic analysis may also reveal a sudden downgrade in throughput or cipher negotiation behavior consistent with the absence of hardware acceleration.",
+    "evidence": [
+     {
+      "channel": "Execution of commands disabling crypto hardware acceleration (e.g., 'no crypto engine enable')",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "Configuration changes referencing cryptographic hardware modules or disabling hardware acceleration",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "networkdevice:config"
+     },
+     {
+      "channel": "Degraded encryption throughput or switch to weaker cipher suites compared to historical baselines",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1360",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Weaken Encryption: Disable Crypto Hardware on Network Devices",
+  "strategy_id": "DET0494"
+ },
+ "id": "T1600.002",
+ "mitigations": [],
+ "name": "Disable Crypto Hardware",
+ "parent": "T1600",
+ "platforms": [
+  "Network Devices"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "description": "Adversaries may interrupt availability of system and network resources by inhibiting access to accounts utilized by legitimate users. Accounts may be deleted, locked, or manipulated (ex: changed credentials, revoked permissions for SaaS platforms such as Sharepoint) to remove access to accounts.(Citation: Obsidian Security SaaS Ransomware June 2023) Adversaries may also subsequently log off and/or perform a [System Shutdown/Reboot](https://attack.mitre.org/techniques/T1529) to set malicious changes into place.(Citation: CarbonBlack LockerGoga 2019)(Citation: Unit42 LockerGoga 2019)\n\nIn Windows, [Net](https://attack.mitre.org/software/S0039) utility, <code>Set-LocalUser</code> and <code>Set-ADAccountPassword</code> [PowerShell](https://attack.mitre.org/techniques/T1059/001) cmdlets may be used by adversaries to modify user accounts. Accounts could also be disabled by Group Policy. In Linux, the <code>passwd</code> utility may be used to change passwords. On ESXi servers, accounts can be removed or modified via esxcli (`system account set`, `system account remove`).\n\nAdversaries who use ransomware or similar attacks may first perform this and other Impact behaviors, such as [Data Destruction](https://attack.mitre.org/techniques/T1485) and [Defacement](https://attack.mitre.org/techniques/T1491), in order to impede incident response/recovery before completing the [Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486) objective. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlated user account modification (reset, disable, deletion) events with anomalous process lineage (e.g., PowerShell or net.exe from an interactive session), especially outside of IT admin change windows or by non-admin users.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4723, 4724, 4740",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0334",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Password changes or account deletions via 'passwd', 'userdel', or 'chage' preceded by interactive shell or remote command execution from non-privileged accounts.",
+    "evidence": [
+     {
+      "channel": "SYSCALL record where exe contains passwd/userdel/chage and auid != root",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Accepted password or publickey for user from remote IP",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "NSM:Connections"
+     }
+    ],
+    "id": "AN0335",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of dscl or sysadminctl commands to disable, delete, or modify users combined with anomalous process ancestry or terminal session launch.",
+    "evidence": [
+     {
+      "channel": "command includes dscl . delete or sysadminctl --deleteUser",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "successful sudo or authentication for account not normally associated with admin actions",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0336",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Invocation of esxcli 'system account remove' from vCLI, SSH, or vSphere API with anomalous user access or outside maintenance windows.",
+    "evidence": [
+     {
+      "channel": "user login from unexpected IP or non-admin user role",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "esxi:vpxa"
+     },
+     {
+      "channel": "method=RemoveUser or esxcli system account remove invocation",
+      "component": "User Account Deletion",
+      "component_id": "user-account-deletion",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0337",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "O365 UnifiedAuditLog entries for Remove-Mailbox or Set-Mailbox with account disable or delete actions correlated with suspicious login locations or MFA bypass.",
+    "evidence": [
+     {
+      "channel": "Sign-in from anomalous location or impossible travel condition",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "m365:signinlogs"
+     },
+     {
+      "channel": "Remove-Mailbox, Set-Mailbox",
+      "component": "User Account Deletion",
+      "component_id": "user-account-deletion",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0338",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Deletion or disablement of user accounts in SaaS platforms such as Okta, Salesforce, or Zoom, correlated with anomalous administrative session attributes or multiple account-removal actions within a short duration.",
+    "evidence": [
+     {
+      "channel": "user.lifecycle.deactivate, user.lifecycle.suspend, user.lifecycle.delete.initiated, user.lifecycle.delete.completed",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "saas:okta"
+     }
+    ],
+    "id": "AN0339",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Account Access Removal via Multi-Platform Audit Correlation",
+  "strategy_id": "DET0120"
+ },
+ "id": "T1531",
+ "mitigations": [],
+ "name": "Account Access Removal",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "SaaS",
+  "IaaS",
+  "Office Suite",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "description": "Adversaries may abuse the right-to-left override (RTLO or RLO) character (U+202E) to disguise a string and/or file name to make it appear benign. RTLO is a non-printing Unicode character that causes the text that follows it to be displayed in reverse. For example, a Windows screensaver executable named <code>March 25 \\u202Excod.scr</code> will display as <code>March 25 rcs.docx</code>. A JavaScript file named <code>photo_high_re\\u202Egnp.js</code> will be displayed as <code>photo_high_resj.png</code>.(Citation: Infosecinstitute RTLO Technique)\n\nAdversaries may abuse the RTLO character as a means of tricking a user into executing what they think is a benign file type. A common use of this technique is with [Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001)/[Malicious File](https://attack.mitre.org/techniques/T1204/002) since it can trick both end users and defenders if they are not aware of how their tools display and render the RTLO character. Use of the RTLO character has been seen in many targeted intrusion attempts and criminal activity.(Citation: Trend Micro PLEAD RTLO)(Citation: Kaspersky RTLO Cyber Crime) RTLO can be used in the Windows Registry as well, where regedit.exe displays the reversed characters but the command line tool reg.exe does not by default.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Execution of files containing right-to-left override characters (U+202E) to masquerade true file extensions. Often found in phishing payloads or file downloads.",
+    "evidence": [
+     {
+      "channel": "EventCode=4103, 4104, 4105, 4106",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "Operational",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Windows Defender"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1461",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Execution of files with reversed filename extensions using Unicode RTLO character. Frequently used to deceive Gatekeeper and users in Safari or Mail-based phishing.",
+    "evidence": [
+     {
+      "channel": "/var/log/quarantine.log",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:quarantine"
+     },
+     {
+      "channel": "subsystem=com.apple.lsd",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN1462",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Execution of user-downloaded or created scripts with hidden extensions due to RTLO character insertion in filename, often present in desktop environments or phishing campaigns.",
+    "evidence": [
+     {
+      "channel": "nautilus, dolphin, or gvfs logs",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "desktop:file_manager"
+     },
+     {
+      "channel": "event-based",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1463",
+    "platforms": [
+     "Linux"
+    ]
+   }
+  ],
+  "name": "Right-to-Left Override Masquerading Detection via Filename and Execution Context",
+  "strategy_id": "DET0527"
+ },
+ "id": "T1036.002",
+ "mitigations": [],
+ "name": "Right-to-Left Override",
+ "parent": "T1036",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

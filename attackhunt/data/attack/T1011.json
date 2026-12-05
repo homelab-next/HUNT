@@ -1,0 +1,110 @@
+{
+ "description": "Adversaries may attempt to exfiltrate data over a different network medium than the command and control channel. If the command and control network is a wired Internet connection, the exfiltration may occur, for example, over a WiFi connection, modem, cellular data connection, Bluetooth, or another radio frequency (RF) channel.\n\nAdversaries may choose to do this if they have sufficient access or proximity, and the connection might not be secured or defended as well as the primary Internet-connected channel because it is not routed through the same enterprise network.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Execution of file transfer or network access activity through non-primary interfaces (e.g., WiFi, Bluetooth, cellular) by processes not typically associated with such behavior (e.g., rundll32, powershell, regsvr32).",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5005 (WLAN), EventCode=302 (Bluetooth)",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN0212",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Use of `rfkill`, `nmcli`, or low-level tools (e.g., `iw`, `hcitool`, `pppd`) to enable alternate interfaces followed by data transfer via non-primary NICs.",
+    "evidence": [
+     {
+      "channel": "None",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "None",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0213",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "AppleScript or system calls to activate WiFi/Bluetooth interfaces (`networksetup`, `blueutil`), followed by exfiltration via AirDrop, cloud sync, or network socket.",
+    "evidence": [
+     {
+      "channel": "interface_details ",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "None",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "process_events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0214",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection of Exfiltration Over Alternate Network Interfaces",
+  "strategy_id": "DET0077"
+ },
+ "id": "T1011",
+ "mitigations": [
+  {
+   "description": "Prevent the creation of new network adapters where possible.(Citation: Microsoft GPO Bluetooth FEB 2009)(Citation: TechRepublic Wireless GPO FEB 2009)",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Disable WiFi connection, modem, cellular data connection, Bluetooth, or another radio frequency (RF) channel in local computer security settings or by group policy if it is not needed within an environment.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Exfiltration Over Other Network Medium",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1011.001"
+ ],
+ "tactics": [
+  "exfiltration"
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "description": "Adversaries may stop or disable services on a system to render those services unavailable to legitimate users. Stopping critical services or processes can inhibit or stop response to an incident or aid in the adversary's overall objectives to cause damage to the environment.(Citation: Talos Olympic Destroyer 2018)(Citation: Novetta Blockbuster) \n\nAdversaries may accomplish this by disabling individual services of high importance to an organization, such as <code>MSExchangeIS</code>, which will make Exchange content inaccessible.(Citation: Novetta Blockbuster) In some cases, adversaries may stop or disable many or all services to render systems unusable.(Citation: Talos Olympic Destroyer 2018) Services or processes may not allow for modification of their data stores while running. Adversaries may stop services or processes in order to conduct [Data Destruction](https://attack.mitre.org/techniques/T1485) or [Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486) on the data stores of services like Exchange and SQL Server, or on virtual machines hosted on ESXi infrastructure.(Citation: SecureWorks WannaCry Analysis)(Citation: Crowdstrike Hypervisor Jackpotting Pt 2 2021)\n\nThreat actors may also disable or stop service in cloud environments. For example, by leveraging the `DisableAPIServiceAccess` API in AWS, a threat actor may prevent the service from creating service-linked roles on new accounts in the AWS Organization.(Citation: Datadog Security Labs Cloud Persistence 2025)(Citation: AWS DisableAWSServiceAccess)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary disables or stops critical services (e.g., Exchange, SQL, AV, endpoint monitoring) using native utilities or API calls, often preceding destructive actions (T1485, T1486). Behavioral chain: Elevated execution context + stop-service or sc.exe or ChangeServiceConfigW + terminated or disabled service + possible follow-up file manipulation.",
+    "evidence": [
+     {
+      "channel": "EventCode=4672",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7036",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     },
+     {
+      "channel": "EventCode=4",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0061",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Adversary executes systemctl or service stop targeting high-value services (e.g., mysql, sshd), possibly followed by rm or shred against data stores. Behavioral chain: sudo/su usage + stop command + /var/log/messages or syslog entries + file access/delete.",
+    "evidence": [
+     {
+      "channel": "unlink/unlinkat on service binaries or data targets",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve of systemctl or service stop",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "service stopped messages",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0062",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Use of launchctl to stop services or kill critical background processes (e.g., securityd, com.apple.*), typically followed by command-line tools like rm or diskutil. Behavioral chain: Terminal or remote shell + launchctl bootout/disable + process termination + follow-on modification.",
+    "evidence": [
+     {
+      "channel": "execve of launchctl or pkill",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "launchctl disable or bootout calls",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0063",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Attacker disables VM-related services or stops VMs forcibly to target vmdk or logs. Behavioral chain: esxcli or vim-cmd stop + audit log showing user privilege use + datastore file manipulation.",
+    "evidence": [
+     {
+      "channel": "Log entries indicating VM powered off or forcibly terminated",
+      "component": "Process Termination",
+      "component_id": "process-termination",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "Stop VM or disable service events via vim-cmd",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0064",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Behavioral Detection for Service Stop across Platforms",
+  "strategy_id": "DET0021"
+ },
+ "id": "T1489",
+ "mitigations": [
+  {
+   "description": "Limit privileges of user accounts and groups so that only authorized administrators can interact with service changes and service configurations.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Ensure proper process and file permissions are in place to inhibit adversaries from disabling or interfering with critical services.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensure proper registry permissions are in place to inhibit adversaries from disabling or interfering with critical services.",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  },
+  {
+   "description": "Operate intrusion detection, analysis, and response systems on a separate network from the production environment to lessen the chances that an adversary can see and interfere with critical response functions.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Develop and enforce security policies that include the use of out-of-band communication channels for critical communications during a security incident.(Citation: TrustedSec OOB Communications)",
+   "id": "M1060",
+   "name": "Out-of-Band Communications Channel"
+  }
+ ],
+ "name": "Service Stop",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

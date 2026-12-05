@@ -1,0 +1,119 @@
+{
+ "description": "Adversaries may erase the contents of storage devices on specific systems or in large numbers in a network to interrupt availability to system and network resources.\n\nAdversaries may partially or completely overwrite the contents of a storage device rendering the data irrecoverable through the storage interface.(Citation: Novetta Blockbuster)(Citation: Novetta Blockbuster Destructive Malware)(Citation: DOJ Lazarus Sony 2018) Instead of wiping specific disk structures or files, adversaries with destructive intent may wipe arbitrary portions of disk content. To wipe disk content, adversaries may acquire direct access to the hard drive in order to overwrite arbitrarily sized portions of disk with random data.(Citation: Novetta Blockbuster Destructive Malware) Adversaries have also been observed leveraging third-party drivers like [RawDisk](https://attack.mitre.org/software/S0364) to directly access disk content.(Citation: Novetta Blockbuster)(Citation: Novetta Blockbuster Destructive Malware) This behavior is distinct from [Data Destruction](https://attack.mitre.org/techniques/T1485) because sections of the disk are erased instead of individual files.\n\nTo maximize impact on the target organization in operations where network-wide availability interruption is the goal, malware used for wiping disk content may have worm-like features to propagate across a network by leveraging additional techniques like [Valid Accounts](https://attack.mitre.org/techniques/T1078), [OS Credential Dumping](https://attack.mitre.org/techniques/T1003), and [SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002).(Citation: Novetta Blockbuster Destructive Malware)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes attempting raw disk access via \\\\.\\PhysicalDrive paths, abnormal file I/O to MBR/boot sectors, or loading of third-party drivers (e.g., RawDisk) that enable disk overwrite. Correlate process creation, privilege usage, and disk modification events within a short time window.",
+    "evidence": [
+     {
+      "channel": "Raw disk writes targeting \\\\.\\PhysicalDrive* or MBR locations",
+      "component": "Drive Modification",
+      "component_id": "drive-modification",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4673",
+      "component": "User Account Metadata",
+      "component_id": "user-account-metadata",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0882",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Execution of destructive utilities (dd, shred, wipe) targeting block devices, or processes invoking syscalls to directly overwrite /dev/sd* or /dev/nvme* partitions. Correlate abnormal file write attempts with shell process execution and block device access.",
+    "evidence": [
+     {
+      "channel": "open/write syscalls to block devices (/dev/sd*, /dev/nvme*)",
+      "component": "Drive Access",
+      "component_id": "drive-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Execution of dd, shred, or wipe with arguments targeting block devices",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:EXECVE"
+     }
+    ],
+    "id": "AN0883",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Abnormal invocation of diskutil or asr with destructive flags (eraseDisk, zeroDisk), or low-level IOKit calls that overwrite raw disk content. Detect correlation between elevated process execution and disk erase operations.",
+    "evidence": [
+     {
+      "channel": "diskutil eraseDisk/zeroDisk or asr restore with destructive flags",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "IOKit raw disk write activity targeting physical devices",
+      "component": "Drive Modification",
+      "component_id": "drive-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0884",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Execution of CLI commands erasing file systems or storage (erase flash:, format disk, erase nvram:). Detect authentication events followed by destructive commands within the same privileged session.",
+    "evidence": [
+     {
+      "channel": "erase flash:, erase nvram:, format disk",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "networkdevice:cli"
+     },
+     {
+      "channel": "Privileged login followed by destructive command sequence",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0885",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Disk Content Wipe via Direct Access and Overwrite",
+  "strategy_id": "DET0316"
+ },
+ "id": "T1561.001",
+ "mitigations": [
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery.",
+   "id": "M1053",
+   "name": "Data Backup"
+  }
+ ],
+ "name": "Disk Content Wipe",
+ "parent": "T1561",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

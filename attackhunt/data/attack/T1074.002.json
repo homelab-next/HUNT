@@ -1,0 +1,159 @@
+{
+ "description": "Adversaries may stage data collected from multiple systems in a central location or directory on one system prior to Exfiltration. Data may be kept in separate files or combined into one file through techniques such as [Archive Collected Data](https://attack.mitre.org/techniques/T1560). Interactive command shells may be used, and common functionality within [cmd](https://attack.mitre.org/software/S0106) and bash may be used to copy data into a staging location.\n\nIn cloud environments, adversaries may stage data within a particular instance or virtual machine before exfiltration. An adversary may [Create Cloud Instance](https://attack.mitre.org/techniques/T1578/002) and stage data in that instance.(Citation: Mandiant M-Trends 2020)\n\nBy staging data on one system prior to Exfiltration, adversaries can minimize the number of connections made to their C2 server and better evade detection.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects file transfers or mounting operations from remote hosts followed by write actions into a local staging directory, often using SMB or remote shell activity.",
+    "evidence": [
+     {
+      "channel": "CommandLine=copy-item or robocopy from UNC path",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "WinEventLog:PowerShell"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=31001",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Microsoft-Windows-SMBClient/Security"
+     }
+    ],
+    "id": "AN0194",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects inbound SCP, rsync, or NFS mounts from remote systems followed by aggregation of files into known staging paths like /mnt/staging or /var/tmp.",
+    "evidence": [
+     {
+      "channel": "open",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "SSH logins or scp activity",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0195",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects rsync or scp inbound from other hosts that then aggregate content into /Users[/]Shared or /private/tmp, often involving compressed files or scripts.",
+    "evidence": [
+     {
+      "channel": "file events",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "remote login and transfer",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "exec logs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0196",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects remote writes or snapshots mounted from other systems into a central ESXi VMFS path or NFS store used for remote staging of files before exfiltration.",
+    "evidence": [
+     {
+      "channel": "invoked remote scripts (esxcli)",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "VMFS file creation",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "NFS/remote access logs",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxi:vob"
+     }
+    ],
+    "id": "AN0197",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detects remote write activity across cloud VMs or object storage buckets within the same region/account that correlate with data aggregation across hosts.",
+    "evidence": [
+     {
+      "channel": "GetObject, CopyObject",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Traffic between instances",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "AWS:VPCFlowLogs"
+     },
+     {
+      "channel": "process execution across cloud VM",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "esxi:hostd"
+     }
+    ],
+    "id": "AN0198",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Remote Data Staging Prior to Exfiltration",
+  "strategy_id": "DET0071"
+ },
+ "id": "T1074.002",
+ "mitigations": [],
+ "name": "Remote Data Staging",
+ "parent": "T1074",
+ "platforms": [
+  "ESXi",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

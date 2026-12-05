@@ -1,0 +1,109 @@
+{
+ "description": "Adversaries may manipulate hardware components in products prior to receipt by a final consumer for the purpose of data or system compromise. By modifying hardware or firmware in the supply chain, adversaries can insert a backdoor into consumer networks that may be difficult to detect and give the adversary a high degree of control over the system. Hardware backdoors may be inserted into various devices, such as servers, workstations, network infrastructure, or peripherals.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects tampered hardware or firmware via anomalous host status telemetry. Behavioral chain: (1) Pre-OS or firmware components exhibit unexpected version changes, signature failures, or modified boot paths; (2) System management/firmware tools log hardware inventory drift; (3) Sensor health telemetry or boot attestation events fail baseline checks; (4) Follow-on process execution from altered firmware or unknown drivers after boot.",
+    "evidence": [
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "Code integrity violations in boot-start drivers or firmware",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Microsoft-Windows-CodeIntegrity/Operational"
+     },
+     {
+      "channel": "EventCode=1166, 7045",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1035",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitors for hardware or firmware tampering by correlating system boot logs, hardware inventory changes, and secure boot/firmware verification failures. Behavioral chain: (1) UEFI/BIOS version drift; (2) secure boot disabled or signature verification errors; (3) unexpected modules or hardware devices enumerated at boot; (4) new device firmware images loaded from non-approved sources.",
+    "evidence": [
+     {
+      "channel": "Firmware updates applied or failed",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "fwupd:logs"
+     },
+     {
+      "channel": "firmware_update, kexec_load",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1036",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects tampered Mac hardware/firmware by analyzing unified logs, EndpointSecurity events, and Apple Mobile File Integrity (AMFI) checks. Behavioral chain: (1) Boot process reports firmware signature mismatch; (2) Secure Boot policy altered; (3) new EFI drivers or hardware devices appear in inventory; (4) system extension loads from unapproved developer IDs post-boot.",
+    "evidence": [
+     {
+      "channel": "es_event_authentication",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "EFI firmware integrity check failed",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1037",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Hardware Supply Chain Compromise Detection via Host Status & Boot Integrity Checks",
+  "strategy_id": "DET0368"
+ },
+ "id": "T1195.003",
+ "mitigations": [
+  {
+   "description": "Use Trusted Platform Module technology and a secure or trusted boot process to prevent system integrity from being compromised. Check the integrity of the existing BIOS or EFI to determine if it is vulnerable to modification.(Citation: TCG Trusted Platform Module)(Citation: TechNet Secure Boot Process)",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  }
+ ],
+ "name": "Compromise Hardware Supply Chain",
+ "parent": "T1195",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "initial-access"
+ ]
+}

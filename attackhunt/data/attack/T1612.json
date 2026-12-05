@@ -1,0 +1,62 @@
+{
+ "description": "Adversaries may build a container image directly on a host to bypass defenses that monitor for the retrieval of malicious images from a public registry. A remote <code>build</code> request may be sent to the Docker API that includes a Dockerfile that pulls a vanilla base image, such as alpine, from a public or local registry and then builds a custom image upon it.(Citation: Docker Build Image)\n\nAn adversary may take advantage of that <code>build</code> API to build a custom image on the host that includes malware downloaded from their C2 server, and then they may utilize [Deploy Container](https://attack.mitre.org/techniques/T1610) using that custom image.(Citation: Aqua Build Images on Hosts)(Citation: Aqua Security Cloud Native Threat Report June 2021) If the base image is pulled from a public registry, defenses will likely not detect the image as malicious since it’s a vanilla image. If the base image already resides in a local registry, the pull may be considered even less suspicious since the image is already in the environment. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of container image build activity directly on the host using Docker or Kubernetes APIs. Defenders may observe Docker build requests, anomalous Dockerfile instructions (such as downloading code from unknown IPs), or creation of new images followed by immediate deployment. This behavior chain typically consists of an unexpected image creation event correlated with outbound network communication to non-standard or untrusted destinations.",
+    "evidence": [
+     {
+      "channel": "docker build or POST /build API request",
+      "component": "Image Creation",
+      "component_id": "image-creation",
+      "source_name": "docker:daemon"
+     },
+     {
+      "channel": "outbound connections from host during or immediately after image build",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1261",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Build Image on Host",
+  "strategy_id": "DET0459"
+ },
+ "id": "T1612",
+ "mitigations": [
+  {
+   "description": "Ensure containers are not running as root by default. In Kubernetes environments, consider defining Pod Security Standards that prevent pods from running privileged containers.(Citation: Kubernetes Hardening Guide)",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Deny direct remote access to internal systems through the use of network proxies, gateways, and firewalls.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Limit communications with the container service to local Unix sockets or remote access via SSH. Require secure port access to communicate with the APIs over TLS by disabling unauthenticated access to the Docker API on port 2375. Instead, communicate with the Docker API over TLS on port 2376.(Citation: Docker Daemon Socket Protect)",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  },
+  {
+   "description": "Audit images deployed within the environment to ensure they do not contain any malicious components.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Build Image on Host",
+ "parent": null,
+ "platforms": [
+  "Containers"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

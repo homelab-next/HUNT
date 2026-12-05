@@ -1,0 +1,68 @@
+{
+ "description": "An adversary may add additional local or domain groups to an adversary-controlled account to maintain persistent access to a system or domain.\n\nOn Windows, accounts may use the `net localgroup` and `net group` commands to add existing users to local and domain groups.(Citation: Microsoft Net Localgroup)(Citation: Microsoft Net Group) On Linux, adversaries may use the `usermod` command for the same purpose.(Citation: Linux Usermod)\n\nFor example, accounts may be added to the local administrators group on Windows devices to maintain elevated privileges. They may also be added to the Remote Desktop Users group, which allows them to leverage [Remote Desktop Protocol](https://attack.mitre.org/techniques/T1021/001) to log into the endpoints in the future.(Citation: Microsoft RDP Logons) Adversaries may also add accounts to VPN user groups to gain future persistence on the network.(Citation: Cyber Security News) On Linux, accounts may be added to the sudoers group, allowing them to persistently leverage [Sudo and Sudo Caching](https://attack.mitre.org/techniques/T1548/003) for elevated privileges. \n\nIn Windows environments, machine accounts may also be added to domain groups. This allows the local SYSTEM account to gain privileges on the domain.(Citation: RootDSE AD Detection 2022)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects unauthorized additions of users or machine accounts to privileged local or domain groups (e.g., Administrators, Remote Desktop Users).",
+    "evidence": [
+     {
+      "channel": "EventCode=4728, 4729, 4732, 4733, 4756, 4757",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0865",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects unexpected use of usermod, gpasswd, or direct modification of /etc/group to elevate user group membership.",
+    "evidence": [
+     {
+      "channel": "SYSCALL for usermod or /etc/group file modification",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0866",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects use of `dseditgroup` or `dscl` to add users to privileged macOS groups (e.g., admin).",
+    "evidence": [
+     {
+      "channel": "Process execution or directory service changes",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0867",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Suspicious Addition to Local or Domain Groups",
+  "strategy_id": "DET0310"
+ },
+ "id": "T1098.007",
+ "mitigations": [],
+ "name": "Additional Local or Domain Groups",
+ "parent": "T1098",
+ "platforms": [
+  "Windows",
+  "macOS",
+  "Linux"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

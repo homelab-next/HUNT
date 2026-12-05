@@ -1,0 +1,165 @@
+{
+ "description": "Adversaries may attempt to hide artifacts associated with their behaviors to evade detection. Operating systems may have features to hide various artifacts, such as important system files and administrative task execution, to avoid disrupting user work environments and prevent users from changing files or features on the system. Adversaries may abuse these features to hide artifacts such as files, directories, user accounts, or other system activity to evade detection.(Citation: Sofacy Komplex Trojan)(Citation: Cybereason OSX Pirrit)(Citation: MalwareBytes ADS July 2015)\n\nAdversaries may also attempt to hide artifacts associated with malicious behavior by creating computing regions that are isolated from common security instrumentation, such as through the use of virtualization technology.(Citation: Sophos Ragnar May 2020)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Abuse of file/registry attributes to hide malicious files, directories, or services. Defender view: detection of attrib.exe setting hidden/system flags, creation of Alternate Data Streams, or registry keys altering file visibility.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1384",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Hidden file creation using leading '.' or file attribute changes with chattr (immutable/hidden flags). Defender view: detect execution of chattr, lsattr anomalies, and unusual hidden files appearing in system directories.",
+    "evidence": [
+     {
+      "channel": "Execution of chattr to set +i or +a attributes",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:EXECVE"
+     },
+     {
+      "channel": "Creation of hidden files (.*) in sensitive directories (/etc, /var, /usr/bin)",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:FILE"
+     }
+    ],
+    "id": "AN1385",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Hidden files via 'chflags hidden' or Apple-specific attributes, LaunchAgents/LaunchDaemons placed in non-standard hidden directories. Defender view: detect command execution modifying file flags and unusual plist creation in hidden paths.",
+    "evidence": [
+     {
+      "channel": "Execution of chflags hidden or setfile -a V",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Creation of LaunchAgents/LaunchDaemons in hidden or non-standard directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1386",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Abuse of VMFS or ESXi shell to hide datastore files, renaming/moving VMDK or VMX files into hidden directories. Defender view: anomalous ESXi shell commands or file operations obscuring VM artifacts.",
+    "evidence": [
+     {
+      "channel": "mv, rename, or chmod commands moving VM files into hidden directories",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:shell"
+     },
+     {
+      "channel": "Datastore file hidden or renamed unexpectedly",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "esxi:syslog"
+     }
+    ],
+    "id": "AN1387",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Malicious macros or embedded objects hidden within Office documents by renaming streams or using hidden OLE objects. Defender view: detection of hidden macro streams or objects in documents correlated with anomalous execution.",
+    "evidence": [
+     {
+      "channel": "Detection of hidden macro streams or SetHiddenAttribute actions",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1388",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Hidden Artifacts Across Platforms",
+  "strategy_id": "DET0502"
+ },
+ "id": "T1564",
+ "mitigations": [
+  {
+   "description": "Application developers should consider limiting the requirements for custom or otherwise difficult to manage file/folder exclusions. Where possible, install applications to trusted system folder paths that are already protected by restricted file and directory permissions.",
+   "id": "M1013",
+   "name": "Application Developer Guidance"
+  },
+  {
+   "description": "Restrict the installation of software that may be abused to create hidden desktops, such as hVNC, to user groups that require it.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Periodically audit virtual machines for abnormalities.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Review and audit file/folder exclusions, and limit scope of exclusions to only what is required where possible.(Citation: Microsoft File Folder Exclusions)",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Hide Artifacts",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Office Suite",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1564.001",
+  "T1564.002",
+  "T1564.003",
+  "T1564.004",
+  "T1564.005",
+  "T1564.006",
+  "T1564.007",
+  "T1564.008",
+  "T1564.009",
+  "T1564.010",
+  "T1564.011",
+  "T1564.012",
+  "T1564.013",
+  "T1564.014"
+ ],
+ "tactics": [
+  "stealth"
+ ]
+}

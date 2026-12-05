@@ -1,0 +1,130 @@
+{
+ "description": "Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained.(Citation: TrendMicro Pawn Storm Dec 2020) Without knowledge of the password for an account or set of accounts, an adversary may systematically guess the password using a repetitive or iterative mechanism.(Citation: Dragos Crashoverride 2018) Brute forcing passwords can take place via interaction with a service that will check the validity of those credentials or offline against previously acquired credential data, such as password hashes.\n\nBrute forcing credentials may take place at various points during a breach. For example, adversaries may attempt to brute force access to [Valid Accounts](https://attack.mitre.org/techniques/T1078) within a victim environment leveraging knowledge gathered from other post-compromise behaviors such as [OS Credential Dumping](https://attack.mitre.org/techniques/T1003), [Account Discovery](https://attack.mitre.org/techniques/T1087), or [Password Policy Discovery](https://attack.mitre.org/techniques/T1201). Adversaries may also combine brute forcing activity with behaviors such as [External Remote Services](https://attack.mitre.org/techniques/T1133) as part of Initial Access. \n\nIf an adversary guesses the correct password but fails to log in to a compromised account due to location-based conditional access policies, they may change their infrastructure until they match the victim’s location and therefore bypass those policies.(Citation: ReliaQuest Health Care Social Engineering Campaign 2024)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "High volume of failed logon attempts followed by a successful one from a suspicious user, host, or timeframe",
+    "evidence": [
+     {
+      "channel": "EventCode=4776, 4625",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1275",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Multiple authentication failures for valid or invalid users followed by success from same IP/user",
+    "evidence": [
+     {
+      "channel": "USER_AUTH",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "auditd:USER_LOGIN"
+     }
+    ],
+    "id": "AN1276",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Password spraying or brute force attempts across user pool within short time intervals",
+    "evidence": [
+     {
+      "channel": "Sign-in logs",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1277",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Multiple failed authentications in unified logs (e.g., loginwindow or sshd)",
+    "evidence": [
+     {
+      "channel": "auth",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1278",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Excessive login attempts followed by success from SaaS apps like O365, Dropbox, etc.",
+    "evidence": [
+     {
+      "channel": "Sign-in logs",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1279",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Brute Force Authentication Failures with Multi-Platform Log Correlation",
+  "strategy_id": "DET0463"
+ },
+ "id": "T1110",
+ "mitigations": [
+  {
+   "description": "Proactively reset accounts that are known to be part of breached credentials either immediately, or after detecting bruteforce attempts.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Refer to NIST guidelines when creating password policies.(Citation: NIST 800-63-3)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Use multi-factor authentication. Where possible, also enable multi-factor authentication on externally facing services.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Set account lockout policies after a certain number of failed login attempts to prevent passwords from being guessed. Too strict a policy may create a denial of service condition and render environments un-usable, with all accounts used in the brute force being locked-out. Use conditional access policies to block logins from non-compliant devices or from outside defined organization IP ranges.(Citation: Microsoft Common Conditional Access Policies) Consider blocking risky authentication requests, such as those originating from anonymizing services/proxies.(Citation: Okta Block Anonymizing Services)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  }
+ ],
+ "name": "Brute Force",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1110.001",
+  "T1110.002",
+  "T1110.003",
+  "T1110.004"
+ ],
+ "tactics": [
+  "credential-access"
+ ]
+}

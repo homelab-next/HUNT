@@ -1,0 +1,85 @@
+{
+ "description": "Adversaries can use stolen session cookies to authenticate to web applications and services. This technique bypasses some multi-factor authentication protocols since the session is already authenticated.(Citation: Pass The Cookie)\n\nAuthentication cookies are commonly used in web applications, including cloud-based services, after a user has authenticated to the service so credentials are not passed and re-authentication does not need to occur as frequently. Cookies are often valid for an extended period of time, even if the web application is not actively used. After the cookie is obtained through [Steal Web Session Cookie](https://attack.mitre.org/techniques/T1539) or [Web Cookies](https://attack.mitre.org/techniques/T1606/001), the adversary may then import the cookie into a browser they control and is then able to use the site or application as the user for as long as the session cookie is active. Once logged into the site, an adversary can access sensitive information, read email, or perform actions that the victim account has permissions to perform.\n\nThere have been examples of malware targeting session cookies to bypass multi-factor authentication systems.(Citation: Unit 42 Mac Crypto Cookies January 2019)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Anomalous access to cloud web applications using session tokens without corresponding MFA/credential validation, often from unusual locations or device fingerprints.",
+    "evidence": [
+     {
+      "channel": "ConsoleLogin",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "SessionToken used without preceding MFA or login event",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0201",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Session cookie reuse on unmanaged browsers, devices, or client types deviating from user baseline (e.g., switching from Chrome to curl).",
+    "evidence": [
+     {
+      "channel": "session.impersonation.start",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:okta"
+     },
+     {
+      "channel": "SessionId reused from different device/browser fingerprint",
+      "component": "Web Credential Usage",
+      "component_id": "web-credential-usage",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0202",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Web session tokens reused in native Office apps (e.g., Outlook, Teams) without associated token refresh or login behavior on the endpoint.",
+    "evidence": [
+     {
+      "channel": "UserLoggedIn",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN0203",
+    "platforms": [
+     "Office Suite"
+    ]
+   }
+  ],
+  "name": "Detect Use of Stolen Web Session Cookies Across Platforms",
+  "strategy_id": "DET0074"
+ },
+ "id": "T1550.004",
+ "mitigations": [
+  {
+   "description": "Configure browsers or tasks to regularly delete persistent cookies.",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Web Session Cookie",
+ "parent": "T1550",
+ "platforms": [
+  "IaaS",
+  "Office Suite",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

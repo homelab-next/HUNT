@@ -1,0 +1,58 @@
+{
+ "description": "An adversary may delete a cloud instance after they have performed malicious activities in an attempt to evade detection and remove evidence of their presence.  Deleting an instance or virtual machine can remove valuable forensic artifacts and other evidence of suspicious behavior if the instance is not recoverable.\n\nAn adversary may also [Create Cloud Instance](https://attack.mitre.org/techniques/T1578/002) and later terminate the instance after achieving their objectives.(Citation: Mandiant M-Trends 2020)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Defenders can detect suspicious cloud instance deletions by correlating events across authentication, instance lifecycle, and account activity. From a defender’s perspective, behaviors of interest include instances deleted shortly after creation, deletions initiated by new or rarely used accounts, deletions following snapshot creation, and deletions originating from anomalous geolocations or access keys. These may indicate adversarial attempts to destroy forensic evidence or evade detection.",
+    "evidence": [
+     {
+      "channel": "MICROSOFT.COMPUTE/VIRTUALMACHINES/DELETE",
+      "component": "Instance Deletion",
+      "component_id": "instance-deletion",
+      "source_name": "azure:activity"
+     },
+     {
+      "channel": "DescribeInstances",
+      "component": "Instance Metadata",
+      "component_id": "instance-metadata",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "TerminateInstances",
+      "component": "Instance Stop",
+      "component_id": "instance-stop",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0234",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Modify Cloud Compute Infrastructure: Delete Cloud Instance",
+  "strategy_id": "DET0084"
+ },
+ "id": "T1578.003",
+ "mitigations": [
+  {
+   "description": "Limit permissions for deleting new instances in accordance with least privilege. Organizations should limit the number of users within the organization with an IAM role that has administrative privileges, strive to reduce all permanent privileged role assignments, and conduct periodic entitlement reviews on IAM users, roles and policies.(Citation: Mandiant M-Trends 2020)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Routinely check user permissions to ensure only the expected users have the capability to delete new instances.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Delete Cloud Instance",
+ "parent": "T1578",
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

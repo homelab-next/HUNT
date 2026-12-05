@@ -1,0 +1,152 @@
+{
+ "description": "Adversaries may leverage information repositories to mine valuable information. Information repositories are tools that allow for storage of information, typically to facilitate collaboration or information sharing between users, and can store a wide variety of data that may aid adversaries in further objectives, such as Credential Access, Lateral Movement, or Defense Evasion, or direct access to the target information. Adversaries may also abuse external sharing features to share sensitive documents with recipients outside of the organization (i.e., [Transfer Data to Cloud Account](https://attack.mitre.org/techniques/T1537)). \n\nThe following is a brief list of example information that may hold potential value to an adversary and may also be found on an information repository:\n\n* Policies, procedures, and standards\n* Physical / logical network diagrams\n* System architecture diagrams\n* Technical system documentation\n* Testing / development credentials (i.e., [Unsecured Credentials](https://attack.mitre.org/techniques/T1552)) \n* Work / project schedules\n* Source code snippets\n* Links to network shares and other internal resources\n* Contact or other sensitive information about business partners and customers, including personally identifiable information (PII) \n\nInformation stored in a repository may vary based on the specific instance or environment. Specific common information repositories include the following:\n\n* Storage services such as IaaS databases, enterprise databases, and more specialized platforms such as customer relationship management (CRM) databases \n* Collaboration platforms such as SharePoint, Confluence, and code repositories\n* Messaging platforms such as Slack and Microsoft Teams \n\nIn some cases, information repositories have been improperly secured, typically by unintentionally allowing for overly-broad access by all users or even public access to unauthenticated users. This is particularly common with cloud-native or cloud-hosted services, such as AWS Relational Database Service (RDS), Redis, or ElasticSearch.(Citation: Mitiga)(Citation: TrendMicro Exposed Redis 2020)(Citation: Cybernews Reuters Leak 2022)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Programmatic or excessive access to file shares, SharePoint, or database repositories by users not typically interacting with them. This includes abnormal access by privileged accounts, enumeration of large numbers of files, or downloads of sensitive content in bursts.",
+    "evidence": [
+     {
+      "channel": "Accessed SharePoint files or pages",
+      "component": "Cloud Storage Access",
+      "component_id": "cloud-storage-access",
+      "source_name": "m365:unified"
+     },
+     {
+      "channel": "EventCode=5145",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1160",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Command-line tools (e.g., curl, rsync, wget, or custom Python scripts) used to scrape documentation systems or internal REST APIs. Unusual access patterns to knowledge base folders or shared team drives.",
+    "evidence": [
+     {
+      "channel": "execve of curl, rsync, wget with internal knowledge base or IPs",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "linux:Sysmon"
+     }
+    ],
+    "id": "AN1161",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Abuse of SaaS platforms such as Confluence, GitHub, SharePoint Online, or Slack to access excessive internal documentation or export source code/data. Includes use of tokens or browser automation from unapproved IPs.",
+    "evidence": [
+     {
+      "channel": "access.content",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:confluence"
+     },
+     {
+      "channel": "Exported file or accessed admin API",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "saas:slack"
+     }
+    ],
+    "id": "AN1162",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Access of mounted cloud shares or document repositories via browser, terminal, or Finder by users not typically interacting with those resources. Includes script-based enumeration or mass download.",
+    "evidence": [
+     {
+      "channel": "access to /Volumes/SharePoint or network mount",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "curl, python scripts, rsync with internal share URLs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1163",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Abuse of Information Repositories for Data Collection",
+  "strategy_id": "DET0413"
+ },
+ "id": "T1213",
+ "mitigations": [
+  {
+   "description": "Develop and publish policies that define acceptable information to be stored in repositories.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Enforce the principle of least-privilege. Consider implementing access control mechanisms that include both authentication and authorization.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Use two or more pieces of evidence to authenticate to a system; such as username and password in addition to a token from a physical smart card or token generator.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Encrypt data stored at rest in databases. ",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Consider periodic review of accounts and privileges for critical and sensitive repositories. Ensure that repositories such as cloud-hosted databases are not unintentionally exposed to the public, and that security groups assigned to them permit only necessary and authorized hosts.(Citation: AWS DB VPC)",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Consider implementing data retention policies to automate periodically archiving and/or deleting data that is no longer needed.  ",
+   "id": "M1054",
+   "name": "Software Configuration"
+  },
+  {
+   "description": "Create plans for leveraging a secure out-of-band communications channel, rather than existing in-network chat applications, in case of a security incident.(Citation: TrustedSec OOB Communications)",
+   "id": "M1060",
+   "name": "Out-of-Band Communications Channel"
+  }
+ ],
+ "name": "Data from Information Repositories",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "Windows",
+  "macOS",
+  "SaaS",
+  "IaaS",
+  "Office Suite"
+ ],
+ "subtechniques": [
+  "T1213.001",
+  "T1213.002",
+  "T1213.003",
+  "T1213.004",
+  "T1213.005",
+  "T1213.006"
+ ],
+ "tactics": [
+  "collection"
+ ]
+}

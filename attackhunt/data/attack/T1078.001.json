@@ -1,0 +1,118 @@
+{
+ "description": "Adversaries may obtain and abuse credentials of a default account as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Default accounts are those that are built-into an OS, such as the Guest or Administrator accounts on Windows systems. Default accounts also include default factory/provider set accounts on other types of systems, software, or devices, including the root user account in AWS, the root user account in ESXi, and the default service account in Kubernetes.(Citation: Microsoft Local Accounts Feb 2019)(Citation: AWS Root User)(Citation: Threat Matrix for Kubernetes)\n\nDefault accounts are not limited to client machines; rather, they also include accounts that are preset for equipment such as network devices and computer applications, whether they are internal, open source, or commercial. Appliances that come preset with a username and password combination pose a serious threat to organizations that do not change it post installation, as they are easy targets for an adversary. Similarly, adversaries may also utilize publicly disclosed or stolen [Private Keys](https://attack.mitre.org/techniques/T1552/004) or credential materials to legitimately connect to remote environments via [Remote Services](https://attack.mitre.org/techniques/T1021).(Citation: Metasploit SSH Module)\n\nDefault accounts may be created on a system after initial setup by connecting or integrating it with another application. For example, when an ESXi server is connected to a vCenter server, a default privileged account called `vpxuser` is created on the ESXi server. If a threat actor is able to compromise this account’s credentials (for example, via [Exploitation for Credential Access](https://attack.mitre.org/techniques/T1212) on the vCenter host), they will then have access to the ESXi server.(Citation: Google Cloud Threat Intelligence VMWare ESXi Zero-Day 2023)(Citation: Pentera vCenter Information Disclosure)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of default account usage such as Guest or Administrator performing interactive or remote logons on systems outside of installation or maintenance windows.",
+    "evidence": [
+     {
+      "channel": "EventCode=4624, 4648",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1283",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitoring for SSH logins from default accounts such as 'root', especially when login is via password and not key-based authentication.",
+    "evidence": [
+     {
+      "channel": "USER_LOGIN",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "auditd:USER_LOGIN"
+     }
+    ],
+    "id": "AN1284",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Use of known default service accounts or root-level cloud accounts performing authentication or changes to IAM policy.",
+    "evidence": [
+     {
+      "channel": "ConsoleLogin or AssumeRole",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1285",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Abuse of system-generated or default privileged accounts such as 'root' or 'vpxuser' logging into ESXi hosts.",
+    "evidence": [
+     {
+      "channel": "/var/log/auth.log",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "esxi:auth"
+     }
+    ],
+    "id": "AN1286",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Login activity from default admin credentials (e.g., 'admin', 'cisco') on routers, firewalls, and switches.",
+    "evidence": [
+     {
+      "channel": "authentication logs",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1287",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection of Default Account Abuse Across Platforms",
+  "strategy_id": "DET0465"
+ },
+ "id": "T1078.001",
+ "mitigations": [
+  {
+   "description": "Applications and appliances that utilize default username and password should be changed immediately after the installation, and before deployment to a production environment. (Citation: US-CERT Alert TA13-175A Risks of Default Passwords on the Internet)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Implement multi-factor authentication (MFA) for default accounts whenever possible to prevent unauthorized access, even if credentials for these accounts are compromised. MFA adds an additional layer of security that requires more than just a username and password, making it significantly harder for adversaries to exploit these accounts for initial access or lateral movement.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Default Accounts",
+ "parent": "T1078",
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Office Suite",
+  "SaaS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "persistence",
+  "privilege-escalation",
+  "initial-access"
+ ]
+}

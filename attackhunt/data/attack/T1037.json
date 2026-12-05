@@ -1,0 +1,159 @@
+{
+ "description": "Adversaries may use scripts automatically executed at boot or logon initialization to establish persistence.(Citation: Mandiant APT29 Eye Spy Email Nov 22)(Citation: Anomali Rocke March 2019) Initialization scripts can be used to perform administrative functions, which may often execute other programs or send information to an internal logging server. These scripts can vary based on operating system and whether applied locally or remotely.  \n\nAdversaries may use these scripts to maintain persistence on a single system. Depending on the access configuration of the logon scripts, either local credentials or an administrator account may be necessary. \n\nAn adversary may also be able to escalate their privileges since some boot or logon initialization scripts run with higher privileges.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitoring modification and execution of user or system logon scripts such as in registry Run keys or startup folders.",
+    "evidence": [
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=106",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "WinEventLog:TaskScheduler"
+     },
+     {
+      "channel": "EventCode=4657",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0311",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of changes or execution of shell initialization scripts like .bashrc, .profile, or /etc/profile for persistence.",
+    "evidence": [
+     {
+      "channel": "PATH",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:PATH"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "EXECVE",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0312",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitoring for modification and execution of login hook scripts or LaunchAgents/LaunchDaemons used for persistence.",
+    "evidence": [
+     {
+      "channel": "file",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "log",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launchd",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0313",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detection of modification to ESXi rc.local.d or rc scripts that are used to execute on boot.",
+    "evidence": [
+     {
+      "channel": "boot",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "boot",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN0314",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Detection of changes to device startup-config files that include boot scripts or scheduled execution routines.",
+    "evidence": [
+     {
+      "channel": "config",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN0315",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Boot or Logon Initialization Scripts Detection Strategy",
+  "strategy_id": "DET0112"
+ },
+ "id": "T1037",
+ "mitigations": [
+  {
+   "description": "Restrict write access to logon scripts to specific administrators.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensure proper permissions are set for Registry hives to prevent users from modifying keys for logon scripts that may lead to persistence.",
+   "id": "M1024",
+   "name": "Restrict Registry Permissions"
+  }
+ ],
+ "name": "Boot or Logon Initialization Scripts",
+ "parent": null,
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1037.001",
+  "T1037.002",
+  "T1037.003",
+  "T1037.004",
+  "T1037.005"
+ ],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

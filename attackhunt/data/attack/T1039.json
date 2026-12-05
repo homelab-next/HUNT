@@ -1,0 +1,85 @@
+{
+ "description": "Adversaries may search network shares on computers they have compromised to find files of interest. Sensitive data can be collected from remote systems via shared network drives (host shared directory, network file server, etc.) that are accessible from the current system prior to Exfiltration. Interactive command shells may be in use, and common functionality within [cmd](https://attack.mitre.org/software/S0106) may be used to gather information.(Citation: Net Use)(Citation: Cybersecurity Advisory GRU Brute Force Campaign July 2021)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitoring of file access to network shares (e.g., C$, Admin$) followed by unusual read or copy operations by processes not typically associated with such activity (e.g., PowerShell, certutil).",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=5145",
+      "component": "Network Share Access",
+      "component_id": "network-share-access",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1145",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Unusual access or copying of files from mounted network drives (e.g., NFS, CIFS/SMB) by user shells or scripts followed by large data transfer.",
+    "evidence": [
+     {
+      "channel": "mount/umount or file copy logs",
+      "component": "Drive Access",
+      "component_id": "drive-access",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "open,read",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1146",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of file access from mounted SMB shares followed by copy or exfil commands from Terminal or script interpreter processes.",
+    "evidence": [
+     {
+      "channel": "open/read/mount operations",
+      "component": "Drive Access",
+      "component_id": "drive-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "filesystem and process events",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1147",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Data from Network Shared Drive",
+  "strategy_id": "DET0410"
+ },
+ "id": "T1039",
+ "mitigations": [],
+ "name": "Data from Network Shared Drive",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

@@ -1,0 +1,190 @@
+{
+ "description": "Adversaries may circumvent mechanisms designed to control privilege elevation to gain higher-level permissions. Most modern systems contain native elevation control mechanisms that are intended to limit privileges that a user can perform on a machine. Authorization has to be granted to specific users in order to perform tasks that can be considered of higher risk.(Citation: TechNet How UAC Works)(Citation: sudo man page 2018) An adversary can perform several methods to take advantage of built-in control mechanisms in order to escalate privileges on a system.(Citation: OSX Keydnap malware)(Citation: Fortinet Fareit)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlate registry modifications (e.g., UAC bypass registry keys), unusual parent-child process relationships (e.g., control.exe spawning cmd.exe), and unsigned elevated process executions with non-standard tokens or elevation flags.",
+    "evidence": [
+     {
+      "channel": "EventCode=4672",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0975",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitor audit logs for setuid/setgid bit changes, executions where UID ≠ EUID (indicative of sudo or privilege escalation), and high-integrity binaries launched by unprivileged users.",
+    "evidence": [
+     {
+      "channel": "setuid or setgid bit changes",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "sudo or pkexec invocation",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve with UID ≠ EUID",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0976",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detect execution of `/usr/libexec/security_authtrampoline` or use of AuthorizationExecuteWithPrivileges API, and monitor process lineage for unusual launches of GUI apps with escalated privileges.",
+    "evidence": [
+     {
+      "channel": "authorization execute privilege requests",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "binary execution of security_authtrampoline",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "execve with escalated privileges",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0977",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Monitor for unexpected privilege elevation operations via SAML assertion manipulation, role injection, or changes to identity mappings that result in access escalation.",
+    "evidence": [
+     {
+      "channel": "unusual role assumption or elevation path",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN0978",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Detect sudden privilege escalations such as IAM role changes, user-assigned privilege boundaries, or elevation via assumed roles beyond normal behavior.",
+    "evidence": [
+     {
+      "channel": "cross-account or unexpected assume role",
+      "component": "Process Metadata",
+      "component_id": "process-metadata",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "role privilege expansion detected",
+      "component": "User Account Modification",
+      "component_id": "user-account-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0979",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Abuse Elevation Control Mechanism (T1548)",
+  "strategy_id": "DET0345"
+ },
+ "id": "T1548",
+ "mitigations": [
+  {
+   "description": "Limit the privileges of cloud accounts to assume, create, or impersonate additional roles, policies, and permissions to only those required. Where just-in-time access is enabled, consider requiring manual approval for temporary elevation of privileges.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "The sudoers file should be strictly edited such that passwords are always required and that users can't spawn risky processes as users with higher privilege.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Remove users from the local administrator group on systems.\n\nBy requiring a password, even if an adversary can get terminal access, they must know the password to run anything in the sudoers file. Setting the timestamp_timeout to 0 will require the user to input their password every time sudo is executed.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Applications with known vulnerabilities or known shell escapes should not have the setuid or setgid bits set to reduce potential damage if an application is compromised. Additionally, the number of programs with setuid or setgid bits set should be minimized across a system. Ensuring that the sudo tty_tickets setting is enabled will prevent this leakage across tty sessions.",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "System settings can prevent applications from running that haven't been downloaded from legitimate repositories which may help mitigate some of these issues. Not allowing unsigned applications from being run may also mitigate some risk.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Check for common UAC bypass weaknesses on Windows systems to be aware of the risk posture and address issues where appropriate.(Citation: Github UACMe)",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Perform regular software updates to mitigate exploitation risk.",
+   "id": "M1051",
+   "name": "Update Software"
+  },
+  {
+   "description": "Although UAC bypass techniques exist, it is still prudent to use the highest enforcement level for UAC when possible and mitigate bypass opportunities that exist with techniques such as [DLL](https://attack.mitre.org/techniques/T1574/001).",
+   "id": "M1052",
+   "name": "User Account Control"
+  }
+ ],
+ "name": "Abuse Elevation Control Mechanism",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "IaaS",
+  "Office Suite",
+  "Identity Provider"
+ ],
+ "subtechniques": [
+  "T1548.001",
+  "T1548.002",
+  "T1548.003",
+  "T1548.004",
+  "T1548.005",
+  "T1548.006"
+ ],
+ "tactics": [
+  "privilege-escalation"
+ ]
+}

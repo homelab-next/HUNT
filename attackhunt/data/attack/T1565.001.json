@@ -1,0 +1,113 @@
+{
+ "description": "Adversaries may insert, delete, or manipulate data at rest in order to influence external outcomes or hide activity, thus threatening the integrity of the data.(Citation: FireEye APT38 Oct 2018)(Citation: DOJ Lazarus Sony 2018) By manipulating stored data, adversaries may attempt to affect a business process, organizational understanding, and decision making.\n\nStored data could include a variety of file formats, such as Office files, databases, stored emails, and custom file formats. The type of modification and the impact it will have depends on the type of data as well as the goals and objectives of the adversary. For complex systems, an adversary would likely need special expertise and possibly access to specialized software related to the system that would typically be gained through a prolonged information gathering campaign in order to have the desired impact.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Identify unauthorized creation, deletion, or modification of business-critical stored data such as Office documents, database files, and log archives. Detect anomalous processes modifying stored data outside of expected workflows (e.g., non-database processes modifying database files).",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=23",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=15",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0555",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detect suspicious file creation, modification, or deletion in stored data directories (e.g., `/var/lib/mysql/`, `/var/log/`, mail spools). Identify shell commands interacting directly with structured data files instead of legitimate database utilities.",
+    "evidence": [
+     {
+      "channel": "open, unlink, rename: File creation or deletion involving critical stored data",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write: Modification of structured stored data by suspicious processes",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0556",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitor sensitive data files such as plist-based storage, mail archives, or Office files for unexpected modifications. Detect anomalous processes modifying stored data outside expected update cycles using FSEvents and Unified Logs.",
+    "evidence": [
+     {
+      "channel": "CREATE, DELETE, WRITE: Stored data manipulation attempts by unauthorized processes",
+      "component": "File Deletion",
+      "component_id": "file-deletion",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "Unexpected creation or modification of stored data files in protected directories",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0557",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Stored Data Manipulation across OS Platforms.",
+  "strategy_id": "DET0193"
+ },
+ "id": "T1565.001",
+ "mitigations": [
+  {
+   "description": "Ensure least privilege principles are applied to important information resources to reduce exposure to data manipulation risk.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and manipulate backups.",
+   "id": "M1029",
+   "name": "Remote Data Storage"
+  },
+  {
+   "description": "Consider encrypting important information to reduce an adversary’s ability to perform tailored data modifications.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  }
+ ],
+ "name": "Stored Data Manipulation",
+ "parent": "T1565",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "impact"
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "description": "Adversaries may configure system settings to automatically execute a program during system boot or logon to maintain persistence or gain higher-level privileges on compromised systems. Operating systems may have mechanisms for automatically running a program on system boot or account logon.(Citation: Microsoft Run Key)(Citation: MSDN Authentication Packages)(Citation: Microsoft TimeProvider)(Citation: Cylance Reg Persistence Sept 2013)(Citation: Linux Kernel Programming) These mechanisms may include automatically executing programs that are placed in specially designated directories or are referenced by repositories that store configuration information, such as the Windows Registry. An adversary may achieve the same goal by modifying or extending features of the kernel.\n\nSince some boot or logon autostart programs run with higher privileges, an adversary may leverage these to elevate privileges.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlation of registry key modification for Run/RunOnce with abnormal parent-child process relationships and outlier execution at user logon or system startup",
+    "evidence": [
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0764",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Correlates creation/modification of systemd service files or /etc/init.d scripts with outlier process behavior during boot",
+    "evidence": [
+     {
+      "channel": "creat",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Execution of binaries located in /etc/init.d/ or systemd service paths",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0765",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Observes creation or modification of LaunchAgent/LaunchDaemon property list files combined with anomalous plist payload execution after user logon",
+    "evidence": [
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of binary listed in newly modified LaunchAgent plist",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Observed loading of new LaunchAgent or LaunchDaemon plist",
+      "component": "Service Metadata",
+      "component_id": "service-metadata",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0766",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Boot or Logon Autostart Execution Detection Strategy",
+  "strategy_id": "DET0274"
+ },
+ "id": "T1547",
+ "mitigations": [],
+ "name": "Boot or Logon Autostart Execution",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows",
+  "Network Devices"
+ ],
+ "subtechniques": [
+  "T1547.001",
+  "T1547.002",
+  "T1547.003",
+  "T1547.004",
+  "T1547.005",
+  "T1547.006",
+  "T1547.007",
+  "T1547.008",
+  "T1547.009",
+  "T1547.010",
+  "T1547.012",
+  "T1547.013",
+  "T1547.014",
+  "T1547.015"
+ ],
+ "tactics": [
+  "persistence",
+  "privilege-escalation"
+ ]
+}

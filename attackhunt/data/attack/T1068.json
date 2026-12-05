@@ -1,0 +1,145 @@
+{
+ "description": "Adversaries may exploit software vulnerabilities in an attempt to elevate privileges. Exploitation of a software vulnerability occurs when an adversary takes advantage of a programming error in a program, service, or within the operating system software or kernel itself to execute adversary-controlled code. Security constructs such as permission levels will often hinder access to information and use of certain techniques, so adversaries will likely need to perform privilege escalation to include use of software exploitation to circumvent those restrictions.\n\nWhen initially gaining access to a system, an adversary may be operating within a lower privileged process which will prevent them from accessing certain resources on the system. Vulnerabilities may exist, usually in operating system components and software commonly running at higher permissions, that can be exploited to gain higher levels of access on the system. This could enable someone to move from unprivileged or user level permissions to SYSTEM or root permissions depending on the component that is vulnerable. This could also enable an adversary to move from a virtualized environment, such as within a virtual machine or container, onto the underlying host. This may be a necessary step for an adversary compromising an endpoint system that has been properly configured and limits other privilege escalation methods.\n\nAdversaries may bring a signed vulnerable driver onto a compromised machine so that they can exploit the vulnerability to execute code in kernel mode. This process is sometimes referred to as Bring Your Own Vulnerable Driver (BYOVD).(Citation: ESET InvisiMole June 2020)(Citation: Unit42 AcidBox June 2020) Adversaries may include the vulnerable driver with files delivered during Initial Access or download it to a compromised system via [Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105) or [Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects exploitation attempts targeting vulnerable kernel drivers or OS components, often followed by unusual process or token behavior.",
+    "evidence": [
+     {
+      "channel": "EventCode=6",
+      "component": "Driver Load",
+      "component_id": "driver-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4672",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1419",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects escalation via vulnerable setuid binaries or kernel modules, often chained with unusual access to /proc/kallsyms or /dev/kmem.",
+    "evidence": [
+     {
+      "channel": "dmesg",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ACCESS",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1420",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects use of vulnerable kernel extensions or entitlements abused via setuid or AppleScript injection chains.",
+    "evidence": [
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_KEXTLOAD",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "process:exec and kext load events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1421",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects container breakout behavior via exploitation (e.g., DirtyPipe, CVE-2022-0847), followed by host OS interaction or escalated capability assignment.",
+    "evidence": [
+     {
+      "channel": "e.g., containerd, Docker events",
+      "component": "Container Enumeration",
+      "component_id": "container-enumeration",
+      "source_name": "containerd:runtime"
+     },
+     {
+      "channel": "capset or setns",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1422",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Exploitation for Privilege Escalation",
+  "strategy_id": "DET0514"
+ },
+ "id": "T1068",
+ "mitigations": [
+  {
+   "description": "Develop a robust cyber threat intelligence capability to determine what types and levels of threat may use software exploits and 0-days against a particular organization.",
+   "id": "M1019",
+   "name": "Threat Intelligence Program"
+  },
+  {
+   "description": "Consider blocking the execution of known vulnerable drivers that adversaries may exploit to execute code in kernel mode. Validate driver block rules in audit mode to ensure stability prior to production deployment.(Citation: Microsoft Driver Block Rules)",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Make it difficult for adversaries to advance their operation through exploitation of undiscovered or unpatched vulnerabilities by using sandboxing. Other types of virtualization and application microsegmentation may also mitigate the impact of some types of exploitation. Risks of additional exploits and weaknesses in these systems may still exist. (Citation: Ars Technica Pwn2Own 2017 VM Escape)",
+   "id": "M1048",
+   "name": "Application Isolation and Sandboxing"
+  },
+  {
+   "description": "Security applications that look for behavior used during exploitation such as Windows Defender Exploit Guard (WDEG) and the Enhanced Mitigation Experience Toolkit (EMET) can be used to mitigate some exploitation behavior. (Citation: TechNet Moving Beyond EMET) Control flow integrity checking is another way to potentially identify and stop a software exploit from occurring. (Citation: Wikipedia Control Flow Integrity) Many of these protections depend on the architecture and target application binary for compatibility and may not work for software components targeted for privilege escalation.",
+   "id": "M1050",
+   "name": "Exploit Protection"
+  },
+  {
+   "description": "Update software regularly by employing patch management for internal enterprise endpoints and servers.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Exploitation for Privilege Escalation",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "privilege-escalation"
+ ]
+}

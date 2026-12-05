@@ -1,0 +1,144 @@
+{
+ "description": "Adversaries may create a local account to maintain access to victim systems. Local accounts are those configured by an organization for use by users, remote support, services, or for administration on a single system or service. \n\nFor example, with a sufficient level of access, the Windows <code>net user /add</code> command can be used to create a local account.  In Linux, the `useradd` command can be used, while on macOS systems, the <code>dscl -create</code> command can be used. Local accounts may also be added to network devices, often via common [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands such as <code>username</code>, to ESXi servers via `esxcli system account add`, or to Kubernetes clusters using the `kubectl` utility.(Citation: cisco_username_cmd)(Citation: Kubernetes Service Accounts Security)\n\nAdversaries may also create new local accounts on network firewall management consoles – for example, by exploiting a vulnerable firewall management system, threat actors may be able to establish super-admin accounts that could be used to modify firewall rules and gain further access to the network.(Citation: Cyber Security News)\n\nSuch accounts may be used to establish secondary credentialed access that does not require persistent remote access tools to be deployed on the system.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary uses built-in tools like 'net user /add', PowerShell, or WMI to create a local user. Sequence: Account creation event (4720) follows process creation of a suspicious executable (e.g., powershell.exe or net.exe).",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4720",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1235",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Local user accounts are created via binaries like 'useradd', 'adduser', or by editing passwd/shadow. Behavior chain includes execution of user management binaries or modification of user database files.",
+    "evidence": [
+     {
+      "channel": "write operation on /etc/passwd or /etc/shadow",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "useradd or adduser executed",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1236",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Account creation using 'dscl -create' or via GUI tools. Detection involves command execution and file changes to the local directory services database.",
+    "evidence": [
+     {
+      "channel": "dscl -create",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "modification to /var/db/dslocal/nodes/Default/users/",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1237",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Account created using esxcli commands. Sequence includes esxcli execution and successful modification to account DB.",
+    "evidence": [
+     {
+      "channel": "esxcli system account add",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN1238",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Account created in a running container (e.g., via 'useradd' or by modifying /etc/passwd directly). Detectable via runtime telemetry (e.g., Falco or eBPF hooks).",
+    "evidence": [
+     {
+      "channel": "useradd or /etc/passwd modified inside container",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "ebpf:syscalls"
+     }
+    ],
+    "id": "AN1239",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Account created via CLI using 'username' command or REST API. Detectable through AAA logging or CLI history telemetry.",
+    "evidence": [
+     {
+      "channel": "username <user> privilege <level>",
+      "component": "User Account Creation",
+      "component_id": "user-account-creation",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1240",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "T1136.001 Detection Strategy - Local Account Creation Across Platforms",
+  "strategy_id": "DET0447"
+ },
+ "id": "T1136.001",
+ "mitigations": [
+  {
+   "description": "Limit the number of accounts permitted to create other accounts. Limit the usage of local administrator accounts to be used for day-to-day operations that may expose them to potential adversaries.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Use multi-factor authentication for user and privileged accounts.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  }
+ ],
+ "name": "Local Account",
+ "parent": "T1136",
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence"
+ ]
+}

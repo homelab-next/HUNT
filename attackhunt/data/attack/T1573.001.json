@@ -1,0 +1,141 @@
+{
+ "description": "Adversaries may employ a known symmetric encryption algorithm to conceal command and control traffic rather than relying on any inherent protections provided by a communication protocol. Symmetric encryption algorithms use the same key for plaintext encryption and ciphertext decryption. Common symmetric encryption algorithms include AES, DES, 3DES, Blowfish, and RC4.(Citation: Destination Certification)(Citation: Symmetric vs Asymmetric Cryptography)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Processes that typically do not perform cryptographic operations loading symmetric encryption libraries (e.g., bcryptprimitives.dll, aes.dll), then initiating outbound connections with high-entropy payloads. Defender correlates process creation, DLL load, and anomalous encrypted traffic patterns.",
+    "evidence": [
+     {
+      "channel": "EventCode=7",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0400",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Unexpected processes (e.g., bash, python, custom binaries) dynamically loading libcrypto or performing AES/RC4 encryption operations, then initiating outbound sessions with abnormal byte entropy or asymmetric traffic patterns.",
+    "evidence": [
+     {
+      "channel": "System daemons initiating encrypted sessions with unexpected destinations",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "Process linked with libcrypto.so making external connections",
+      "component": "Module Load",
+      "component_id": "module-load",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "execve or socket/connect system calls from processes using crypto libraries",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0401",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Launchd jobs or user processes invoking symmetric crypto APIs from the Security framework and generating outbound connections carrying randomized payloads inconsistent with normal TLS patterns.",
+    "evidence": [
+     {
+      "channel": "Encrypted connection with anomalous payload entropy",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Process using AES/RC4 routines unexpectedly",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0402",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "ESXi daemons (hostd, vpxa) unexpectedly using symmetric encryption routines for external connections. Defender identifies logs of service traffic with encrypted payloads inconsistent with VMware management baselines.",
+    "evidence": [
+     {
+      "channel": "Symmetric crypto routines triggered for external session",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "esxi:vpxd"
+     },
+     {
+      "channel": "Socket sessions with randomized payloads inconsistent with TLS",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "esxcli:network"
+     }
+    ],
+    "id": "AN0403",
+    "platforms": [
+     "ESXi"
+    ]
+   },
+   {
+    "description": "Flows showing encrypted payloads with high entropy not matching TLS handshake patterns, particularly when occurring on non-standard ports. Defender observes NetFlow/IPFIX byte distribution anomalies or IDS/IPS detecting symmetric encryption patterns without associated key exchange.",
+    "evidence": [
+     {
+      "channel": "Symmetric encryption detected without TLS handshake sequence",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "Flow records with entropy signatures resembling symmetric encryption",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN0404",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Encrypted Channel via Symmetric Cryptography across OS Platforms",
+  "strategy_id": "DET0143"
+ },
+ "id": "T1573.001",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level.",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Symmetric Cryptography",
+ "parent": "T1573",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

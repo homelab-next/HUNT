@@ -1,0 +1,91 @@
+{
+ "description": "Adversaries may perform software packing or virtual machine software protection to conceal their code. Software packing is a method of compressing or encrypting an executable. Packing an executable changes the file signature in an attempt to avoid signature-based detection. Most decompression techniques decompress the executable code in memory. Virtual machine software protection translates an executable's original code into a special format that only a special virtual machine can run. A virtual machine is then called to run this code.(Citation: ESET FinFisher Jan 2018) \n\nUtilities used to perform software packing are called packers. Example packers are MPRESS and UPX. A more comprehensive list of known packers is available, but adversaries may create their own packing techniques that do not leave the same artifacts as well-known packers to evade defenses.(Citation: Awesome Executable Packing)  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of unpacking behavior through abnormal memory allocation, followed by executable code injection and execution from non-image sections.",
+    "evidence": [
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0066",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Correlates ELF file execution with high-entropy writable memory segments and self-modifying code patterns.",
+    "evidence": [
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "mprotect",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0067",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of packed Mach-O binaries unpacking into memory and transferring control to dynamically modified code segments.",
+    "evidence": [
+     {
+      "channel": "process::exec",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "ES_EVENT_MMAP",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "macos:endpointsecurity"
+     }
+    ],
+    "id": "AN0068",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Obfuscated Binary Unpacking Detection via Behavioral Patterns",
+  "strategy_id": "DET0023"
+ },
+ "id": "T1027.002",
+ "mitigations": [
+  {
+   "description": "Employ heuristic-based malware detection. Ensure updated virus definitions and create custom signatures for observed malware. ",
+   "id": "M1049",
+   "name": "Antivirus/Antimalware"
+  }
+ ],
+ "name": "Software Packing",
+ "parent": "T1027",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

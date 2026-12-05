@@ -1,0 +1,122 @@
+{
+ "description": "Adversaries may insert, delete, or manipulate data in order to influence external outcomes or hide activity, thus threatening the integrity of the data.(Citation: Sygnia Elephant Beetle Jan 2022) By manipulating data, adversaries may attempt to affect a business process, organizational understanding, or decision making.\n\nThe type of modification and the impact it will have depends on the target application and process as well as the goals and objectives of the adversary. For complex systems, an adversary would likely need special expertise and possibly access to specialized software related to the system that would typically be gained through a prolonged information gathering campaign in order to have the desired impact.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlate unauthorized or anomalous file modifications, deletions, or metadata changes with suspicious process execution or API calls. Detect abnormal changes to structured data (e.g., database files, logs, financial records) outside expected business process activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=15",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=2",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0162",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detect unauthorized manipulation of log files, database entries, or system configuration files through auditd and syslog. Correlate shell commands that alter HISTFILE or data-related processes with abnormal file access patterns.",
+    "evidence": [
+     {
+      "channel": "open, unlink, rename: Suspicious file access, deletion, or modification of sensitive paths",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "Unexpected SQL or application log entries showing tampered or malformed data",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0163",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detect manipulation of system or application files in `/Library`, `/System`, or user data directories using FSEvents and Unified Logs. Identify anomalous process execution modifying plist files, structured data, or logs outside expected update cycles.",
+    "evidence": [
+     {
+      "channel": "Anomalous plist modifications or sensitive file overwrites by non-standard processes",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "open, execve: Unexpected processes accessing or modifying critical files",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0164",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Data Manipulation",
+  "strategy_id": "DET0059"
+ },
+ "id": "T1565",
+ "mitigations": [
+  {
+   "description": "Ensure least privilege principles are applied to important information resources to reduce exposure to data manipulation risk.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and manipulate backups.",
+   "id": "M1029",
+   "name": "Remote Data Storage"
+  },
+  {
+   "description": "Identify critical business and system processes that may be targeted by adversaries and work to isolate and secure those systems against unauthorized access and tampering.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Consider encrypting important information to reduce an adversary’s ability to perform tailored data modifications.",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  }
+ ],
+ "name": "Data Manipulation",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1565.001",
+  "T1565.002",
+  "T1565.003"
+ ],
+ "tactics": [
+  "impact"
+ ]
+}

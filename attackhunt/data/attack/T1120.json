@@ -1,0 +1,91 @@
+{
+ "description": "Adversaries may attempt to gather information about attached peripheral devices and components connected to a computer system.(Citation: Peripheral Discovery Linux)(Citation: Peripheral Discovery macOS) Peripheral devices could include auxiliary resources that support a variety of functionalities such as keyboards, printers, cameras, smart card readers, or removable storage. The information may be used to enhance their awareness of the system and network environment or may be used for further actions.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Suspicious enumeration of attached peripherals via WMI, PowerShell, or low-level API calls potentially chained with removable device interactions.",
+    "evidence": [
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1353",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Enumeration of USB and other peripheral hardware via udevadm, lshw, or /sys or /proc interfaces in proximity to collection or mounting behavior.",
+    "evidence": [
+     {
+      "channel": "hardware_events",
+      "component": "Drive Access",
+      "component_id": "drive-access",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "open/read",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1354",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of system utilities like 'system_profiler' and 'ioreg' to enumerate hardware components or USB devices, particularly if followed by clipboard, file, or network activity.",
+    "evidence": [
+     {
+      "channel": "usb_devices",
+      "component": "Drive Access",
+      "component_id": "drive-access",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "process exec",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1355",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Peripheral Device Enumeration via System Utilities and API Calls",
+  "strategy_id": "DET0491"
+ },
+ "id": "T1120",
+ "mitigations": [],
+ "name": "Peripheral Device Discovery",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "discovery"
+ ]
+}

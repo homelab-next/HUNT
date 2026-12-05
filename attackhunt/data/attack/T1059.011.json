@@ -1,0 +1,111 @@
+{
+ "description": "Adversaries may abuse Lua commands and scripts for execution. Lua is a cross-platform scripting and programming language primarily designed for embedded use in applications. Lua can be executed on the command-line (through the stand-alone lua interpreter), via scripts (<code>.lua</code>), or from Lua-embedded programs (through the <code>struct lua_State</code>).(Citation: Lua main page)(Citation: Lua state)\n\nLua scripts may be executed by adversaries for malicious purposes. Adversaries may incorporate, abuse, or replace existing Lua interpreters to allow for malicious Lua command execution at runtime.(Citation: PoetRat Lua)(Citation: Lua Proofpoint Sunseed)(Citation: Cyphort EvilBunny)(Citation: Kaspersky Lua)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects execution of Lua interpreters or scripts (.lua), especially when correlated with suspicious parent processes or file drop events, indicating malicious use of embedded scripting.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0278",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects invocation of lua or luajit interpreters by users or services outside of expected packages, chained with script drop or memory artifacts.",
+    "evidence": [
+     {
+      "channel": "PATH",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0279",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects Lua script execution via native or 3rd party interpreters, chained with unsigned binaries or unexpected parent lineage.",
+    "evidence": [
+     {
+      "channel": "log stream",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0280",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects embedded Lua interpreter execution or script injection on devices supporting Lua scripting (e.g., routers, firewalls), often seen in modified firmware or abused APIs.",
+    "evidence": [
+     {
+      "channel": "runtime",
+      "component": "Script Execution",
+      "component_id": "script-execution",
+      "source_name": "networkdevice:runtime"
+     }
+    ],
+    "id": "AN0281",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Lua Scripting Abuse",
+  "strategy_id": "DET0101"
+ },
+ "id": "T1059.011",
+ "mitigations": [
+  {
+   "description": "Prevent users from installing Lua where not required.",
+   "id": "M1033",
+   "name": "Limit Software Installation"
+  },
+  {
+   "description": "Denylist Lua interpreters where appropriate.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Inventory systems for unauthorized Lua installations.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Lua",
+ "parent": "T1059",
+ "platforms": [
+  "Linux",
+  "Network Devices",
+  "Windows",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

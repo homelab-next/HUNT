@@ -1,0 +1,109 @@
+{
+ "description": "\nAdversaries may gather information in an attempt to calculate the geographical location of a victim host. Adversaries may use the information from [System Location Discovery](https://attack.mitre.org/techniques/T1614) during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions.\n\nAdversaries may attempt to infer the location of a system using various system checks, such as time zone, keyboard layout, and/or language settings.(Citation: FBI Ragnar Locker 2020)(Citation: Sophos Geolocation 2016)(Citation: Bleepingcomputer RAT malware 2020) Windows API functions such as <code>GetLocaleInfoW</code> can also be used to determine the locale of the host.(Citation: FBI Ragnar Locker 2020) In cloud environments, an instance's availability zone may also be discovered by accessing the instance metadata service from the instance.(Citation: AWS Instance Identity Documents)(Citation: Microsoft Azure Instance Metadata 2021)\n\nAdversaries may also attempt to infer the location of a victim host using IP addressing, such as via online geolocation IP-lookup services.(Citation: Securelist Trasparent Tribe 2020)(Citation: Sophos Geolocation 2016)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual process or API usage attempting to query system locale, timezone, or keyboard layout (e.g., calls to GetLocaleInfoW, GetTimeZoneInformation). Detection can be enhanced by correlating with processes not typically associated with system configuration queries, such as unknown binaries or scripts.",
+    "evidence": [
+     {
+      "channel": "GetLocaleInfoW, GetTimeZoneInformation API calls",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "etw:Microsoft-Windows-Kernel-Base"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0119",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of commands accessing locale, timezone, or language settings such as 'locale', 'timedatectl', or parsing /etc/timezone. Anomalous execution by unusual users or automation scripts should be flagged.",
+    "evidence": [
+     {
+      "channel": "execve calls to locale, timedatectl, or cat /etc/timezone",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "linux:Sysmon"
+     }
+    ],
+    "id": "AN0120",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of system calls or commands accessing system locale (e.g., 'defaults read -g AppleLocale', 'systemsetup -gettimezone'). Correlate with unusual parent processes or execution contexts.",
+    "evidence": [
+     {
+      "channel": "defaults read -g AppleLocale, systemsetup -gettimezone",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0121",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detection of queries to instance metadata services (e.g., AWS IMDS, Azure Metadata Service) for availability zone, region, or network geolocation details. Correlation with non-management accounts or non-standard workloads may indicate adversary reconnaissance.",
+    "evidence": [
+     {
+      "channel": "HTTP requests to 169.254.169[.]254 or Azure Metadata endpoints",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "azure:vpcflow"
+     },
+     {
+      "channel": "GetMetadata, DescribeInstanceIdentity",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0122",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for System Location Discovery",
+  "strategy_id": "DET0043"
+ },
+ "id": "T1614",
+ "mitigations": [],
+ "name": "System Location Discovery",
+ "parent": null,
+ "platforms": [
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [
+  "T1614.001"
+ ],
+ "tactics": [
+  "discovery"
+ ]
+}

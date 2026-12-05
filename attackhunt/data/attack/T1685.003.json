@@ -1,0 +1,91 @@
+{
+ "description": "Adversaries may spoof or manipulate security tool user interfaces (UIs) to falsely indicate tools are functioning normally and delay detection and response. \n\nAdversaries may present misleading or falsified security tool interfaces (UIs) that display normal or healthy status indicators, even when underlying security tools have been disabled, degraded, or otherwise tampered with. Security tools typically provide visibility into system health, alerting, and operational status; by misrepresenting this information, adversaries can undermine defender trust in these signals and obscure the true security posture of the system. \n\nThis behavior is often used in conjunction with efforts to disable or modify tools, where adversaries first impair the functionality of defenses (e.g., EDR, logging agents) and then replace or mimic their interfaces to conceal the loss of visibility. By maintaining the appearance of normal operations, such as showing active protection, successful updates, or absence of threats, adversaries can delay investigation and response, enabling continued malicious activity. \n\nFor example, adversaries may display a fake Windows Security interface or system tray icon indicating a “protected” or “healthy” state after disabling Windows Defender or related services.(Citation: BlackBasta)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of inconsistencies between reported sensor health and actual process/service state. For example, Windows Defender tray icon/UI showing healthy status while corresponding Defender services (WinDefend, MsMpEng) are stopped or disabled. Correlates process creation events with missing or terminated security processes and spoofed health events.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=7036",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN0868",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Monitoring for discrepancies between system daemon/service state and reported health messages (e.g., syslog shows AV/IDS daemon stopped, but spoofed messages claim it is still running). Detects userland processes impersonating AV/IDS command-line outputs or modifying log forwarding configurations.",
+    "evidence": [
+     {
+      "channel": "Service stop or disable messages for security tools not reflected in SIEM alerts",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve: Execution of binaries/scripts presenting false health messages for security daemons",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0869",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of fake or spoofed macOS Security & Privacy GUIs showing healthy status after XProtect, Gatekeeper, or AV processes are disabled. Correlates user-space UI process creation with terminated or missing security daemons.",
+    "evidence": [
+     {
+      "channel": "Termination or disabling of XProtect, Gatekeeper, or third-party AV daemons",
+      "component": "Host Status",
+      "component_id": "host-status",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Execution of processes mimicking Apple Security & Privacy GUIs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0870",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection for Spoofing Tool UI across OS Platforms",
+  "strategy_id": "DET0311"
+ },
+ "id": "T1685.003",
+ "mitigations": [
+  {
+   "description": "Use application controls to mitigate installation and use of payloads that may be utilized to spoof security alerting.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  }
+ ],
+ "name": "Modify or Spoof Tool UI",
+ "parent": "T1685",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

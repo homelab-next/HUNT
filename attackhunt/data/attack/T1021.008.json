@@ -1,0 +1,52 @@
+{
+ "description": "Adversaries may leverage [Valid Accounts](https://attack.mitre.org/techniques/T1078) to log directly into accessible cloud hosted compute infrastructure through cloud native methods. Many cloud providers offer interactive connections to virtual infrastructure that can be accessed through the [Cloud API](https://attack.mitre.org/techniques/T1059/009), such as Azure Serial Console(Citation: Azure Serial Console), AWS EC2 Instance Connect(Citation: EC2 Instance Connect)(Citation: lucr-3: Getting SaaS-y in the cloud), and AWS System Manager.(Citation: AWS System Manager).\n\nMethods of authentication for these connections can include passwords, application access tokens, or SSH keys. These cloud native methods may, by default, allow for privileged access on the host with SYSTEM or root level access. \n\nAdversaries may utilize these cloud native methods to directly access virtual infrastructure and pivot through an environment.(Citation: SIM Swapping and Abuse of the Microsoft Azure Serial Console) These connections typically provide direct console access to the VM rather than the execution of scripts (i.e., [Cloud Administration Command](https://attack.mitre.org/techniques/T1651)).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Direct login to cloud-hosted virtual machines via cloud-native access methods (e.g., EC2 Instance Connect, Azure Serial Console, SSM), followed by command execution or privilege escalation on the VM",
+    "evidence": [
+     {
+      "channel": "SendSSHPublicKey, StartSession (SSM), EC2InstanceConnect",
+      "component": "Logon Session Creation",
+      "component_id": "logon-session-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0594",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection of Direct VM Console Access via Cloud-Native Methods",
+  "strategy_id": "DET0211"
+ },
+ "id": "T1021.008",
+ "mitigations": [
+  {
+   "description": "Limit which users are allowed to access compute infrastructure via cloud native methods.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "If direct virtual machine connections are not required for administrative use, disable these connection types where feasible.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Direct Cloud VM Connections",
+ "parent": "T1021",
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "lateral-movement"
+ ]
+}

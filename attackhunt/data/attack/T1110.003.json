@@ -1,0 +1,165 @@
+{
+ "description": "Adversaries may use a single or small list of commonly used passwords against many different accounts to attempt to acquire valid account credentials. Password spraying uses one password (e.g. 'Password01'), or a small list of commonly used passwords, that may match the complexity policy of the domain. Logins are attempted with that password against many different accounts on a network to avoid account lockouts that would normally occur when brute forcing a single account with many passwords.(Citation: BlackHillsInfosec Password Spraying)\n\nTypically, management services over commonly used ports are used when password spraying. Commonly targeted services include the following:\n\n* SSH (22/TCP)\n* Telnet (23/TCP)\n* FTP (21/TCP)\n* NetBIOS / SMB / Samba (139/TCP & 445/TCP)\n* LDAP (389/TCP)\n* Kerberos (88/TCP)\n* RDP / Terminal Services (3389/TCP)\n* HTTP/HTTP Management Services (80/TCP & 443/TCP)\n* MSSQL (1433/TCP)\n* Oracle (1521/TCP)\n* MySQL (3306/TCP)\n* VNC (5900/TCP)\n\nIn addition to management services, adversaries may \"target single sign-on (SSO) and cloud-based applications utilizing federated authentication protocols,\" as well as externally facing email applications, such as Office 365.(Citation: US-CERT TA18-068A 2018)\n\nIn order to avoid detection thresholds, adversaries may deliberately throttle password spraying attempts to avoid triggering security alerting. Additionally, adversaries may leverage LDAP and Kerberos authentication attempts, which are less likely to trigger high-visibility events such as Windows \"logon failure\" event ID 4625 that is commonly triggered by failed SMB connection attempts.(Citation: Microsoft Storm-0940)  ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "A high volume of authentication failures using a single password (or small set) across many different user accounts within a defined time window",
+    "evidence": [
+     {
+      "channel": "EventCode=4625, 4771, 4648",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1336",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Authentication failures across different accounts using a repeated or similar password via SSH or PAM stack within a short window",
+    "evidence": [
+     {
+      "channel": "Failed password for invalid user",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN1337",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Multiple failed login attempts across different users using common password patterns (e.g., 'Welcome2023')",
+    "evidence": [
+     {
+      "channel": "Login Window and Authd errors",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1338",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Sign-in failures across enterprise SSO applications or SaaS platforms from same IP address using the same password against multiple user identities",
+    "evidence": [
+     {
+      "channel": "Failure Reason + UserPrincipalName",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1339",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Authentication failure logs on routers/switches showing repeated use of default or common passwords across multiple accounts",
+    "evidence": [
+     {
+      "channel": "AAA or TACACS authentication failures",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "networkdevice:syslog"
+     }
+    ],
+    "id": "AN1340",
+    "platforms": [
+     "Network Devices"
+    ]
+   },
+   {
+    "description": "Repeated failed authentication attempts to container APIs, control planes, or login shells across many user names using same password",
+    "evidence": [
+     {
+      "channel": "Failed login",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "kubernetes:audit"
+     }
+    ],
+    "id": "AN1341",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Failed authentication attempts across user mailboxes using identical or common passwords (e.g., OWA brute attempts)",
+    "evidence": [
+     {
+      "channel": "FailedLogin",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "m365:exchange"
+     }
+    ],
+    "id": "AN1342",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "SaaS applications receiving authentication failures for dozens of accounts using same password or login signature",
+    "evidence": [
+     {
+      "channel": "signin_failed",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:auth"
+     }
+    ],
+    "id": "AN1343",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Distributed Password Spraying via Authentication Failures Across Multiple Accounts",
+  "strategy_id": "DET0487"
+ },
+ "id": "T1110.003",
+ "mitigations": [
+  {
+   "description": "Refer to NIST guidelines when creating password policies. (Citation: NIST 800-63-3)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Use multi-factor authentication. Where possible, also enable multi-factor authentication on externally facing services.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Set account lockout policies after a certain number of failed login attempts to prevent passwords from being guessed. Too strict a policy may create a denial of service condition and render environments un-usable, with all accounts used in the brute force being locked-out. Use conditional access policies to block logins from non-compliant devices or from outside defined organization IP ranges.(Citation: Microsoft Common Conditional Access Policies) Consider blocking risky authentication requests, such as those originating from anonymizing services/proxies.(Citation: Okta Block Anonymizing Services)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  }
+ ],
+ "name": "Password Spraying",
+ "parent": "T1110",
+ "platforms": [
+  "Containers",
+  "ESXi",
+  "IaaS",
+  "Identity Provider",
+  "Linux",
+  "Network Devices",
+  "Office Suite",
+  "SaaS",
+  "Windows",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

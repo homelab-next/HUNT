@@ -1,0 +1,96 @@
+{
+ "description": "Adversaries may abuse serverless computing, integration, and automation services to execute arbitrary code in cloud environments. Many cloud providers offer a variety of serverless resources, including compute engines, application integration services, and web servers. \n\nAdversaries may abuse these resources in various ways as a means of executing arbitrary commands. For example, adversaries may use serverless functions to execute malicious code, such as crypto-mining malware (i.e. [Resource Hijacking](https://attack.mitre.org/techniques/T1496)).(Citation: Cado Security Denonia) Adversaries may also create functions that enable further compromise of the cloud environment. For example, an adversary may use the `IAM:PassRole` permission in AWS or the `iam.serviceAccounts.actAs` permission in Google Cloud to add [Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003) to a serverless cloud function, which may then be able to perform actions the original user cannot.(Citation: Rhino Security Labs AWS Privilege Escalation)(Citation: Rhingo Security Labs GCP Privilege Escalation)\n\nServerless functions can also be invoked in response to cloud events (i.e. [Event Triggered Execution](https://attack.mitre.org/techniques/T1546)), potentially enabling persistent execution over time. For example, in AWS environments, an adversary may create a Lambda function that automatically adds [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) to a user and a corresponding CloudWatch events rule that invokes that function whenever a new user is created.(Citation: Backdooring an AWS account) This is also possible in many cloud-based office application suites. For example, in Microsoft 365 environments, an adversary may create a Power Automate workflow that forwards all emails a user receives or creates anonymous sharing links whenever a user is granted access to a document in SharePoint.(Citation: Varonis Power Automate Data Exfiltration)(Citation: Microsoft DART Case Report 001) In Google Workspace environments, they may instead create an Apps Script that exfiltrates a user's data when they open a file.(Citation: Cloud Hack Tricks GWS Apps Script)(Citation: OWN-CERT Google App Script 2024)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Correlate creation or modification of serverless functions (e.g., AWS Lambda, GCP Cloud Functions, Azure Functions) with anomalous IAM role assignments or permissions escalation events. Detect subsequent executions of newly created functions that perform unexpected actions such as spawning outbound network connections, accessing sensitive resources, or creating additional credentials.",
+    "evidence": [
+     {
+      "channel": "InvokeFunction: Unexpected or repeated invocation of functions not tied to known workflows",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "CreateFunction / UpdateFunctionConfiguration: Function creation, role assignment, or configuration change events",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN1053",
+    "platforms": [
+     "IaaS"
+    ]
+   },
+   {
+    "description": "Monitor for creation of new Power Automate flows or equivalent automation scripts that trigger on user or file events. Detect anomalous actions performed by these automations, such as email forwarding, anonymous link creation, or unexpected API calls to external endpoints.",
+    "evidence": [
+     {
+      "channel": "New-InboxRule: Automation that triggers abnormal forwarding or external link generation",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "m365:exchange"
+     },
+     {
+      "channel": "AddFlow / UpdateFlow: New automation or workflow creation events",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "m365:unified"
+     }
+    ],
+    "id": "AN1054",
+    "platforms": [
+     "Office Suite"
+    ]
+   },
+   {
+    "description": "Track creation or update of SaaS automation scripts (e.g., Google Workspace Apps Script). Detect when these scripts are bound to user events such as file opens or account modifications, and correlate with subsequent abnormal API calls that exfiltrate or modify user data.",
+    "evidence": [
+     {
+      "channel": "FileOpen / FileAccess: Event-driven script triggering on user file actions",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:googledrive"
+     },
+     {
+      "channel": "Create / Update: Deployment of scripts with event-driven triggers",
+      "component": "Cloud Service Modification",
+      "component_id": "cloud-service-modification",
+      "source_name": "saas:appsscript"
+     }
+    ],
+    "id": "AN1055",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Serverless Execution (T1648)",
+  "strategy_id": "DET0374"
+ },
+ "id": "T1648",
+ "mitigations": [
+  {
+   "description": "Remove permissions to create, modify, or run serverless resources from users that do not explicitly require them.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Where possible, consider restricting access to and use of serverless functions. For examples, conditional access policies can be applied to users attempting to create workflows in Microsoft Power Automate. Google Apps Scripts that use OAuth can be limited by restricting access to high-risk OAuth scopes.(Citation: Microsoft Developer Support Power Apps Conditional Access)(Citation: Google Workspace Apps Script Restrict OAuth Scopes)",
+   "id": "M1036",
+   "name": "Account Use Policies"
+  }
+ ],
+ "name": "Serverless Execution",
+ "parent": null,
+ "platforms": [
+  "SaaS",
+  "IaaS",
+  "Office Suite"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

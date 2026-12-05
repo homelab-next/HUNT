@@ -1,0 +1,122 @@
+{
+ "description": "Adversaries may abuse system services or daemons to execute commands or programs. Adversaries can execute malicious content by interacting with or creating services either locally or remotely. Many services are set to run at boot, which can aid in achieving persistence ([Create or Modify System Process](https://attack.mitre.org/techniques/T1543)), but adversaries can also abuse services for one-time or temporary execution.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Monitor for abnormal creation or modification of Windows services (e.g., via sc.exe, PowerShell, or API calls) that load non-standard executables. Correlate registry changes in service keys with service creation events and process execution to detect service abuse for persistence or execution.",
+    "evidence": [
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4697",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0778",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detect unusual invocations of systemctl, service, or init scripts creating or modifying daemons. Monitor audit logs for execution of binaries from unexpected paths linked to service start/stop activity.",
+    "evidence": [
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "systemctl start/enable with uncommon binary paths",
+      "component": "Service Creation",
+      "component_id": "service-creation",
+      "source_name": "linux:syslog"
+     }
+    ],
+    "id": "AN0779",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Monitor launchd service definitions and property list (.plist) modifications for non-standard executables. Detect unauthorized processes registered as launch daemons or agents.",
+    "evidence": [
+     {
+      "channel": "Modification of LaunchAgents or LaunchDaemons plist files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Unexpected processes registered with launchd",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0780",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for System Services across OS platforms.",
+  "strategy_id": "DET0279"
+ },
+ "id": "T1569",
+ "mitigations": [
+  {
+   "description": "Prevent users from installing their own launch agents or launch daemons.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Ensure that high permission level service binaries cannot be replaced or modified by users with a lower permission level.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Ensure that permissions disallow services that run at a higher permissions level from being created or interacted with by a user with a lower permission level.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to block processes created by [PsExec](https://attack.mitre.org/software/S0029) from running. (Citation: win10_asr)",
+   "id": "M1040",
+   "name": "Behavior Prevention on Endpoint"
+  }
+ ],
+ "name": "System Services",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "macOS",
+  "Linux"
+ ],
+ "subtechniques": [
+  "T1569.001",
+  "T1569.002",
+  "T1569.003"
+ ],
+ "tactics": [
+  "execution"
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "description": "Adversaries may remove indicators from tools if they believe their malicious tool was detected, quarantined, or otherwise curtailed. They can modify the tool by removing the indicator and using the updated version that is no longer detected by the target's defensive systems or subsequent targets that may use similar systems.\n\nA good example of this is when malware is detected with a file signature and quarantined by anti-virus software. An adversary who can determine that the malware was quarantined because of its file signature may modify the file to explicitly avoid that signature, and then re-use the malware.(Citation: Files and Antivirus Detection)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of known tools or malware flagged by antivirus, followed by a near-term drop of a similar binary with modified signature and resumed activity (execution, C2, or persistence).",
+    "evidence": [
+     {
+      "channel": "EventCode=1000",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0540",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of anti-malware quarantining or flagging a tool, followed by a new binary written to disk with a similar function or name and a resumed process chain.",
+    "evidence": [
+     {
+      "channel": "ThreatDetected, QuarantineLog",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "EDR:detection"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "open, rename",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0541",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of XProtect or AV quarantining a known tool, followed by modification (file size, hash, string) and subsequent re-execution by the same or related user.",
+    "evidence": [
+     {
+      "channel": "quarantine or AV-related subsystem",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN0542",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Indicator Removal from Tools - Post-AV Evasion Modification",
+  "strategy_id": "DET0189"
+ },
+ "id": "T1027.005",
+ "mitigations": [],
+ "name": "Indicator Removal from Tools",
+ "parent": "T1027",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

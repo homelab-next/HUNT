@@ -1,0 +1,73 @@
+{
+ "description": "Adversaries may deliver malicious prompts to an LLM indirectly by embedding the prompts in content that the adversary expects may be processed by an LLM.(Citation: NIST indirect prompt injection) These prompts can be included in web pages,(Citation: Palo Alto Indirect Prompt Injection ITW) documents, emails, tickets,(Citation: Snyk Indirect Prompt Injection) code, or other sources that an agent, copilot, or other AI system may retrieve and process. When an LLM processes this content, the embedded instructions may cause the system to perform unintended behaviors.(Citation: GTIG AI Threats Sep 2026) \n\nAdversaries may use indirect prompt injection to [Impair Autonomous Defenses](https://attack.mitre.org/techniques/T1685/007), and for unauthorized execution of any capabilities available to the LLM. ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "An analyst observes an AI application retrieve or ingest lower-trust content containing instructions that attempt to redirect the application's behavior. Within the same agent execution context, the AI system subsequently attempts a tool invocation, resource access, or workflow transition outside the actions authorized for the original task or retrieved resource. The analyst correlates content provenance, instruction evidence, subsequent operation, and authorization context to identify potential promotion of untrusted content into operational authority.",
+    "evidence": [
+     {
+      "channel": "AgentTrace.actionGroupInvocationInput",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:bedrock"
+     },
+     {
+      "channel": "AgentTrace.knowledgeBaseLookupInput",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "AWS:bedrock"
+     }
+    ],
+    "id": "AN2293",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Retrieved Instruction with Unauthorized Agent Action",
+  "strategy_id": "DET0942"
+ },
+ "id": "T1698",
+ "mitigations": [
+  {
+   "description": "Train users and administrators to treat content processed by AI agents as potentially adversarial and to require independent validation before approving sensitive actions proposed as a result of externally sourced content.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Use dedicated identities for AI agents and restrict their permissions to the minimum resources and actions required by the approved workflow. Do not allow retrieved content to change the authorization context associated with the agent. ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Restrict AI agents to files, directories, repositories, and content stores required for their approved workflows. Limit write access separately from read access where possible to reduce the actions available following successful indirect prompt injection.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Prevent AI agents processing untrusted or externally controlled content from automatically exercising privileged permissions. Require additional authorization for sensitive operations derived from retrieved content.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Restrict network resources and external destinations accessible to AI agents that process untrusted content. Limit outbound communication and access to unrelated internal services to reduce exfiltration and lateral effects following successful injection. ",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Prevent instructions contained in retrieved or externally supplied content from independently authorizing consequential agent actions. Require tool/API requests derived from external content to satisfy authorization and policy controls independent of the model-generated decision.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  }
+ ],
+ "name": "Indirect Prompt Injection",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution"
+ ]
+}

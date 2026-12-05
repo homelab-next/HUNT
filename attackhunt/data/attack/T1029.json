@@ -1,0 +1,109 @@
+{
+ "description": "Adversaries may schedule data exfiltration to be performed only at certain times of day or at certain intervals. This could be done to blend traffic patterns with normal activity or availability.(Citation: Delay Code Execution in Java)\n\nWhen scheduled exfiltration is used, other exfiltration techniques likely apply as well to transfer the information out of the network, such as [Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041) or [Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048).",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Recurring network exfiltration initiated by scheduled or script-based processes exhibiting time-based regularity and consistent external destinations.",
+    "evidence": [
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=1",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=106, 200",
+      "component": "Scheduled Job Metadata",
+      "component_id": "scheduled-job-metadata",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN1118",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detection of cron-based or script-based recurring transfers where the same script, user, or destination reappears at predictable intervals.",
+    "evidence": [
+     {
+      "channel": "Outbound Connections",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "cron activity",
+      "component": "Scheduled Job Metadata",
+      "component_id": "scheduled-job-metadata",
+      "source_name": "linux:cron"
+     }
+    ],
+    "id": "AN1119",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "LaunchAgent or launchd recurring jobs initiating data transfer to consistent external IPs or domains with repeat timing signatures.",
+    "evidence": [
+     {
+      "channel": "networkd or com.apple.network",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "ES_EVENT_TYPE_NOTIFY_EXEC",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:endpointsecurity"
+     },
+     {
+      "channel": "launchd.plist and logs",
+      "component": "Scheduled Job Metadata",
+      "component_id": "scheduled-job-metadata",
+      "source_name": "macos:launchd"
+     }
+    ],
+    "id": "AN1120",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Scheduled Transfer and Recurrent Exfiltration Patterns",
+  "strategy_id": "DET0399"
+ },
+ "id": "T1029",
+ "mitigations": [
+  {
+   "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool command and control signatures over time or construct protocols in such a way to avoid detection by common defensive tools. (Citation: University of Birmingham C2)",
+   "id": "M1031",
+   "name": "Network Intrusion Prevention"
+  }
+ ],
+ "name": "Scheduled Transfer",
+ "parent": null,
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "exfiltration"
+ ]
+}

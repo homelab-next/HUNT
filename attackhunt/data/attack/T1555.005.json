@@ -1,0 +1,123 @@
+{
+ "description": "Adversaries may acquire user credentials from third-party password managers.(Citation: ise Password Manager February 2019) Password managers are applications designed to store user credentials, normally in an encrypted database. Credentials are typically accessible after a user provides a master password that unlocks the database. After the database is unlocked, these credentials may be copied to memory. These databases can be stored as files on disk.(Citation: ise Password Manager February 2019)\n\nAdversaries may acquire user credentials from password managers by extracting the master password and/or plain-text credentials from memory.(Citation: FoxIT Wocao December 2019)(Citation: Github KeeThief) Adversaries may extract credentials from memory via [Exploitation for Credential Access](https://attack.mitre.org/techniques/T1212).(Citation: NVD CVE-2019-3610)\n Adversaries may also try brute forcing via [Password Guessing](https://attack.mitre.org/techniques/T1110/001) to obtain the master password of a password manager.(Citation: Cyberreason Anchor December 2019)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of suspicious access to password manager processes (KeePass, 1Password, LastPass, Bitwarden) through abnormal process injection, memory reads, or command-line usage of vault-related DLLs. Correlates process creation with OS API calls and file access to vault databases (.kdbx, .opvault, .ldb).",
+    "evidence": [
+     {
+      "channel": "EventCode=15",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1641",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Suspicious access to password manager vaults (KeePassXC, gnome-keyring, pass) via memory scraping or unauthorized file reads. Detects unusual command execution involving gdb/strace attached to password manager processes.",
+    "evidence": [
+     {
+      "channel": "open/read on ~/.local/share/keepassxc/* OR ~/.password-store/*",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "ptrace",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1642",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detection of password manager database access (1Password .opvault, LastPass caches, KeePass .kdbx) outside expected parent processes. Identifies memory scraping attempts via suspicious API calls or tools attaching to password manager processes.",
+    "evidence": [
+     {
+      "channel": "*.opvault OR *.ldb OR *.kdbx",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "unexpected memory inspection",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "macos:osquery"
+     },
+     {
+      "channel": "security OR injection attempts into 1Password OR LastPass",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1643",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Unauthorized Access to Password Managers",
+  "strategy_id": "DET0597"
+ },
+ "id": "T1555.005",
+ "mitigations": [
+  {
+   "description": "Provide user training on secure practices for managing credentials, including avoiding storing sensitive passwords in browsers and using password managers securely. Users should also be educated on identifying phishing attempts that could steal session cookies or credentials.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Implement strict user account management policies to prevent unnecessary accounts from accessing sensitive systems. Regularly audit user accounts to identify and disable inactive accounts that may be targeted by attackers to extract credentials or gain unauthorized access.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Refer to NIST guidelines when creating password policies for master passwords.(Citation: NIST 800-63-3)",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "Regularly update web browsers, password managers, and all related software to the latest versions. Keeping software up-to-date reduces the risk of vulnerabilities being exploited by attackers to extract stored credentials or session cookies.",
+   "id": "M1051",
+   "name": "Update Software"
+  },
+  {
+   "description": "Consider re-locking password managers after a short timeout to limit the time plaintext credentials live in memory from decrypted databases.",
+   "id": "M1054",
+   "name": "Software Configuration"
+  }
+ ],
+ "name": "Password Managers",
+ "parent": "T1555",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "credential-access"
+ ]
+}

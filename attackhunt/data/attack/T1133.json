@@ -1,0 +1,158 @@
+{
+ "description": "Adversaries may leverage external-facing remote services to initially access and/or persist within a network. Remote services such as VPNs, Citrix, and other access mechanisms allow users to connect to internal enterprise network resources from external locations. There are often remote service gateways that manage connections and credential authentication for these services. Services such as [Windows Remote Management](https://attack.mitre.org/techniques/T1021/006) and [VNC](https://attack.mitre.org/techniques/T1021/005) can also be used externally.(Citation: MacOS VNC software for Remote Desktop)\n\nAccess to [Valid Accounts](https://attack.mitre.org/techniques/T1078) to use the service is often a requirement, which could be obtained through credential pharming or by obtaining the credentials from users after compromising the enterprise network.(Citation: Volexity Virtual Private Keylogging) Access to remote services may be used as a redundant or persistent access mechanism during an operation.\n\nAccess may also be gained through an exposed service that doesn’t require authentication. In containerized environments, this may include an exposed Docker API, Kubernetes API server, kubelet, or web application such as the Kubernetes dashboard.(Citation: Trend Micro Exposed Docker Server)(Citation: Unit 42 Hildegard Malware)\n\nAdversaries may also establish persistence on network by configuring a Tor hidden service on a compromised system. Adversaries may utilize the tool `ShadowLink` to facilitate the installation and configuration of the Tor hidden service. Tor hidden service is then accessible via the Tor network because `ShadowLink` sets up a .onion address on the compromised system. `ShadowLink` may be used to forward any inbound connections to RDP, allowing the adversaries to have remote access.(Citation: The BadPilot campaign) Adversaries may get `ShadowLink` to persist on a system by masquerading it as an MS Defender application.(Citation: Russian threat actors dig in, prepare to seize on war fatigue)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual or unauthorized external remote access attempts (e.g., RDP, VPN, Citrix) → repeated failed logins followed by a successful session from uncommon geolocations or outside business hours → subsequent internal lateral movement or data exfiltration activities.",
+    "evidence": [
+     {
+      "channel": "VPN, Citrix, or remote access gateway logs showing external IP addresses",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "WinEventLog:Application"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4776, 4625",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1004",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Repeated SSH, VPN, or RDP gateway authentication attempts from external IPs → subsequent successful logon → remote shell or lateral movement activity (e.g., scp/sftp).",
+    "evidence": [
+     {
+      "channel": "Failed password or accepted password for SSH users",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "NSM:Connections"
+     },
+     {
+      "channel": "ssh logins or execve of remote commands",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "connection: Inbound connections to SSH or VPN ports",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1005",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Unexpected inbound or outbound VNC/SSH/Screen Sharing connections from external sources → repeated failed logins followed by success → remote interactive sessions or abnormal file transfers.",
+    "evidence": [
+     {
+      "channel": "Remote login (ssh) or screen sharing authentication attempts",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Inbound connections to VNC/SSH ports",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "External traffic to remote access services",
+      "component": "Network Traffic Flow",
+      "component_id": "network-traffic-flow",
+      "source_name": "PF:Logs"
+     }
+    ],
+    "id": "AN1006",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Connections to exposed container services (e.g., Docker API, Kubernetes API server) from unauthorized external IPs → abnormal container creation/start → lateral activity within cluster nodes.",
+    "evidence": [
+     {
+      "channel": "Docker/Kubernetes API access from external sources",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "ApplicationLog:API"
+     },
+     {
+      "channel": "Unauthorized container creation or kubelet exec logs",
+      "component": "Logon Session Metadata",
+      "component_id": "logon-session-metadata",
+      "source_name": "kubernetes:audit"
+     },
+     {
+      "channel": "External access to container ports (2375, 6443)",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1007",
+    "platforms": [
+     "Containers"
+    ]
+   }
+  ],
+  "name": "Behavior-chain detection for T1133 External Remote Services across Windows, Linux, macOS, Containers",
+  "strategy_id": "DET0354"
+ },
+ "id": "T1133",
+ "mitigations": [
+  {
+   "description": "Restrict all traffic to and from public Tor nodes. (Citation: Defending Against Malicious Cyber Activity Originating from Tor)",
+   "id": "M1021",
+   "name": "Restrict Web-Based Content"
+  },
+  {
+   "description": "Deny direct remote access to internal systems through the use of network proxies, gateways, and firewalls.",
+   "id": "M1030",
+   "name": "Network Segmentation"
+  },
+  {
+   "description": "Use strong two-factor or multi-factor authentication for remote service accounts to mitigate an adversary's ability to leverage stolen credentials, but be aware of [Multi-Factor Authentication Interception](https://attack.mitre.org/techniques/T1111) techniques for some two-factor authentication implementations.",
+   "id": "M1032",
+   "name": "Multi-factor Authentication"
+  },
+  {
+   "description": "Limit access to remote services through centrally managed concentrators such as VPNs and other managed remote access systems.",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  },
+  {
+   "description": "Disable or block remotely available services that may be unnecessary.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "External Remote Services",
+ "parent": null,
+ "platforms": [
+  "Containers",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "persistence",
+  "initial-access"
+ ]
+}

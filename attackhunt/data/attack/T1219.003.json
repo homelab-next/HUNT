@@ -1,0 +1,73 @@
+{
+ "description": "An adversary may use legitimate remote access hardware to establish an interactive command and control channel to target systems within networks. These services, including IP-based keyboard, video, or mouse (KVM) devices such as TinyPilot and PiKVM, are commonly used as legitimate tools and may be allowed by peripheral device policies within a target environment.  \n\nRemote access hardware may be physically installed and used post-compromise as an alternate communications channel for redundant access or as a way to establish an interactive remote session with the target system. Using hardware-based remote access tools may allow threat actors to bypass software security solutions and gain more control over the compromised device(s).(Citation: Palo Alto Unit 42 North Korean IT Workers 2024)(Citation: Google Cloud Threat Intelligence DPRK IT Workers 2024)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of USB-based remote access hardware (e.g., TinyPilot, PiKVM) attached to the host via drive or peripheral enumeration, triggering vendor identifiers or unusual EDID announcements.",
+    "evidence": [
+     {
+      "channel": "EventCode=2003",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "WinEventLog:System"
+     }
+    ],
+    "id": "AN0446",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Insertion of USB-based hardware proxies (e.g., PiKVM) which register under predictable names (e.g., tinypilot) or mount under known paths (e.g., /opt/tinypilot-privileged).",
+    "evidence": [
+     {
+      "channel": "udev events or drive enumeration involving TinyPilot paths or device classes",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0447",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Attachment of hardware-backed USB KVM devices (e.g., TinyPilot) that enumerate new HID or serial communication interfaces with identifiable metadata.",
+    "evidence": [
+     {
+      "channel": "Hardware enumeration events via IOKit or USBMuxd showing TinyPilot or unknown keyboard/mouse",
+      "component": "Drive Creation",
+      "component_id": "drive-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0448",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Remote Access via USB Hardware (TinyPilot, PiKVM)",
+  "strategy_id": "DET0159"
+ },
+ "id": "T1219.003",
+ "mitigations": [
+  {
+   "description": "Block the use of IP-based KVM devices within the network if they are not required. ",
+   "id": "M1034",
+   "name": "Limit Hardware Installation"
+  }
+ ],
+ "name": "Remote Access Hardware",
+ "parent": "T1219",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

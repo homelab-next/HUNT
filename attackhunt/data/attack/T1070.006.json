@@ -1,0 +1,107 @@
+{
+ "description": "Adversaries may modify file time attributes to hide new files or changes to existing files. Timestomping is a technique that modifies the timestamps of a file (the modify, access, create, and change times), often to mimic files that are in the same folder and blend malicious files with legitimate files.\n\nIn Windows systems, both the `$STANDARD_INFORMATION` (`$SI`) and `$FILE_NAME` (`$FN`) attributes record times in a Master File Table (MFT) file.(Citation: Inversecos Timestomping 2022) `$SI` (dates/time stamps) is displayed to the end user, including in the File System view, while `$FN` is dealt with by the kernel.(Citation: Magnet Forensics)\n\nModifying the `$SI` attribute is the most common method of timestomping because it can be modified at the user level using API calls. `$FN` timestomping, however, typically requires interacting with the system kernel or moving or renaming a file.(Citation: Inversecos Timestomping 2022)\n\nAdversaries modify timestamps on files so that they do not appear conspicuous to forensic investigators or file analysis tools. In order to evade detections that rely on identifying discrepancies between the `$SI` and `$FN` attributes, adversaries may also engage in “double timestomping” by modifying times on both attributes simultaneously.(Citation: Double Timestomping)\n\nIn Linux systems and on ESXi servers, threat actors may attempt to perform timestomping using commands such as `touch -a -m -t <timestamp> <filename>` (which sets access and modification times to a specific value) or `touch -r <filename> <filename>` (which sets access and modification times to match those of another file).(Citation: Inversecos Linux Timestomping)(Citation: Juniper Networks ESXi Backdoor 2022)\n\nTimestomping may be used along with file name [Masquerading](https://attack.mitre.org/techniques/T1036) to hide malware and tools.(Citation: WindowsIR Anti-Forensic Techniques)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects attempts to modify file timestamps via API usage (e.g., `SetFileTime`), CLI tools (e.g., `w32tm`, PowerShell), or double-timestomp behavior where $SI and $FN timestamps are mismatched or reverted.",
+    "evidence": [
+     {
+      "channel": "EventCode=4663, 4670, 4656",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=15",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "SetFileTime",
+      "component": "OS API Execution",
+      "component_id": "os-api-execution",
+      "source_name": "EDR:file"
+     }
+    ],
+    "id": "AN1626",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects use of timestamp-altering commands like `touch -a -m -t` or `touch -r`, particularly when executed by unusual users or in suspicious directories.",
+    "evidence": [
+     {
+      "channel": "file_events",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:osquery"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1627",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects timestamp changes using `touch`, `SetFile`, or direct metadata tampering (e.g., xattr manipulation) from Terminal, scripts, or low-level APIs.",
+    "evidence": [
+     {
+      "channel": "log stream --predicate",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "file_events",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "macos:osquery"
+     }
+    ],
+    "id": "AN1628",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects abuse of busybox commands (e.g., `touch`) or log timestamp tampering during backdoor persistence or evasion.",
+    "evidence": [
+     {
+      "channel": "/var/log/vmkernel.log",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "esxi:vmkernel"
+     }
+    ],
+    "id": "AN1629",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Cross-Platform Behavioral Detection of File Timestomping via Metadata Tampering",
+  "strategy_id": "DET0591"
+ },
+ "id": "T1070.006",
+ "mitigations": [],
+ "name": "Timestomp",
+ "parent": "T1070",
+ "platforms": [
+  "ESXi",
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

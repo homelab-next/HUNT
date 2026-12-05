@@ -1,0 +1,107 @@
+{
+ "description": "An adversary may use legitimate desktop support software to establish an interactive command and control channel to target systems within networks. Desktop support software provides a graphical interface for remotely controlling another computer, transmitting the display output, keyboard input, and mouse control between devices using various protocols. Desktop support software tools, such as `VNC`, `Team Viewer`, `AnyDesk`, `ScreenConnect`, `LogMein`, `AmmyyAdmin`, and other remote monitoring and management (RMM) tools, are commonly used as legitimate technical support software and may be allowed by application control within a target environment.(Citation: Symantec Living off the Land)(Citation: CrowdStrike 2015 Global Threat Report)(Citation: CrySyS Blog TeamSpy) \n \nRemote access modules/features may also exist as part of otherwise existing software such as Zoom or Google Chrome’s Remote Desktop.(Citation: Google Chrome Remote Desktop)(Citation: Chrome Remote Desktop) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Adversary installation or use of RMM software (e.g., TeamViewer, AnyDesk, ScreenConnect) followed by outbound beaconing or remote session establishment",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "new rule allowing inbound or outbound connections for remote desktop software",
+      "component": "Firewall Rule Modification",
+      "component_id": "firewall-rule-modification",
+      "source_name": "WinEventLog:Microsoft-Windows-Windows Firewall With Advanced Security/Firewall"
+     },
+     {
+      "channel": "EventCode=3, 22",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN0714",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Execution of known or custom VNC/remote desktop daemons or tunneling agents that initiate external communication after launch",
+    "evidence": [
+     {
+      "channel": "outbound connections to RMM services or to unusual destination ports",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "NSM:Flow"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0715",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Initiation of remote desktop sessions via AnyDesk, TeamViewer, or Chrome Remote Desktop accompanied by unexpected user logins or system modifications",
+    "evidence": [
+     {
+      "channel": "network sessions initiated by remote desktop apps",
+      "component": "Network Connection Creation",
+      "component_id": "network-connection-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "launch of remote desktop app or helper binary",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0716",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Remote Desktop Software Execution and Beaconing Detection",
+  "strategy_id": "DET0259"
+ },
+ "id": "T1219.002",
+ "mitigations": [
+  {
+   "description": "Properly configure firewalls, application firewalls, and proxies to limit outgoing traffic to sites and services used by remote access software.",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "Use application control to mitigate installation and use of unapproved software that can be used for remote access.",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Consider disabling unnecessary remote connection functionality, including both unapproved software installations and specific features built into supported applications.",
+   "id": "M1042",
+   "name": "Disable or Remove Feature or Program"
+  }
+ ],
+ "name": "Remote Desktop Software",
+ "parent": "T1219",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "command-and-control"
+ ]
+}

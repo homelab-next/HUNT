@@ -1,0 +1,104 @@
+{
+ "description": "Adversaries may abuse the <code>cron</code> utility to perform task scheduling for initial or recurring execution of malicious code.(Citation: 20 macOS Common Tools and Techniques) The <code>cron</code> utility is a time-based job scheduler for Unix-like operating systems.  The <code> crontab</code> file contains the schedule of cron entries to be run and the specified times for execution. Any <code>crontab</code> files are stored in operating system-specific file paths.\n\nAn adversary may use <code>cron</code> in Linux or Unix environments to execute programs at system startup or on a scheduled basis for [Persistence](https://attack.mitre.org/tactics/TA0003). In ESXi environments, cron jobs must be created directly via the crontab file (e.g., `/var/spool/cron/crontabs/root`).(Citation: CloudSEK ESXiArgs 2023)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects creation or modification of crontab entries by non-root users or from abnormal parent processes, followed by the execution of uncommon binaries at scheduled intervals.",
+    "evidence": [
+     {
+      "channel": "write",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0805",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects crontab job additions or modifications via `crontab` utility or direct edits, especially those created by interactive users executing hidden or renamed scripts.",
+    "evidence": [
+     {
+      "channel": "file access to /usr/lib/cron/tabs/ and cron output files",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "process: crontab edits, launch of cron job",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0806",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Detects direct modification of crontab entries in /var/spool/cron/crontabs/root or /etc/rc.local.d/local.sh followed by execution of scripts linked to lateral movement or malware persistence.",
+    "evidence": [
+     {
+      "channel": "modification of crontab or local.sh entries",
+      "component": "File Modification",
+      "component_id": "file-modification",
+      "source_name": "esxi:hostd"
+     },
+     {
+      "channel": "spawned shell or execution environment activity",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "esxi:vmkernel"
+     },
+     {
+      "channel": "execution of scheduled job",
+      "component": "Scheduled Job Creation",
+      "component_id": "scheduled-job-creation",
+      "source_name": "esxi:cron"
+     }
+    ],
+    "id": "AN0807",
+    "platforms": [
+     "ESXi"
+    ]
+   }
+  ],
+  "name": "Cross-Platform Detection of Cron Job Abuse for Persistence and Execution",
+  "strategy_id": "DET0290"
+ },
+ "id": "T1053.003",
+ "mitigations": [
+  {
+   "description": "<code>cron</code> permissions are controlled by <code>/etc/cron.allow and /etc/cron.deny</code>. If there is a <code>cron.allow</code> file, then the user or users that need to use <code>cron</code> will need to be listed in the file. <code>cron.deny</code> is used to explicitly disallow users from using cron. If neither files exist, then only the super user is allowed to run cron.",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Review changes to the <code>cron</code> schedule. <code>cron</code> execution can be reviewed within the <code>/var/log</code> directory. To validate the location of the <code>cron</code> log file, check the syslog config at <code>/etc/rsyslog.conf</code> or <code>/etc/syslog.conf</code>.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Cron",
+ "parent": "T1053",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "ESXi"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "execution",
+  "persistence",
+  "privilege-escalation"
+ ]
+}

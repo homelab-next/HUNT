@@ -1,0 +1,86 @@
+{
+ "description": "Adversaries may modify system firmware to persist on systems.The BIOS (Basic Input/Output System) and The Unified Extensible Firmware Interface (UEFI) or Extensible Firmware Interface (EFI) are examples of system firmware that operate as the software interface between the operating system and hardware of a computer.(Citation: Wikipedia BIOS)(Citation: Wikipedia UEFI)(Citation: About UEFI)\n\nSystem firmware like BIOS and (U)EFI underly the functionality of a computer and may be modified by an adversary to perform or assist in malicious activity. Capabilities exist to overwrite the system firmware, which may give sophisticated adversaries a means to install malicious firmware updates as a means of persistence on a system that may be difficult to detect.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unexpected write operations to BIOS/UEFI firmware regions or EFI boot partitions that do not correlate with legitimate vendor firmware updates. API calls or utilities such as fwupdate.exe or vendor flash tools executed from non-administrative or non-IT management accounts. Suspicious raw disk writes targeting System Firmware GUID partitions followed by abnormal reboot sequences.",
+    "evidence": [
+     {
+      "channel": "EventCode=9",
+      "component": "Drive Access",
+      "component_id": "drive-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN0275",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Unauthorized firmware uploads to routers, switches, or firewalls via TFTP/FTP/SCP. Logs showing boot variable or startup image path changes redirecting to non-standard firmware images. Abnormal reboots or firmware rollback attempts following configuration modification events.",
+    "evidence": [
+     {
+      "channel": "Firmware image uploaded via TFTP/FTP/SCP",
+      "component": "Drive Modification",
+      "component_id": "drive-modification",
+      "source_name": "networkdevice:runtime"
+     },
+     {
+      "channel": "Boot image path or firmware configuration variable modified outside of maintenance windows",
+      "component": "Firmware Modification",
+      "component_id": "firmware-modification",
+      "source_name": "networkdevice:config"
+     }
+    ],
+    "id": "AN0276",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for T1542.001 Pre-OS Boot: System Firmware",
+  "strategy_id": "DET0099"
+ },
+ "id": "T1542.001",
+ "mitigations": [
+  {
+   "description": "Prevent adversary access to privileged accounts or access necessary to perform this technique.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Check the integrity of the existing BIOS or EFI to determine if it is vulnerable to modification. Use Trusted Platform Module technology. (Citation: TCG Trusted Platform Module) Move system's root of trust to hardware to prevent tampering with the SPI flash memory.(Citation: ESET LoJax Sept 2018) Technologies such as Intel Boot Guard can assist with this. (Citation: Intel Hardware-based Security Technologies)",
+   "id": "M1046",
+   "name": "Boot Integrity"
+  },
+  {
+   "description": "Patch the BIOS and EFI as necessary.",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "System Firmware",
+ "parent": "T1542",
+ "platforms": [
+  "Network Devices",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth",
+  "persistence"
+ ]
+}

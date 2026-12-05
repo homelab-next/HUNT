@@ -1,0 +1,246 @@
+{
+ "description": "Adversaries may search compromised systems to find and obtain insecurely stored credentials. These credentials can be stored and/or misplaced in many locations on a system, including plaintext files (e.g. [Shell History](https://attack.mitre.org/techniques/T1552/003)), operating system or application-specific repositories (e.g. [Credentials in Registry](https://attack.mitre.org/techniques/T1552/002)),  or other specialized files/artifacts (e.g. [Private Keys](https://attack.mitre.org/techniques/T1552/004)).(Citation: Brining MimiKatz to Unix)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Unusual access to bash history, registry credentials paths, or private key files by unauthorized or scripting tools, with correlated file and process activity.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     },
+     {
+      "channel": "EventCode=13, 14",
+      "component": "Windows Registry Key Modification",
+      "component_id": "windows-registry-key-modification",
+      "source_name": "WinEventLog:Sysmon"
+     }
+    ],
+    "id": "AN1153",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Reading of sensitive files like .bash_history, /etc/shadow, or private key directories by unauthorized users or unusual processes.",
+    "evidence": [
+     {
+      "channel": "execution of tools like cat, grep, or awk on credential files",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "open/read system calls to ~/.bash_history or /etc/shadow",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN1154",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Unusual access to ~/Library/Keychains, ~/.bash_history, or Terminal command history by unauthorized processes or users.",
+    "evidence": [
+     {
+      "channel": "execution of 'security', 'cat', or 'grep' commands accessing credential storage",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "read access to ~/Library/Keychains or history files by terminal processes",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1155",
+    "platforms": [
+     "macOS"
+    ]
+   },
+   {
+    "description": "Unusual web-based access or API scraping of password managers, single sign-on sessions, or credential sync services via browser automation or anomalous API tokens.",
+    "evidence": [
+     {
+      "channel": "unusual web session tokens and automation patterns during login",
+      "component": "Application Log Content",
+      "component_id": "application-log-content",
+      "source_name": "saas:zoom"
+     },
+     {
+      "channel": "Accessed third-party credential management service",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "saas:googleworkspace"
+     }
+    ],
+    "id": "AN1156",
+    "platforms": [
+     "SaaS"
+    ]
+   },
+   {
+    "description": "Unauthorized API or console calls to retrieve or reset password credentials, download key material, or modify SSO settings.",
+    "evidence": [
+     {
+      "channel": "GetSecretValue",
+      "component": "Cloud Service Metadata",
+      "component_id": "cloud-service-metadata",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "Reset password or download key from portal",
+      "component": "User Account Authentication",
+      "component_id": "user-account-authentication",
+      "source_name": "azure:signinlogs"
+     }
+    ],
+    "id": "AN1157",
+    "platforms": [
+     "Identity Provider"
+    ]
+   },
+   {
+    "description": "Access to container image layers or mounted secrets (e.g., Docker secrets) by processes not tied to entrypoint or orchestration context.",
+    "evidence": [
+     {
+      "channel": "read of /run/secrets or docker volumes by non-entrypoint process",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "unusual process spawned from container image context",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "containerd:Events"
+     }
+    ],
+    "id": "AN1158",
+    "platforms": [
+     "Containers"
+    ]
+   },
+   {
+    "description": "Use of configuration backup utilities or CLI access to dump plaintext passwords, local user hashes, or SNMP strings.",
+    "evidence": [
+     {
+      "channel": "CLI access to 'show running-config', 'show password', or 'cat config.txt'",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "large transfer from management IPs to unauthorized host",
+      "component": "Network Traffic Content",
+      "component_id": "network-traffic-content",
+      "source_name": "NSM:Flow"
+     }
+    ],
+    "id": "AN1159",
+    "platforms": [
+     "Network Devices"
+    ]
+   }
+  ],
+  "name": "Detect Access or Search for Unsecured Credentials Across Platforms",
+  "strategy_id": "DET0412"
+ },
+ "id": "T1552",
+ "mitigations": [
+  {
+   "description": "Remove vulnerable Group Policy Preferences.(Citation: Microsoft MS14-025)",
+   "id": "M1015",
+   "name": "Active Directory Configuration"
+  },
+  {
+   "description": "Ensure that developers and system administrators are aware of the risk associated with having plaintext passwords in software configuration files that may be left on endpoint systems or servers.",
+   "id": "M1017",
+   "name": "User Training"
+  },
+  {
+   "description": "Restrict file shares to specific directories with access only to necessary users.",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "If it is necessary that software must store credentials in the Registry, then ensure the associated accounts have limited permissions so they cannot be abused if obtained by an adversary.",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Use strong passphrases for private keys to make cracking difficult. Do not store credentials within the Registry. Establish an organizational policy that prohibits password storage in files.",
+   "id": "M1027",
+   "name": "Password Policies"
+  },
+  {
+   "description": "There are multiple methods of preventing a user's command history from being flushed to their .bash_history file, including use of the following commands:\n<code>set +o history</code> and <code>set -o history</code> to start logging again;\n<code>unset HISTFILE</code> being added to a user's .bash_rc file; and\n<code>ln -s /dev/null ~/.bash_history</code> to write commands to <code>/dev/null</code>instead.",
+   "id": "M1028",
+   "name": "Operating System Configuration"
+  },
+  {
+   "description": "Limit network access to sensitive services, such as the Instance Metadata API.",
+   "id": "M1035",
+   "name": "Limit Access to Resource Over Network"
+  },
+  {
+   "description": "Limit access to the Instance Metadata API. A properly configured Web Application Firewall (WAF) may help prevent external adversaries from exploiting Server-side Request Forgery (SSRF) attacks that allow access to the Cloud Instance Metadata API.(Citation: RedLock Instance Metadata API 2018)",
+   "id": "M1037",
+   "name": "Filter Network Traffic"
+  },
+  {
+   "description": "When possible, store keys on separate cryptographic hardware instead of on the local system. ",
+   "id": "M1041",
+   "name": "Encrypt Sensitive Information"
+  },
+  {
+   "description": "Preemptively search for files containing passwords or other credentials and take actions to reduce the exposure risk when found.",
+   "id": "M1047",
+   "name": "Audit"
+  },
+  {
+   "description": "Apply patch KB2962486 which prevents credentials from being stored in GPPs.(Citation: ADSecurity Finding Passwords in SYSVOL)(Citation: MS14-025)",
+   "id": "M1051",
+   "name": "Update Software"
+  }
+ ],
+ "name": "Unsecured Credentials",
+ "parent": null,
+ "platforms": [
+  "Windows",
+  "SaaS",
+  "IaaS",
+  "Linux",
+  "macOS",
+  "Containers",
+  "Network Devices",
+  "Office Suite",
+  "Identity Provider"
+ ],
+ "subtechniques": [
+  "T1552.001",
+  "T1552.002",
+  "T1552.003",
+  "T1552.004",
+  "T1552.005",
+  "T1552.006",
+  "T1552.007",
+  "T1552.008"
+ ],
+ "tactics": [
+  "credential-access"
+ ]
+}

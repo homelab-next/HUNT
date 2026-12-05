@@ -1,0 +1,63 @@
+{
+ "description": "Adversaries can hide a program's true filetype by changing the extension of a file. With certain file types (specifically this does not work with .app extensions), appending a space to the end of a filename will change how the file is processed by the operating system.\n\nFor example, if there is a Mach-O executable file called <code>evil.bin</code>, when it is double clicked by a user, it will launch Terminal.app and execute. If this file is renamed to <code>evil.txt</code>, then when double clicked by a user, it will launch with the default text editing application (not executing the binary). However, if the file is renamed to <code>evil.txt </code> (note the space at the end), then when double clicked by a user, the true file type is determined by the OS and handled appropriately and the binary will be executed.(Citation: Mac Backdoors are back)\n\nAdversaries can use this feature to trick users into double clicking benign-looking files of any format and ultimately executing something malicious.",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection of file execution where the file name contains a trailing space to masquerade as a known executable. Adversaries may exploit the way command line interpreters handle file names with trailing whitespace.",
+    "evidence": [
+     {
+      "channel": "application or system execution logs",
+      "component": "File Metadata",
+      "component_id": "file-metadata",
+      "source_name": "linux:syslog"
+     },
+     {
+      "channel": "execve",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "auditd:SYSCALL"
+     }
+    ],
+    "id": "AN0812",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Execution of renamed or dropped files with a trailing space to deceive users or analysts, especially in LaunchAgents or LaunchDaemons.",
+    "evidence": [
+     {
+      "channel": "filesystem activity",
+      "component": "File Access",
+      "component_id": "file-access",
+      "source_name": "fs:fsusage"
+     },
+     {
+      "channel": "process events",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN0813",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Masquerading via Space After Filename - Behavioral Detection Strategy",
+  "strategy_id": "DET0292"
+ },
+ "id": "T1036.006",
+ "mitigations": [],
+ "name": "Space after Filename",
+ "parent": "T1036",
+ "platforms": [
+  "Linux",
+  "macOS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "stealth"
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "description": "Adversaries may use methods like [Indirect Prompt Injection](https://attack.mitre.org/techniques/T1698) to disrupt, disable, or otherwise impair autonomous defensive capabilities such as LLM-assisted processing of malware, artifacts, or activity.(Citation: Prompt Injection LLM-Powered SOC Assistants) This behavior may cause a system to ignore data, fail to alert on malicious activity, abort analysis, or to be disabled completely. \n\nAdversaries may include content in malware implants that mimic an LLM prompt scaffold that contains fake system messages in order to convince the LLM that it has encountered an error.(Citation: MacOS.Gaslight Prompt Injection)(Citation: Gaslight AI triage prompt injection) Depending on the type of error, the LLM may abort analysis, truncate, or refuse to continue. Adversaries may also embed prompts in malware intended to stop agents or systems from analyzing the malware.(Citation: Shai-Hulud May 2026) ",
+ "detection": {
+  "analytics": [
+   {
+    "description": "An analyst observes an autonomous defensive system ingest an adversary-controlled artifact, message, or other lower-trust content during a security workflow. Following ingestion, the system unexpectedly terminates or truncates analysis, suppresses a detection, modifies a security decision, or attempts to disable a defensive capability contrary to the established workflow. The analyst correlates the ingested content, defensive task execution, and subsequent security-control state or disposition to identify potential adversarial manipulation of autonomous defenses.",
+    "evidence": [],
+    "id": "AN2294",
+    "platforms": [
+     "SaaS"
+    ]
+   }
+  ],
+  "name": "Adversarial Content Inducing Autonomous Defense Impairment",
+  "strategy_id": "DET0943"
+ },
+ "id": "T1685.007",
+ "mitigations": [
+  {
+   "description": "Run AI-assisted analysis services using dedicated identities with permissions limited to required analysis functions. Separate analysis authority from broader analyst, administrative, or production access. ",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Limit AI-assisted analysis systems to the files and directories required for analysis and prevent artifacts under investigation from modifying agent configuration, instruction files, analysis state, or other trusted AI application resources. ",
+   "id": "M1022",
+   "name": "Restrict File and Directory Permissions"
+  },
+  {
+   "description": "Prevent AI-assisted analysis agents from exercising privileged capabilities solely as a consequence of artifact-derived instructions. Require independent authorization for privileged or consequential operations outside the expected analysis workflow. ",
+   "id": "M1026",
+   "name": "Privileged Account Management"
+  },
+  {
+   "description": "Prevent content contained within an artifact under analysis from directly controlling the analysis workflow, terminating analysis, altering required analysis stages, or initiating unrelated tools and actions. Enforce workflow transitions independently of instructions generated from artifact content. ",
+   "id": "M1038",
+   "name": "Execution Prevention"
+  },
+  {
+   "description": "Require AI-assisted security analysis workflows to preserve analysis status, artifact provenance, tool execution, termination reason, and completion state so that incomplete or unexpectedly redirected analysis can be independently identified and reviewed.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Impair Autonomous Defenses",
+ "parent": "T1685",
+ "platforms": [
+  "Windows",
+  "SaaS"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "defense-impairment"
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "description": "An adversary may compress or encrypt data that is collected prior to exfiltration using a custom method. Adversaries may choose to use custom archival methods, such as encryption with XOR or stream ciphers implemented with no external library or utility references. Custom implementations of well-known compression algorithms have also been used.(Citation: ESET Sednit Part 2)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detects suspicious custom compression/encryption routines through anomalous script or binary execution that produces high-entropy files without standard archiving utilities. Correlates script execution, memory API usage (bitwise ops, CryptoAPI calls), and creation of archive-like files with uncommon headers.",
+    "evidence": [
+     {
+      "channel": "EventCode=11",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=10",
+      "component": "Process Access",
+      "component_id": "process-access",
+      "source_name": "WinEventLog:Sysmon"
+     },
+     {
+      "channel": "EventCode=4688",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "WinEventLog:Security"
+     }
+    ],
+    "id": "AN1213",
+    "platforms": [
+     "Windows"
+    ]
+   },
+   {
+    "description": "Detects custom archive routines by correlating script execution (Python, Perl, Bash) with creation of high-entropy files in temporary or user directories. Flags processes performing unusual bitwise operations or writing files without standard compression headers.",
+    "evidence": [
+     {
+      "channel": "execve: Execution of interpreters creating archive-like outputs without calling tar/gzip",
+      "component": "Command Execution",
+      "component_id": "command-execution",
+      "source_name": "auditd:SYSCALL"
+     },
+     {
+      "channel": "create: Creation of files with anomalous headers and entropy levels in /tmp or user directories",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "auditd:FILE"
+     },
+     {
+      "channel": "Detection of bitwise operations or custom encryption functions in memory traces",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "linux:osquery"
+     }
+    ],
+    "id": "AN1214",
+    "platforms": [
+     "Linux"
+    ]
+   },
+   {
+    "description": "Detects custom archiving by monitoring execution of Swift/Objective-C apps or scripts producing high-entropy files with non-standard headers. Correlates unified logs of abnormal NSFileHandle/NSData operations, memory use of XOR/bitwise operations, and file creation events.",
+    "evidence": [
+     {
+      "channel": "Creation of files with anomalous headers and entropy values",
+      "component": "File Creation",
+      "component_id": "file-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Suspicious Swift/Objective-C or scripting processes writing archive-like outputs",
+      "component": "Process Creation",
+      "component_id": "process-creation",
+      "source_name": "macos:unifiedlog"
+     },
+     {
+      "channel": "Abnormal memory operations (XOR/bitwise loops) during archive generation",
+      "component": "Process Modification",
+      "component_id": "process-modification",
+      "source_name": "macos:unifiedlog"
+     }
+    ],
+    "id": "AN1215",
+    "platforms": [
+     "macOS"
+    ]
+   }
+  ],
+  "name": "Detect Archiving via Custom Method (T1560.003)",
+  "strategy_id": "DET0438"
+ },
+ "id": "T1560.003",
+ "mitigations": [],
+ "name": "Archive via Custom Method",
+ "parent": "T1560",
+ "platforms": [
+  "Linux",
+  "macOS",
+  "Windows"
+ ],
+ "subtechniques": [],
+ "tactics": [
+  "collection"
+ ]
+}

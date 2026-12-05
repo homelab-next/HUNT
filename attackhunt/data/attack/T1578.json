@@ -1,0 +1,100 @@
+{
+ "description": "An adversary may attempt to modify a cloud account's compute service infrastructure to evade defenses. A modification to the compute service infrastructure can include the creation, deletion, or modification of one or more components such as compute instances, virtual machines, and snapshots.\n\nPermissions gained from the modification of infrastructure components may bypass restrictions that prevent access to existing infrastructure. Modifying infrastructure components may also allow an adversary to evade detection and remove evidence of their presence.(Citation: Mandiant M-Trends 2020)",
+ "detection": {
+  "analytics": [
+   {
+    "description": "Detection focuses on identifying unauthorized or anomalous changes to compute infrastructure components. Defender perspective: monitor for creation, deletion, or modification of instances, volumes, and snapshots outside of approved change management windows; correlate abnormal activity such as rapid snapshot creation followed by new instance mounts, or repeated infrastructure changes by rarely used accounts. Flagging activity linked to unusual geolocation, API client, or automation script is suspicious.",
+    "evidence": [
+     {
+      "channel": "unexpected IAM user or role assuming privileges for instance/snapshot operations",
+      "component": "Cloud Service Metadata",
+      "component_id": "cloud-service-metadata",
+      "source_name": "AWS:CloudWatch"
+     },
+     {
+      "channel": "RunInstances",
+      "component": "Instance Start",
+      "component_id": "instance-start",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "TerminateInstances",
+      "component": "Instance Stop",
+      "component_id": "instance-stop",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "CreateSnapshot",
+      "component": "Snapshot Creation",
+      "component_id": "snapshot-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "DeleteSnapshot",
+      "component": "Snapshot Deletion",
+      "component_id": "snapshot-deletion",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ModifySnapshotAttribute",
+      "component": "Snapshot Modification",
+      "component_id": "snapshot-modification",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "CreateVolume",
+      "component": "Volume Creation",
+      "component_id": "volume-creation",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "DeleteVolume, ModifyVolume",
+      "component": "Volume Deletion",
+      "component_id": "volume-deletion",
+      "source_name": "AWS:CloudTrail"
+     },
+     {
+      "channel": "ModifyVolume",
+      "component": "Volume Modification",
+      "component_id": "volume-modification",
+      "source_name": "AWS:CloudTrail"
+     }
+    ],
+    "id": "AN0861",
+    "platforms": [
+     "IaaS"
+    ]
+   }
+  ],
+  "name": "Detection Strategy for Modify Cloud Compute Infrastructure",
+  "strategy_id": "DET0308"
+ },
+ "id": "T1578",
+ "mitigations": [
+  {
+   "description": "Limit permissions for creating, deleting, and otherwise altering compute components in accordance with least privilege. Organizations should limit the number of users within the organization with an IAM role that has administrative privileges, strive to reduce all permanent privileged role assignments, and conduct periodic entitlement reviews on IAM users, roles and policies.(Citation: Mandiant M-Trends 2020)",
+   "id": "M1018",
+   "name": "User Account Management"
+  },
+  {
+   "description": "Routinely monitor user permissions to ensure only the expected users have the capability to modify cloud compute infrastructure components.",
+   "id": "M1047",
+   "name": "Audit"
+  }
+ ],
+ "name": "Modify Cloud Compute Infrastructure",
+ "parent": null,
+ "platforms": [
+  "IaaS"
+ ],
+ "subtechniques": [
+  "T1578.001",
+  "T1578.002",
+  "T1578.003",
+  "T1578.004",
+  "T1578.005"
+ ],
+ "tactics": [
+  "defense-impairment"
+ ]
+}
