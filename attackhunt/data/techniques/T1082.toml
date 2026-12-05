@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on a system or in a cloud account is collecting operating system, patch, hardware or virtualisation details to decide what to run next."
+benign = "Inventory, patching, monitoring and installer tools ask the same questions: same parent, same command set, same schedule on many hosts. Login scripts and support staff run systeminfo, uname or show version. A single query means little. Look for an unusual caller, several different queries in a short burst, or output saved or sent away, and compare with that parent's history."
+blind = "Programs can read the same facts through system calls, registry reads or files with no new process. Commands typed in an already running interpreter or device shell may leave no record. Built-in inventory traffic hides a patient operator who asks one thing at a time. Disk and volume enumeration is T1680."
+next = ["T1083", "T1057", "T1016", "T1033", "T1518", "T1497", "T1680"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "instance-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "systeminfo, hostname, ver, wmic os or computersystem, Get-ComputerInfo, Get-CimInstance Win32_* queries. Group by host, user and parent over minutes."
+suspicious = "Several of these in a burst from a script host, office program, web server process or a binary in a user-writable folder; output redirected to a file."
+carry = "Parent chain, user, commands, output file, time."
+basis = "analytic:AN1452"
+
+[[steps]]
+platform = "Windows"
+look = "Registry reads of system facts: reg query or Get-ItemProperty on CurrentVersion keys, MachineGuid under SOFTWARE\\Microsoft\\Cryptography."
+suspicious = "A MachineGuid or build query by a shell or unknown program that does not normally do it, beside other discovery."
+carry = "Keys read, process, parent."
+basis = "ref:sigma:f5240972-3938-4e56-8e4b-e33893176c1f"
+
+[[steps]]
+platform = "Linux"
+look = "uname, hostnamectl, lscpu, dmidecode, lsmod, reads of /etc/os-release or /etc/issue; virtualisation and container checks (grep for vm names, /.dockerenv, /proc/1/cgroup)."
+suspicious = "These from a web or database service account, cron job or temporary-folder script, several together, or by a user who never did so."
+carry = "User, parent, command list, session source."
+basis = "ref:sigma:f34047d9-20d3-4e8b-8672-0a35cc50dc71"
+
+[[steps]]
+platform = "macOS"
+look = "sw_vers, system_profiler, sysctl hw or kern values, ioreg, systemsetup."
+suspicious = "An app, installer script or osascript that is new or unsigned running several, especially with checks for virtual machine strings."
+carry = "Parent app and signer, commands, output destination."
+basis = "analytic:AN1454"
+
+[[steps]]
+platform = "ESXi"
+look = "esxcli system hostname get, system version get, hardware namespace queries, vmware -v, in shell and host agent logs."
+suspicious = "An interactive SSH or shell session from a source that does not administer hypervisors, or the same queries across hosts in minutes."
+carry = "Account, source address, hosts, commands."
+basis = "ref:splunk:b4d4217a-6673-4fb6-837d-07a522bdf9f7"
+
+[[steps]]
+platform = "IaaS"
+look = "DescribeInstances, DescribeImages, GetConsoleOutput and the equivalent virtual machine list and get calls; count per identity, region and source."
+suspicious = "An identity, key, address or user agent that never listed machines; calls across many regions; console output read for hosts it does not run."
+carry = "Identity, key ID, source, regions, calls."
+basis = "analytic:AN1456"
+
+[[steps]]
+platform = "Network Devices"
+look = "show version, show inventory, show hardware and similar in command accounting."
+suspicious = "Run from an unexpected source or account, or one source querying device after device with no change window."
+carry = "Account, source, devices, command order."
+basis = "analytic:AN1457"
+
+[disposition]
+confirm = "The queries come from a process, account or session with no inventory or support reason, in a burst, and are followed by tool download, privilege or evasion activity matched to the answers."
+refute = "The caller is a known management product or installer, or the operator confirms the work, and the same pattern recurs across hosts or earlier weeks."
+open = "Only single queries or the caller is gone. Keep the host and account under watch and read what ran before and after."

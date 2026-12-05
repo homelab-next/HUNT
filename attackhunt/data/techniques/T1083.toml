@@ -1,0 +1,112 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is listing or searching directories and files, on a host, share or device, to find data, configuration or credentials or to decide what to do next."
+benign = "Backup, indexing, antivirus, sync, build and inventory tools walk whole trees: same service account, parent and schedule. Developers and administrators run find, dir and ls all day. Judge by who walks where: a service that suddenly reads other users' folders, a search for secret-like names, or listing output saved to a file is different from routine work."
+blind = "Programs list files through the file system API with no process or command to see. Shell built-ins such as dir or globbing create no process of their own. Read auditing is usually off, so browsing, especially on shares, leaves nothing. Searches indistinguishable from the user's own work will be missed."
+next = ["T1005", "T1039", "T1135", "T1552.001", "T1560", "T1082"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "cmd /c dir with /s, tree /f, where /r, forfiles, Get-ChildItem -Recurse and Select-String, with their targets and output redirects. Check script block logs."
+suspicious = "Recursion from a drive root, other profiles or shares; filters for password, key, vpn or document extensions; output piped to a file by a script or remote shell."
+carry = "Command line, parent, user, patterns, output file."
+basis = "ref:sigma:162e69a7-7981-4344-84a9-0f1c9a217a52"
+
+[[steps]]
+platform = "Windows"
+look = "Where object access or share auditing exists: 4663 on watched folders and 5145 on shares. Count distinct folders per account and process against its history."
+suspicious = "One account touching far more directories or shares than usual in a short time, from a process that is not its normal application."
+carry = "Account, process or source address, paths, count, time span."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "find, ls -R, tree, locate, grep -r: their paths and filters, by user and parent."
+suspicious = "Searches across /home, /etc, mail or backup folders; hunting for key, config or database files; permission filters for set-user-ID or writable paths; run by a service account."
+carry = "User, parent, command line, output file."
+basis = "ref:sigma:8344c0e5-5783-47cc-9cf9-a0f7fd03e6cf"
+
+[[steps]]
+platform = "macOS"
+look = "find, ls -R, mdfind or mdls run by scripts, osascript or apps; targets in Desktop, Documents, Downloads, Keychains and browser folders."
+suspicious = "An unsigned or new process searching those folders, or searches for wallet, key or password names."
+carry = "Process, signer, paths, search terms."
+basis = "analytic:AN1042"
+
+[[steps]]
+platform = "ESXi"
+look = "ls, find and datastore listings in the shell; file browsing through the management API."
+suspicious = "Searches for virtual disk, configuration or snapshot files by a session from an unusual source, especially across all datastores."
+carry = "Account, source, paths, time; watch for power-off or encryption next."
+basis = "analytic:AN1043"
+
+[[steps]]
+platform = "Network Devices"
+look = "dir, show flash, nvram listings in command accounting."
+suspicious = "Listing storage from an unusual account or address, followed by a copy or transfer command."
+carry = "Account, source, device, files named, copy destination."
+basis = "analytic:AN1044"
+
+[disposition]
+confirm = "A process or account with no reason to do so enumerates broadly or searches for sensitive names, and collects, archives or sends what it found."
+refute = "The walk matches a backup, index, scan or build job with the same identity and schedule as before, or the user confirms the task."
+open = "Enumeration is seen but not its purpose. Watch for reads, staging and archives by the same process tree and account."

@@ -1,0 +1,86 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is collecting the list of accounts, users or mail addresses that exist, to choose targets for guessing, phishing or privilege escalation."
+benign = "Identity synchronisation, access reviews, address books, helpdesk tools and security audits list accounts constantly: known identity, same source and schedule. Compare the caller and volume with its own history before the query itself."
+blind = "Listing through APIs or existing tools may log no command, and many platforms do not record reads at all. Directory data already cached or copied from files is invisible. A few lookups look like normal work."
+next = ["T1087.001", "T1087.002", "T1087.003", "T1087.004", "T1069", "T1110.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "group-enumeration"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[triage]]
+if = "the accounts of one machine are listed: net user or net localgroup without /domain, Get-LocalUser, /etc/passwd or getent, dscl . list /Users, esxcli system account list, events 4798 and 4799. Carry: host, user, parent process, command"
+then = "T1087.001"
+
+[[triage]]
+if = "the directory domain is queried: net user or net group with /domain, Get-ADUser, dsquery, LDAP or directory web service queries, ldapsearch, wbinfo -u, directory collection tools. Carry: source host, account, filter, volume"
+then = "T1087.002"
+
+[[triage]]
+if = "mail addresses or address lists are taken: global address list cmdlets, offline address book download, mail client automation reading address lists, mail directory exports. Carry: mailbox, client, source, volume"
+then = "T1087.003"
+
+[[triage]]
+if = "a cloud, identity provider or SaaS tenant is listed through its API or command line: list users, roles, service accounts or role assignments. Carry: identity, token or key, source address, user agent, calls"
+then = "T1087.004"
+
+[disposition]
+confirm = "A caller with no business reason retrieved an account list, especially before sign-in attempts, phishing or privilege changes against those names."
+refute = "The listing matches a sync, review or support task by its usual identity and source."
+open = "Only the query is known. Keep the caller under watch and look for use of the listed names."

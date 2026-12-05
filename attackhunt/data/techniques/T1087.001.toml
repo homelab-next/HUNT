@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on a system is listing its local users and local group members to find accounts to use or target."
+benign = "Login scripts, inventory and compliance agents, installers and administrators list local users and groups: stable parent, account and schedule. id and groups are called by countless shell scripts. Suspect an unusual parent, several user and group queries together, interest in administrators, or use by a service account."
+blind = "API calls and file reads give the same list with no command, and /etc/passwd is world-readable and read constantly. Without group enumeration or file auditing only command lines are seen. Commands inside an existing interactive interpreter may not be logged."
+next = ["T1069.001", "T1087.002", "T1033", "T1110.001", "T1078.003", "T1136.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "group-enumeration"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "net user, net localgroup (net1.exe too) without /domain, Get-LocalUser, Get-LocalGroupMember, wmic useraccount, Win32_UserAccount queries."
+suspicious = "Run by a script host, web server, office program or remote execution parent; administrators group queried right after logon; several in a burst."
+carry = "Command line, parent chain, user, logon ID, host."
+basis = "analytic:AN0846"
+
+[[steps]]
+platform = "Windows"
+look = "4798 (a user's local groups enumerated) and 4799 (local group membership enumerated). Stack calling process name and subject account."
+suspicious = "A calling process in a user-writable path or rarely seen as caller; one remote account enumerating local groups on many hosts."
+carry = "Process path, subject, logon ID, source of that logon."
+basis = "evidence:group-enumeration"
+
+[[steps]]
+platform = "Linux"
+look = "cat, grep, awk or cut on /etc/passwd; getent passwd or group; lastlog; compgen -u. Read audit records for /etc/shadow separately."
+suspicious = "A service or web account, or a temporary-folder script, reading them; filtering for UID 0 or login shells; any unexpected read of /etc/shadow (that is also credential access)."
+carry = "User, parent, command, session source."
+basis = "analytic:AN0847"
+
+[[steps]]
+platform = "macOS"
+look = "dscl . list /Users, dscl . read /Groups/admin, dscacheutil -q user, id and dscl calls from scripts or apps."
+suspicious = "An app, installer or osascript asking who the administrators are, or looping over all users, outside management tooling."
+carry = "Parent, signer, commands, user."
+basis = "analytic:AN0848"
+
+[[steps]]
+platform = "ESXi"
+look = "esxcli system account list and permission list in shell records; account queries through the management API."
+suspicious = "A shell or API session from a source or account that does not manage accounts, or the same listing on many hosts."
+carry = "Account, source address, hosts, time."
+basis = "analytic:AN0849"
+
+[disposition]
+confirm = "An unexpected process or session listed local accounts or administrators, with other discovery, then guessed passwords, used a listed account or changed groups."
+refute = "The queries belong to a known agent, installer or confirmed administrator task and recur the same way elsewhere."
+open = "The list was read but nothing followed. Record the process and watch the host for use of local accounts."

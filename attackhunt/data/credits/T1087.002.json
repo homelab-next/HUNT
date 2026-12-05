@@ -1,0 +1,41 @@
+{
+ "technique": "T1087.002",
+ "references": [
+  {
+   "id": "hearth:H385",
+   "source": "THORCollective/HEARTH",
+   "name": "The VPN appliance service account asking a domain controller for LAPS passwords and BitLocker recovery keys",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H385.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:0a1255c5-d732-4b62-ac02-b5152d34fb83",
+   "source": "SigmaHQ/sigma",
+   "name": "ADExplorer Writing Complete AD Snapshot Into .dat File",
+   "author": "Arnim Rupp (Nextron Systems), Thomas Patzke",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_sysinternals_adexplorer_dump_written.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:31d68132-4038-47c7-8f8e-635a39a7c174",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Active Directory Reconnaissance/Enumeration Via LDAP",
+   "author": "Adeem Mawani",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/ldap/win_ldap_recon.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ab6bffca-beff-4baa-af11-6733f296d57a",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential AD User Enumeration From Non-Machine Account",
+   "author": "Maxime Thiebaut (@0xThiebaut)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_ad_user_enumeration.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

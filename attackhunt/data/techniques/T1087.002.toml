@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with a foothold is querying the directory domain for its users, groups and privileged members."
+benign = "Domain controllers, identity sync, backup, helpdesk consoles, vulnerability scanners and applications doing sign-in lookups query the directory all day from fixed hosts and service accounts, with narrow filters. Administrators use directory tools from admin workstations. Suspect a first-seen source, broad filters over all users, or privileged-group queries from an ordinary user."
+blind = "Any authenticated account may read most of the directory, and queries are usually not logged unless diagnostic, client or object auditing is on. Encrypted directory traffic hides filters. Slow, narrow queries from a normal admin host blend in. Collection on unmanaged devices is unseen."
+next = ["T1069.002", "T1482", "T1018", "T1110.003", "T1558.003", "T1087.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "net user /domain, net group /domain, Get-ADUser, Get-ADGroupMember, dsquery, wmic ds_user queries, ADSI searcher use in script block logs."
+suspicious = "From a workstation or server not used for administration; queries for Domain Admins and similar; filter * over all users."
+carry = "Command, parent, user, host, time."
+basis = "analytic:AN0363"
+
+[[steps]]
+platform = "Windows"
+look = "Collection tools: SharpHound, AdFind, SOAPHound, ADExplorer by name, arguments or hash, and the .zip, .json or .dat files they write."
+suspicious = "The tool or a renamed copy (check original file name) run outside an approved assessment."
+carry = "Binary hash, arguments, output files, account."
+basis = "ref:sigma:0a1255c5-d732-4b62-ac02-b5152d34fb83"
+
+[[steps]]
+platform = "Windows"
+look = "LDAP (389, 636, 3268) and directory web service (9389) connections by process; client LDAP logging filters, or domain controller 1644 if enabled."
+suspicious = "A process that never spoke LDAP; filters matching all users, admin-flagged or no-preauthentication accounts; result counts far above that source's norm."
+carry = "Source, process, account, filter, entries returned."
+basis = "ref:sigma:31d68132-4038-47c7-8f8e-635a39a7c174"
+
+[[steps]]
+platform = "Windows"
+look = "Where object auditing is set: 4662 on user objects and privileged groups, counted per non-machine account."
+suspicious = "One user account reading many objects in minutes, or touching a decoy account nobody should query."
+carry = "Subject, logon ID, source of that logon, object count."
+basis = "ref:sigma:ab6bffca-beff-4baa-af11-6733f296d57a"
+
+[[steps]]
+platform = "Linux"
+look = "ldapsearch, wbinfo -u or -g, net ads or rpc user queries, getent where directory enumeration is on; LDAP connections from hosts and processes."
+suspicious = "Appliance, web or service accounts asking for all users or groups when they normally only check one at a time."
+carry = "Host, account, base and filter, bytes returned."
+basis = "ref:hearth:H385"
+
+[[steps]]
+platform = "macOS"
+look = "dscl against the Active Directory node, dscacheutil -q group or user, ldapsearch."
+suspicious = "Listing all domain users or admin groups from a user's Mac, especially by a script or unsigned app."
+carry = "Parent, user, command, directory server."
+basis = "analytic:AN0365"
+
+[disposition]
+confirm = "A source or account with no directory role ran broad or privilege-focused enumeration, or a collection tool wrote its output, followed by guessing, ticket requests or movement against the results."
+refute = "The queries match a named application, scanner or administrator on its usual host, with the same filters as earlier weeks."
+open = "Query volume is unusual but the process is unknown. Collect from the source host and watch the privileged accounts."
