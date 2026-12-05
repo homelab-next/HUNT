@@ -1,0 +1,41 @@
+{
+ "technique": "T1087.004",
+ "references": [
+  {
+   "id": "hearth:M072",
+   "source": "THORCollective/HEARTH",
+   "name": "Scoring CloudTrail read bursts by inter-call spacing and resource breadth, then linking bursts across quiet weeks by source address rather than by a fixed correlation window",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M072.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:35b781cc-1a08-4a5a-80af-42fd7c315c6b",
+   "source": "SigmaHQ/sigma",
+   "name": "Discovery Using AzureHound",
+   "author": "Janantha Marasinghe",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/azure/signin_logs/azure_ad_azurehound_discovery.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:767e7949-e24f-4f04-9a81-715718a293df",
+   "source": "splunk/security_content",
+   "name": "AWS Identity Verification Followed by IAM Discovery",
+   "author": "Maria Jose Erquiaga, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/aws_identity_verification_followed_by_iam_discovery.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d62852db-a1f1-40db-a7fc-c3d56fa8bda3",
+   "source": "splunk/security_content",
+   "name": "Azure AD AzureHound UserAgent Detected",
+   "author": "Dean Luxton",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/azure_ad_azurehound_useragent_detected.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

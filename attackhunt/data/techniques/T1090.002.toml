@@ -1,0 +1,134 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised system is reaching its controller through an outside intermediary, such as a rented server or public relay or tunnel service, that hides the real destination."
+benign = "Remote support, developer tunnels, corporate VPN and cloud proxies, content delivery, and consumer VPN or privacy apps all send traffic through intermediaries. They are signed, expected software on hosts whose users or roles need them, going to the vendor's own domains. Suspect an unapproved relay service, a personal or rented server, or a process with no network purpose."
+blind = "A rented server looks like any other destination until you know it relays. TLS hides what is carried. Residential and hijacked relays have clean reputations and change often. What happens beyond the intermediary is invisible. Off-network devices leave no flows."
+next = ["T1090.003", "T1090.001", "T1572", "T1071.001", "T1571", "T1219"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Rare external destinations per process: domain, address, owner and port against 30 days and the estate. Include relay and tunnel service domains."
+suspicious = "rundll32, mshta, script hosts or a user-path binary connecting to a rented-server range or a relay service such as portmap.io; one or two hosts only."
+carry = "Process, hash, parent, destination, port, first seen."
+basis = "analytic:AN0922"
+
+[[steps]]
+platform = "Windows"
+look = "Proxy settings given to processes: command-line proxy or SOCKS options, per-user proxy registry values, environment variables, config files beside tunnel tools."
+suspicious = "A proxy address that is not your own set for or by a script or unknown binary, bypassing the corporate proxy."
+carry = "Proxy address, who set it, process using it."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "curl --socks or -x, ncat --proxy, socat, ssh to rented hosts, *_proxy variables in units, cron or profiles."
+suspicious = "A service account or server sending through an outside proxy; reverse connections kept alive by a unit or cron."
+carry = "Command, user, persistence entry, destination."
+basis = "analytic:AN0923"
+
+[[steps]]
+platform = "Linux"
+look = "Long-lived and regularly repeating outbound sessions per process, across servers."
+suspicious = "A server holding a persistent session to a public relay or unfamiliar address when its role needs none, and nothing explains it."
+carry = "Process, duration, bytes, peer."
+basis = "ref:hearth:B071"
+
+[[steps]]
+platform = "macOS"
+look = "curl, nc or ssh to addresses not seen before; LaunchAgents or daemons, often with system-like names, that connect outward; networksetup proxy changes."
+suspicious = "An unsigned or newly installed item keeping an external connection or redirecting system proxy settings."
+carry = "Plist, binary, signer, destination."
+basis = "analytic:AN0924"
+
+[[steps]]
+platform = "ESXi"
+look = "Outbound sessions from the hypervisor management address, forwarding scripts and firewall ruleset changes."
+suspicious = "Any connection to an Internet address that is not a documented update, backup or monitoring target."
+carry = "Process, peer, ruleset change, session source."
+basis = "analytic:AN0925"
+
+[[steps]]
+platform = "Network Devices"
+look = "New NAT, forwarding or access rules sending internal traffic to an outside intermediary; flow spikes to hosting or delivery networks with little return."
+suspicious = "A rule with no change record, or a device itself holding sessions to an unfamiliar external host."
+carry = "Rule, admin, source, destination, byte counts."
+basis = "analytic:AN0926"
+
+[disposition]
+confirm = "An unapproved process or rule keeps sending traffic to an intermediary with no business purpose, especially with persistence, matched command activity or several hosts on one relay."
+refute = "The destination and software are an approved service, with the owner and expected users confirmed."
+open = "The destination is unattributed and content hidden. Collect the process and its configuration, and watch for other hosts using it."

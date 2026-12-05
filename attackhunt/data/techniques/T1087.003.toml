@@ -1,0 +1,68 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is harvesting the organisation's mail addresses or address lists, for phishing, spraying or business mail fraud."
+benign = "Mail clients download the offline address book routinely, and address pickers query it while people type. Migration, signature, directory sync and HR tools read all recipients under a fixed identity. Exchange administrators run recipient cmdlets. Suspect a full export by a user, script or application that never did one, or from an unfamiliar client or address."
+blind = "A normal mail client already holds the address list, and copying it from the local cache looks like use. Many directory reads are not logged. Addresses can also be scraped from mail files, which is mail collection. Lists gathered outside your tenant are unseen."
+next = ["T1087.004", "T1087.002", "T1114.002", "T1110.003", "T1566", "T1534"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "Get-GlobalAddressList, Get-AddressList, Get-Recipient, Get-Mailbox in PowerShell script block and module logs; remote sessions to mail servers that load them."
+suspicious = "Run on a workstation or by a non-mail administrator, with unlimited result size or output exported to a file."
+carry = "User, host, command, output file, target server."
+basis = "analytic:AN0641"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts or unusual processes driving the mail client's object model (Outlook.Application, MAPI namespace, AddressLists)."
+suspicious = "A script interpreter or macro walking address entries and writing them out, with no approved mail add-in behind it."
+carry = "Script, parent, user, file written."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Directory API list calls for users and groups, and address list downloads, per user, application and source."
+suspicious = "Paging through the whole directory by an ordinary user or newly consented app; far more than that caller's history."
+carry = "Caller, application ID, source address, user agent, record count."
+basis = "analytic:AN0642"
+
+[[steps]]
+platform = "Office Suite"
+look = "Sign-ins and consents just before: new application consent with directory read scope, unusual token use, mail administration sessions."
+suspicious = "First-seen address, device or application, then recipient listing within the same session."
+carry = "Session or token ID, app, scopes, consenting user."
+basis = "analytic:AN0642"
+
+[disposition]
+confirm = "An unexpected user, script or application exported or paged through the whole address list, especially followed by phishing, spraying or odd sign-ins against those addresses."
+refute = "The export matches a migration, sync or signature tool, or an administrator's task, from its usual source."
+open = "Access is seen but not its extent. Review the identity's sign-ins and consents and watch for mail to the listed recipients."

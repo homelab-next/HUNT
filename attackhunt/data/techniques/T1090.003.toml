@@ -1,0 +1,139 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A system is sending or relaying traffic through a chain of proxies or an anonymity or mesh overlay (such as Tor) to hide where it goes or comes from."
+benign = "Privacy-minded users, researchers and threat intelligence analysts run Tor browser; some products and mesh VPNs build overlays on purpose. These are known people, interactive use and an approval. A Tor daemon running as a service on a server, a headless copy with a new name, or an overlay nobody deployed is different."
+blind = "Private bridges, unpublished relays and pluggable transports look like ordinary TLS. Address lists age quickly. Only the first hop is visible from your side. Overlay stacks built into a program create no tunnel interface. Chains of ordinary rented servers cannot be told from one proxy."
+next = ["T1090.002", "T1090.001", "T1572", "T1573", "T1048", "T1133"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-dns"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "tor.exe or renamed copies, torrc files, SOCKS listeners on 127.0.0.1 (9050 or 9150 are defaults), and who connects to them."
+suspicious = "Tor started by a script or service, from a temporary or hidden folder; a non-browser process using the local port."
+carry = "Binary hash, path, parent, local clients, persistence."
+basis = "ref:sigma:62f7c9bf-9135-49b2-8aeb-1e54a6ecc13c"
+
+[[steps]]
+platform = "Windows"
+look = "Connections to published relay or anonymity infrastructure; DNS queries for .onion names or onion gateway domains."
+suspicious = "Any from a server or from a process that is not an approved browser; leaked .onion lookups."
+carry = "Process, query, peer, first seen."
+basis = "ref:sigma:8384bd26-bde6-4da9-8e5d-4174a7a47ca2"
+
+[[steps]]
+platform = "Linux"
+look = "tor, proxychains, chisel, nglite or similar processes, their config files and units; many outbound sessions to unrelated peers."
+suspicious = "A daemon or hidden service configuration on a server; proxychains wrapping scanners or ssh."
+carry = "Command line, config, unit, peers, hidden service folder."
+basis = "analytic:AN1021"
+
+[[steps]]
+platform = "Linux"
+look = "Overlay networks: connections to public mesh peers, addresses in 200::/7 used by Yggdrasil, new tunnel interfaces or none despite mesh traffic."
+suspicious = "A process holding several peer sessions with no mesh VPN deployed."
+carry = "Process, peers, overlay address, key files."
+basis = "ref:hearth:H416"
+
+[[steps]]
+platform = "macOS"
+look = "LaunchAgents or daemons starting Tor or relay binaries; local SOCKS listeners."
+suspicious = "Unsigned or oddly named item with persistent encrypted sessions and other processes pointing at its port."
+carry = "Plist, binary, signer, peers."
+basis = "analytic:AN1022"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell processes and outbound sessions from the hypervisor to relays or rented servers."
+suspicious = "Any anonymity traffic from a management address; added binaries or startup scripts."
+carry = "Process, file, peers, session source."
+basis = "analytic:AN1023"
+
+[[steps]]
+platform = "Network Devices"
+look = "Router flows and tunnels between border and internal devices or to unknown peers, against intended topology; image and configuration integrity."
+suspicious = "Encrypted or ICMP tunnels with no configured VPN to match, or devices relaying hop to hop."
+carry = "Devices, tunnel configuration, peers, image hash."
+basis = "analytic:AN1024"
+
+[disposition]
+confirm = "An overlay or proxy chain runs on a system with no approved need, started by an unexpected process or persisted, particularly with other processes using its local port."
+refute = "A named user or team has approval, runs the standard client interactively and nothing else uses it."
+open = "Connections match relay addresses but no client is found. Collect process and memory live and check inbound exposure."

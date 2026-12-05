@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone holding cloud, identity provider or SaaS credentials is listing the tenant's users, roles, service accounts or role assignments to pick targets and paths to privilege."
+benign = "Posture, inventory, access review and provisioning tools list identities constantly: fixed identity, source and schedule. Administrators and infrastructure-as-code runs read roles before changing them. Consoles list users when a page opens. Suspect a new caller, many list calls across object types, denied calls, or a source outside your networks and pipelines."
+blind = "Some platforms do not log reads, or only when data access logging is on. An attacker using an approved tool's identity and host blends in. Listings through a stolen browser session look like console use. Exports taken earlier are unseen."
+next = ["T1087.003", "T1069.003", "T1526", "T1580", "T1078.004", "T1098.003"]
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "ListUsers, ListRoles, GetAccountAuthorizationDetails, az ad user list, gcloud iam service-accounts list and get-iam-policy. Count calls and distinct types per identity."
+suspicious = "A burst across identity calls by a workload or instance role that never lists, from a new address, or with many access denials."
+carry = "Identity, key or session ID, address, user agent, calls."
+basis = "analytic:AN1088"
+
+[[steps]]
+platform = "IaaS"
+look = "Identity check followed closely by IAM listing: GetCallerIdentity then ListUsers, ListAccessKeys or ListAttachedUserPolicies."
+suspicious = "This opening from one key or session not seen doing it, with evenly spaced machine-speed calls."
+carry = "Key ID, source, order and spacing of calls."
+basis = "ref:splunk:767e7949-e24f-4f04-9a81-715718a293df"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Directory and role reads through the graph or management API and command line, including role member listings, with the sign-in that issued the token."
+suspicious = "Whole-directory or privileged-role reads by an ordinary user or unfamiliar app; collection tool user agents such as AzureHound."
+carry = "User, app ID, address, user agent, volume."
+basis = "ref:sigma:35b781cc-1a08-4a5a-80af-42fd7c315c6b"
+
+[[steps]]
+platform = "Office Suite"
+look = "Get-User, Get-Recipient, Get-Mailbox, Get-MsolRoleMember and directory list calls in the tenant audit."
+suspicious = "Run by a non-administrator or at a volume new for that account, in a session from an unfamiliar source."
+carry = "Account, session, cmdlet or call, parameters."
+basis = "analytic:AN1089"
+
+[[steps]]
+platform = "SaaS"
+look = "Directory, SCIM or users.list and groups.list calls by apps, bots and users; bulk paging of member directories."
+suspicious = "An integration reading users beyond its purpose, a new token doing full listing, or a user paging every profile."
+carry = "App or token, scopes, owner, source, count."
+basis = "analytic:AN1090"
+
+[disposition]
+confirm = "An identity with no review or administration role, or from an unfamiliar source, enumerated identities and roles, particularly followed by guessing, key creation or role changes."
+refute = "The calls come from a registered tool or confirmed administrator with matching history and source."
+open = "The caller is plausible but the source is new. Confirm with the owner, and watch that identity's next changes."

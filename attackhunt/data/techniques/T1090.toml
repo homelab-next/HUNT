@@ -1,0 +1,81 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Command-and-control or other attacker traffic is being passed through an intermediary, inside or outside the network, to hide where it really goes."
+benign = "Web proxies, VPNs, load balancers, jump hosts, content delivery networks, developer tunnels and privacy tools all relay traffic. They are listed, with stable owners and configuration. Suspect an unlisted relay, tool or destination."
+blind = "Encrypted relays through popular services look like ordinary use. Without flow records, proxy or TLS inspection and listener inventories the relay may be invisible, and anything beyond the first hop usually is."
+next = ["T1090.001", "T1090.002", "T1090.003", "T1090.004", "T1572", "T1071"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "required"
+platform = "Network Devices"
+
+[[triage]]
+if = "one of your hosts relays for other internal hosts: it takes connections from peers and connects onward; portproxy, socat or ssh forwarding between segments. Carry: relay, clients, onward destinations, rule or tool"
+then = "T1090.001"
+
+[[triage]]
+if = "hosts reach one outside intermediary (rented server, tunnel or relay service) that fronts the real server: a single external hop, often an odd process or port. Carry: process, destination, address owner, first seen, hosts"
+then = "T1090.002"
+
+[[triage]]
+if = "traffic enters a chain or anonymity overlay: Tor or similar client, entry or relay node addresses, local SOCKS listener, several nested proxies, mesh networks. Carry: client binary, peers, persistence, local clients of its port"
+then = "T1090.003"
+
+[[triage]]
+if = "HTTPS to a shared delivery network where the TLS server name is empty or differs from the HTTP Host header inside. Needs TLS inspection or proxy records of both. Carry: server name, Host, process, destination, certificate"
+then = "T1090.004"
+
+[disposition]
+confirm = "An unapproved process, rule or destination relays traffic and has no owner or purpose that explains it."
+refute = "The relay is a listed proxy, tunnel or network service with expected users and destinations."
+open = "Relaying is seen but the process or far end is unknown. Collect listeners, connections and configuration from the host."
