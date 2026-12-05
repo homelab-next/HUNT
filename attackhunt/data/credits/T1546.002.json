@@ -1,0 +1,41 @@
+{
+ "technique": "T1546.002",
+ "references": [
+  {
+   "id": "car:CAR-2020-11-011",
+   "source": "mitre-attack/car",
+   "name": "Registry Edit from Screensaver",
+   "author": "Olaf Hartong",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2020-11-011.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:0fc35fc3-efe6-4898-8a37-0b233339524f",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious ScreenSave Change by Reg.exe",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_reg_screensaver.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:67a6c006-3fbe-46a7-9074-2ba3b82c3000",
+   "source": "SigmaHQ/sigma",
+   "name": "Path To Screensaver Binary Modified",
+   "author": "Bartlomiej Czyz @bczyz1, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_event/registry_event_modify_screensaver_binary_path.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:97aa2e88-555c-450d-85a6-229bcd87efb8",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Screensaver Binary File Creation",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_creation_scr_binary_file.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

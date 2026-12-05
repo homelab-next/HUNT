@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A trap handler was planted so that a shell runs attacker commands when it exits, errors, runs a command or receives a signal."
+benign = "Scripts widely use trap to delete temporary files and release locks on EXIT, INT or TERM; shell integration of terminals and prompt tools uses DEBUG. Benign handlers call a cleanup function or local file in the same script or tool."
+blind = "trap is a shell builtin: typing it creates no process, so it shows only in files, history or shell auditing. Handlers set in a live shell vanish with it. The child run later looks like an ordinary command."
+next = ["T1546.004", "T1059.004", "T1552.003", "T1070.003"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Search shell startup files, profile.d and scheduled scripts for trap lines; watch writes that add one."
+suspicious = "trap on EXIT, DEBUG or INT in an interactive startup file whose command is a path, download or one-liner."
+carry = "File, line, writer, user."
+basis = "analytic:AN1038"
+
+[[steps]]
+platform = "Linux"
+look = "Command lines containing trap: bash -c with a trap, or echo of a trap line redirected into a file."
+suspicious = "Issued by a remote session or service account, referring to /tmp or a hidden file."
+carry = "Command, parent, session."
+basis = "ref:atomic:T1546.005"
+
+[[steps]]
+platform = "Linux"
+look = "Processes that appear at shell exit or on Ctrl+C, and, with DEBUG traps, before every command."
+suspicious = "The same unexplained program starting repeatedly beside ordinary commands or as a session ends."
+carry = "Program, parent shell, hash, connections."
+basis = "analytic:AN1038"
+
+[[steps]]
+platform = "macOS"
+look = "Writes of trap lines into .zshrc, .zprofile, .bash_profile and similar; zsh also supports TRAP-named functions such as TRAPEXIT."
+suspicious = "Handler calling osascript, curl or an unsigned binary."
+carry = "File, line, writer."
+basis = "analytic:AN1039"
+
+[[steps]]
+platform = "macOS"
+look = "Process tree at Terminal close or interrupt, and command lines containing trap."
+suspicious = "A background process left behind after the window closes."
+carry = "Process, parent, destination."
+basis = "analytic:AN1039"
+
+[disposition]
+confirm = "A trap in a startup file or session runs an unrecognised program or download with no scripting purpose."
+refute = "The handler is cleanup or integration code from a known script or tool."
+open = "Only a child process pattern is seen. Inspect startup files, the live shell's traps and history."

@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user's screen saver setting was changed so that a malicious program runs after the user is idle."
+benign = "Group policy commonly sets the screen saver, timeout and password lock across all users to built-in or corporate .scr files. Vendors and users install decorative savers. Look for the policy as the writer, a signed file in a system directory and uniformity across hosts."
+blind = "A system .scr replaced in place leaves the setting untouched. Hives of logged-off users are not seen live. The payload runs only on idle hosts, and servers rarely idle at an interactive desktop."
+next = ["T1546.015", "T1547.001", "T1218", "T1036", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to SCRNSAVE.EXE, ScreenSaveActive, ScreenSaveTimeOut and ScreenSaverIsSecure under HKCU Control Panel\\Desktop and the policy equivalent."
+suspicious = "Writer is reg.exe, a script or unknown binary; path outside system directories; secure flag set to 0 with a short timeout."
+carry = "Old and new values, writer, user."
+basis = "ref:sigma:67a6c006-3fbe-46a7-9074-2ba3b82c3000"
+
+[[steps]]
+platform = "Windows"
+look = "New .scr files, anywhere, with the creating process."
+suspicious = "Created by mail, browser, office or script processes, or dropped in system directories outside an installer."
+carry = "Path, hash, signer, creator."
+basis = "ref:sigma:97aa2e88-555c-450d-85a6-229bcd87efb8"
+
+[[steps]]
+platform = "Windows"
+look = "Executions of .scr images and their parent."
+suspicious = "An .scr that is unsigned or rare, started by winlogon.exe at idle, or run directly by another process."
+carry = "Path, hash, user, time."
+basis = "analytic:AN0441"
+
+[[steps]]
+platform = "Windows"
+look = "Children, registry edits and connections of the running screen saver process."
+suspicious = "A screen saver that starts shells, writes registry values or connects out."
+carry = "Child command lines, destinations."
+basis = "ref:car:CAR-2020-11-011"
+
+[[steps]]
+platform = "Windows"
+look = "Stack the configured value per user across the estate."
+suspicious = "A value held by one or two users that differs from policy."
+carry = "Users, hosts, file hash."
+basis = "writer"
+
+[disposition]
+confirm = "SCRNSAVE.EXE points to an unsigned or unexplained file, set by something other than policy or the user's settings dialog."
+refute = "The value matches corporate policy or installed signed software and the file verifies."
+open = "The file is missing or only the value remains. Recover it and check the user's other hosts."

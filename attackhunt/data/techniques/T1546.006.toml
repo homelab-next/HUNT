@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A Mach-O program on a Mac was edited to load an extra library, so the attacker's code runs each time that program starts."
+benign = "Application updates replace whole signed bundles, and developers rewrite load commands in their own builds with the platform's tools before signing. Plug-in or modding tools patch applications at the user's request. A validly re-signed bundle from the same vendor after an update is normal; a lone binary with a broken or ad hoc signature is not."
+blind = "Without signature checks or file hashes the edit is easy to miss. Replacing a library the program already loads, or search-path hijacking, changes no header here. System binaries are protected and rarely the target."
+next = ["T1574.004", "T1574.006", "T1554", "T1553.002", "T1647"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+why = "patching and signing tools are processes"
+
+[[steps]]
+platform = "macOS"
+look = "Modifications of executables inside application bundles and tool directories by processes other than installers and updaters."
+suspicious = "A script or downloaded program rewriting another application's binary."
+carry = "Path, writer, old and new hash."
+basis = "analytic:AN0607"
+
+[[steps]]
+platform = "macOS"
+look = "Signature verification of changed or high-use programs (codesign verify)."
+suspicious = "Signature invalid, removed or replaced by an ad hoc one, on software the vendor ships signed."
+carry = "Verification result, signing identity."
+basis = "analytic:AN0607"
+
+[[steps]]
+platform = "macOS"
+look = "List load commands (otool -l) and compare with a clean copy of the same version."
+suspicious = "An added LC_LOAD_DYLIB or weak load entry to a path in a user or temporary folder, or an unfamiliar name."
+carry = "Library path, hash, binary version."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Libraries mapped at run time by the program."
+suspicious = "An unsigned or rare library loaded only on this host by an otherwise common application."
+carry = "Library, process, first load."
+basis = "analytic:AN0607"
+
+[[steps]]
+platform = "macOS"
+look = "Use of header-editing or signing commands (install_name_tool, codesign remove or force signing, insert tools) outside developer machines."
+suspicious = "Removal of a signature followed by edits to an installed application."
+carry = "Command, user, target."
+basis = "writer"
+
+[disposition]
+confirm = "A binary differs from the vendor's copy by an added load command pointing to an unexplained library."
+refute = "The binary's signature and hash match the vendor release, or the owner built it."
+open = "The library is gone or no vendor copy exists. Reinstall a copy to compare and recover the file."

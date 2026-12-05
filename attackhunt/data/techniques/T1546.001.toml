@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A file type or protocol handler was repointed so that opening an ordinary file runs the attacker's command."
+benign = "Installing or updating editors, viewers, browsers and archivers rewrites handlers, by their installers, to signed programs under Program Files, on every host that got the software. Users choose a different default through the settings dialog. A command that still passes the opened file to a real application is expected; one that runs a script first is not."
+blind = "Per-user hives of users not logged on may be unread. A handler pointing at a legitimate-looking replaced program looks normal. Registry writes may not be audited for these keys. The payload runs only when someone opens such a file."
+next = ["T1546.015", "T1548.002", "T1547.001", "T1036", "T1059.001"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Value changes at shell\\open\\command (also print, edit, printto) under HKLM and HKCU Software\\Classes, and HKCU entries that shadow machine ones. Stack handler command across hosts."
+suspicious = "Command in a user-writable path, script host or shell with arguments before \"%1\", on one or few hosts."
+carry = "Key, old and new data, writing process, user."
+basis = "analytic:AN0170"
+
+[[steps]]
+platform = "Windows"
+look = "Extension to ProgID changes: the .ext keys, and FileExts UserChoice under the user's Explorer key."
+suspicious = "Common types (txt, pdf, lnk targets, log, hta) mapped to a new ProgID or an executable one, not through the settings dialog."
+carry = "Extension, ProgID, writer."
+basis = "analytic:AN0170"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines using assoc, ftype or reg add against these keys."
+suspicious = "Run from a script, remote session or office child process."
+carry = "Command, parent, logon ID."
+basis = "ref:sigma:3d3aa6cd-6272-44d6-8afc-7e88dfef7061"
+
+[[steps]]
+platform = "Windows"
+look = "A DelegateExecute value or new command under per-user ms-settings or similar protocol classes. This points to elevation bypass (T1548.002)."
+suspicious = "Written moments before an auto-elevating program starts, then removed."
+carry = "Key, command, elevated child."
+basis = "ref:sigma:dd3ee8cc-f751-41c9-ba53-5a32ed47e563"
+
+[[steps]]
+platform = "Windows"
+look = "Process starts caused by opening documents: a handler launching shell or script host, with the document path in the command line."
+suspicious = "Opening a text or data file spawns PowerShell, cmd, wscript or an unknown binary, followed by the usual viewer."
+carry = "Parent chain, command, file opened, connections."
+basis = "analytic:AN0170"
+
+[disposition]
+confirm = "A handler command runs a script, interpreter or unknown binary that then passes the file on, and no installed product explains it."
+refute = "The handler belongs to installed signed software or a user's own choice."
+open = "The target file is gone or the writer unknown. Recover it and search other hosts and users for the same command."

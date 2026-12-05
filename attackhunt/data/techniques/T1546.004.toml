@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A shell startup or logout file was altered so that attacker commands run whenever a user or root starts or leaves a shell."
+benign = "Users and developers edit their rc files constantly; version managers, language toolchains and installers append PATH lines and initialisation snippets; packages add files in /etc/profile.d. Check the writing process, the content of the added lines and whether a package or dotfile repository owns them."
+blind = "Without content or file auditing you see only the current file. Commands can be hidden behind sourced files, aliases or functions. In-shell builtins create no process. Files of other shells may not be watched."
+next = ["T1546.005", "T1059.004", "T1552.003", "T1053.003", "T1098.004", "T1574.007"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /etc/profile, /etc/profile.d, /etc/bash.bashrc, system zsh files, and users' .bashrc, .bash_profile, .bash_login, .profile, .bash_logout, .zshenv, .zshrc."
+suspicious = "Writer is a web, database or other service process, a curl or echo append, or another user."
+carry = "File, writer, audit user id, time."
+basis = "analytic:AN0059"
+
+[[steps]]
+platform = "Linux"
+look = "Added content."
+suspicious = "Downloads, base64 decode piped to a shell, background nohup jobs, paths in /tmp or hidden folders, aliases or functions replacing sudo, ssh or su."
+carry = "Lines, referenced files, hashes."
+basis = "ref:hearth:H400"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started as children of a new shell before the user types anything, and connections from them."
+suspicious = "The same extra command at every login, or an outbound connection right after login."
+carry = "Command, user, destination."
+basis = "analytic:AN0059"
+
+[[steps]]
+platform = "macOS"
+look = "Writes to .zshenv, .zprofile, .zshrc, .zlogin, .zlogout, bash profile files and /etc/zprofile, /etc/zshrc, /etc/zshenv."
+suspicious = "Written by a freshly downloaded program, script or installer unrelated to developer tooling."
+carry = "File, writer, signer."
+basis = "analytic:AN0060"
+
+[[steps]]
+platform = "macOS"
+look = "Execution triggered by Terminal or another shell start."
+suspicious = "Unsigned binaries, osascript prompts or network tools run on every new window."
+carry = "Process tree, destinations."
+basis = "analytic:AN0060"
+
+[disposition]
+confirm = "Added lines run an unrecognised program, download or hijack a command, written by a session or service with no reason to."
+refute = "The lines come from a package, installer or the owner's own configuration and their targets verify."
+open = "The file changed but earlier content is unknown. Compare with backups and ask the owner."
