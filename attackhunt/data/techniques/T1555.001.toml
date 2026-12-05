@@ -58,3 +58,21 @@ basis = "ref:hearth:H444"
 confirm = "A process with no ownership of the items dumped, copied or queried keychain secrets, or sent keychain data out."
 refute = "The caller reads its own item, or an administrator or developer confirms the command and what followed."
 open = "The caller is legitimate software driven by an unknown script. Establish who launched it; rotate the items asked for."
+
+[[evasion]]
+defeats = 1
+how = "Request items through the keychain programming interface from the adversary's own program, with no security command line."
+gap = true
+needs = "Keychain access records naming the requesting process and item."
+
+[[evasion]]
+defeats = 3
+how = "Take the keychains as part of a wider copy of the user's Library or home folder, so no keychain file is named."
+still_seen = "The copy or archive process and its output, followed by transfer, where process creation is recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Obtain the login password without a scripted dialog, for example by input capture or a password already known."
+still_seen = "Use of that password to unlock or dump the keychain by an unexpected process, where command lines are recorded."
+module = "process-creation"

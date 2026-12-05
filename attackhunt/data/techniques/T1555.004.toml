@@ -72,3 +72,21 @@ basis = "writer"
 confirm = "Vault contents were listed, read or copied by a process or person with no reason, or a saved credential is then misused."
 refute = "The owning application or a support task the user confirms explains the access."
 open = "Only a listing is seen. Identify what was saved there and watch those accounts; rotate sensitive ones."
+
+[[evasion]]
+defeats = 1
+how = "Enumerate and read entries through the credential interfaces in the adversary's own code, running no listing utility."
+still_seen = "Credential and vault read records naming an unexpected process, where that audit policy is on."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 4
+how = "Run the code inside a process that legitimately loads the vault library."
+still_seen = "Another program opening that process with injection rights, where process access is collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 5
+how = "Take vault and key files from a backup or disk image and decrypt them elsewhere."
+gap = true
+needs = "Access records for backups, snapshots and virtual disk copies."

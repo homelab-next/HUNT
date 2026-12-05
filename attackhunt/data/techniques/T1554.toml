@@ -86,7 +86,7 @@ basis = "analytic:AN0949"
 [[steps]]
 platform = "Linux"
 look = "Writes to /bin, /sbin, /usr and library folders; verify package files (rpm -V or dpkg --verify) and compare timestamps."
-suspicious = "A checksum mismatch outside any package transaction, especially sshd, ssh, sudo, PAM libraries or shells; modify time older than change time."
+suspicious = "A checksum mismatch outside any package transaction, especially sshd, ssh, sudo, PAM libraries or shells. An older modify than change time is normal for packaged files; weigh it only with a mismatch."
 carry = "File, package, hashes, writer if known."
 basis = "analytic:AN0950"
 
@@ -122,3 +122,27 @@ basis = "analytic:AN0952"
 confirm = "A binary differs from the vendor or package original with no update to explain it, or it behaves in ways the genuine program does not."
 refute = "The new hash matches the vendor's release or a documented update, was written by the updater and is shared by peers."
 open = "No reference hash exists or the original is gone. Preserve the file, obtain a clean copy of that version, compare them and look for the writer."
+
+[[evasion]]
+defeats = 1
+how = "Make the write through the package manager, updater or deployment tool, or during a patch window."
+still_seen = "A hash that peers on the same version do not share and the vendor did not publish, where hashes are collected across hosts."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 3
+how = "Alter the local package records so that verification on the host passes."
+still_seen = "The write to the binary outside a package transaction, where file monitoring reports off the host."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Leave the main program intact and change a script, configuration or support library that it loads."
+still_seen = "A write to that file by an unexpected process, where monitoring covers more than executables."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "Sign the replaced application with another valid certificate so it does not appear unsigned or ad hoc."
+still_seen = "A signer or team identifier that differs from the vendor's for that application, where signatures are collected."
+module = "file-metadata"

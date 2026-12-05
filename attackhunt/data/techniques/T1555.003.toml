@@ -107,3 +107,27 @@ basis = "writer"
 confirm = "An unrecognised process read or copied a password store, or drove or read the browser, particularly with staging, upload or later foreign use of the accounts."
 refute = "The reader is a known scanner, backup, sync, password manager or migration the user or IT started, and no copy left the host."
 open = "A store was touched but the reader or what it took cannot be established. Treat saved passwords as exposed if the reader is unexplained, reset them and watch those accounts."
+
+[[evasion]]
+defeats = 1
+how = "Read the secrets from inside the browser's own process, so the reader of the files is the browser."
+still_seen = "An unrelated program opening the browser process with write or memory rights, where process access is collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "Take the stores from a volume snapshot or backup, so the live profile files are not opened."
+still_seen = "Snapshot creation or access to it by an unexpected process, where command lines are recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Copy the stores with the adversary's own program, so no command line names the browser folders."
+still_seen = "Reads of the store files by a non-browser process, where read auditing covers the profile."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "Collect passwords through a browser extension as the browser itself."
+gap = true
+needs = "Browser extension inventory with permissions, and in-browser activity records."

@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "An unauthorised process read or dumped the daemon's memory."
 refute = "The access is by a known signed system or security component, or a developer's documented debugging on a test host."
 open = "The attach was attempted or the tool unknown. Obtain the binary and treat the logged-on users' stored secrets as at risk."
+
+[[evasion]]
+defeats = 2
+how = "Use a custom or renamed reader instead of a known debugger, so tool names do not appear."
+still_seen = "The attach or task port request by an unfamiliar caller against the daemon, where process access is audited."
+module = "process-access"
+
+[[evasion]]
+defeats = 5
+how = "Read the daemon's memory by a route that makes no attach call, such as its memory files or cross-process read calls."
+gap = true
+needs = "Kernel-level records of reads of another process's memory."
+
+[[evasion]]
+defeats = "all"
+how = "Capture the whole system's memory and search it elsewhere, without touching the daemon."
+still_seen = "Loading of a memory acquisition module or driver, where kernel module loads are recorded."
+module = "kernel-module-load"
