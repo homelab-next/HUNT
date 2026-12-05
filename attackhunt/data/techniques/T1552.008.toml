@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone searched or bulk-collected chat, mail or ticket messages in a collaboration service to find passwords, keys or tokens shared there."
+benign = "Compliance, legal discovery, data loss prevention and archive integrations read messages in bulk under registered application identities. Users search their own channels for a password they were sent. New members scroll back through history. Check the identity is the registered one, acting in its usual volume and from its usual place."
+blind = "Many services do not log searches or individual message reads. Reading a few messages, screenshots, or a local client cache leaves little. Exports by a provider or tenant administrator may be recorded only in a separate admin log. End-to-end encrypted chats cannot be scanned for what was exposed."
+next = ["T1078.004", "T1528", "T1114.002", "T1213", "T1534"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[steps]]
+platform = "SaaS"
+look = "Search and history-retrieval activity, in the interface or API, per user and token: search terms where logged, channels read, request counts."
+suspicious = "Searches for password, secret, token, key or login terms, or one identity paging through many channels far beyond its baseline."
+carry = "Identity, token, terms, channels, address."
+basis = "analytic:AN0310"
+
+[[steps]]
+platform = "SaaS"
+look = "Newly installed or changed integrations, bots, workflows and tokens with scopes to read history, search or export."
+suspicious = "An integration added by one ordinary user, with broad read scope and no owner, or a workflow that forwards matching messages outward."
+carry = "Application, scopes, installer, destination."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Bulk copying of mail or chat: exports, content searches, forwarding rules and high-volume item access by one account or application."
+suspicious = "An export or content search by an account without that duty, or matching items forwarded to an outside address."
+carry = "Account, query, mailboxes or teams covered, destination."
+basis = "analytic:AN0309"
+
+[[steps]]
+platform = "Office Suite"
+look = "Find what was exposed: scan the channels and mailboxes reached for credential formats (private key headers, vendor token prefixes, 'password:' text)."
+suspicious = "Live secrets in places the suspect identity read."
+carry = "Each secret, its owner and what it opens."
+basis = "analytic:AN0309"
+
+[[steps]]
+platform = "SaaS"
+look = "Authentications using the exposed secrets after the reading, in whichever system they belong to."
+suspicious = "First use from the reader's address, or from any new source soon after."
+carry = "Accounts and systems reached; rotate."
+basis = "writer"
+
+[disposition]
+confirm = "An identity searched or exported messages for secrets with no authority, or a secret posted there is used from a new source afterwards."
+refute = "A registered compliance or archive application or an approved discovery request accounts for the access."
+open = "Access volume is odd but terms and items are not logged. Check the content reached for secrets and rotate any found."

@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone made a downloaded program run on macOS without Gatekeeper checks by removing or avoiding quarantine, or by turning assessment off."
+benign = "Developers and power users run xattr -d com.apple.quarantine or xattr -cr on tools they built or fetched deliberately. Software updaters and management agents install without quarantine. Tell apart by who ran it, what the file is, its signer and prevalence, and whether a person typed it or a downloaded script did."
+blind = "Files fetched by tools that never set quarantine (curl, many custom programs) or taken from some archives and volumes carry no flag and no removal event. A user approving the prompt is not a bypass in the logs you may hold. Attribute changes by direct system call need file attribute telemetry."
+next = ["T1204.002", "T1105", "T1222.002", "T1553.002", "T1543.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "xattr runs that delete or clear com.apple.quarantine (-d, -c, -r forms), with parent process and target path."
+suspicious = "A parent that is an installer script, document, browser download or osascript; targets in Downloads, /tmp or a mounted image; execution of the target seconds later."
+carry = "Target path, hash, signer, parent chain."
+basis = "ref:sigma:f5141b6d-9f42-41c6-a7bf-2a780678b29b"
+
+[[steps]]
+platform = "macOS"
+look = "Executables and app bundles newly run from user-writable places: check whether they carry the quarantine attribute and compare with the download records (QuarantineEventsV2 database)."
+suspicious = "A file that arrived from outside, runs without the flag, and is unsigned, ad hoc signed or not notarised."
+carry = "How it arrived, source address, hash."
+basis = "analytic:AN0800"
+
+[[steps]]
+platform = "macOS"
+look = "Application bundles whose Info.plist sets LSFileQuarantineEnabled to false, so files they download are not marked."
+suspicious = "An unfamiliar or recently changed application doing so, then writing executables."
+carry = "Bundle, what it downloaded."
+basis = "analytic:AN0800"
+
+[[steps]]
+platform = "macOS"
+look = "System-wide weakening: spctl called to disable assessment (--master-disable or --global-disable) or to add rules, and profiles changing the same policy."
+suspicious = "Any such change outside management, especially by a script."
+carry = "Who, when, everything first run afterwards."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "User-assisted routes: disk images or archives whose instructions tell the user to drag a script into Terminal or to open it by the context menu; scripts with document-like double extensions."
+suspicious = "Shell or osascript activity right after mounting a downloaded image."
+carry = "Image, lure, commands run."
+basis = "ref:hearth:H054"
+
+[[steps]]
+platform = "macOS"
+look = "What the released program did: new launch items, network connections, keychain access."
+suspicious = "Persistence or outbound connections on first run."
+carry = "Persistence paths, destinations; search other hosts for the hash."
+basis = "writer"
+
+[disposition]
+confirm = "Quarantine or assessment was defeated for code the user did not knowingly choose, or that code then behaves maliciously."
+refute = "The user or developer states why, the file is their own or a known signed tool, and nothing unusual follows."
+open = "The file has no flag and no removal is recorded. Establish its origin and signature and watch its behaviour."

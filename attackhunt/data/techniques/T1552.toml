@@ -1,0 +1,57 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone collected a password, key or token that was left readable on a host, in a service or in messages, and intends to use it."
+benign = "Owning applications read their own secrets constantly. Backup, indexing, vulnerability and secret-scanning jobs read very widely, from known identities on a schedule. Administrators and developers open their own keys, histories and configuration files. Compare reader, source and breadth with that identity's past before the content."
+blind = "Reading is often unrecorded unless auditing was set up beforehand. Copies, images and backups are searched off the monitored system. A user who simply opens one document with a password in it looks like normal work. Later use of the secret may be the first visible sign."
+next = ["T1078", "T1555", "T1021.004", "T1550.001", "T1087"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[triage]]
+if = "secrets are searched for in ordinary files: configuration, scripts, documents, shares, images (recursive content searches for password terms)."
+then = "T1552.001"
+
+[[triage]]
+if = "the Windows Registry is queried or exported: Winlogon autologon values, saved client sessions, reg query /f password /s."
+then = "T1552.002"
+
+[[triage]]
+if = "shell or PowerShell history files, or the history command, are read for typed secrets."
+then = "T1552.003"
+
+[[triage]]
+if = "private key or certificate files (SSH, TLS, code signing keys) are found, copied or exported."
+then = "T1552.004"
+
+[[triage]]
+if = "a process queries the cloud instance metadata address for role credentials or user data."
+then = "T1552.005"
+
+[[triage]]
+if = "Group Policy Preference XML files in SYSVOL are searched or read for cpassword."
+then = "T1552.006"
+
+[[triage]]
+if = "the Docker or Kubernetes API is asked for secrets, container logs or settings that carry credentials."
+then = "T1552.007"
+
+[[triage]]
+if = "chat, mail, ticket or wiki messages are searched or bulk-read for credentials people pasted there."
+then = "T1552.008"
+
+[disposition]
+confirm = "A secret was read or searched for by an identity with no reason to, or a secret exposed in that place is used from a new source."
+refute = "The read is the owning application, a known scanner or backup, or a confirmed task by its owner."
+open = "The read is seen but not its content or purpose. Establish which secrets were exposed, rotate them and watch for use."

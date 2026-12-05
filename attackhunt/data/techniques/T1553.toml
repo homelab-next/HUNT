@@ -1,0 +1,54 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed or imitated a trust mark or trust setting so that their code or site is accepted without warning or block."
+benign = "Software deployment installs certificates and signed drivers, developers turn on test signing on build machines, and users clear quarantine on tools they built. Each should trace to a managed process, a known device group or a ticket."
+blind = "Changes made offline or before monitoring began show only by comparing current trust state with a known good. Validly signed malicious code produces no trust failure. Archive and image formats can drop download marks without any event."
+next = ["T1112", "T1222", "T1588.003", "T1204.002", "T1562.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[triage]]
+if = "on macOS, the com.apple.quarantine attribute is removed or never set, or Gatekeeper assessment is switched off."
+then = "T1553.001"
+
+[[triage]]
+if = "the file carries a valid signature from a stolen, bought or newly obtained certificate; the trust settings are untouched."
+then = "T1553.002"
+
+[[triage]]
+if = "registry entries for subject interface packages or trust providers change, so Windows signature checking itself returns a false result."
+then = "T1553.003"
+
+[[triage]]
+if = "a certificate authority is added to a system or browser trust store."
+then = "T1553.004"
+
+[[triage]]
+if = "on Windows, the Zone.Identifier mark is removed or avoided, for example by delivery in a disk image or archive."
+then = "T1553.005"
+
+[[triage]]
+if = "the policy that demands signatures is weakened: test signing, integrity checks off, execution of unsigned drivers or code allowed."
+then = "T1553.006"
+
+[disposition]
+confirm = "A trust setting or mark was changed with no managed reason and untrusted or unexpected code then ran or a site was accepted."
+refute = "The change matches deployment, development or an administrator's documented task."
+open = "The trust state differs from baseline but who changed it is not recorded. Examine what was signed by or run under it."

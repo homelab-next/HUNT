@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malicious or unwanted code ran carrying a valid signature from a certificate the adversary stole, bought or registered, to pass trust checks."
+benign = "Small vendors, in-house tools and open source projects have rare and recently issued certificates, and vendors rotate certificates. Check the publisher against software inventory and procurement, whether the file name and purpose suit that publisher, and how it arrived."
+blind = "A stolen certificate of a vendor already common in the estate blends in. Signature details are only present if collected at execution or load time. Revocation often comes long after use. Signed scripts and installers may not have the signer recorded."
+next = ["T1204.002", "T1574.001", "T1036.001", "T1553.006", "T1068"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Stack executed binaries by signer name, certificate serial or thumbprint and fleet prevalence; note first seen and certificate issue date."
+suspicious = "A signer seen on very few hosts, certificate issued shortly before first run, or a publisher whose business has nothing to do with the program."
+carry = "Signer, serial, hashes, hosts."
+basis = "ref:hearth:M044"
+
+[[steps]]
+platform = "Windows"
+look = "A well-known vendor's signature on a file with an unusual name, path or behaviour; compare original file name and product details with the name on disk."
+suspicious = "The vendor's key signing a product it does not make, or signed files in temporary or profile folders doing administration or injection."
+carry = "File, origin, process tree."
+basis = "analytic:AN0643"
+
+[[steps]]
+platform = "Windows"
+look = "Loaded modules and drivers: signer against that of the loading program, and driver certificate age and prevalence."
+suspicious = "A rare or unrelated signer loading into a trusted process, or a driver that appears on one host."
+carry = "Module hash, signer, loader."
+basis = "ref:hearth:M045"
+
+[[steps]]
+platform = "Windows"
+look = "Re-validate the collected certificates now: revocation status, chain and public reports of leaked or abused serials."
+suspicious = "Revoked or reported certificates, particularly revoked for key compromise."
+carry = "Every file signed with that serial across the estate."
+basis = "analytic:AN0643"
+
+[[steps]]
+platform = "macOS"
+look = "Signing identity and team identifier of newly run binaries (codesign, spctl assessment results, unified log), stacked by prevalence; notarisation state."
+suspicious = "An unknown team identifier on software posing as a known product, a signature revoked since first run, or unnotarised code from the internet."
+carry = "Team identifier, hashes, download source."
+basis = "analytic:AN0644"
+
+[[steps]]
+platform = "Windows"
+look = "Behaviour after launch, independent of the signature: persistence, credential access, outside connections."
+suspicious = "Activity the claimed publisher's product has no reason to perform."
+carry = "Destinations and persistence; block by hash and serial."
+basis = "writer"
+
+[disposition]
+confirm = "A validly signed file behaves maliciously, or its certificate is reported stolen or fraudulent and the file did not come from that publisher."
+refute = "The publisher and file match known software obtained through normal channels."
+open = "The signer is rare and the behaviour unclear. Obtain the file, check with the named publisher and watch the hosts."

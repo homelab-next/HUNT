@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used the container runtime or orchestrator API to read secrets, container logs or settings that hold credentials."
+benign = "Controllers, operators, deployment pipelines, ingress and certificate managers read secrets all the time, with stable service accounts, namespaces and user agents. Dashboards and backup tools list broadly. Developers read logs of their own workloads. Judge each identity against its own history of verbs, resources and namespaces."
+blind = "Nothing is seen if orchestrator audit logging is off or omits reads, or if the container daemon does not log requests. Secrets already mounted into or set in the environment of a compromised container are read without any API call. Direct access to the orchestrator's datastore bypasses the API audit."
+next = ["T1613", "T1078.004", "T1550.001", "T1609", "T1610", "T1611"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "API audit: get, list and watch on secrets, grouped by identity, namespace and user agent. Note list calls, which return the secret contents."
+suspicious = "An identity listing secrets for the first time, across namespaces or cluster-wide, or reading far more distinct secrets than its history."
+carry = "Identity, source address, secret names, namespaces, times."
+basis = "ref:sigma:eeb3e9e1-b685-44e4-9232-6bb701f925b5"
+
+[[steps]]
+platform = "Containers"
+look = "Who and from where: user name, groups, user agent and source address of secret reads against the allowed set."
+suspicious = "A workload service account used from outside the cluster network, an interactive client string for a service account, or an unknown source."
+carry = "Account, agent, address; the pod that normally holds that account."
+basis = "ref:splunk:096ab390-05ca-462c-884e-343acd5b9240"
+
+[[steps]]
+platform = "Containers"
+look = "Probing before reading: permission self-reviews, denied requests, and token creation for service accounts."
+suspicious = "A workload asking what it may do, a burst of forbidden answers, then a new token or a successful secret read."
+carry = "Account, refused resources, accounts whose tokens were issued."
+basis = "ref:hearth:M032"
+
+[[steps]]
+platform = "Containers"
+look = "Log and configuration reads: requests for pod logs, and Docker API calls or commands that read container logs or inspect container settings."
+suspicious = "Logs or environment of many unrelated containers pulled in a short time, or by a non-operations identity."
+carry = "Containers read and the secrets their output holds."
+basis = "analytic:AN0571"
+
+[[steps]]
+platform = "Containers"
+look = "Inside containers and on nodes: kubectl or docker commands, HTTP clients calling the API server or daemon socket, and reads of the mounted service account token."
+suspicious = "These in an application container that has no management role, particularly after an unexpected shell."
+carry = "Container, image, process tree, token used."
+basis = "analytic:AN0571"
+
+[[steps]]
+platform = "Containers"
+look = "Whether the daemon or API server answers from outside: connections to the Docker API port or API server from unexpected sources, and anonymous requests."
+suspicious = "Unauthenticated or external callers succeeding."
+carry = "Addresses, requests answered; close the exposure."
+basis = "writer"
+
+[disposition]
+confirm = "Secrets or credential-bearing logs were read by an identity or source with no such role, or a read secret is then used elsewhere."
+refute = "The caller is a known controller, pipeline or operator acting as it always does, or a change record covers it."
+open = "A shared or broad service account made the reads. Tie them to a pod or user by source address; rotate if that fails."
