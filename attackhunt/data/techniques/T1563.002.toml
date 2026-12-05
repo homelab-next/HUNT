@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with administrator or SYSTEM rights took over or silently shadowed another user's Remote Desktop session on a Windows host."
+benign = "Users reconnect to their own disconnected sessions, which gives the same account and usually the same client. Helpdesk staff shadow sessions with the user's consent, from support hosts, under a ticket. Administrators sometimes use tscon to return their own session to the console during maintenance or lab automation."
+blind = "Takeover through direct API calls leaves no tscon command line. Without process auditing or terminal service logs only a session change remains. Clicks inside a hijacked desktop leave few records and appear as the victim."
+next = ["T1021.001", "T1543.003", "T1003.001", "T1078"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "tscon.exe executions, especially with /dest: (for example /dest:rdp-tcp#N), who ran them and from what parent."
+suspicious = "Run as SYSTEM, from cmd started by a service or task, or moving a session that belongs to another user."
+carry = "Session ID, destination, account, parent chain, host."
+basis = "ref:sigma:f72aa3e8-49f9-4c7d-bd74-f8ab84ff9bbb"
+
+[[steps]]
+platform = "Windows"
+look = "New services (7045, 4697) or scheduled tasks whose command contains tscon; sc.exe create with a cmd /k or /c line."
+suspicious = "Any service that runs tscon, often created, started once and left or removed."
+carry = "Service name, image path, creating account and logon ID."
+basis = "ref:splunk:c13b3d74-6b63-4db5-a841-4206f0370077"
+
+[[steps]]
+platform = "Windows"
+look = "Session records: 4778 and 4779, and TerminalServices LocalSessionManager 21, 24 and 25. Follow each session ID: who disconnected, who and what reconnected."
+suspicious = "A disconnected session of one user resumed with no logon by that user, from a different client, or while another account's session on the host ran tscon."
+carry = "Session ID, both accounts, client names and addresses, times."
+basis = "analytic:AN1620"
+
+[[steps]]
+platform = "Windows"
+look = "Shadowing: mstsc.exe with /shadow: and /noConsentPrompt, and changes to the Shadow value under the Terminal Services policy key."
+suspicious = "Consent suppressed, the policy loosened shortly before, or a shadow of a privileged user's session from a host that is not for support."
+carry = "Command line, target session and host, operator, policy value."
+basis = "ref:sigma:6ba5a05f-b095-4f0a-8654-b825f4f16334"
+
+[[steps]]
+platform = "Windows"
+look = "Discovery of sessions before the act: query user, qwinsta, quser run on the host or remotely."
+suspicious = "Session listing followed within minutes by tscon, service creation or shadowing from the same logon ID."
+carry = "Logon ID, operator source address."
+basis = "ref:atomic:T1563.002"
+
+[[steps]]
+platform = "Windows"
+look = "What the session did after the change: processes and new connections under the victim's session."
+suspicious = "Admin tools, credential access or onward RDP that the owner never runs."
+carry = "Commands, destinations, further accounts."
+basis = "analytic:AN1620"
+
+[disposition]
+confirm = "A session moved or was shadowed by someone other than its owner without consent or a support record."
+refute = "The owner reconnected their own session, or consented to a documented support action."
+open = "A session changed client with no command or service record. Ask the owner where they were and check for SYSTEM-level processes at that time."

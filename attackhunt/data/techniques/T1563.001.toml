@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on a Linux or macOS host used another user's live SSH agent, shared connection or terminal to reach a further system without that user's key or password."
+benign = "Agent forwarding, ControlMaster multiplexing, terminal multiplexers shared for pair work, and automation that exports SSH_AUTH_SOCK for its own job all reuse sessions. Normal use has the same user on the socket and the client, from that user's own process tree. Debuggers attaching to ssh during development are rare on servers."
+blind = "Root can read a socket or memory with little trace unless file access or ptrace is audited. A signature made by a forwarded agent looks to the target like the owner's own login. Commands sent over an existing multiplexed channel create no new authentication. Copied private keys are a different technique."
+next = ["T1021.004", "T1552.004", "T1548.003", "T1055.008"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "Commands that point at someone else's agent: SSH_AUTH_SOCK set to a /tmp/ssh-*/agent.* path, ssh-add -l with that value, and the account that ran them (often after sudo or su)."
+suspicious = "The socket's owner differs from the user running the command, especially root listing or using several users' agents."
+carry = "Socket path and owner, acting user, parent chain, targets then contacted."
+basis = "analytic:AN0710"
+
+[[steps]]
+platform = "Linux"
+look = "Logins on target hosts using a user's key, matched to the source host: was that user logged on to the source then, and did their own shell start the ssh process?"
+suspicious = "A key used from a host where its owner had no session, or by a client process owned by another account; first-seen targets right after socket access."
+carry = "Key fingerprint, source, target, account, times."
+basis = "analytic:AN0710"
+
+[[steps]]
+platform = "Linux"
+look = "Connection sharing: ssh run with -S or -O (check, forward) against a ControlPath socket; ControlMaster and ControlPersist settings added to ssh configuration."
+suspicious = "A socket used by an account other than its creator, or ControlMaster enabled for a user who did not ask for it."
+carry = "Socket path, config file changed, user, remote host."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Terminal takeover: strace, gdb or reptyr attached to sshd or a user's ssh client or shell; screen -x or tmux -S against another user's socket."
+suspicious = "Attach by a different user, on a server where debugging is not routine, followed by file reads or new connections."
+carry = "Target process and owner, acting user, command line."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Access to another user's agent socket (launchd Listeners sockets under /private/tmp, or /tmp/ssh-*): processes with SSH_AUTH_SOCK pointing there, ssh-add -l."
+suspicious = "A process of one user, or root, using a different user's socket."
+carry = "Socket path, both users, process path and parent."
+basis = "analytic:AN0711"
+
+[[steps]]
+platform = "macOS"
+look = "ssh processes and remote logins that follow, compared with the owner's console or remote session on the Mac."
+suspicious = "Outbound ssh under a user's key while the screen was locked or no session of theirs existed, to hosts not in their history."
+carry = "Process, user, destinations, session times."
+basis = "analytic:AN0711"
+
+[disposition]
+confirm = "A user's agent, shared connection or terminal was used by another account or process and the owner denies the resulting remote activity."
+refute = "The access is by the owner or a documented job, or a sharing session both parties confirm."
+open = "A target shows a key login you cannot tie to a client process. Collect source host process and socket records and rotate the key if the doubt remains."

@@ -1,0 +1,96 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a feature of the system or application to keep their files, accounts, windows, mail or workloads out of ordinary view."
+benign = "Operating systems, installers, management agents and developers hide their own files, windows and service accounts routinely. Judge by who set it, when, and whether the hidden thing has a known owner."
+blind = "Hiding methods without a sub-technique here, such as concealed services or registry entries, need their own check. Listing tools may themselves obey the hiding flag."
+next = ["T1036", "T1027", "T1685", "T1547"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "files or folders carry hidden or system attributes, a leading dot, or a hidden flag"
+then = "T1564.001"
+
+[[triage]]
+if = "an account is kept off the login screen or user lists"
+then = "T1564.002"
+
+[[triage]]
+if = "a program runs with its window suppressed, off screen, headless or on another desktop"
+then = "T1564.003"
+
+[[triage]]
+if = "data sits in NTFS alternate data streams, extended attributes of NTFS, or other NTFS structures"
+then = "T1564.004"
+
+[[triage]]
+if = "data sits in a private or concealed file system, partition or container file outside the normal one"
+then = "T1564.005"
+
+[[triage]]
+if = "code runs inside a virtual machine the owner does not know about"
+then = "T1564.006"
+
+[[triage]]
+if = "an Office document's VBA source does not match its compiled code"
+then = "T1564.007"
+
+[[triage]]
+if = "mailbox or client rules move, delete or mark mail so the owner does not see it"
+then = "T1564.008"
+
+[[triage]]
+if = "a macOS resource fork holds code or payload data"
+then = "T1564.009"
+
+[[triage]]
+if = "a Windows process's recorded command line does not match what it then does"
+then = "T1564.010"
+
+[[triage]]
+if = "a command is started so hangups or errors do not stop it (nohup, error suppression)"
+then = "T1564.011"
+
+[[triage]]
+if = "files are placed in paths or under names that scanners are set to skip"
+then = "T1564.012"
+
+[[triage]]
+if = "a Linux mount covers a process or file path with other content"
+then = "T1564.013"
+
+[[triage]]
+if = "a Linux or macOS payload is stored in extended attributes"
+then = "T1564.014"
+
+[disposition]
+confirm = "The hidden item has no owner or purpose and leads to code, access or data the user did not set up."
+refute = "A known product, administrator or user accounts for the item and for hiding it."
+open = "The item is hidden but its origin predates retention. Collect it and examine content, creator and any process that reads it."

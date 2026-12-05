@@ -1,0 +1,41 @@
+{
+ "technique": "T1563.002",
+ "references": [
+  {
+   "id": "atomic:T1563.002",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Remote Service Session Hijacking: RDP Hijacking",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1563.002/T1563.002.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:6ba5a05f-b095-4f0a-8654-b825f4f16334",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential MSTSC Shadowing Activity",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mstsc_rdp_hijack_shadowing.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f72aa3e8-49f9-4c7d-bd74-f8ab84ff9bbb",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious RDP Redirect Using TSCON",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_tscon_rdp_redirect.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:c13b3d74-6b63-4db5-a841-4206f0370077",
+   "source": "splunk/security_content",
+   "name": "Windows Service Create with Tscon",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_service_create_with_tscon.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

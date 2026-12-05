@@ -1,0 +1,48 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone took over a remote service session that another user had already opened, and acted through it without logging on themselves."
+benign = "Administrators reconnect their own disconnected sessions, attach to their own screen or tmux sessions, and take over a shared session by agreement or with support tooling. The same person on both ends, with a ticket or the owner's consent, is the normal case."
+blind = "A takeover that reuses a live connection creates no new authentication. Commands typed into a stolen session are attributed to the owner. Telnet and other services have no sub-technique here and need their own session records."
+next = ["T1021.001", "T1021.004", "T1078", "T1003"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[triage]]
+if = "the session is SSH on Linux or macOS: another process or user reaches an agent socket (SSH_AUTH_SOCK, /tmp/ssh-*), a connection multiplexing socket (ControlPath), or the owner's terminal (ptrace, writes to the pty, attaching to their screen or tmux), and a target host sees activity with no matching new login by the owner. Carry: owner, acting account, socket or pty path, process, targets"
+then = "T1563.001"
+
+[[triage]]
+if = "the session is Windows Remote Desktop: a session changes user or client without credentials being entered, for example tscon.exe run as SYSTEM, a service whose command runs tscon, 4778 naming a client unlike the one that disconnected, or session shadowing without consent. Carry: session IDs, both accounts, client names and addresses, command line, host"
+then = "T1563.002"
+
+[disposition]
+confirm = "The session owner denies the activity and the records show another account, process or client acting in their session."
+refute = "The owner, or an agreed support action, accounts for the reconnect, attach or shadow, and the commands match it."
+open = "Activity sits inside a legitimate session with no sign of who typed it. Check the owner's source host and its other sessions."
