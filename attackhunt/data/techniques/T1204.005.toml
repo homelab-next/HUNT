@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user installed a hostile package from a package manager or repository, and its code ran on install or first use."
+benign = "Many packages run build scripts, compile code and download binaries during installation. Developers add dependencies daily. Compare the exact name, publisher, version age and what the script contacts with the project's usual set."
+blind = "Code that waits until import, or until a production environment, shows nothing at install. Libraries run inside the interpreter, so reads and sends may look like the application's own. Installs inside discarded build containers leave little."
+next = ["T1195.001", "T1195.002", "T1552.001", "T1059.006", "T1059.007"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "pip, npm, gem and similar installs: package names and versions, who ran them, where from."
+suspicious = "Misspelled or unfamiliar names, very new releases, a URL or private index change, install on a server by hand."
+carry = "Package, version, user, directory."
+basis = "analytic:AN0698"
+
+[[steps]]
+platform = "Linux"
+look = "Children of the installer and new files in ~/.local, ~/.cache, /tmp or shell startup files; connections."
+suspicious = "Install scripts starting curl, shells or base64 decoding, reading keys and tokens, contacting non-registry hosts."
+carry = "Commands, destinations, files, secrets exposed."
+basis = "analytic:AN0698"
+
+[[steps]]
+platform = "Windows"
+look = "pip, npm or similar and their children: python, node, PowerShell; writes in AppData and Temp."
+suspicious = "preinstall or postinstall commands launching PowerShell or fetching binaries; new autorun entries."
+carry = "Process tree, hashes, destinations."
+basis = "analytic:AN0699"
+
+[[steps]]
+platform = "macOS"
+look = "brew, pip3, npm installs and manual packages, then new LaunchAgents, unsigned binaries and interpreters connecting out."
+suspicious = "Persistence or keychain access appearing right after an install."
+carry = "Package, plist, binaries, destinations."
+basis = "analytic:AN0700"
+
+[[steps]]
+platform = "Linux"
+look = "Read the installed package: install hooks, .pth files, obfuscated code; sweep lock files and hosts for the same name and version."
+suspicious = "Hidden fetch-and-execute logic; the same package in builds or other hosts."
+carry = "Indicators, affected projects and pipelines."
+basis = "writer"
+
+[disposition]
+confirm = "A newly installed package is a look-alike or reported malicious and its install or use spawned downloads, credential reads or persistence."
+refute = "The package is the intended, established one and its scripts do only build work."
+open = "The package is gone from the registry and no copy is cached. Recover it from local caches or lock files."

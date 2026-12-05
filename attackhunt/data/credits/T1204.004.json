@@ -1,0 +1,50 @@
+{
+ "technique": "T1204.004",
+ "references": [
+  {
+   "id": "hearth:H147",
+   "source": "THORCollective/HEARTH",
+   "name": "Threat actors deliver macOS infostealers via ClickFix lures that trick users into pasting a base64-encoded shell pipeline into Terminal, decoding into [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H147.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H441",
+   "source": "THORCollective/HEARTH",
+   "name": "macOS ClickFix chain: Terminal-born fake System Preferences prompt, login Keychain validation, and Apple-named LaunchAgent",
+   "author": "Joshua Strickland",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H441.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:4fee3d51-8069-4a4c-a0f7-924fcaff2c70",
+   "source": "SigmaHQ/sigma",
+   "name": "FileFix - Command Evidence in TypedPaths",
+   "author": "Alfie Champion (delivr.to), Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_filefix_typedpath_commands.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:7a1b4c5e-8f3d-4b9a-7c2e-1f4a5b8c6d9e",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Space Characters in RunMRU Registry Path - ClickFix",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_susp_runmru_space_character.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d487ed4a-fd24-436d-a0b2-f4e95f7b2635",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious ClickFix/FileFix Execution Pattern",
+   "author": "montysecurity, Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_clickfix_filefix_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

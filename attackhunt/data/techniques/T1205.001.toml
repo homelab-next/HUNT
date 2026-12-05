@@ -1,0 +1,107 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A host or network device opens a hidden port after a source touches a secret sequence of closed ports."
+benign = "A few teams run a knock daemon to protect administration ports: it is in configuration management, with known sources. Port scanners and vulnerability scanners hit many ports but in broad ranges, with no firewall change or following session. Retrying clients hit one port repeatedly."
+blind = "Without records of blocked or refused connections the knock is invisible. Slow or spoofed sequences evade short windows. A listener that reads packets itself changes no firewall rule."
+next = ["T1205.002", "T1571", "T1021.004", "T1046"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Flow or filtering records: one source, several refused or unanswered attempts to a few distinct ports, then a success on another."
+suspicious = "The same port order recurring across days or hosts, from outside or from a workstation."
+carry = "Source, port sequence, final port, times."
+basis = "analytic:AN0842"
+
+[[steps]]
+platform = "Windows"
+look = "Firewall rule events (2004, 2005, 2006) and listeners appearing close to that sequence, and the owning process."
+suspicious = "A short-lived allow rule added by an unknown service or script, removed after the session."
+carry = "Rule, process, service, file hash."
+basis = "analytic:AN0842"
+
+[[steps]]
+platform = "Linux"
+look = "The same flow pattern, then iptables, nft or ufw changes, or a daemon newly binding a port."
+suspicious = "Rules that appear and vanish, or knockd and similar installed outside configuration management."
+carry = "Commands, user, daemon, source."
+basis = "analytic:AN0843"
+
+[[steps]]
+platform = "Linux"
+look = "Persistent rules and knock configuration: recent-match or string-match chains, redirects, /etc/knockd.conf."
+suspicious = "Rules that open or redirect a port only after a pattern or magic string."
+carry = "Rule text, target port, program behind it."
+basis = "ref:hearth:H075"
+
+[[steps]]
+platform = "macOS"
+look = "Flow pattern followed by packet filter rule loads or a background process listening."
+suspicious = "An anchor or rule changed by a script or unfamiliar launch item."
+carry = "Rule, process, plist, source."
+basis = "analytic:AN0844"
+
+[[steps]]
+platform = "Network Devices"
+look = "One source touching device, broadcast or network addresses on set ports, then access list or management line changes and a first session."
+suspicious = "Management access opening without a change record; configuration or image differing from the saved one."
+carry = "Device, source, rule changes, session."
+basis = "analytic:AN0845"
+
+[disposition]
+confirm = "The same source touches a repeated sequence of closed ports, a rule or listener appears, and it then connects successfully."
+refute = "A documented knock service with expected sources explains rules and sessions."
+open = "A knock-like pattern with no change or session, or a rule with no visible knock. Inspect the host for a daemon."

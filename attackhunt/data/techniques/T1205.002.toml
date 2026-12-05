@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program with raw socket or packet capture access is watching traffic and wakes when a crafted packet arrives."
+benign = "Network monitors, intrusion sensors, DHCP clients and link discovery daemons hold packet sockets and filters. Keep a baseline per host role: known binary from its package, expected path. A capture handle held by a deleted, renamed or temporary-folder program is not normal."
+blind = "The trigger may be a single packet that looks like noise, and the program opens no port. Kernel-level filters may hide the process. Appliances without agents show only traffic."
+next = ["T1205.001", "T1040", "T1014", "T1095", "T1547.006"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Packet and raw sockets now open, with attached filters (ss -0pb, /proc/net/packet), and loaded BPF programs."
+suspicious = "A holder outside the baseline, a daemon name that mismatches its executable, a deleted or /dev/shm binary."
+carry = "PID, executable, hash, filter bytes."
+basis = "ref:hearth:H366"
+
+[[steps]]
+platform = "Linux"
+look = "Audited socket and setsockopt calls creating packet sockets or attaching filters; bpf program loads."
+suspicious = "A new or root process from a shell or temp path doing so."
+carry = "Process tree, user, time."
+basis = "analytic:AN0463"
+
+[[steps]]
+platform = "Windows"
+look = "Capture or packet-diversion driver installs and loads (7045), and processes loading wpcap or packet libraries."
+suspicious = "On a server with no capture tool, or a driver dropped by an unfamiliar program or from its own resources."
+carry = "Driver, service, loading process, hashes."
+basis = "ref:hearth:H479"
+
+[[steps]]
+platform = "Windows"
+look = "Outbound connections or children from that process after rare inbound traffic."
+suspicious = "Connect-back to the address that sent an odd packet, then a shell."
+carry = "Peer, packet time, commands."
+basis = "analytic:AN0462"
+
+[[steps]]
+platform = "macOS"
+look = "Processes holding /dev/bpf devices, and installed network extension filters."
+suspicious = "A non-capture program or an unknown vendor's extension."
+carry = "Process, signer, launch item."
+basis = "analytic:AN0464"
+
+[[steps]]
+platform = "Linux"
+look = "Network view: lone ICMP, UDP or TCP packets with fixed magic bytes or odd flags, followed by the host connecting to the sender."
+suspicious = "Repeats of that pairing; hosts that never initiate outbound suddenly doing so."
+carry = "Sender, packet bytes, other hosts that received them."
+basis = "analytic:AN0463"
+
+[[steps]]
+platform = "macOS"
+look = "Same pairing in network records for macOS hosts."
+suspicious = "Outbound connection to the trigger's source by the capturing process."
+carry = "Source, process, times."
+basis = "analytic:AN0464"
+
+[disposition]
+confirm = "An unexplained program holds a capture filter, or connects back to a source just after an odd packet from it."
+refute = "The capture handle belongs to a known, unmodified monitoring or network service."
+open = "An unknown filter or driver whose owner cannot be found. Collect memory and the filter program."

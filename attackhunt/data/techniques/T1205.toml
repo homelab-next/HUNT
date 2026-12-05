@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A system holds a hidden listener or backdoor that stays inactive until it receives a specific signal over the network."
+benign = "Some administrators use port knocking on purpose, and capture or monitoring agents hold filters on the network interface. Check configuration management before judging."
+blind = "The signal can be one ordinary-looking packet, and a dormant listener shows no open port to scans."
+next = ["T1571", "T1095", "T1040"]
+
+[[triage]]
+if = "the signal is a sequence of connection attempts to chosen ports, after which a port opens or a session is accepted"
+then = "T1205.001"
+
+[[triage]]
+if = "a program watches traffic through a raw or packet socket, capture library or filter and acts on a matching packet without needing a port sequence"
+then = "T1205.002"
+
+[disposition]
+confirm = "Particular inbound traffic is shown to switch on access or execution that nobody configured."
+refute = "The mechanism is documented, owned and limited to known sources."
+open = "A suspicious filter or rule with no observed trigger. Capture traffic and examine the program."

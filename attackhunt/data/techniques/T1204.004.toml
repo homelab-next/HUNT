@@ -1,0 +1,124 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user was tricked into pasting a command into a Run box, terminal or address bar, which fetched or ran attacker code."
+benign = "Administrators and developers paste install one-liners from vendor sites, and support staff dictate commands. Check the user's role, the domain, and whether the same line appears in documentation. Ordinary users running encoded or hidden downloads from the Run box is rarely legitimate."
+blind = "The clipboard and the lure page are usually not recorded. Interpreters already open take pasted lines without a new process. Commands typed into a browser console or page leave no process."
+next = ["T1059.001", "T1059.004", "T1218.005", "T1189", "T1555.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "powershell, cmd, mshta, curl or msiexec started by explorer.exe (Run box or address bar) from a desktop user."
+suspicious = "Encoded or hidden window flags, download-and-execute, a trailing comment like a verification message or long space padding."
+carry = "Full command, user, time, URL."
+basis = "ref:sigma:d487ed4a-fd24-436d-a0b2-f4e95f7b2635"
+
+[[steps]]
+platform = "Windows"
+look = "History left by the paste: Explorer RunMRU values and TypedPaths url1."
+suspicious = "Entries holding http, interpreters, # comments or many spaces."
+carry = "Value text, user hive, write time."
+basis = "ref:sigma:7a1b4c5e-8f3d-4b9a-7c2e-1f4a5b8c6d9e"
+
+[[steps]]
+platform = "Windows"
+look = "Script block logs, files in Temp or AppData and connections from the interpreter; browser history just before."
+suspicious = "Remote text executed in memory, a payload saved and run, a visit to a page posing as a check or fix."
+carry = "Payload, hashes, lure URL, destinations."
+basis = "analytic:AN0962"
+
+[[steps]]
+platform = "Linux"
+look = "Shell executions from a terminal combining curl or wget with a pipe to a shell, or base64 decoding; files in /tmp or ~/.cache."
+suspicious = "The line fetches from a bare address or rare domain and leaves a new process or persistence."
+carry = "Command, user, files, destinations."
+basis = "analytic:AN0963"
+
+[[steps]]
+platform = "macOS"
+look = "Children of Terminal or iTerm2: base64 decode into a shell, curl piped to sh or osascript."
+suspicious = "A password prompt from osascript or a new LaunchAgent soon after the paste."
+carry = "Command, files, plist, whether a password was entered."
+basis = "ref:hearth:H147"
+
+[[steps]]
+platform = "macOS"
+look = "Following activity: credential store access, archive creation and uploads."
+suspicious = "Keychain checks or browser data read by new processes, then outbound transfer."
+carry = "Data touched, destinations, secrets to rotate."
+basis = "ref:hearth:H441"
+
+[[steps]]
+platform = "Windows"
+look = "Same lure domain or command across the estate."
+suspicious = "Other users who visited or ran it."
+carry = "Hosts and users affected."
+basis = "writer"
+
+[disposition]
+confirm = "A user-launched command fetched or decoded code from an untrusted source, particularly after visiting a fake check or error page."
+refute = "A known vendor command run by someone whose job covers it, with only expected results."
+open = "A suspicious Run history entry with no execution record. Treat as run unless shown otherwise."
