@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone reduced the key length or cipher strength a network device uses so its encrypted traffic can be broken."
+benign = "A legacy peer or partner may force weaker proposals; upgrades change defaults; administrators regenerate keys after certificate expiry or replacement. Real changes name the peer, keep the strong options for others and go up in strength more often than down. Scanners offering weak ciphers do not change settings."
+blind = "A patched image can shorten effective keys without changing any parameter. Configuration usually hides key material, and key size may need a separate show command. Negotiations are seen only where captured."
+next = ["T1600.002", "T1601.001", "T1557", "T1040", "T1602.002"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Key generation and removal commands, such as crypto key generate rsa with a modulus, or crypto key zeroize."
+suspicious = "A modulus smaller than the key it replaces or than local policy (for example 512), or keys regenerated outside planned work."
+carry = "Device, key name, size before and after, account, source."
+basis = "analytic:AN0681"
+
+[[steps]]
+platform = "Network Devices"
+look = "Configuration diffs on IKE policies, IPsec transform sets, SSH and TLS settings: encryption, hash, group and protocol version."
+suspicious = "Older ciphers or no encryption (DES, 3DES, null), weaker key exchange groups, SSH version 1, or strong proposals removed or reordered."
+carry = "Exact lines, affected tunnels or services, time."
+basis = "analytic:AN0681"
+
+[[steps]]
+platform = "Network Devices"
+look = "Negotiated parameters of tunnels and management sessions compared with each peer's history."
+suspicious = "A peer that used a strong suite now agreeing a weak one, on one device or path only."
+carry = "Peers, suites before and after, first occurrence."
+basis = "analytic:AN0681"
+
+[[steps]]
+platform = "Network Devices"
+look = "Who made the change: login records, source address and the other commands in that session."
+suspicious = "Unusual account or source, off-schedule, with logging changes, image copies or traffic capture set up alongside."
+carry = "Account, source, command list, other devices it touched."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Image and firmware events and integrity results on devices whose crypto behaviour changed."
+suspicious = "A new or mismatching image shortly before weaker keys or suites appeared."
+carry = "Image name, hash, version; hunt image tampering."
+basis = "writer"
+
+[disposition]
+confirm = "Strength dropped without an approved reason, or sessions negotiate weaker values than policy after an unexplained change."
+refute = "Parameters match the baseline, or the weakening is a documented, scoped compatibility change."
+open = "Weak negotiation with unchanged configuration. Check what the peer offers, then verify the image."

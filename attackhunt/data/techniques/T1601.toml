@@ -1,0 +1,34 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone replaced or altered a network device's operating system, in storage or in memory, to add capability or remove protections."
+benign = "Planned upgrades, security patching, hardware swaps and vendor-directed rollbacks change images and boot settings. Expect a change window, an image whose hash matches the vendor's published value, a known transfer server and the same version across a fleet."
+blind = "The device reports on itself: a tampered system can show false versions, hashes and files. Memory changes vanish on reload, taking evidence with them. Without an independent copy or memory capture some implants cannot be found."
+next = ["T1542.004", "T1542.005", "T1600", "T1599", "T1602.002"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "firmware-modification"
+need = "helpful"
+platform = "Network Devices"
+why = "integrity results and image versions"
+
+[[triage]]
+if = "the version is one you approve or looks current but the content or behaviour is wrong: hash mismatch, altered image file, debug or memory-write commands, unexplained functions. Carry: device, version, image path and hashes, commands, transfer source"
+then = "T1601.001"
+
+[[triage]]
+if = "the device now runs or is set to boot an older release than before or than approved: older file copied in, boot setting repointed, version string lower after reload. Carry: device, old and new version, who changed boot settings, settings weakened afterwards"
+then = "T1601.002"
+
+[disposition]
+confirm = "The running or stored image does not match an approved vendor image, or was changed by an unapproved action."
+refute = "Version and independently checked hash match the approved release and the change record."
+open = "Records show odd activity but the hash can only be taken from the device itself. Get an out-of-band copy or vendor help."

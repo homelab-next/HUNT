@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone turned off a network device's hardware encryption so its traffic is encrypted in software that is easier to weaken or tamper with."
+benign = "Engineers disable an accelerator to work around a vendor defect, to test, or when a module is unsupported for a chosen cipher; modules also fail, and licences lapse. A support case or advisory, a fault log from the module and a ticket separate these from a deliberate unexplained disable."
+blind = "Many devices do not log engine state changes. A modified image can bypass the hardware while reporting it active. Performance effects are small on lightly loaded links. Some platforms have no setting at all."
+next = ["T1600.001", "T1601.001", "T1040", "T1557"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Commands that switch off hardware crypto (for example no crypto engine enable; the exact form depends on the platform)."
+suspicious = "Such a command outside maintenance, by an account or source that does not normally administer crypto."
+carry = "Device, command, account, source address, time."
+basis = "analytic:AN1360"
+
+[[steps]]
+platform = "Network Devices"
+look = "Configuration diffs of running against saved and approved: engine and accelerator lines."
+suspicious = "A disabling line added, present only in the running configuration, or copied to several devices."
+carry = "Lines changed, devices affected."
+basis = "analytic:AN1360"
+
+[[steps]]
+platform = "Network Devices"
+look = "Module status from management polling or device logs, and engine statistics (for example show crypto engine)."
+suspicious = "A healthy module changing to disabled with no error, or counters no longer rising while tunnels stay busy."
+carry = "Module name, state history, counters, uptime."
+basis = "analytic:AN1360"
+
+[[steps]]
+platform = "Network Devices"
+look = "Processor load and tunnel throughput against the device's own baseline."
+suspicious = "Load up or throughput down at a step time with similar traffic. Alone this is weak: use it to pick devices."
+carry = "Step time; match it to logins, commands and reloads."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Changes that followed: cipher or key settings, traffic capture or mirroring, image replacement."
+suspicious = "Weaker ciphers or captures set up after the engine was disabled."
+carry = "Further changes and who made them."
+basis = "writer"
+
+[disposition]
+confirm = "The engine was disabled or bypassed by a command or image change that no one approved and no fault explains."
+refute = "A documented defect, hardware failure or change accounts for software encryption."
+open = "Engine unused with no command or fault found. Verify the image and compare with an identical device."

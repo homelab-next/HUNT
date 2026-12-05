@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone installed or set a network device to boot an older operating system release to regain weak ciphers or flaws that later releases fixed."
+benign = "Rollbacks after a failed upgrade, replacement units shipped with old software, standardising on a long-term release and lab devices. These have a ticket, a fault or vendor advice, and apply to the planned device group. A swapped-in spare shows a new serial number."
+blind = "A tampered device can report the newer version string. Old logs may be needed to know the previous version. A downgrade staged for a later reboot shows only as a file and boot setting until then."
+next = ["T1601.001", "T1600", "T1542.005", "T1190"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+why = "shows the old image arriving"
+
+[[steps]]
+platform = "Network Devices"
+look = "Version history from inventory polling or logs (show version output) compared with the approved list and each device's previous value."
+suspicious = "Version lower than before, below the approved minimum, or differing from its high-availability partner."
+carry = "Device, old and new version, serial, time of change."
+basis = "analytic:AN1570"
+
+[[steps]]
+platform = "Network Devices"
+look = "Image files arriving: copy over tftp, ftp or scp to flash, and flash directory listings."
+suspicious = "A release older than the running one copied in, from an unapproved server, or the newer image deleted."
+carry = "File name, size, hash, server, account."
+basis = "analytic:AN1570"
+
+[[steps]]
+platform = "Network Devices"
+look = "Boot configuration: boot system lines and boot variables, running against saved."
+suspicious = "Boot order now prefers an older file, left waiting for the next restart."
+carry = "Old and new target, who changed it."
+basis = "analytic:AN1570"
+
+[[steps]]
+platform = "Network Devices"
+look = "Reloads: reload commands, scheduled reloads and reboot reasons after the change."
+suspicious = "A reload nobody planned, or one scheduled for quiet hours following the transfer."
+carry = "Reload time, requester, uptime before."
+basis = "analytic:AN1570"
+
+[[steps]]
+platform = "Network Devices"
+look = "After reload: independent check of version and hash, then changes to ciphers, access controls and logging."
+suspicious = "Reported version disagrees with the image hash or fingerprint seen on the network, or protections weakened soon after."
+carry = "Differences found; hunt use of flaws the old release carries."
+basis = "writer"
+
+[disposition]
+confirm = "An older release was loaded or staged with no approved reason, particularly one with known weaknesses."
+refute = "A change record covers the rollback, or the hardware was replaced and is scheduled for upgrade."
+open = "Version dropped but who did it is unknown. Preserve logs and configuration and compare with the image server's records."

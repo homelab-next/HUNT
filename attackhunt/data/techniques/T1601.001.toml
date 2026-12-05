@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered a network device's operating system file or running memory to plant code or disable protections while it appears to be the same release."
+benign = "Approved upgrades and vendor hot patches copy images and change boot variables. Support engineers sometimes run debug or memory commands under a case. Check the case number, the vendor-published hash and who was on the session. Corrupt flash can also fail integrity checks."
+blind = "A patched system can lie in show and verify output. In-memory changes leave no file and are lost at reload. Exploit-based writes involve no administrator command. Without a known good hash a mismatch cannot be judged."
+next = ["T1601.002", "T1542.005", "T1542.004", "T1600", "T1599", "T1556.004"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+why = "shows image transfers the device may not log"
+
+[[steps]]
+platform = "Network Devices"
+look = "Image transfers: copy over tftp, ftp or scp to flash, and flows from those protocols to or from devices."
+suspicious = "A transfer from a host that is not the approved image server, outside a window, or to a single device."
+carry = "Server, file name, size, account, time; collect the file."
+basis = "analytic:AN1293"
+
+[[steps]]
+platform = "Network Devices"
+look = "Boot changes: boot system lines, boot loader variables, new files in flash, then reload."
+suspicious = "Boot pointed at an unfamiliar or look-alike file name, or transfer, repoint and reload by one session."
+carry = "Old and new boot target, reload reason and time."
+basis = "analytic:AN1293"
+
+[[steps]]
+platform = "Network Devices"
+look = "Privileged debug and memory commands (such as debug memory or memory modification commands) and boot monitor access."
+suspicious = "Memory-writing or shell-like commands with no support case, or command logging switched off around them."
+carry = "Full command session, account, source."
+basis = "analytic:AN1293"
+
+[[steps]]
+platform = "Network Devices"
+look = "Integrity: hash the stored image (for example verify /md5) and compare with the vendor value, and copy the file off to hash elsewhere. Compare memory or image checks where the vendor offers them."
+suspicious = "Mismatch, unexpected size or date, or device output that differs from the off-device hash."
+carry = "Both hashes, version string, preserved image."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Behaviour: new listening ports, accepted passwords or accounts not in the configuration, traffic originating from the device."
+suspicious = "Connections to or from the device that its configuration cannot explain."
+carry = "Peers, ports, times; hunt the same pattern on sibling devices."
+basis = "writer"
+
+[disposition]
+confirm = "An image or memory region differs from the vendor's release with no approved patch, or debug writes happened without a support case."
+refute = "Hashes taken independently match the vendor values and every transfer and command is accounted for."
+open = "Checks rely on the device itself, or memory was lost. Capture memory before reload and compare with an identical unit."
