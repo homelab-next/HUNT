@@ -107,3 +107,27 @@ basis = "analytic:AN0833"
 confirm = "An unusual account or process packed sensitive data, often with a password or split volumes, into a staging location."
 refute = "The command belongs to a known job or user task with expected inputs and destination."
 open = "The archive or its inputs are gone. Reconstruct from file access records and check outbound volume from the host."
+
+[[evasion]]
+defeats = 1
+how = "A renamed or rebuilt archiver is used without a password or volumes, so name and switch matches fail."
+still_seen = "Where file creation is recorded, a new large file with an archive header written by an unfamiliar program."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "Inputs are given through a list file, wildcard or neutral staging folder, so the command does not name what is packed."
+still_seen = "Where file access auditing is on, the same process or user reading many sensitive files before the archive grows."
+module = "file-access"
+
+[[evasion]]
+defeats = 3
+how = "The output goes to an ordinary working folder with an unrelated extension rather than a usual staging place."
+still_seen = "Where command lines are recorded, the archiver run naming that output and its options."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The packing copies an existing backup job's account, tool, schedule and folders."
+gap = true
+needs = "A baseline of each job's exact inputs and destinations, and records of where its archives are later copied."

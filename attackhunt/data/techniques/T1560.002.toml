@@ -108,3 +108,27 @@ basis = "analytic:AN0749"
 confirm = "An unexplained script or binary read many collected files and produced an archive through library calls."
 refute = "The program is a known application or job and its inputs and outputs fit that role."
 open = "An archive's creator is known but its purpose is not. Retrieve the script or binary and list the archive."
+
+[[evasion]]
+defeats = 1
+how = "A compiled program does the packing, so no script or command text names an archive library."
+still_seen = "Where file creation is recorded, a rare program creating a large compressed file."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The library is built into the program, so no library load identifies it."
+still_seen = "Where file access auditing is on, bulk reads of documents followed by one new output from the same process."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "Data is compressed in memory and sent straight out, so no archive file is written."
+still_seen = "Where flow records are kept, outbound volume from the host that is unusual against its history."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "The code runs inside an application that already packs similar data, with small amounts at a time."
+gap = true
+needs = "Per-call records of which files the application read and what it compressed or sent."

@@ -101,3 +101,21 @@ basis = "analytic:AN1215"
 confirm = "A file shown to contain collected data was produced by an unexplained routine, or its writer's code performs the transformation."
 refute = "The format and writer are traced to legitimate software, or the file holds no collected data."
 open = "The file cannot be decoded. Preserve it with the writing program and watch for its transfer."
+
+[[evasion]]
+defeats = 1
+how = "The output is given a believable header or encoded to keep entropy low, so it passes as its claimed format."
+still_seen = "Where file access auditing is on, many documents read by one process that then grows a single file."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "Data is transformed in memory and sent without a staged file."
+still_seen = "Where flow records are kept, outbound volume that is unusual for the host."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "The routine runs inside a signed or familiar program, so the writer looks legitimate."
+gap = true
+needs = "Captured file content and the code or memory of the writing process."

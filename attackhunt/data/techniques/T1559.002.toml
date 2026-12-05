@@ -61,3 +61,21 @@ basis = "writer"
 confirm = "An office file with a DDE command was opened and led to an interpreter or download."
 refute = "The link points at a known data feed, and nothing else ran."
 open = "A file with DDE content exists but execution is unseen. Check user prompts, other recipients and later network activity."
+
+[[evasion]]
+defeats = 1
+how = "The linked command asks another service, such as WMI or a COM server, to start the program, so it is not a child of the office application."
+still_seen = "If WMI is used and process creation is recorded, an interpreter under the WMI provider host shortly after the document opened."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The field is split, nested or placed in an embedded object so that text extraction misses it."
+still_seen = "If the link runs a command directly, the office application's child process and command line."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "No setting is changed: the target already allows the link, or the user accepts the prompts."
+still_seen = "The child process started by the office application when the link runs a command directly."
+module = "process-creation"

@@ -38,7 +38,7 @@ basis = "analytic:AN0948"
 
 [[steps]]
 platform = "macOS"
-look = "Unified log entries for the service's connections around that time, naming the client process."
+look = "Unified log entries for the service's connections around that time, where the service or system records the client process."
 suspicious = "An unsigned, ad hoc signed or unrelated binary connecting, or repeated rejected messages."
 carry = "Client path, signer, process ID."
 basis = "analytic:AN0948"
@@ -61,3 +61,21 @@ basis = "writer"
 confirm = "A helper or service performed privileged actions for a client it should not serve."
 refute = "The activity follows the product's own signed application during use or update."
 open = "A helper behaves oddly with no visible client. Preserve its binary, launch plist and crash reports and check for a known flaw."
+
+[[evasion]]
+defeats = 1
+how = "The helper is made to change files or settings itself, with no child process."
+still_seen = "Where file auditing is on, root-owned files such as launch plists created or changed by the helper outside install or update."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The requests come from inside the legitimate signed client, so the connecting program looks right."
+gap = true
+needs = "Records of each service connection with client identity and message content, or code loading into the client."
+
+[[evasion]]
+defeats = 4
+how = "A logic or input checking flaw is used, so nothing crashes."
+gap = true
+needs = "Message-level records from the service showing which client asked for which privileged action."
