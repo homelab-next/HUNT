@@ -39,3 +39,21 @@ basis = "ref:sigma:5e6a80c8-2d45-4633-9ef4-fa2671a39c5c"
 confirm = "A document-then-executable name arrived from mail, web, share or removable media and was run, with no legitimate publisher."
 refute = "A known, signed program or an internal naming habit explains the name and nothing unexpected followed."
 open = "It was created but no execution is seen. Remove or collect it and check recipients and other hosts."
+
+[[evasion]]
+defeats = 1
+how = "An executable, script or document ending outside the listed ones is used, such as .cmd, .pif or .wsf."
+still_seen = "Where file creation is recorded, any name with a document or media ending followed by a type the system will run."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The file is carried inside an archive or disk image, so the double-extension name is not written where file records see it."
+still_seen = "Where process telemetry is collected, a start whose image or script argument carries the name, often under an archive tool or file manager."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The file renames or removes itself after starting and continues under an ordinary name."
+still_seen = "The first process record and its children keep the original name, where process records are retained."
+module = "process-creation"

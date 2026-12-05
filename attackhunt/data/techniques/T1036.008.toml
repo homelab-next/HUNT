@@ -73,3 +73,21 @@ basis = "analytic:AN0632"
 confirm = "A file's real content is executable or script, its name or header claims otherwise, and something ran or loaded it with no product reason."
 refute = "A known installer or application produces and uses the file this way, with a verified signer or package."
 open = "The mismatch exists but nothing used it yet. Find what wrote it and watch for a rename, decode or load."
+
+[[evasion]]
+defeats = 1
+how = "The payload begins with a genuine image or document header, so a header test reports the harmless type."
+still_seen = "At use, where command lines are recorded, a loader or interpreter is handed a file whose type it should not run."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The file holds encoded or encrypted data that another program decodes, so it is never itself named as code."
+still_seen = "Where file creation is recorded, the decoding program writing an executable or script, or starting unexpected children, after reading it."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The content is decoded and run only in memory by a script or process that reads the disguised file."
+gap = true
+needs = "Memory capture, script content logging or API telemetry that shows data from the file being executed."

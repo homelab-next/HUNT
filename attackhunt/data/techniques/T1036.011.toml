@@ -45,3 +45,27 @@ basis = "analytic:AN0466"
 confirm = "The shown command disagrees with the executable and the recorded launch, on a program no package accounts for."
 refute = "A packaged service is known to retitle itself and its executable matches the package."
 open = "No launch record exists. Collect the executable through /proc/PID/exe and memory before stopping the process."
+
+[[evasion]]
+defeats = 2
+how = "The false name is supplied when the program is started, so the launch record and the current command line agree."
+still_seen = "On a live process the target of /proc/PID/exe still differs from the shown name."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The executable file itself is given the name the process claims, so the two match."
+still_seen = "The executable's path and package ownership: a daemon or kernel-like name on an unpackaged file or in an odd folder."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The process lives only briefly, so no live inspection catches it."
+still_seen = "Where exec records are collected, the launch arguments and executable path from before any overwrite."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Kernel-level tampering changes or hides what /proc reports about the process."
+gap = true
+needs = "Memory forensics or collection from outside the running kernel."

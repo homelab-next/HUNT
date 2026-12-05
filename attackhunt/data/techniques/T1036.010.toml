@@ -88,3 +88,21 @@ basis = "analytic:AN1080"
 confirm = "A look-alike account has no requester or owner, and its creator or later use cannot be explained."
 refute = "Request, install or automation record covers the account, its creator and its rights."
 open = "Only a name resemblance is found. Check group membership and sign-ins, and ask the owner of the imitated name."
+
+[[evasion]]
+defeats = 1
+how = "The new name follows the organisation's naming pattern without copying any one account."
+still_seen = "Creation records show who made it; a creator, time or source that fits no request or automation."
+module = "user-account-creation"
+
+[[evasion]]
+defeats = "all"
+how = "An existing dormant or forgotten account with a trusted name is taken over, so nothing is created or renamed."
+still_seen = "Where account changes are audited, a password reset, enabling or new group membership on that account."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 1
+how = "Only the display name or description is made to imitate, while the sign-in name looks ordinary."
+still_seen = "Where attribute changes are audited, an account whose display name or description matches another account or a vendor role."
+module = "user-account-modification"

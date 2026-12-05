@@ -56,3 +56,27 @@ basis = "analytic:AN1224"
 confirm = "An unpackaged or unsigned program detached to PID 1 from an interactive, web or exploit-like origin, outside any service definition, then kept running or talking out."
 refute = "A service definition, package or admin script explains both the detach and the program."
 open = "The launcher cannot be recovered. Use start time, user, session and working directory to bracket it."
+
+[[evasion]]
+defeats = 1
+how = "The program is started through an existing service manager or job scheduler, so its parent is legitimate and no double fork occurs."
+still_seen = "Where process records are collected, the command that asked for the run, such as systemd-run or at, by an unexpected user or parent."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "A unit or service definition is added for the program, so it appears to belong to a service."
+still_seen = "Where file creation is recorded, a new unit file that no package or configuration management owns, pointing at an unpackaged program."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The binary sits in a system path under a package-like name, so path criteria pass over it."
+still_seen = "Package verification shows that no installed package owns the file or that it differs from the packaged one."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The launcher and intermediate processes exit before sampled collection sees them."
+gap = true
+needs = "Event-driven fork, exec and exit records, for example from audit rules on process system calls."
