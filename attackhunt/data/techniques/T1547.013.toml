@@ -58,7 +58,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "Processes started by the session manager right after a graphical login, matched to entries."
+look = "Processes started by the session manager, or by the systemd user manager where it runs autostart entries, right after a graphical login, matched to entries."
 suspicious = "Command from a writable folder, followed by outbound connections or further shells; same each login."
 carry = "Command line, parent, login time, destinations."
 basis = "analytic:AN1096"
@@ -74,3 +74,21 @@ basis = "writer"
 confirm = "An entry nobody owns runs an unrecognised program or command at login."
 refute = "The entry is package-owned or installed by an application the user knows, and its Exec target is intact."
 open = "The Exec target is missing or the user has not logged in since. Recover the file and writer."
+
+[[evasion]]
+defeats = 2
+how = "A user entry takes the name of a system one and still starts the real program, adding the extra work through a harmless-looking wrapper."
+still_seen = "The new file under the user's autostart folder, where those folders are monitored, with a writer that is not the desktop or application."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The entry is left alone and the program or script it already names is replaced."
+still_seen = "Where those paths are monitored, a write to an autostart target by something other than the package manager or updater."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The entry is written shortly before the next login and removed once it has run."
+still_seen = "Process starts right after graphical login that match no entry now on disk, where process records are retained."
+module = "process-creation"

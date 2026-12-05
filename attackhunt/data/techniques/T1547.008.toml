@@ -57,7 +57,7 @@ basis = "analytic:AN0629"
 
 [[steps]]
 platform = "Windows"
-look = "Code Integrity operational 3033, 3065 and 3066 naming lsass.exe, where LSA protection or audit mode is on."
+look = "Code Integrity operational 3033, 3063, 3065 and 3066 naming lsass.exe, where LSA protection or audit mode is on."
 suspicious = "A new module failing the protection requirements outside a product deployment."
 carry = "DLL, event, host, time."
 basis = "writer"
@@ -73,3 +73,27 @@ basis = "writer"
 confirm = "LSASS loads a DLL that is not a genuine Windows or known product file, or an extension value points to one."
 refute = "Loaded modules and extension values match a clean host of the same role and patch level."
 open = "A suspicious value or file exists but no load is seen. Keep it and check after the next boot."
+
+[[evasion]]
+defeats = 1
+how = "An existing DLL that LSASS already loads is replaced, so no extension value is created or changed."
+still_seen = "Where System32 is monitored, an overwrite outside servicing, and a new hash for a familiar module name in lsass.exe loads."
+module = "module-load"
+
+[[evasion]]
+defeats = 1
+how = "The extension value is set for one boot and removed once the code is loaded."
+still_seen = "Where registry changes are audited and retained, both the write and the removal under the NTDS key."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 2
+how = "The module takes a plausible name and a valid signature, and sits in a system folder, so it does not stand out as unsigned."
+still_seen = "A first-seen DLL hash or signer in lsass.exe compared with hosts of the same role and patch level."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "No restart is forced; the change waits for the next scheduled patch reboot."
+still_seen = "The earlier file or registry change record, if retention covers the gap until that reboot."
+module = "file-creation"

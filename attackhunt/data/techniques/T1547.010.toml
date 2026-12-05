@@ -75,3 +75,21 @@ basis = "writer"
 confirm = "The spooler loaded, or is set to load, a monitor DLL that no printing product explains."
 refute = "All monitors are Windows or known vendor ones with intact signed files."
 open = "A monitor key names a missing DLL or the spooler has not restarted. Recover the file and trace the writer."
+
+[[evasion]]
+defeats = 1
+how = "The DLL of an existing monitor is replaced on disk, so no monitor key or value changes."
+still_seen = "Where System32 writes and spooler module loads are recorded, a changed hash or signer for a familiar monitor DLL."
+module = "module-load"
+
+[[evasion]]
+defeats = 1
+how = "The monitor is added, loaded and then removed from the registry before hosts are listed."
+still_seen = "Registry change records for the add and removal, where auditing of the Monitors key is retained."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 6
+how = "The code does its work inside the spooler process and starts no child."
+still_seen = "The unusual module load in spoolsv.exe, where module loads are collected."
+module = "module-load"

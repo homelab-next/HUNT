@@ -63,3 +63,21 @@ basis = "analytic:AN0510"
 confirm = "A shortcut nobody owns, or one whose target was changed, launches unrecognised code or a script host with a payload."
 refute = "The target, arguments and writer match an installer, logon script or the user's own action on an unaltered program."
 open = "The shortcut points to a missing file or share, or was deleted before it was read. Recover it and follow its writer."
+
+[[evasion]]
+defeats = 1
+how = "A shortcut the user already clicks outside the Startup folders is altered instead of adding one to Startup."
+still_seen = "On click, explorer.exe starts an unexpected program or one that then starts the expected application."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The shortcut starts an ordinary signed program that picks up a planted library or configuration, so target and arguments look harmless."
+still_seen = "Where file creation is recorded, a new library or configuration file beside the target written by an unrelated process."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "Arguments are padded with whitespace or placed so that the file's properties dialog shows only a harmless part."
+still_seen = "The full command line of the process started from the shortcut, where command lines are recorded."
+module = "process-creation"

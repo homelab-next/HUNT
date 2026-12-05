@@ -27,13 +27,13 @@ platform = "macOS"
 [[steps]]
 platform = "macOS"
 look = "Writes to ~/Library/Preferences/ByHost/com.apple.loginwindow*.plist."
-suspicious = "Writer is cp, a shell, interpreter, plist editing tool or unknown binary instead of system preference services at logout."
+suspicious = "Writer is cp, a shell, interpreter, plist editor or unknown binary. A write by the preference daemon (cfprefsd) can be on behalf of any program, so check what ran then if it was not at logout."
 carry = "Path, writer, user, time relative to logout."
 basis = "analytic:AN0349"
 
 [[steps]]
 platform = "macOS"
-look = "Commands that handle that file: defaults, plutil, PlistBuddy, cp or mv naming it."
+look = "Commands that handle that file: plutil, PlistBuddy, cp or mv naming it, and defaults naming it or the com.apple.loginwindow domain with -currentHost."
 suspicious = "A script appending an entry or replacing the file in a non-interactive or remote session."
 carry = "Command line, parent, user."
 basis = "ref:atomic:T1547.007"
@@ -56,3 +56,21 @@ basis = "analytic:AN0349"
 confirm = "The list names an application or path the user did not open, written by something other than the system, and it ran at logon."
 refute = "Entries are applications the user uses, written at logout by the system."
 open = "The file was rewritten before it could be read. Use process starts right after logon and any file history."
+
+[[evasion]]
+defeats = 2
+how = "The list is changed by a program calling the preference or file interfaces, so no command names the file or domain."
+still_seen = "Where user Library folders are monitored, a write to the loginwindow plist away from any logout or restart."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "The entry points to an application the user already runs, whose contents were altered, so path and identifier look familiar."
+still_seen = "Where application folders are monitored, writes inside that bundle by something other than its installer or updater."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "The entry is added shortly before logout and the list is cleaned or rewritten after it ran, so a later listing shows nothing unusual."
+still_seen = "Process starts in the first moments after logon of a program that was not running before the previous logout, where process records are retained."
+module = "process-creation"
