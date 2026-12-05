@@ -1,0 +1,62 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used the operating system's service manager to run their code, through launchd, the Windows Service Control Manager or systemd."
+benign = "Installers, updaters, management agents and administrators create, start and stop services constantly, from known paths, the same on many hosts, during deployments. Package upgrades restart daemons in bulk. Remote support and software distribution tools run one-off services by design."
+blind = "Services started through direct API calls or by dropping a unit or plist show no manager command. Short-lived services leave little once removed. Creating a service for persistence is hunted under T1543; here the question is execution."
+next = ["T1543", "T1021.002", "T1059"]
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "macOS: launchctl runs, loads or submits a job (load, bootstrap, submit, kickstart), or a LaunchAgents or LaunchDaemons plist is followed by a run under launchd. Carry: label, plist, program, user"
+then = "T1569.001"
+
+[[triage]]
+if = "Windows: a service is created or its binary path changed and then started, often remotely over RPC or SMB (7045, 4697, sc.exe, services.exe as the parent of an odd process). Carry: service name, image path, account, source host"
+then = "T1569.002"
+
+[[triage]]
+if = "Linux: systemctl starts or enables a unit, or a new or changed unit file is activated and systemd runs its command. Carry: unit name and path, ExecStart, invoking user and session"
+then = "T1569.003"
+
+[disposition]
+confirm = "A service or job nobody owns was used to run an unrecognised program or command."
+refute = "The service, its program and the person or tool that started it match an install or change record."
+open = "The activation is seen but the definition or program is gone. Recover the file, the creator's session and other hosts with the same name."

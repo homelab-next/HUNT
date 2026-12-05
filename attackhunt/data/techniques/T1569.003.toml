@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used systemctl to start or enable a systemd unit that runs their command on a Linux host."
+benign = "Package installs and upgrades run daemon-reload, enable and restart under the package manager. Configuration management does the same on a schedule across many hosts. Administrators restart services during incidents. Status and show commands are everyday and run nothing. Judge by the unit's file path and ExecStart, who invoked it and whether the unit comes from a package."
+blind = "Units activate by timer, socket, path or boot without any systemctl command. systemd can be driven over D-Bus directly. Containers often have no systemd. Without file auditing a unit removed after use leaves only journal lines."
+next = ["T1543.002", "T1053.006", "T1059.004", "T1489", "T1070"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl executions with start, restart, enable, link or daemon-reload, with parent, uid, login session and terminal."
+suspicious = "Invoked by a web server, database or other service account process; from a script in /tmp or /dev/shm; at hours with no administration; right after a unit file appears."
+carry = "Command line, unit, parent chain, uid, session."
+basis = "analytic:AN0200"
+
+[[steps]]
+platform = "Linux"
+look = "The unit activated: its file path and ExecStart, ExecStartPre, User, Restart. Check /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system and users' .config/systemd/user."
+suspicious = "A unit not owned by any package; ExecStart running a shell one-liner or a binary from a writable or hidden folder; names imitating system units."
+carry = "Unit content, file owner and times, program hash."
+basis = "analytic:AN0200"
+
+[[steps]]
+platform = "Linux"
+look = "Unit files written, followed by daemon-reload and start (the usual sequence)."
+suspicious = "Unit created by echo or redirection from an interactive shell, then started, then deleted soon after: one-off execution."
+carry = "Writer process, timing, removed file names."
+basis = "ref:atomic:T1569.003"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl link or enable pointing outside the unit folders, and --user units, including lingering enabled for the account."
+suspicious = "A link to a unit in a temporary or home folder; a service account suddenly owning user units."
+carry = "Link target, account, symlink time."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl -H or --machine use, and ssh sessions that run systemctl start remotely."
+suspicious = "A unit started on many hosts in turn from one source or account."
+carry = "Source, targets, unit name."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "systemd journal and audit service start records, and what the unit's processes did."
+suspicious = "Start of an unfamiliar unit followed by outbound connections or new accounts or keys."
+carry = "Start times, child processes, destinations."
+basis = "evidence:service-creation"
+
+[disposition]
+confirm = "An unpackaged or altered unit was started to run an unexplained command, especially by a non-administrative process."
+refute = "The unit and the invocation belong to a package, configuration run or change record."
+open = "The journal shows a unit that no longer exists. Recover from disk or backups, trace the session that ran systemctl."

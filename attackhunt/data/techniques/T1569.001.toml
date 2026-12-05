@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used launchctl to load, submit or start a launchd job that runs their program on a Mac."
+benign = "Installers and updaters load their own agents and daemons, signed by the same vendor, from /Library or the app bundle. Management agents and support scripts call bootstrap, bootout and kickstart across many Macs. Developer package managers start services in a developer's account. Check the plist's program, its signer, who ran launchctl and whether the same job exists across the fleet."
+blind = "A plist placed in a launch folder runs at next login or boot with no launchctl command. Programs can call the launchd interfaces directly. Submitted jobs have no plist file. Without exec records with arguments the subcommand and label are lost."
+next = ["T1543.001", "T1543.004", "T1059.004", "T1647", "T1553.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl executions with subcommands load, bootstrap, submit, start, kickstart, enable; record the arguments and parent process."
+suspicious = "Parent is a shell from a document, browser, chat or script interpreter; -w used to force a disabled job on; labels imitating Apple names; a user who never uses a terminal."
+carry = "Subcommand, label or plist path, parent chain, user."
+basis = "ref:sigma:ae9d710f-dcd1-4f75-a0a5-93a73b5dda0e"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl submit -l <label> -- <program>: runs a program as a job without any plist."
+suspicious = "Any submit outside known management scripts, especially of a program in a temporary or shared folder; launchd then restarting it after it is killed."
+carry = "Label, program path, hash, submitter."
+basis = "ref:atomic:T1569.001"
+
+[[steps]]
+platform = "macOS"
+look = "The plist named or recently written in LaunchAgents and LaunchDaemons: Label, Program or ProgramArguments, RunAtLoad, KeepAlive; who wrote it and when."
+suspicious = "Written moments before the load; program under /tmp, /Users[/]Shared or a hidden folder; a shell with an encoded or download command as the arguments."
+carry = "Plist content, writer process, program path."
+basis = "analytic:AN0736"
+
+[[steps]]
+platform = "macOS"
+look = "What launchd then started: processes with parent launchd running the job's program, and their children and connections."
+suspicious = "Unsigned or newly written program, shell children, outbound connections soon after the load."
+carry = "Child commands, hashes, destinations."
+basis = "analytic:AN0736"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl asuser, setenv and stdin or interactive use (launchctl with no arguments fed by a script)."
+suspicious = "A root process running a command in a user's context, variables set that change what later jobs load, or commands piped in."
+carry = "Target user, variable and value, parent."
+basis = "writer"
+
+[disposition]
+confirm = "launchctl ran a program that nobody can account for, particularly from a user-writable path, from an unusual parent or followed by network activity."
+refute = "The job belongs to signed software or a management script and its program is unchanged."
+open = "A launchctl call with a label but no plist or program found. Check loaded job lists on the host and other Macs for the label."
