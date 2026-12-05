@@ -26,8 +26,8 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "Remote scriptlets: regsvr32 with /i: pointing at http, https, ftp or a UNC path, usually with scrobj.dll (/s /n /u variants)."
-suspicious = "Any URL or remote scriptlet; this is rarely legitimate."
+look = "Remote scriptlets: regsvr32 with /i: pointing at http, https, ftp, a UNC path or a local script file, usually with scrobj.dll (/s /n /u variants)."
+suspicious = "Any URL or remote scriptlet, or a local scriptlet from a user-writable folder; this is rarely legitimate."
 carry = "URL, command line, parent, user, host."
 basis = "ref:car:CAR-2019-04-003"
 

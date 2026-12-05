@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone stored a program, script or data in an NTFS alternate data stream or extended attribute so that directory listings and ordinary checks do not show it."
-benign = "Browsers and mail clients add Zone.Identifier to downloads; Windows, backup, sync, file classification and some security products write their own small named streams and attributes. These recur on many files and hosts with fixed names, small text content and a signed writer. Administrators unblock downloads by removing Zone.Identifier."
+benign = "Browsers and mail clients add Zone.Identifier to downloads; Windows, backup, sync, file classification and some security products write their own small named streams and attributes. These recur on many files and hosts with fixed names, small text content and a signed writer. Administrators unblock downloads by removing Zone.Identifier. The built-in copy, archive and export tools are used daily without a colon target; a script that deliberately names a stream should have an owner and repeat with the same name."
 blind = "Streams created before logging, or by tools that no sensor hooks, are found only by scanning volumes. Extended attributes are rarely recorded and need low-level tooling or file system forensics. Content may be encrypted. Streams are lost on copy to other file systems, and execution may be hidden inside a loader that reads them."
 next = ["T1564.001", "T1553.005", "T1027", "T1059", "T1218", "T1070.004"]
 
@@ -40,15 +40,15 @@ basis = "ref:splunk:a258bf2a-34fd-4986-8086-78f506e00206"
 
 [[steps]]
 platform = "Windows"
-look = "Command lines that write streams: redirection to file:name, Set-Content or Add-Content with -Stream, and copy tools such as extrac32, findstr or certutil with a colon target."
-suspicious = "Data moved into a stream followed by deletion of the original."
+look = "Command lines that write streams: redirection to file:name, Set-Content or Add-Content with -Stream, and any built-in tool given a stream as output: copiers and extractors (esentutl, expand, extrac32, findstr, print), archivers (makecab, tar), downloaders (certutil, MpCmdRun) and registry exporters (reg, regedit). Match renamed copies on original file name."
+suspicious = "A program, script, archive or registry export sent into a stream, above all from a share or URL; data moved into a stream followed by deletion of the original."
 carry = "Full command line, parent, source and target."
 basis = "analytic:AN1206"
 
 [[steps]]
 platform = "Windows"
-look = "Execution from a stream: image paths or arguments of the form file:stream used by cmd, wmic, rundll32, wscript, cscript, PowerShell and similar. Exclude drive letters and URLs when matching."
-suspicious = "Any code run out of a stream."
+look = "Execution from a stream: image paths or arguments of the form file:stream used by cmd, wmic, rundll32, wscript, cscript (also forcing the engine with //e:), forfiles, mavinject, service binary paths (sc) and BITS notify commands. Also tools reading input from a stream, such as regini, tar or PrintBrm. Exclude drive letters and URLs when matching."
+suspicious = "Any code run, or hidden configuration or archive unpacked, out of a stream."
 carry = "Process tree, stream, user; what launches it again."
 basis = "ref:car:CAR-2020-08-001"
 

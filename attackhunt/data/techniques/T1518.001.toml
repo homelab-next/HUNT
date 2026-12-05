@@ -43,7 +43,7 @@ why = "cloud API records show queries for agents and protections"
 
 [[steps]]
 platform = "Windows"
-look = "tasklist, sc query, reg query, WMI or findstr searching for security product, driver or service names, including a monitoring driver's altitude number."
+look = "tasklist, sc query, reg query, WMI or findstr searching for security product, driver or service names, including a monitoring driver's altitude number; wmic.exe querying the root\\SecurityCenter2 namespace."
 suspicious = "A filter listing several vendors' names, from a script host, office child or remote session."
 carry = "Command, parent, user, names sought."
 basis = "ref:sigma:4fe074b4-b833-4081-8f24-7dcfeca72b42"
