@@ -107,3 +107,27 @@ basis = "analytic:AN0908"
 confirm = "The listing was run by an account or process with no reason to, among other discovery, and was followed by movement or collection."
 refute = "An administrator, ticket or monitoring job accounts for it."
 open = "A lone listing with an unclear parent. Look at the session before and after."
+
+[[evasion]]
+defeats = 3
+how = "Connection tables are read straight from /proc or by a program's own calls, with no listing command."
+gap = true
+needs = "System call or API telemetry showing which process reads the connection tables."
+
+[[evasion]]
+defeats = 1
+how = "The listing tool is copied under another name or a script obtains the same data."
+still_seen = "Where original file name, hash or script content is recorded, the renamed tool or the script's text."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A single listing is run on its own, from a normal parent, well apart from other discovery."
+still_seen = "Where process records are retained, an account or host running these commands for the first time."
+module = "process-creation"
+
+[[evasion]]
+defeats = 7
+how = "A stolen identity that already describes the network is used, so the calls look routine."
+still_seen = "Where control plane logging covers read calls, a new source address or client for that identity."
+module = "cloud-service-enumeration"

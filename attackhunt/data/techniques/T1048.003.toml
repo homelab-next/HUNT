@@ -125,3 +125,27 @@ basis = "analytic:AN0427"
 confirm = "Data left over a clear protocol to a destination with no business owner, especially after collection or archiving, or captured content is internal data."
 refute = "The flow is a documented job: known destination, owner, schedule and usual volume, content as expected."
 open = "Volume or pattern is odd but content is unavailable. Start capture, inspect the host's file access and check the destination's registration."
+
+[[evasion]]
+defeats = 4
+how = "Encoded data is sent slowly over DNS so no period exceeds the usual query volume."
+still_seen = "Where resolver logs are retained, the long-run number of unique names under one rare domain."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "A custom or renamed program speaks the protocol itself, so no known client or switch is logged."
+still_seen = "Where flows are recorded, bytes out over the clear protocol to a destination with no owner."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 1
+how = "Data goes first to an internal host, which sends it out later, so the source shows only internal traffic."
+still_seen = "Where internal and perimeter flows are recorded, a matching inbound volume then outbound volume on the relay."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 8
+how = "The device copy is typed where command accounting is off or removed from local history."
+still_seen = "Where flows from device addresses are recorded, a transfer to a server that is not the archive server."
+module = "network-traffic-flow"

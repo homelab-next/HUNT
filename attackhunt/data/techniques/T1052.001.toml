@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A user or program copied data to a USB-connected device to take it out or carry it across an air gap."
 benign = "Approved encrypted drives, backups, imaging media and phones charging are normal. Tell them apart by device serial against the asset list, the user's history, and whether files were written or only the device mounted."
-blind = "Mobile devices using media transfer protocols may not appear as drives. Reads at the source without object auditing are unrecorded. What happens to the device afterwards is outside view."
+blind = "Mobile devices using media transfer protocols may not appear as drives. Some drives (USB Attached SCSI) are listed under SCSI rather than USBSTOR. Reads at the source without object auditing are unrecorded. What happens to the device afterwards is outside view."
 next = ["T1074.001", "T1560.001", "T1005", "T1091", "T1025"]
 
 [[evidence]]
@@ -88,3 +88,27 @@ basis = "analytic:AN0618"
 confirm = "Unissued or unexpected media received sensitive or bulk data and the user has no approved reason."
 refute = "The device and transfer match an approval or routine duty."
 open = "Attach is seen without file records. Recover the device or review local shortcut and recent-file artefacts."
+
+[[evasion]]
+defeats = 2
+how = "A phone or camera is used over a media transfer protocol, so no drive letter or volume writes appear."
+still_seen = "Where PnP auditing or device history is collected, the portable device being attached, by serial and user."
+module = "drive-creation"
+
+[[evasion]]
+defeats = 1
+how = "An approved or personal device the user already uses is chosen, so the serial is not new."
+still_seen = "Where file records cover removable media, the volume and kind of files written compared with that user's history."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "Data is written to the raw block device without mounting a file system."
+still_seen = "Where process records are collected, dd, tar or similar naming a removable block device after it is attached."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The disk or host is accessed while the operating system is not running, then copied to external media."
+gap = true
+needs = "Physical access records, boot and firmware event data, and full disk encryption state."

@@ -103,3 +103,27 @@ basis = "analytic:AN1416"
 confirm = "A non-browser process sent collected data to a destination with no business owner."
 refute = "A documented job or the user's own sanctioned transfer accounts for the files and destination."
 open = "Volume is unusual but file content unknown. Link file access by the process to the session."
+
+[[evasion]]
+defeats = 2
+how = "The upload goes through a browser or an approved sync or file service that the volume review excludes."
+still_seen = "Where the service or proxy logs uploads, the account, file names and sizes, including to a personal tenant."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Data is split across many small transfers, days or destinations."
+still_seen = "Where flow records are retained, cumulative outbound bytes per host over a long window."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 1
+how = "A renamed client or a custom program does the transfer, so no known tool or switch appears."
+still_seen = "Where connections are attributed to processes, an unfamiliar executable opening TLS or SSH sessions after reading files."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A small secret is sent to a destination the host already uses routinely."
+gap = true
+needs = "Read auditing on the secret and content inspection or destination-account logging."
