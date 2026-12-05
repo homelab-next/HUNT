@@ -62,10 +62,10 @@ basis = "analytic:AN1556"
 
 [[steps]]
 platform = "Windows"
-look = "Set-PSReadLineOption with -HistorySaveStyle SaveNothing or a changed -HistorySavePath, and Remove-Module PSReadLine, in script block records, command lines and PowerShell profiles."
+look = "Set-PSReadLineOption with -HistorySaveStyle SaveNothing or a changed -HistorySavePath, -AddToHistoryHandler filters, and Remove-Module PSReadLine, in script block records, command lines and PowerShell profiles."
 suspicious = "Used early in a remote or interactive session, or added to a profile for all users."
 carry = "User, host, script block, profile path."
-basis = "analytic:AN1557"
+basis = "writer"
 
 [[steps]]
 platform = "ESXi"
@@ -85,3 +85,27 @@ basis = "analytic:AN1559"
 confirm = "A user or intruder disabled history in a session with no automation purpose, and process or other records show activity worth hiding."
 refute = "The setting comes from a standard profile, build job or administrator who confirms it."
 open = "History is empty but no change is seen. Rely on process and logon records for that session and inspect the profile files."
+
+[[evasion]]
+defeats = 1
+how = "Hides commands with a leading space or another shell, changing no history setting."
+still_seen = "Where process execution auditing is on, programs started are still recorded; shell built-ins are not."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Keeps harmless commands in history and omits only the sensitive ones, so the file still grows."
+still_seen = "Where process records are retained, programs run in the session that are absent from history remain."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Runs PowerShell without the interactive history module, such as in non-interactive or hosted sessions."
+still_seen = "Where script block logging is enabled and retained, the code run is still recorded."
+module = "command-execution"
+
+[[evasion]]
+defeats = "all"
+how = "Does the work with interpreter built-ins or inside one long-running program, where no history or process record is made."
+gap = true
+needs = "session keystroke recording or in-interpreter command auditing"

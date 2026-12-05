@@ -56,3 +56,27 @@ basis = "writer"
 confirm = "A safe boot setting or SafeBoot entry was made by an unexpected process or account, followed by a reboot, silence from defences, or encryption."
 refute = "A support action explains it, the setting was removed and the host returned to normal."
 open = "The setting exists but no reboot yet. Remove it after capturing it, and find the writer."
+
+[[evasion]]
+defeats = 1
+how = "Sets safe boot through the graphical tool or the boot store's programming interfaces, with no boot command line."
+still_seen = "Where host restarts and agent health are tracked, the reboot followed by silent security tools remains."
+module = "host-status"
+
+[[evasion]]
+defeats = 2
+how = "Reuses a service already allowed in safe mode, repointing its program instead of adding a SafeBoot key."
+still_seen = "Where service registry values are recorded, the changed image path and writer remain."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "Delays the reboot, or waits for the user to restart, so the change and the effect are far apart."
+still_seen = "If records are retained that long, the boot configuration command, when one was used, still names the account and parent."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Does its work while in safe mode and restores normal boot afterwards, with agents not running."
+gap = true
+needs = "boot mode and on-host logs recovered after restart, or monitoring that runs in safe mode"

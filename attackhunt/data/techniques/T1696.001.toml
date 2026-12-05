@@ -35,3 +35,21 @@ basis = "analytic:AN2104"
 confirm = "Passed sessions show solving unlike people's or token reuse and then bulk sign-ups, log-in guessing or scraping."
 refute = "The sessions belong to real users or an approved test, and their actions are ordinary."
 open = "Passes look odd but no abuse is seen. Tighten checks on that group and watch its accounts."
+
+[[evasion]]
+defeats = 1
+how = "Spreads solving over many addresses and fingerprints with human-like solve times, or uses people to solve."
+gap = true
+needs = "signals that link sessions beyond address and fingerprint, such as account, payment or device history"
+
+[[evasion]]
+defeats = 2
+how = "Has the same client solve and spend each token, so no mismatch appears."
+still_seen = "What the passed sessions then create or try is still in the site's logs (step 3)."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Keeps each session's actions small and the account names varied and ordinary."
+still_seen = "If request logs are retained for weeks, accounts that later act alike or hit the same targets can still be grouped."
+module = "application-log-content"

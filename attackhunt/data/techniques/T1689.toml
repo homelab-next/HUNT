@@ -73,3 +73,27 @@ basis = "analytic:AN0997"
 confirm = "A weaker version or setting was chosen with no compatibility need, by an unexpected parent or account, followed by activity the stronger one would have recorded or blocked."
 refute = "A known legacy dependency or approved rollback accounts for it."
 open = "The old version ran but its content is unknown. Recover the script or session and check the host for follow-on activity."
+
+[[evasion]]
+defeats = 1
+how = "Loads the old engine from its own host program or with shortened switches, so the usual command line is absent."
+still_seen = "Where the Windows PowerShell log is collected, engine start event 400 still carries the engine version."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Weakens a protection through policy or another setting not on the watched list."
+still_seen = "Where registry auditing is broad enough to include it, the write and its writer remain."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "Copies the old interpreter under another name so name-based searches miss it."
+still_seen = "Where file hashes or version details are collected for running programs, they still identify the old build."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 3
+how = "Replaces boot components from outside the running system."
+gap = true
+needs = "measured boot or firmware attestation records"
