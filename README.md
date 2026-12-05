@@ -134,6 +134,17 @@ second versions to `DIR/v2`, and `DIR/summary.json` is rewritten after every ID.
 skips what is there and checks clean, and criticises again a draft that has changed. After `--max-errors` (3) server
 errors in a row it starts nothing new and exits 3. It never writes into a data folder.
 
+## Evidence modules with a model
+
+```sh
+python3 -m attackhunt.draft_module --all-missing --base-url URL --model NAME --out DIR --workers 8
+```
+
+Or one `COMPONENT_ID`. The prompt holds the component's name, the MITRE analytics that refer to it and harvested
+references of their techniques; the same check-and-retry loop, run, summary and stop as above. A module that is in the
+data folder is never written again. `DIR/<component_id>.toml` is for a person to review before it is copied to
+`data/evidence/`; `DIR/<component_id>.json` names the model and the references it was shown.
+
 ## Status
 
 One per technique and platform, computed from the files: `external`; `not-covered` (the technique lists the platform
