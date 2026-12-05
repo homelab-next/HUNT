@@ -56,3 +56,21 @@ basis = "writer"
 confirm = "The running or stored image does not match the vendor's release and nobody can account for it, or logins succeed that the credential store cannot explain."
 refute = "Image and memory checks verified out of band match the vendor's values, and every administrative login maps to a known account, source and authentication record."
 open = "Verification cannot be run or depends only on the device's own answers. Capture the image for offline or vendor analysis and restrict management access meanwhile."
+
+[[evasion]]
+defeats = 1
+how = "Make the altered device report the genuine release and hash when asked."
+gap = true
+needs = "The image and memory taken from the device and verified independently of its operating system."
+
+[[evasion]]
+defeats = 2
+how = "Push the image from the usual management server inside a change window."
+still_seen = "The copy and reload under an account with no matching ticket, where command accounting is kept off the device."
+module = "command-execution"
+
+[[evasion]]
+defeats = 3
+how = "Have the implanted path leave no login record on the device, so there is nothing to reconcile."
+still_seen = "A session to the management port with no matching authentication request, where flows are collected outside the device."
+module = "network-traffic-flow"

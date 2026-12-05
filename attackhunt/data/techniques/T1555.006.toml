@@ -66,3 +66,27 @@ basis = "writer"
 confirm = "Secrets were read by an identity or source with no need, or a retrieved secret is used elsewhere."
 refute = "The reader is the secret's application or pipeline from its usual place, or a recorded change covers it."
 open = "A broad automation identity read unusually much. Trace the job that ran; rotate if it cannot be shown."
+
+[[evasion]]
+defeats = 1
+how = "Read only a few chosen secrets, spaced out, so counts stay near the identity's norm."
+still_seen = "That identity reading a secret it never read before, where secret data access logging is on."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Take secret names from code or configuration instead of listing the service."
+still_seen = "Reads, including denied ones, of secrets outside the identity's history, where data access logging is on."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Read from inside the workload that owns the role, so source address and identity match."
+gap = true
+needs = "Process telemetry inside workloads that ties each secret request to the program making it."
+
+[[evasion]]
+defeats = "all"
+how = "Turn off or narrow data access logging before reading."
+still_seen = "The change to audit settings in the management audit record, where that is retained."
+module = "cloud-service-modification"

@@ -75,3 +75,27 @@ basis = "writer"
 confirm = "LSASS on a controller was modified by an unapproved process, or many accounts authenticate with a password that is not theirs."
 refute = "The LSASS access is a known agent present on all controllers and logons show their normal pattern."
 open = "Signs without proof. Capture controller memory before any reboot, then reboot and treat privileged credentials as exposed."
+
+[[evasion]]
+defeats = 2
+how = "Patch with a renamed or custom tool, so no known command strings appear."
+still_seen = "The write-capable handle to LSASS from an unfamiliar source, where process access is recorded on controllers."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "Modify LSASS from kernel mode, so no ordinary process handle is recorded."
+still_seen = "A new or rare driver loaded on the controller, where driver loads are recorded."
+module = "driver-load"
+
+[[evasion]]
+defeats = 5
+how = "Use a variant that does not push Kerberos to weaker encryption."
+still_seen = "One source authenticating successfully as many accounts it does not normally use, where logons are collected."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 4
+how = "Use the planted password sparingly, as accounts and from hosts that look usual for them."
+gap = true
+needs = "Memory inspection of controllers' authentication code while the patch is resident."

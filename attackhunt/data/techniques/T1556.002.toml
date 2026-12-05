@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "An unapproved filter is registered or loaded, or a registered DLL is not the vendor's genuine file."
 refute = "The package is a deployed product with matching signed file and change record on the intended hosts."
 open = "Signed but unrecognised. Verify with the claimed vendor; if in doubt remove it, reboot and reset passwords changed while loaded."
+
+[[evasion]]
+defeats = 1
+how = "Replace the file behind an already registered filter, so the registry value does not change."
+still_seen = "A write to that DLL and a hash unlike the vendor's or peers', where file changes are monitored."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Edit the value through programming interfaces, with no registry command line."
+still_seen = "The change to the Lsa notification package value, where that key is monitored."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "Place the DLL with an installer or servicing-like process rather than a shell or copy command."
+still_seen = "LSASS loading a package absent from comparable controllers, where module loads or load events are collected."
+module = "module-load"

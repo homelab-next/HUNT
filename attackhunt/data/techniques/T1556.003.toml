@@ -82,3 +82,27 @@ basis = "writer"
 confirm = "A PAM file or module differs from its package or managed state with no approval, and weakens or records authentication."
 refute = "A package update, join or multi-factor rollout explains the change and hashes match."
 open = "A module differs but cannot be attributed. Preserve it for analysis, restore from package and rotate passwords entered meanwhile."
+
+[[evasion]]
+defeats = 1
+how = "Leave the configuration alone and replace or patch a module it already loads."
+still_seen = "The write to the module file outside a package run, where file changes are monitored."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "Alter package records as well, so local verification of the module passes."
+still_seen = "A module hash that differs from hosts on the same package version, where hashes are collected centrally."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 4
+how = "Send captured passwords over the network instead of growing a local file."
+still_seen = "A connection started by an authentication service to an unfamiliar address, where connections are recorded per process."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 5
+how = "Use the backdoor password for ordinary accounts from usual administration sources."
+gap = true
+needs = "A record of which module or credential check accepted each login."
