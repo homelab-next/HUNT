@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "A radio not in your inventory advertised your network name and clients joined it or gave it credentials."
 refute = "The radio is an owned or authorised device, or an unrelated neighbour that no client of yours joined."
 open = "A rogue was detected but not found. Survey the location, check which clients associated and reset the credentials they may have offered."
+
+[[evasion]]
+defeats = 1
+how = "Copy a real access point's identifier, channel and security settings."
+still_seen = "The same identifier heard from two places or at inconsistent strength, where wireless sensors cover the area."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "Send no deauthentication and rely on signal strength or on devices that join by themselves."
+still_seen = "The unlisted radio advertising your network name, where scans run while it is on."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = "all"
+how = "Operate away from monitored premises, near where users travel or live."
+gap = true
+needs = "Wireless join history from client devices: network name, access point address and time."

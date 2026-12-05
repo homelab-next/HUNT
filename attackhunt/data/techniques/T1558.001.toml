@@ -80,3 +80,27 @@ basis = "ref:atomic:T1558.001"
 confirm = "Tickets were used that the domain controllers cannot have issued, or forging commands are found, with privileged access following."
 refute = "Every anomaly traces to another controller, a trust, a legacy system or missing records."
 open = "A gap or odd field cannot be explained. Check the host's cached tickets and krbtgt exposure; if exposure is plausible, plan a double krbtgt password reset."
+
+[[evasion]]
+defeats = 2
+how = "Forge with a real account, the usual encryption type and a lifetime within policy."
+still_seen = "Service ticket requests with no matching ticket-granting request, where every domain controller's records are collected."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 1
+how = "Alter a genuinely issued ticket instead of forging one, so the initial request exists."
+still_seen = "Rights at logon that the account's directory memberships do not give, where privilege records are collected."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 4
+how = "Use the ticket from a host the defender cannot inspect, so its ticket cache is never listed."
+still_seen = "Service ticket requests from that address with no earlier authentication there, where controller records are complete."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 6
+how = "Take the key and forge off the monitored estate, running no forging command on its hosts."
+still_seen = "Earlier replication of the krbtgt secret by a non-controller, where directory access auditing is on."
+module = "active-directory-object-access"

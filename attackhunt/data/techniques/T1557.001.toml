@@ -87,3 +87,21 @@ basis = "ref:splunk:9029b575-6f6b-4ab1-b660-67b24b7e9c3d"
 confirm = "A host answered for names it does not own and received authentication, or a relayed logon led to actions on a server."
 refute = "The responder owns the names or is an approved scanner or decoy, and no logon or change follows from it."
 open = "Name traffic is odd but the device is unidentified. Locate it by switch port, capture on the segment and reset exposed credentials if unresolved."
+
+[[evasion]]
+defeats = 1
+how = "Answer only chosen victims or real mistyped names, ignoring unfamiliar test names."
+still_seen = "Replies from a host for names it does not own, where name traffic on that segment is captured."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 3
+how = "Only collect the authentication and crack it offline, relaying nothing."
+still_seen = "Victims connecting to that host for file or web authentication right after its reply, where flows on the segment are recorded."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 5
+how = "Run the tooling from an unmanaged device, so no process or driver records exist."
+still_seen = "The same replies and inbound authentication on the wire, where the segment is monitored."
+module = "network-traffic-content"

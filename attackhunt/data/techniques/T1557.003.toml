@@ -88,3 +88,21 @@ basis = "analytic:AN1292"
 confirm = "An unapproved system handed out leases or options and clients used them to send traffic or names to it."
 refute = "The answering server is a sanctioned or accidental device identified by port, and no client traffic or credentials went anywhere unusual through it."
 open = "A foreign offer was seen but its source is gone. Check affected clients' leases and connections and enable snooping on that segment."
+
+[[evasion]]
+defeats = 1
+how = "Answer only chosen clients and exhaust nothing, on switches without snooping."
+still_seen = "A client lease naming an unapproved server, where client lease records are kept."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Copy the real server's identifier and options, altering only a route or resolver."
+still_seen = "A changed option, or offers with that identifier from a different hardware address, where the segment is captured."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 1
+how = "Use IPv6 router advertisements to hand out the resolver or route instead of DHCP leases."
+still_seen = "Advertisements from a device that is not a router, where the segment is captured."
+module = "network-traffic-content"

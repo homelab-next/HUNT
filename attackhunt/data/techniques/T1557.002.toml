@@ -95,3 +95,27 @@ basis = "analytic:AN1093"
 confirm = "A device with no gateway or redundancy role claimed other systems' addresses and victim traffic reached it."
 refute = "Every changed mapping is explained by failover, migration, replacement or proxy ARP on known devices."
 open = "The MAC is unknown or the violation was brief. Locate its switch port, capture on the segment and watch for recurrence."
+
+[[evasion]]
+defeats = 3
+how = "Send few replies, timed around the victim's own requests, instead of a steady stream."
+still_seen = "Two different hardware addresses claiming one address, where ARP on the segment is captured."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "Poison only the gateway's view of the victim, so the victim's own table looks right."
+still_seen = "False replies directed at the gateway, in switch inspection logs or segment captures where present."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "Restore the correct mappings when finished, before anyone takes a snapshot."
+gap = true
+needs = "Continuous history of neighbour tables or ARP traffic for the segment."
+
+[[evasion]]
+defeats = "all"
+how = "Redirect with IPv6 neighbour discovery instead of ARP."
+still_seen = "Neighbour or router advertisements from an unexpected device, where IPv6 traffic is captured."
+module = "network-traffic-content"
