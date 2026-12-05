@@ -18,7 +18,7 @@ basis = "analytic:AN1579"
 
 [[steps]]
 platform = "Containers"
-look = "Create or patch on roles and clusterroles that already have bindings, and new clusterroles carrying an rbac.authorization.k8s.io/aggregate-to- label."
+look = "Create, update or patch on roles and clusterroles that already have bindings, and new clusterroles carrying an rbac.authorization.k8s.io/aggregate-to- label."
 suspicious = "Added wildcards, secrets read, pods/exec, or the bind, escalate or impersonate verbs on a harmless-sounding role."
 carry = "Role, old and new rules, actor."
 basis = "writer"

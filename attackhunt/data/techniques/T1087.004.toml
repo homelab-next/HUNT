@@ -72,7 +72,7 @@ basis = "ref:sigma:35b781cc-1a08-4a5a-80af-42fd7c315c6b"
 
 [[steps]]
 platform = "Office Suite"
-look = "Get-User, Get-Recipient, Get-Mailbox, Get-MsolRoleMember and directory list calls in the tenant audit."
+look = "Get-User, Get-Recipient, Get-Mailbox or Get-MgDirectoryRoleMember in PowerShell logs on the host that ran them; sign-ins to mail and directory PowerShell; directory API activity logs where enabled. Mail admin audit does not record Get- cmdlets, so their absence there means nothing."
 suspicious = "Run by a non-administrator or at a volume new for that account, in a session from an unfamiliar source."
 carry = "Account, session, cmdlet or call, parameters."
 basis = "analytic:AN1089"

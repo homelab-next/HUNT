@@ -35,7 +35,7 @@ basis = "ref:splunk:1435475e-2128-4417-a34f-59770733b0d5"
 
 [[steps]]
 platform = "Office Suite"
-look = "Application-wide mail rights: new ApplicationImpersonation role assignment, or full_access_as_app permission added to an application."
+look = "Application-wide mail rights: mail application permissions (Mail.Read, Mail.ReadWrite, Mail.Send, full_access_as_app) granted or consented to an application; on-premises, new ApplicationImpersonation role assignments (retired in Exchange Online)."
 suspicious = "An assignment to an unfamiliar app or user, or made outside any integration project."
 carry = "App or user, permission, consenting admin."
 basis = "ref:splunk:01a510b3-a6ac-4d50-8812-7e8a3cde3d79"

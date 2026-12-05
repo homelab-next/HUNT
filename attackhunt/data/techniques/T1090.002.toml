@@ -95,7 +95,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "curl --socks or -x, ncat --proxy, socat, ssh to rented hosts, *_proxy variables in units, cron or profiles."
+look = "curl -x or --socks4/--socks5 options, ncat --proxy, socat, ssh to rented hosts, *_proxy variables in units, cron or profiles."
 suspicious = "A service account or server sending through an outside proxy; reverse connections kept alive by a unit or cron."
 carry = "Command, user, persistence entry, destination."
 basis = "analytic:AN0923"

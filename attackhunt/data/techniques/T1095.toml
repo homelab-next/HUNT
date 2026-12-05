@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A compromised system is communicating for command and control directly over a protocol below the application layer, such as ICMP, raw TCP or UDP, SOCKS or a hypervisor channel, not a normal application protocol."
 benign = "Monitoring pings, path discovery, VPNs, voice and video, games, time and routing protocols, vendor agents with private TCP or UDP protocols, and management controllers all send such traffic. Known process, peers and volume that match the role. Suspect large or constant ICMP payloads, raw sockets in a user process, or an unnamed protocol to an outside address."
-blind = "Flow records show protocol and volume but not content, and often drop ICMP. Raw sockets and packet filters in the kernel can hide the process or port. Traffic that never leaves one hypervisor does not cross network sensors. Rare, tiny exchanges vanish in noise."
+blind = "Flow records show protocol and volume but not content, and sampled flows can miss small ICMP exchanges. Raw sockets and packet filters in the kernel can hide the process or port. Traffic that never leaves one hypervisor does not cross network sensors. Rare, tiny exchanges vanish in noise."
 next = ["T1071", "T1571", "T1572", "T1573", "T1048.003", "T1205", "T1040"]
 
 [[evidence]]
