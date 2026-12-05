@@ -95,3 +95,33 @@ basis = "analytic:AN1493"
 confirm = "A workload with no owner is mining or computing for an outside party; then treat the entry route as an intrusion."
 refute = "The load belongs to a known job started by its expected identity."
 open = "Load is high but the process or image cannot be identified. Capture it and its connections before stopping."
+
+[[evasion]]
+defeats = 1
+how = "The miner is renamed and configured from a file or memory, so no telltale arguments appear."
+still_seen = "Where process creation and connections are recorded, an unknown long-running binary holding a steady outbound session."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Load is capped or paused when someone is looking, so it stays near baseline."
+still_seen = "The new autostart entry or scheduled job's unknown binary starting, where process creation is recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Pool traffic goes over common web ports or through a relay, so port checks miss it."
+still_seen = "Where flow records are kept, a long-lived session to an unfamiliar destination from the same host."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "A rootkit hides the process and its load from tools on the host."
+gap = true
+needs = "Hypervisor or provider utilisation metrics and network flows collected off the host."
+
+[[evasion]]
+defeats = 6
+how = "Modest instance types in regions already in use are added with the usual identity's credentials."
+still_seen = "Where management events are logged, instance starts from an unfamiliar address or outside the provisioning pipeline."
+module = "instance-start"

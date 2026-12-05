@@ -90,3 +90,27 @@ basis = "writer"
 confirm = "Published content differs from any release and was written by an unexpected identity, process or exploit request."
 refute = "The content is in source control or the CMS record under a named editor who confirms it."
 open = "Visitors report defacement but files match. Check database content, delivery network, DNS and third-party scripts."
+
+[[evasion]]
+defeats = "all"
+how = "Visitors are redirected or served other content through DNS or a delivery network; our files stay untouched."
+still_seen = "Where the DNS or delivery network provider's audit log is collected, a record, origin or rule change."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 1
+how = "Content is altered in the content system's database through its own editor."
+still_seen = "Where the application keeps an audit trail, the page edit with its account and source."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "Altered content is shown only to some visitors, so our own comparison sees the released page."
+gap = true
+needs = "Fetches from varied locations and client types, or response content captured at the server."
+
+[[evasion]]
+defeats = 5
+how = "The change is made with the deployment identity so the writer looks normal."
+still_seen = "Where storage write logging and pipeline history are kept, a write with no matching release or from an unusual address."
+module = "cloud-storage-modification"

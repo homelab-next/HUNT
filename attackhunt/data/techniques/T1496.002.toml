@@ -88,3 +88,27 @@ basis = "analytic:AN0084"
 confirm = "A sharing, relay or scanning workload with no owner is using our bandwidth for an outside party."
 refute = "Traffic maps to a known service, scanner or backup run by its owner."
 open = "Volume is abnormal but no process is identified. Capture flows and process list on the host before blocking."
+
+[[evasion]]
+defeats = 1
+how = "The sharing agent limits its rate so volume stays inside the host's normal range."
+still_seen = "The installed agent starting, with its parent service or task, where process creation is recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The client is renamed and enrolled through a configuration file, so no product name or flags show."
+still_seen = "Where connections are recorded, a new process holding long-lived sessions with many unrelated peers."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "The client runs inside an existing busy container rather than a new one."
+still_seen = "Where process records cover containers, a new executable running in a workload whose image does not include it."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "Usage is spread thinly over many instances so no single one breaks its baseline."
+gap = true
+needs = "Aggregate egress and destination analysis across all instances."

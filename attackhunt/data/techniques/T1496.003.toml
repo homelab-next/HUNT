@@ -46,3 +46,21 @@ basis = "writer"
 confirm = "Automated requests drive messages to numbers that never complete, with no business explanation. Rate limit, restrict countries and block."
 refute = "Volume matches a campaign or release, with normal completion and expected destinations."
 open = "An excess with mixed completion. Add per-destination limits and challenge, then watch whether it moves to other prefixes."
+
+[[evasion]]
+defeats = 3
+how = "Requests come from many ordinary-looking sources and accounts, each under its limits."
+still_seen = "Where per-message destination and completion are logged, low completion grouped by number prefix."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Some codes are completed so the completion ratio looks plausible."
+still_seen = "Where per-message destinations are logged, growth in countries or number ranges with no customers behind it."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Volume rises slowly and stays below daily variation."
+still_seen = "Where per-message records are retained for weeks, poor completion for particular prefixes over that span."
+module = "application-log-content"

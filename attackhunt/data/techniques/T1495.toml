@@ -83,3 +83,27 @@ basis = "writer"
 confirm = "Firmware or boot code was written by an unapproved actor or with an image that fails vendor verification, and devices are damaged or fail to start."
 refute = "A vendor-signed update from the approved process, or a hardware fault confirmed by the vendor."
 open = "A device is dead with no logs. Preserve it, have storage and firmware read out, and watch peers for the same access."
+
+[[evasion]]
+defeats = 1
+how = "A legitimate signed vendor flasher or management channel is used, with an administrator account."
+still_seen = "Where process records and change tickets are kept, a flash run with no approved change."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Custom code writes firmware directly without any known flashing utility."
+gap = true
+needs = "Firmware integrity measurement, or tracing of low-level device and memory access."
+
+[[evasion]]
+defeats = "all"
+how = "Firmware is written through a management controller or out-of-band path, bypassing the operating system."
+gap = true
+needs = "Management controller logs and management network traffic."
+
+[[evasion]]
+defeats = 5
+how = "The damaging write takes effect only at a much later reboot, separating it from the session."
+still_seen = "Where command accounting is configured and retained long enough, the earlier upload or boot setting command."
+module = "command-execution"
