@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone deleted, truncated or edited system logs on a Linux or macOS host to hide an intrusion."
+benign = "Log rotation empties files and changes inodes, leaving a .1, .gz or dated sibling on a schedule. Administrators vacuum the journal or remove old logs when a disk fills. Image preparation wipes logs before cloning. Check for the rotation job, the archive, the ticket and whether only old entries went."
+blind = "A shell redirect truncates a file without a separate process to record. Careful line removal keeps size and shape plausible. Without file auditing or forwarding there is no copy to compare. Application logs outside the usual folders are easily missed."
+next = ["T1685.004", "T1070.003", "T1070.006", "T1070"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "rm, shred, unlink, truncate -s 0, or redirects aimed at /var/log (auth.log, secure, messages, syslog, audit); journalctl --vacuum options; dmesg -c."
+suspicious = "Authentication or audit logs removed or emptied from an interactive or web-spawned session, outside rotation."
+carry = "Command, user, login source, files, time."
+basis = "ref:sigma:80915f59-9b56-4616-9de0-fd0dea6c12fe"
+
+[[steps]]
+platform = "Linux"
+look = "In-place filtering: a log that shrinks or gets a new inode with no archive, written by sed, grep, mv, an editor or a script instead of the logging daemon or logrotate. Include wtmp, btmp and lastlog."
+suspicious = "A time window missing in the middle while older entries remain; lines about one user or address gone from local but not forwarded copies."
+carry = "Size and inode history, writing process, missing window."
+basis = "ref:hearth:H291"
+
+[[steps]]
+platform = "Linux"
+look = "Per-host gaps in forwarded logs: periods where a source stops while the host is up and peers continue."
+suspicious = "Silence that matches one login session's length, or a daemon restart right after."
+carry = "Gap start and end, sessions active then."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "log erase (for example with --all), and rm, truncate or redirects on /var/log, /private/var/log, /var/audit and users' Library/Logs."
+suspicious = "The unified log or audit trail erased by a non-administrative flow, a script from a temporary folder or an unknown app's child."
+carry = "Command line, user, parent, remaining log span."
+basis = "ref:atomic:T1685.006"
+
+[[steps]]
+platform = "macOS"
+look = "Compare the oldest entries still held and the file times against the host's age and normal retention."
+suspicious = "History that starts abruptly well inside the retention period, with no reinstall or upgrade."
+carry = "Earliest timestamp, install date, sessions around the cut."
+basis = "writer"
+
+[disposition]
+confirm = "Log content is missing or altered, with no rotation or maintenance cause, by a session that also did other suspicious things, or forwarded copies show entries now absent."
+refute = "Rotation, cleanup or imaging explains it, with archives or a record to match."
+open = "A gap exists but the cause is unknown. Compare with the central copy and the peer hosts, and keep the disk for recovery."

@@ -1,0 +1,32 @@
+{
+ "technique": "T1685.006",
+ "references": [
+  {
+   "id": "atomic:T1685.006",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Disable or Modify Tools: Clear Linux or Mac System Logs",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.006/T1685.006.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H291",
+   "source": "THORCollective/HEARTH",
+   "name": "Linux authentication and shell-history logs rewritten in place to remove only the attacker's lines, leaving a shrinking file with a fresh inode",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H291.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:80915f59-9b56-4616-9de0-fd0dea6c12fe",
+   "source": "SigmaHQ/sigma",
+   "name": "Linux Logs Clearing Attempts",
+   "author": "Ömer Günal, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/process_creation/proc_creation_lnx_clear_logs.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Content controlled by an adversary made an AI-driven defence stop, shorten or distort its analysis, drop an alert or switch off a control."
+benign = "Models fail on their own: size limits, timeouts, safety refusals and service errors cut analyses short. Security research files and training material quote injection text without intending harm. Compare the failure rate for similar inputs, rerun without the suspect passage and check whether a person asked for the change."
+blind = "Without a trace of what the agent read and did, nothing can be tied together. Instructions may be hidden in encodings, images or metadata. A subtly softened verdict looks like ordinary model error. A defence that skips an item entirely may log nothing."
+next = ["T1698", "T1699", "T1027", "T1685"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+why = "The agent's own run and tool records are the only place the behaviour shows; MITRE's analytic names no component."
+
+[[steps]]
+platform = "SaaS"
+look = "Analysis runs that aborted, truncated, refused or returned an error. Group by input hash, source and sender and compare with the usual rate for that type."
+suspicious = "Failures concentrated on one sender or sample family, where the same pipeline handles similar files normally."
+carry = "Run ID, input hash, source, termination reason, tools called."
+basis = "analytic:AN2294"
+
+[[steps]]
+platform = "SaaS"
+look = "Search the inputs of those runs for text addressed to a model: fake system or error messages, role markers, orders to stop, ignore or mark as safe. Include strings inside binaries and comments."
+suspicious = "Prompt scaffolding in a malware sample, script or package that has no reason to talk to an analyst's tool."
+carry = "The passage, where in the file, other copies elsewhere."
+basis = "analytic:AN2294"
+
+[[steps]]
+platform = "SaaS"
+look = "Verdict, severity or suppression changes made by the agent after reading outside content, and alerts closed with no analyst."
+suspicious = "A benign verdict that contradicts static or behavioural results, or closure reasons echoing the input's wording."
+carry = "Alert, original and new disposition, content read before."
+basis = "analytic:AN2294"
+
+[[steps]]
+platform = "SaaS"
+look = "Tool calls by the agent that alter detections, exclusions, collection or its own instructions and state."
+suspicious = "A write or disable action outside the task's scope, especially first seen for that workflow."
+carry = "Action, identity used, target, approval record."
+basis = "writer"
+
+[disposition]
+confirm = "An analysis ended or changed its verdict, or an agent changed a control, right after reading content that instructs it to, and a clean rerun or analyst reaches a different result."
+refute = "The cause is a service fault or limit that also hits ordinary inputs, or an authorised person requested the change."
+open = "No trace of the run survives. Have an analyst handle the artefact by hand and quarantine it from automation."

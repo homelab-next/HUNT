@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone erased Windows event logs to remove the record of what they did."
+benign = "Imaging, provisioning and golden-image preparation clear logs before a host goes into use; some agent installers and administrators clear a full log. These come early in a host's life or with a ticket, from known tooling, on many alike hosts. A clear on a long-running server by an interactive account is different."
+blind = "Removing single records or crafted edits of a log file may leave no clear event. Logs not forwarded before the clear are lost. Stopping the log service or shrinking a log so it overwrites belongs to a sibling and shows no 1102 or 104."
+next = ["T1685.001", "T1070", "T1059.001", "T1490", "T1078"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Security 1102 (audit log cleared) and System 104 (another log cleared). Each names the account; 104 names the channel. Stack across hosts."
+suspicious = "A clear on a server or domain controller long in service, several logs within seconds, or the same account clearing on many hosts."
+carry = "Host, account, logon ID, channels, time."
+basis = "ref:splunk:ad517544-aff9-4c96-bd99-d6eb43bfbb6a"
+
+[[steps]]
+platform = "Windows"
+look = "wevtutil cl or clear-log, including a loop over wevtutil el; Clear-EventLog, Remove-EventLog, Clear-WinEvent or event log session calls in script blocks; WMI ClearEventLog."
+suspicious = "Run from a script host, ransomware-like batch file or remote execution parent, with recovery or shadow copy commands nearby."
+carry = "Command line, parent chain, user, script file."
+basis = "ref:atomic:T1685.005"
+
+[[steps]]
+platform = "Windows"
+look = "Deletion or replacement of files under System32\\winevt\\Logs, and handles taken on them by processes other than the event log service."
+suspicious = "An .evtx file removed, renamed or suddenly very small, following a service stop (1100 may be logged at shutdown)."
+carry = "File, process, user, service state."
+basis = "analytic:AN1472"
+
+[[steps]]
+platform = "Windows"
+look = "What preceded the clear: the 4624 matching the logon ID, and forwarded events from the host in the hours before."
+suspicious = "A network or remote desktop logon from an unusual source shortly before, then credential access or encryption."
+carry = "Source address, account, the actions recovered from forwarded copies."
+basis = "writer"
+
+[disposition]
+confirm = "Logs were cleared or log files removed by an account or process with no maintenance reason, particularly after remote logon or beside other attack activity."
+refute = "Provisioning or a documented maintenance task did it, confirmed by its owner."
+open = "A gap exists with no clear event. Compare forwarded copies and record numbers, and examine the host for the service being stopped."

@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A protection or monitoring tool's visible status is being faked or hidden, so a user or defender believes it works when it does not."
+benign = "Group policy and kiosk builds hide notifications and tray icons across many hosts. A second antivirus product takes over the security centre's status. Driver and vendor updates replace monitoring libraries through the installer. Check for a policy or package record, the same setting fleet-wide and whether the real protection is still running."
+blind = "A convincing fake window drawn by an unknown program leaves only a process record. Faked values inside a remote console or agent report cannot be seen from the same source. Without an independent measure of the tool's state, a lie matches the truth."
+next = ["T1685", "T1036", "T1112", "T1574.006", "T1496.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Service state against what is shown: protection services stopped or disabled (7036, 7040) while a tray icon or security window still appears. List the process behind that window, its path and signer."
+suspicious = "A look-alike security interface from a writable folder or unsigned binary, started near the time protection stopped."
+carry = "Process path, hash, parent, service stop time, who stopped it."
+basis = "analytic:AN0868"
+
+[[steps]]
+platform = "Windows"
+look = "Registry writes that silence warnings: notification settings under the Notifications and Security Center keys (for example DisableNotifications, UINotification), tray icon settings under TrayNotify and Explorer."
+suspicious = "Security notices turned off by a script or reg.exe on one or a few hosts, close to other tampering."
+carry = "Key, old and new value, writing process, user."
+basis = "ref:atomic:T1685.003"
+
+[[steps]]
+platform = "Linux"
+look = "Programs or scripts that print the status of a security daemon, wrappers placed earlier in PATH than the real status commands, and shell aliases for them; compare reported state with the process list and service manager."
+suspicious = "A status command that is not the packaged file and answers 'running' for a daemon that is stopped."
+carry = "File path, hash, package ownership, who wrote it."
+basis = "analytic:AN0869"
+
+[[steps]]
+platform = "Linux"
+look = "Monitoring libraries replaced so readings lie, for example the NVIDIA management library on GPU hosts: check package ownership and hash, and compare reported load with power or scheduler records taken outside."
+suspicious = "A library the package manager did not write, the real one kept beside it under a hidden name, idle readings while power draw is high."
+carry = "Library path and hash, build files, writer, hidden processes."
+basis = "ref:hearth:H464"
+
+[[steps]]
+platform = "macOS"
+look = "Applications imitating the system's privacy and security panes or a protection product, and whether the real daemons they report on are running and Gatekeeper is enabled."
+suspicious = "An unsigned or recently downloaded app showing protection status or asking for a password while the real component is off."
+carry = "App bundle, signer, launch item, state of the real component."
+basis = "analytic:AN0870"
+
+[disposition]
+confirm = "The tool shows or reports healthy while an independent check shows it stopped, disabled or replaced, or warnings were suppressed by a process with no mandate."
+refute = "A policy, installer or approved product made the change and the protection is verified running."
+open = "Settings changed but the tool's real state was not checked. Query it on the host and compare with an outside measure."

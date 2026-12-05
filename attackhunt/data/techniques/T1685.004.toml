@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with root stopped the Linux audit system, removed or narrowed its rules or changed its configuration to hide later actions."
+benign = "Hardening and configuration management rewrite rule files and reload them, often starting with auditctl -D before loading the full set. Package upgrades and reboots give DAEMON_END and DAEMON_START pairs. Check that the full rule set came back, that the writer is the management tool and that the same change reached peer hosts."
+blind = "If audit is stopped before anything forwards its last records, the change may be missing. Hooked audit libraries, a kernel boot option audit=0 or kernel tampering leave auditd looking healthy. Without a baseline of rules you cannot see what was narrowed."
+next = ["T1685.006", "T1690", "T1685", "T1548.003", "T1014", "T1574.006"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "service-metadata"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "auditctl with -e 0, -D, -d or -W, or rules added that exclude (never) a user, program or syscall. Read CONFIG_CHANGE records for enable and rule changes."
+suspicious = "Rules deleted without a following reload, auditing disabled, or an exclusion for one account or binary."
+carry = "Command, audit user ID, session, terminal, rules before and after."
+basis = "ref:sigma:bed26dea-4525-47f4-b24a-76e30e44ffb0"
+
+[[steps]]
+platform = "Linux"
+look = "DAEMON_END, DAEMON_ABORT and DAEMON_START records and service stop messages for auditd; systemctl stop, disable or mask, service stop, kill against its process."
+suspicious = "A stop with no reboot or package action, a start long after, a disabled or masked unit, an abort after disk settings changed."
+carry = "Stop and start times, who sent it, length of the gap."
+basis = "analytic:AN0171"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /etc/audit/auditd.conf, audit.rules and rules.d: compare content with the managed copy. Look for changed log path, size or full-disk actions, and removed watches."
+suspicious = "Edits by an editor or shell redirect outside configuration management; logging turned to nothing; the immutable setting (-e 2) removed, followed by a reboot."
+carry = "File diff, writing process, user, reboot time."
+basis = "analytic:AN0171"
+
+[[steps]]
+platform = "Linux"
+look = "Silence: hosts whose audit records stop or lose whole record types while other logs continue. Check boot parameters for audit=0 and the audit libraries against package hashes."
+suspicious = "One host quiet while peers are not, or a changed library or boot line with no package update."
+carry = "Last record time, boot configuration, library hashes."
+basis = "writer"
+
+[disposition]
+confirm = "Auditing was stopped, disabled or weakened outside change control, by an interactive or unexplained session, especially if other actions follow in the unaudited time."
+refute = "A reboot, upgrade or managed rule deployment explains it and the expected rules are loaded again."
+open = "The daemon or rules are gone with no record of who. Compare with peers, read the login history and treat the period as unaudited."

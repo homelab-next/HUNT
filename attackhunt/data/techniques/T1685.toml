@@ -1,0 +1,69 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone stopped, reconfigured, blinded or imitated a security or logging tool so that later activity would not be seen or blocked."
+benign = "Upgrades, uninstalls, tuning and troubleshooting stop services, add exclusions and reload logging. Rebuilt hosts and expired cloud resources go silent. Match each change to a ticket, the product's own updater, the same change across the fleet and the account that normally makes it."
+blind = "Plain tampering has no sub-technique: killing or unloading a protection tool, deleting its service key, adding exclusions, blocking its updates or patching tracing in memory. Hunt it here: process and service stops, tool settings, drivers loaded just before, and hosts gone quiet. A silent agent cannot report its own end."
+next = ["T1686", "T1687", "T1688", "T1689", "T1690", "T1112"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+why = "The commands that change logging and protection are seen as processes; MITRE's Windows analytic names process stops."
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "host-status"
+need = "helpful"
+platform = "Network Devices"
+
+[[triage]]
+if = "Windows event logging itself is changed on a host: EventLog or channel disabled, audit policy reduced (4719, auditpol), log size or file path altered, autologger or tracing session settings removed. Carry: host, channel, old and new setting, account"
+then = "T1685.001"
+
+[[triage]]
+if = "cloud or SaaS audit or telemetry is changed through its management plane: a trail, flow log, diagnostic setting or mailbox audit stopped, deleted, filtered or redirected. Carry: identity, call, resource, region, time"
+then = "T1685.002"
+
+[[triage]]
+if = "the tool's screen, tray icon, notifications or reported readings claim health while the real component is stopped or replaced. Carry: what was shown, the true state, the file or process showing it"
+then = "T1685.003"
+
+[[triage]]
+if = "the Linux audit system is stopped, disabled or has its rules or configuration changed: auditctl, auditd service or process, files under /etc/audit. Carry: host, session user, command, rules removed"
+then = "T1685.004"
+
+[[triage]]
+if = "Windows event log content is erased: 1102 or 104, wevtutil cl, Clear-EventLog, .evtx files deleted. Carry: logs cleared, account, logon ID, time"
+then = "T1685.005"
+
+[[triage]]
+if = "log content on Linux or macOS is deleted, truncated or rewritten: files under /var/log, the journal, wtmp or the unified log. Carry: files, command, user, size and inode change"
+then = "T1685.006"
+
+[[triage]]
+if = "the defence being impaired is an AI-driven analysis or response system, steered by content it read: analysis ended early, a verdict suppressed or a control switched off by the agent. Carry: the content, its source, the agent run and actions"
+then = "T1685.007"
+
+[disposition]
+confirm = "A security or logging control was impaired by an identity or process with no authority to do so, or other attack activity sits in the window it was blind."
+refute = "A change record, product updater or administrator accounts for it, and the control came back as expected."
+open = "The tool is silent and nothing explains why. Check the host directly, from outside the tool, and treat the gap as unobserved time."
