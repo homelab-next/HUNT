@@ -90,3 +90,21 @@ basis = "analytic:AN1478"
 confirm = "A device or user not entitled to it joined a wireless network, or a managed host joined or bridged to an unapproved one and was then used."
 refute = "The device and user are confirmed as legitimate and were where the access point is."
 open = "An unknown client authenticated with valid credentials but cannot be located. Revoke the credential and trace its network activity."
+
+[[evasion]]
+defeats = 1
+how = "A shared passphrase or shared account is used, so records name no particular person."
+gap = true
+needs = "Controller records tying each association to a device identity and physical location."
+
+[[evasion]]
+defeats = 1
+how = "A known device's hardware address and its user's credential are presented."
+still_seen = "Where controller logs are retained and the real device is active, the same address or user in two places at once."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 2
+how = "No network name is imitated and no broad scan is made; the client contacts only a few chosen hosts."
+still_seen = "Where flow records cover the wireless segment, a new client reaching internal hosts that peers do not."
+module = "network-traffic-flow"

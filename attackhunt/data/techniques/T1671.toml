@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "An application with access nobody approved, or from an unrecognised owner, is consented, installed or newly credentialed."
 refute = "The owner and administrators recognise the app, publisher, scopes and its activity."
 open = "Publisher or purpose is unclear. Suspend the grant, keep the logs and review what the app has accessed."
+
+[[evasion]]
+defeats = 1
+how = "An integration already approved is taken over through its own secret or tokens, so no new consent appears."
+still_seen = "Where per-application activity is logged, use from a source or against data unlike that app's history."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "A well-known legitimate application is authorised with the victim's account to read their data."
+still_seen = "Where consent events keep the source, a grant from an address or session the user does not use, or an app new to the organisation."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 4
+how = "Data is taken slowly from hosting that resembles the vendor's, with no bulk export."
+still_seen = "Where item-level audit exists, the app reading objects outside its stated purpose."
+module = "application-log-content"

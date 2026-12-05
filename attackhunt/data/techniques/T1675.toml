@@ -53,3 +53,21 @@ basis = "writer"
 confirm = "Guest operations ran from an unexpected account or source and executed or transferred something that is not an approved task."
 refute = "The calls belong to backup, automation or a documented administrator action."
 open = "Operation seen, content unknown. Examine the guest around that time and review which guest credentials were used."
+
+[[evasion]]
+defeats = 1
+how = "The usual backup or automation account makes the calls."
+still_seen = "Where management logs keep source and target, a client address or set of guests that the account's jobs never use."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Operations are driven directly on a compromised host, outside the central management logs."
+still_seen = "Where guest process telemetry exists, unexpected children of the tools service."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "A file is only pushed into a place the guest runs later, so the tools service starts nothing itself."
+still_seen = "Where host or management logs record guest operations, the file transfer into the guest."
+module = "application-log-content"

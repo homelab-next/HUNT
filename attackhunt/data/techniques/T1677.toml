@@ -68,3 +68,21 @@ basis = "analytic:AN1473"
 confirm = "A pipeline executed unreviewed or hostile instructions, or exposed secrets or produced tampered artefacts."
 refute = "The change was reviewed and made by its known author, and the job did only what the change describes."
 open = "The run or branch is gone or intent unclear. Rotate the secrets that job could read and preserve audit records."
+
+[[evasion]]
+defeats = 1
+how = "The code sits in a dependency or tool fetched at build time, leaving workflow files and repository scripts untouched."
+still_seen = "Where runner telemetry is kept, commands or destinations during the job that earlier runs did not have."
+module = "command-execution"
+
+[[evasion]]
+defeats = 1
+how = "The change is pushed, run, then removed by rewriting history or deleting the branch."
+still_seen = "Where the platform's audit records pushes and branch deletions, and runs are retained, a run for a commit no longer on any branch."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 5
+how = "Secrets or altered output leave only through places the job normally writes to, such as its own artefacts."
+gap = true
+needs = "The artefact contents, preserved before expiry, and a clean rebuild to compare."

@@ -79,3 +79,27 @@ basis = "analytic:AN1569"
 confirm = "Commands or interface actions were produced by a device or program rather than the user, without authorisation."
 refute = "The input source is an identified, sanctioned tool or peripheral and the actions match its purpose."
 open = "Odd commands appear but no source. Ask the user, and recover the device or inspect processes in the session."
+
+[[evasion]]
+defeats = 1
+how = "Input arrives through a receiver or keyboard identity already known to the host, so no new device is recorded."
+still_seen = "Where command lines are logged, a shell or Run command that the user did not type, often with download or hidden options."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Keys are sent at human speed while the user is at the machine, so neither timing nor absence stands out."
+gap = true
+needs = "The user's account of the moment, with input device records that name the source of keystrokes."
+
+[[evasion]]
+defeats = 2
+how = "A route other than the Run dialog opens the shell, leaving no RunMRU entry."
+still_seen = "Where process telemetry exists, the shell, its parent and command line."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "A compiled program injects input directly, with no script to log."
+gap = true
+needs = "API tracing of input injection calls."
