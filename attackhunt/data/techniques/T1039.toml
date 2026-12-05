@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone searched network shares reachable from a compromised host and copied files of interest from them."
+benign = "Users open and copy shared documents all day; backup, indexing, anti-malware scanning, migration and sync jobs read whole trees. Compare account, source host, volume and folders with that account's history and the job schedule."
+blind = "Reads without share or object auditing leave only network volume. Slow, selective reading by the usual user looks normal. Non-Windows file servers and cloud-synced folders need their own logs."
+next = ["T1135", "T1005", "T1074.001", "T1560.001", "T1021.002"]
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "On file servers, 5140 and 5145 per account and source: distinct shares and files read against that account's baseline."
+suspicious = "A sharp rise, reading across departments, or interest in mail stores, dumps, backups, key and remote desktop files."
+carry = "Account, source, shares, file list, period."
+basis = "ref:sigma:91c945bc-2ad1-4799-a591-4d00198a1215"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines copying from UNC paths or admin shares (copy, xcopy, robocopy, Copy-Item) and net use or net view."
+suspicious = "Run from an interactive shell or remote session on a user host, recursive or filtered by extension or keyword."
+carry = "Command, source share, destination, parent."
+basis = "ref:sigma:855bc8b5-2ae8-402e-a9ed-b889e6df1900"
+
+[[steps]]
+platform = "Windows"
+look = "Files appearing locally shortly after share reads, especially in staging folders, and archives built from them."
+suspicious = "Share content collected into Temp, ProgramData, Recycle Bin or a single folder by a script host or archiver."
+carry = "Staging path, sizes, archive, later transfers."
+basis = "analytic:AN1145"
+
+[[steps]]
+platform = "Linux"
+look = "Access to files on CIFS and NFS mounts by shells and scripts (find, cp, rsync, tar), and new mounts."
+suspicious = "A new mount by an unusual user followed by recursive copy or archiving."
+carry = "Mount source, user, commands, data volume."
+basis = "analytic:AN1146"
+
+[[steps]]
+platform = "macOS"
+look = "Access to mounted volumes under /Volumes from Terminal, osascript or interpreters."
+suspicious = "Bulk copy into a local staging folder, then compression or upload."
+carry = "Share, process, files, destination."
+basis = "analytic:AN1147"
+
+[disposition]
+confirm = "An account or process read files it has no reason to, in unusual breadth, then staged, archived or sent them, and the owner does not claim it."
+refute = "A backup, migration or user task accounts for the source, volume and folders."
+open = "Reads are seen but no copy or onward movement. Check the host for archives and outbound transfers."

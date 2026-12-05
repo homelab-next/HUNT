@@ -1,0 +1,105 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Data was sent out over a public-key encrypted protocol such as TLS or SSH that is not the command channel."
+benign = "Browsers, sync clients, updaters, telemetry, scheduled SFTP and deploy scripts move data over TLS and SSH. Look at the process, the destination's history and the volume out against the host's normal, then the job's owner."
+blind = "Without inspection only endpoints, names and sizes are seen. Uploads through the user's browser to a popular service blend in (see T1567). Small secrets fit within normal traffic."
+next = ["T1560.001", "T1048.001", "T1041", "T1567.002", "T1572"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "curl or wget uploading files (-F, --upload-file, -T, --post-file), PowerShell web uploads, scp or sftp clients."
+suspicious = "A file posted to a file sharing or unfamiliar host, certificate checks disabled, from a shell or script."
+carry = "Command line, file, destination."
+basis = "ref:atomic:T1048.002"
+
+[[steps]]
+platform = "Windows"
+look = "Bytes out per process and destination for TLS and SSH, excluding browsers and known agents, after archive creation."
+suspicious = "Large upload to a first-seen domain or address shortly after staging."
+carry = "Process, destination, server name, certificate, bytes."
+basis = "analytic:AN1413"
+
+[[steps]]
+platform = "Linux"
+look = "File and archive reads by curl, scp, rsync, Python or unknown binaries followed by TLS or SSH sessions."
+suspicious = "A database or web service account sending out; destination outside the known set."
+carry = "Files, user, command, destination."
+basis = "analytic:AN1414"
+
+[[steps]]
+platform = "macOS"
+look = "Non-browser processes with encrypted outbound volume after access to documents or keychain-adjacent folders."
+suspicious = "Scripts or unsigned apps uploading to destinations unseen on other Macs."
+carry = "Process, signer, files, destination."
+basis = "analytic:AN1415"
+
+[[steps]]
+platform = "ESXi"
+look = "Outbound TLS or SSH from hypervisor management interfaces and unusual volume from guests, with shell history."
+suspicious = "Management interface connecting to internet addresses; a spike after datastore reads."
+carry = "Endpoints, bytes, commands."
+basis = "analytic:AN1416"
+
+[disposition]
+confirm = "A non-browser process sent collected data to a destination with no business owner."
+refute = "A documented job or the user's own sanctioned transfer accounts for the files and destination."
+open = "Volume is unusual but file content unknown. Link file access by the process to the session."

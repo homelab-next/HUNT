@@ -1,0 +1,48 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A macOS StartupItems bundle was created or altered so that its program runs as root at boot."
+benign = "StartupItems are long deprecated; remaining ones are mostly leftovers of old drivers or agents with matching installers and old dates. Check signer, install receipt and whether the OS version even runs them."
+blind = "On current macOS they may not execute, so a find proves placement, not running. Launch daemons and agents are separate. Without file records only a listing shows them."
+next = ["T1543.004", "T1543.001", "T1037.002", "T1037.004", "T1548"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "List and watch file creation under /Library/StartupItems and /System/Library/StartupItems, including StartupParameters.plist."
+suspicious = "The folder appearing or gaining entries recently; hidden or generically named items."
+carry = "Directory contents, owner, times, creating process."
+basis = "ref:sigma:dfe8b941-4e54-4242-b674-6b613d521962"
+
+[[steps]]
+platform = "macOS"
+look = "Read the item's executable script and plist, and verify signatures of what it calls."
+suspicious = "Shell script that fetches, decodes or starts a program from temporary or user folders; unsigned binaries."
+carry = "Script text, hashes, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Commands that copy into those folders or change ownership and mode there."
+suspicious = "sudo cp, mv, chown or chmod run by an installer script or shell that is not a known product."
+carry = "Command, parent, user."
+basis = "ref:atomic:T1037.005"
+
+[[steps]]
+platform = "macOS"
+look = "Processes at boot whose path or parent script is inside StartupItems."
+suspicious = "Any execution on a fleet that has none by design."
+carry = "Process tree and later activity."
+basis = "analytic:AN1197"
+
+[disposition]
+confirm = "A recent or unexplained item exists with an executable nobody installed, whether or not it has run."
+refute = "An installer record and signed vendor program explain the item and its age."
+open = "Origin is unclear. Collect the whole directory and check whether anything executed from it."

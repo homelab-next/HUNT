@@ -1,0 +1,100 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Data was sent out over a channel other than the command channel, encrypted by the sender with a shared key or passphrase."
+benign = "Backups, file transfer jobs and administrators encrypt with passphrases or pre-shared keys; VPN and database replication do too. Check the destination's owner, the schedule and the account against records."
+blind = "Content and key are normally unreadable, so symmetric encryption is inferred from commands or from high-entropy payloads on plain protocols. Encryption inside a program leaves no command. Removable media and the C2 channel are other techniques."
+next = ["T1560.001", "T1048.002", "T1048.003", "T1041", "T1567"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell or other script use of AES or RC4 routines, or archivers with a password, followed by a connection from the same process tree."
+suspicious = "Encryption then raw TCP, FTP or plain HTTP to a first-seen destination."
+carry = "Command or script, source files, destination, bytes out."
+basis = "analytic:AN1389"
+
+[[steps]]
+platform = "Linux"
+look = "openssl enc or gpg --symmetric with a passphrase, piped or followed by nc, ftp, curl or a socket."
+suspicious = "Key on the command line, data read from sensitive paths, sent to an outside address."
+carry = "Command line, key if visible, input files, destination."
+basis = "analytic:AN1390"
+
+[[steps]]
+platform = "macOS"
+look = "openssl, Python or osascript encryption followed by upload or socket connections from non-browser processes."
+suspicious = "Unusual parent such as a launch agent; destination unseen on the fleet."
+carry = "Process tree, files, destination."
+basis = "analytic:AN1391"
+
+[[steps]]
+platform = "ESXi"
+look = "Outbound flows from management addresses with large volume, and shell commands using openssl before them."
+suspicious = "Hypervisor sending data outward at all, other than to known backup and management peers."
+carry = "Flow endpoints and bytes, commands, datastore files read."
+basis = "analytic:AN1392"
+
+[[steps]]
+platform = "Linux"
+look = "Payload entropy and protocol check on outbound transfers: plain protocols carrying random-looking data; applies to any source host in capture."
+suspicious = "Encrypted blobs inside FTP or HTTP bodies, with more bytes out than in, above that host's baseline."
+carry = "Capture, session time, sending host."
+basis = "writer"
+
+[disposition]
+confirm = "Data was encrypted with a hand-supplied key and sent to a destination nobody owns."
+refute = "A documented transfer or backup accounts for the data, key handling and destination."
+open = "Only unexplained high-entropy traffic is seen. Identify the sending process and the files it read."

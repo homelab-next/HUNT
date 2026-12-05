@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process on an inside host or workload probed other systems to learn which ports and services they offer."
+benign = "Vulnerability scanners, inventory and monitoring servers, load balancer health checks, printers' discovery and administrators testing a port all probe. Confirm the source is a registered scanner running to schedule with its own account."
+blind = "Slow or spread scans stay under thresholds. Refused or filtered attempts may only be in network flow or firewall records. Passive listening, and cloud inventory API calls, do not appear as connections."
+next = ["T1018", "T1135", "T1016", "T1210", "T1021"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Per process and host, distinct destination addresses and ports in a short window against that host's baseline (connections, 5156/5157 where enabled)."
+suspicious = "One process walking ports on a host or one port across a subnet, many refused or half-open."
+carry = "Process, user, targets, ports, those that answered."
+basis = "analytic:AN1057"
+
+[[steps]]
+platform = "Windows"
+look = "Scanner executions and script blocks: known port and IP scanners by file or original name, and PowerShell loops over sockets or Test-NetConnection."
+suspicious = "Renamed scanners or run from user or temporary folders, by a non-network role."
+carry = "Command line, hash, target ranges, output file."
+basis = "analytic:AN1057"
+
+[[steps]]
+platform = "Linux"
+look = "nmap, nc, ncat, socat, hping, naabu or telnet executions, shell loops using /dev/tcp, and connect bursts."
+suspicious = "Service accounts or web server children scanning; a tool newly dropped on the host."
+carry = "Command, parent, user, targets."
+basis = "ref:sigma:3e102cd9-a70d-4a7a-9508-403963092f31"
+
+[[steps]]
+platform = "macOS"
+look = "dns-sd browsing, nc or nmap runs, and unusual mDNS query volume from one Mac."
+suspicious = "Enumeration of many service types or remote login and file sharing services from a script."
+carry = "Process, queries, follow-on connections."
+basis = "analytic:AN1059"
+
+[[steps]]
+platform = "Containers"
+look = "Connections from a pod or container to many service addresses, node ports, the API server and metadata endpoints."
+suspicious = "A workload with a fixed set of peers suddenly sweeping the cluster or subnet."
+carry = "Pod, image, process, destinations."
+basis = "analytic:AN1060"
+
+[[steps]]
+platform = "Network Devices"
+look = "Flow records on routers and switches for sources reaching many hosts or ports, and probe commands on devices."
+suspicious = "A scanning source that is a server, user host or device with no such role."
+carry = "Source, targets, timing."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Virtual network flow logs for one instance contacting many internal ports or addresses, including rejected records."
+suspicious = "Instance with no scanning role producing wide rejects."
+carry = "Instance, its identity, targets, accepted flows."
+basis = "writer"
+
+[disposition]
+confirm = "A host or workload that is not a scanner probed many ports or hosts, by a tool or script nobody can justify."
+refute = "The source, time and targets match an authorised scan or a monitoring tool."
+open = "The probing process is unknown. Take connection owners on the source and see which targets it then logged in to."
