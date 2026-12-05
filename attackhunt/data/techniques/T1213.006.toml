@@ -136,3 +136,21 @@ basis = "writer"
 confirm = "Data was extracted by an account, tool or source with no operational reason, or sent somewhere unapproved."
 refute = "A scheduled job or approved request explains account, tables, volume and destination."
 open = "A client ran but queries are not logged. Take the output files and network volume, and ask the database owner."
+
+[[evasion]]
+defeats = 1
+how = "A renamed client, a script using a database driver, or an application's own account replaces the well-known dump tools."
+still_seen = "Where database auditing records client host, account and statements, full-table reads from an unusual client or at an unusual time."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Data is pulled in small batches over many sessions so no large export file or single long run appears."
+still_seen = "Where network flows are retained, the cumulative volume from the database server to one host that does not normally receive it."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "The data is taken as a copy of the database files, a backup or a snapshot instead of by query."
+still_seen = "Where file access or cloud audit logging covers them, a read or copy of data files and backups, or a snapshot created or shared by an unusual identity."
+module = "file-access"

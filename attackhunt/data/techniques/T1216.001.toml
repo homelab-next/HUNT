@@ -69,3 +69,21 @@ basis = "writer"
 confirm = "pubprn.vbs was given a script: moniker and fetched or ran code nobody sanctioned."
 refute = "The run published a printer with an LDAP target by a print administrator."
 open = "The command is seen but no fetch or child. Retrieve the scriptlet and proxy records and check whether the script version blocked it."
+
+[[evasion]]
+defeats = 1
+how = "The script is copied and renamed, or the argument is passed through a variable or wrapper so the name or moniker is not in one visible command line."
+still_seen = "Where module loads are recorded, the scriptlet engine library loaded by a script host, with its children."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "The scriptlet is placed on local disk first, so the run itself fetches nothing."
+still_seen = "Where file creation is recorded, the scriptlet written beforehand; the script: argument is still on the process command line."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The scriptlet does its work inside the script host without starting another program."
+still_seen = "The script host command line with the script: argument, and where recorded its connections and file writes."
+module = "process-creation"

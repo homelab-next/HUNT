@@ -32,7 +32,7 @@ why = "Application tokens read chats without a user sign-in"
 
 [[steps]]
 platform = "SaaS"
-look = "History, search and file download API calls per user, token and app in the workspace audit log, against baseline."
+look = "History, search and file download API calls per user, token and app, where the workspace audit tier records them, against baseline."
 suspicious = "Channel after channel listed then read, a user token driven by a script, or channels the user never joined."
 carry = "Token, app, channels, address, agent."
 basis = "analytic:AN1565"
@@ -46,7 +46,7 @@ basis = "analytic:AN1565"
 
 [[steps]]
 platform = "SaaS"
-look = "Message searches and sign-in context of the searcher."
+look = "Message searches, where search terms are recorded, and sign-in context of the searcher."
 suspicious = "Searches for passwords, keys, VPN, or the names of responders and the current incident, from a new device or address."
 carry = "Search terms, sign-in details; assume plans discussed are known."
 basis = "writer"
@@ -76,3 +76,21 @@ basis = "analytic:AN1566"
 confirm = "Messages were collected by a person or application that has no sanctioned reason to read them."
 refute = "A registered compliance, backup or legal activity accounts for it."
 open = "Application is legitimate but the credential or source is new. Confirm with its owner and rotate the secret if unconfirmed."
+
+[[evasion]]
+defeats = 1
+how = "Reads are kept slow and limited to a few channels the account already belongs to, staying inside its baseline."
+still_seen = "Where per-call or per-message read auditing is kept, the token, app or client address that is new for this user, whatever the volume."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 4
+how = "An application that already holds chat read permission and is already trusted is used, so no new consent or install appears."
+still_seen = "Where service principal sign-ins and credential changes are logged, a newly added secret or a sign-in from an unfamiliar address."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A hijacked user session reads inside the ordinary client from the user's own device."
+gap = true
+needs = "Per-message or per-search read audit with client and device detail"

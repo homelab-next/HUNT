@@ -122,3 +122,21 @@ basis = "ref:hearth:H453"
 confirm = "An unexplained process or user gathered browser data, particularly across profiles, with copies or transfer."
 refute = "A known sync, backup, scanning or migration product accounts for the reader."
 open = "A name search appears with no read evidence. Look for output files and follow-on use of internal sites it would reveal."
+
+[[evasion]]
+defeats = 2
+how = "Files are opened directly from known profile paths by compiled code, so no search command or script text exists."
+still_seen = "Where file access auditing covers the browser profile folders, a non-browser process reading them."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "The reading is done from inside the browser process, by injected code or an installed extension, so the reader looks legitimate."
+gap = true
+needs = "Browser extension inventory and process injection telemetry"
+
+[[evasion]]
+defeats = 3
+how = "Databases are parsed in place or sent out without making a recognisable local copy."
+still_seen = "Where file access auditing exists, the original reads; where connections are recorded, an upload by the reading process."
+module = "network-connection-creation"

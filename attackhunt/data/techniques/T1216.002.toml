@@ -64,3 +64,21 @@ basis = "writer"
 confirm = "The script carried injected commands and PowerShell ran them without an administrative reason."
 refute = "The call is the standard publishing refresh on a virtualisation client."
 open = "The child is seen but the argument is not. Check script block records and autostart entries for the text."
+
+[[evasion]]
+defeats = 1
+how = "A copy of the script under another name, or the companion publishing program, takes the injected argument instead."
+still_seen = "The command line still carries command text where a server name is expected; script block records, where enabled, show what PowerShell ran."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The injected text is short or obfuscated and fetches the real commands later, so the child command line looks near normal."
+still_seen = "Where script block logging is enabled, the text actually executed; where recorded, connections by that PowerShell process."
+module = "script-execution"
+
+[[evasion]]
+defeats = 4
+how = "The run is placed on a host that really uses application virtualisation, under a familiar parent."
+still_seen = "An argument that differs from the host's usual repeated publishing line."
+module = "process-creation"
