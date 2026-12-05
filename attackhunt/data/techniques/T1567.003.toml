@@ -1,0 +1,107 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone posted our data as a paste to a text storage site, by script, command or browser, to take it out of the environment."
+benign = "Developers and administrators paste snippets and logs to share them, mostly short, by hand in a browser, in working hours. Scripts and malware-research tools fetch pastes: fetching is GET, not upload. Self-hosted paste services inside the company are expected. Judge by method, body size, the process that sent it and whether the sender has done it before. A pasted config with passwords is a leak to handle even when innocent."
+blind = "TLS hides method, path and body without a decrypting proxy; then only the name and byte counts show. Client-side encrypted pastes cannot be read at all. Uploads from phones or unmanaged hosts are unseen. Small secrets are below any volume baseline. Unlisted pastes cannot be searched for, and expired ones are gone. Sites not on your list are missed."
+next = ["T1567.001", "T1567.004", "T1567", "T1552.001", "T1115", "T1102"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell or curl commands that send to a paste site or its API: Invoke-RestMethod or Invoke-WebRequest with -Method Post, a developer key and paste text parameters (for example api_paste_code)."
+suspicious = "A script that reads a file or the clipboard into the body; an API key held in the script; run by an office program's child, a scheduled task or an account that does not script."
+carry = "Command or script text, source file, destination, returned paste address, account."
+basis = "ref:atomic:T1567.003"
+
+[[steps]]
+platform = "Windows"
+look = "DNS and connection records per process for paste sites (keep a local list), plus proxy method and request size."
+suspicious = "A non-browser process reaching them; POST bodies where the user only ever read; many pastes in sequence, which suggests data split to fit a size limit."
+carry = "Process, domain, method, bytes out, times, user."
+basis = "analytic:AN0787"
+
+[[steps]]
+platform = "Windows"
+look = "Just before: files read in sensitive folders (4663 where auditing is on), clipboard access in script text, encoding or compression of the content."
+suspicious = "Credential files, exports or documents read then encoded to text (base64) shortly before the post, since paste sites take only text."
+carry = "Files, encoding step, sizes."
+basis = "analytic:AN0787"
+
+[[steps]]
+platform = "Linux"
+look = "Shell and execve records for curl, wget --post-file or --post-data, and pipes of a file or base64 output into a paste site; proxy bodies and sizes."
+suspicious = "/etc, shell history, keys or dumps piped to a paste address, from a web server or service account, or from cron."
+carry = "Command, uid, files, destination, response."
+basis = "analytic:AN0788"
+
+[[steps]]
+platform = "macOS"
+look = "Exec events for curl, osascript or interpreters that read files or the clipboard (pbpaste), and flows to paste sites."
+suspicious = "pbpaste or a document read feeding an upload; an unsigned app or office child process posting."
+carry = "Process chain, files, destination, bytes."
+basis = "analytic:AN0789"
+
+[[steps]]
+platform = "ESXi"
+look = "Reads of logs or configuration in host shell records and outbound HTTPS from hypervisor processes to paste sites."
+suspicious = "Any hypervisor contact with a paste site; base64 of host files before it."
+carry = "Host, files, destination, login used."
+basis = "analytic:AN0790"
+
+[disposition]
+confirm = "A paste holding our data was sent by a process or person with no reason to, or the recovered paste or command shows internal content going out."
+refute = "The upload was a deliberate, harmless snippet confirmed by its author, or traffic was only reading."
+open = "A connection or POST is seen but not the content. Look for the paste address in command output, browser history and proxy logs, and request removal if it is found."

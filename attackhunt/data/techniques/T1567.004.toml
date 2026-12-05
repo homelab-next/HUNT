@@ -1,0 +1,117 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent our data to a webhook endpoint, from a host or by setting a hook on a SaaS service, so it is delivered to a place they control."
+benign = "Alerting, chat-notification and CI jobs post to webhooks constantly: fixed URL, small regular messages, known script and host, our own workspace. Integrations add repository and ticket hooks, set up by an administrator with a request. Developers test with request-capture sites: short, small test bodies. Tell apart by who owns the receiving workspace or domain, what is in the body, and whether size or sender changed."
+blind = "Chat webhooks share the provider's domain with normal use; the path, which names the workspace, needs decryption or the command line. A hook added to a service sends from the provider, so our network sees nothing. Hooks created before audit retention show only by listing them. Small messages hide in notification traffic."
+next = ["T1567", "T1567.001", "T1567.003", "T1020", "T1537", "T1114.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines and script text with webhook URLs (for example discord.com/api/webhooks/, hooks.slack.com/services/, webhook.site), sent by Invoke-RestMethod, curl -F or -d @file, or a script host."
+suspicious = "A webhook the company does not own; file content or archives as the body; powershell, wscript or mshta started from a document or task doing the post."
+carry = "Full webhook URL, files sent, command, account."
+basis = "ref:atomic:T1567.004"
+
+[[steps]]
+platform = "Windows"
+look = "DNS, connection and proxy records per process for webhook domains and paths; request sizes."
+suspicious = "A non-chat, non-browser process posting; large or repeated bodies; hosts that never ran the company's integrations."
+carry = "Process, domain, path, bytes out, times."
+basis = "analytic:AN0436"
+
+[[steps]]
+platform = "Linux"
+look = "execve records for curl or wget posting to a webhook, after tar, gzip or base64; scripts, cron jobs and CI steps holding webhook URLs; installed packages whose process posts to chat APIs."
+suspicious = "Environment variables, keys or archives in the body; a long-running application process or package script contacting a chat API it has no feature for."
+carry = "Command, uid, URL, package or script, files."
+basis = "analytic:AN0437"
+
+[[steps]]
+platform = "macOS"
+look = "Exec events for curl, osascript or Automator workflows posting to webhook services, with preceding file or clipboard reads."
+suspicious = "An unexpected app sending documents or clipboard content; a launch job that posts on a timer."
+carry = "Process chain, URL, files, schedule."
+basis = "analytic:AN0438"
+
+[[steps]]
+platform = "ESXi"
+look = "Host shell and service logs for datastore or log reads, and outbound HTTP POSTs from the host to webhook domains."
+suspicious = "Any webhook traffic from a hypervisor, particularly after disk or log files were read."
+carry = "Host, files, destination, login."
+basis = "analytic:AN0439"
+
+[[steps]]
+platform = "SaaS"
+look = "Audit logs for webhook or outgoing integration created or edited (repository, ticket, chat, automation). List all current hooks and their target domains and subscribed events."
+suspicious = "A target outside our domains and sanctioned vendors; a hook added by a new or unusual sign-in; subscribed to all events; then steady deliveries."
+carry = "Hook URL, creator, source address, events, creation time, delivery history."
+basis = "analytic:AN0440"
+
+[disposition]
+confirm = "Our data went, or is set to keep going, to a webhook that nobody in the organisation owns or can explain."
+refute = "The endpoint belongs to us or a sanctioned vendor, the sender is a known integration and the payload is the expected notification."
+open = "The URL's owner cannot be told or bodies are not visible. Ask the integration owner, preserve the hook and delivery history, then disable it if no one claims it."

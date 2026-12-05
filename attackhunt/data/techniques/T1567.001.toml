@@ -1,0 +1,107 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent our files to a code repository or code hosting API, by git push, a command-line client or a script, to take them out of the environment."
+benign = "Developers push to company and open-source repositories all day: usual hosts, work accounts, organisation remotes, source files. Build runners publish releases and pages on a schedule. Dotfile and notes backups by individuals look alike: check who owns the remote and what was committed. Package managers and editors call the same sites but mostly download. A first clone-and-push of a migrated project is large once, with a ticket."
+blind = "Company and attacker repositories share one domain; without proxy detail, the remote setting or the provider's audit log the owner is unknown. Provider logs cover only our own organisation, not a personal account. Uploads through the web page leave only browser traffic. Squashed, encrypted or slow small commits look ordinary. Pushes over SSH show no path."
+next = ["T1567.002", "T1567.004", "T1567", "T1560.001", "T1552.001", "T1074.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "git.exe push, git remote add or set-url, gh repo create or gist create, and curl or PowerShell calling a code host's API with an upload method (PUT, POST)."
+suspicious = "A remote under a personal or unknown owner; git or gh run by a user who is not a developer or on a server; a repository created and pushed within minutes; an access token typed into the command or URL."
+carry = "Remote URL, repository owner, command line, working folder, account."
+basis = "analytic:AN0895"
+
+[[steps]]
+platform = "Windows"
+look = "The pushed folder: its .git\\config, and the files copied or packed into it before the first commit. Where auditing is on, 4663 reads of sensitive folders by the same process tree."
+suspicious = "A new repository whose content is documents, database exports, archives or key files rather than source; files gathered from shares into a user folder, committed, then the folder deleted."
+carry = "File list, sizes, source paths, commit times."
+basis = "analytic:AN0895"
+
+[[steps]]
+platform = "Windows"
+look = "Per process, connections to code hosting and its API and upload hosts, with bytes sent from flow or proxy records, against that host's own history."
+suspicious = "An office program, script host or unknown binary talking to a code host; bytes out far above the host's usual pushes; first contact from a server or finance workstation."
+carry = "Process, domain, URL path if seen, bytes out, times."
+basis = "analytic:AN0895"
+
+[[steps]]
+platform = "Linux"
+look = "Shell and execve records: tar, gzip or zip, then git add, commit, push, or curl -X POST or PUT to a code host; cron entries and scripts that push."
+suspicious = "Archives, dumps or /etc content committed; push by a service account such as the web server user; a remote with a token in the URL; a new cron job that pushes."
+carry = "Commands, uid, remote, file names, bytes."
+basis = "analytic:AN0896"
+
+[[steps]]
+platform = "macOS"
+look = "Exec events for git, gh, curl or interpreters, reads of Documents, Desktop or keychain and project folders, and HTTPS uploads to code hosts."
+suspicious = "An office or scripting application calling a repository API; much more sent than received; a user who does not develop creating a repository."
+carry = "Process and parent, account, files, destination."
+basis = "analytic:AN0897"
+
+[[steps]]
+platform = "ESXi"
+look = "Datastore reads and copies in host shell and service logs, and flows from the hypervisor management address to code hosting."
+suspicious = "Any outbound HTTPS from a hypervisor to a code host, above all after configuration or disk files were read."
+carry = "Host, files, destination, bytes, login used."
+basis = "analytic:AN0898"
+
+[disposition]
+confirm = "Files that are not meant to leave went to a repository the organisation does not own or the user cannot account for."
+refute = "The remote belongs to the organisation or a sanctioned project, the account owner confirms the push and the committed content fits it."
+open = "Upload to a code host is shown but not the repository or content. Collect the local .git folder, proxy detail and the provider audit log, and ask the owner."
