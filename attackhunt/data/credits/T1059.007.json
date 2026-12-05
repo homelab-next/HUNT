@@ -1,0 +1,86 @@
+{
+ "technique": "T1059.007",
+ "references": [
+  {
+   "id": "hearth:H199",
+   "source": "THORCollective/HEARTH",
+   "name": "A poisoned npm package's postinstall lifecycle script (e.g., `easy-day-js`/`setup.cjs`) executes during `npm install` on a developer or CI host, spawn [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H199.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H330",
+   "source": "THORCollective/HEARTH",
+   "name": "wscript.exe executing a .js dropper straight out of a downloaded ZIP, with the archive path still in the command line",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H330.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:1e33157c-53b1-41ad-bbcc-780b80b58288",
+   "source": "SigmaHQ/sigma",
+   "name": "WSF/JSE/JS/VBA/VBE File Execution Via Cscript/Wscript",
+   "author": "Michael Haag",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/process_creation/proc_creation_win_wscript_cscript_script_exec.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8537c866-072e-460d-bfff-aaf39cbd73d3",
+   "source": "SigmaHQ/sigma",
+   "name": "Potentially Suspicious Inline JavaScript Execution via NodeJS Binary",
+   "author": "Microsoft (idea), Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_inline_node_js_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:99b7460d-c9f1-40d7-a316-1f36f61d52ee",
+   "source": "SigmaHQ/sigma",
+   "name": "Cscript/Wscript Uncommon Script Extension Execution",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_wscript_cscript_uncommon_extension_exec.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:cea72823-df4d-4567-950c-0b579eaf0846",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Dropper Script Execution Via WScript/CScript/MSHTA",
+   "author": "Margaritis Dimitrios (idea), Florian Roth (Nextron Systems), oscd.community, Nasreddine Bencherchali (Nextron Systems), Dave Johnson",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_wscript_cscript_mshta_dropper.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f1408a58-0e94-4165-b80a-da9f96cf6fc3",
+   "source": "SigmaHQ/sigma",
+   "name": "JXA In-memory Execution Via OSAScript",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_jxa_in_memory_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:2eba3d36-14a6-11ec-a682-acde48001122",
+   "source": "splunk/security_content",
+   "name": "MS Scripting Process Loading WMI Module",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/ms_scripting_process_loading_wmi_module.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:9ad44dce-7291-47f8-84a7-e343a5147242",
+   "source": "splunk/security_content",
+   "name": "MacOS Osascript Executing JavaScript Code With ObjC",
+   "author": "Radka Viskova, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/macos_osascript_executing_javascript_code_with_objc.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

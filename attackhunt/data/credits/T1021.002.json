@@ -1,0 +1,77 @@
+{
+ "technique": "T1021.002",
+ "references": [
+  {
+   "id": "car:CAR-2013-05-005",
+   "source": "mitre-attack/car",
+   "name": "SMB Copy and Execution",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2013-05-005.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:098d7118-55bc-4912-a836-dc6483a8d150",
+   "source": "SigmaHQ/sigma",
+   "name": "Access To ADMIN$ Network Share",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_admin_share_access.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:3abd6094-7027-475f-9630-8ab9be7b9725",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Admin Share Mount Via Net.EXE",
+   "author": "oscd.community, Teymur Kheirkhabarov @HeirhabarovT, Zach Stanford @svch0st, wagga",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_net_use_mount_admin_share.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:52a85084-6989-40c3-8f32-091e12e13f09",
+   "source": "SigmaHQ/sigma",
+   "name": "smbexec.py Service Installation",
+   "author": "Omer Faruk Celik",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/system/service_control_manager/win_system_hack_smbexec.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:586a8d6b-6bfe-4ad9-9d78-888cd2fe50c3",
+   "source": "SigmaHQ/sigma",
+   "name": "Remote Service Activity via SVCCTL Named Pipe",
+   "author": "Samir Bousseaden",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_svcctl_remote_service.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:855bc8b5-2ae8-402e-a9ed-b889e6df1900",
+   "source": "SigmaHQ/sigma",
+   "name": "Copy From Or To Admin Share Or Sysvol Folder",
+   "author": "Florian Roth (Nextron Systems), oscd.community, Teymur Kheirkhabarov @HeirhabarovT, Zach Stanford @svch0st, Nasreddine Bencherchali",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_copy_lateral_movement.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b210394c-ba12-4f89-9117-44a2464b9511",
+   "source": "SigmaHQ/sigma",
+   "name": "SMB Create Remote File Admin Share",
+   "author": "Jose Rodriguez (@Cyb3rPandaH), OTR (Open Threat Research)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_smb_file_creation_admin_shares.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:f63c34fe-a435-11eb-935a-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Executable File Written in Administrative SMB Share",
+   "author": "Teoderick Contreras, Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/executable_file_written_in_administrative_smb_share.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

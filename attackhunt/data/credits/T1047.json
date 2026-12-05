@@ -1,0 +1,77 @@
+{
+ "technique": "T1047",
+ "references": [
+  {
+   "id": "atomic:T1047",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Windows Management Instrumentation",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1047/T1047.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:526be59f-a573-4eea-b5f7-f0973207634d",
+   "source": "SigmaHQ/sigma",
+   "name": "Process Creation Attempt via Wmic.EXE",
+   "author": "Michael Haag, Florian Roth (Nextron Systems), juju4, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_wmic_process_creation.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:671bb7e3-a020-4824-a00e-2ee5b55f385e",
+   "source": "SigmaHQ/sigma",
+   "name": "WMI Module Loaded By Uncommon Process",
+   "author": "Roberto Rodriguez @Cyb3rWard0g",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/image_load/image_load_wmi_module_load_by_uncommon_process.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8a582fe2-0882-4b89-a82a-da6b2dc32937",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious WmiPrvSE Child Process",
+   "author": "Vadim Khrykov (ThreatIntel), Cyb3rEng, Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_wmiprvse_susp_child_processes.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8d5aca11-22b3-4f22-b7ba-90e60533e1fb",
+   "source": "SigmaHQ/sigma",
+   "name": "Wmiexec Default Output File",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_wmiexec_default_filename.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:2a048c14-4634-11ec-a618-3e22fbd008af",
+   "source": "splunk/security_content",
+   "name": "Remote Process Instantiation via WMI and PowerShell Script Block",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/remote_process_instantiation_via_wmi_and_powershell_script_block.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d25d2c3d-d9d8-40ec-8fdf-e86fe155a3da",
+   "source": "splunk/security_content",
+   "name": "Remote Process Instantiation via WMI",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/remote_process_instantiation_via_wmi.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d6e464e4-5c6a-474e-82d2-aed616a3a492",
+   "source": "splunk/security_content",
+   "name": "Impacket Lateral Movement WMIExec Commandline Parameters",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/impacket_lateral_movement_wmiexec_commandline_parameters.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

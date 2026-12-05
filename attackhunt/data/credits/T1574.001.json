@@ -1,0 +1,86 @@
+{
+ "technique": "T1574.001",
+ "references": [
+  {
+   "id": "car:CAR-2021-11-001",
+   "source": "mitre-attack/car",
+   "name": "Registry Edit with Creation of SafeDllSearchMode Key Set to 0",
+   "author": "Lucas Heiligenstein",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2021-11-001.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "hearth:B038",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline of signed applications loading DLLs from user-writable paths, to make sideloading visible",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B038.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H187",
+   "source": "THORCollective/HEARTH",
+   "name": "A legitimately code-signed executable has been renamed and is side-loading an unsigned/invalid-signature DLL from a user-writable, non-standard path ( [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H187.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:4fc0deee-0057-4998-ab31-d24e46e0aba4",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential System DLL Sideloading From Non System Locations",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_side_load_from_non_system_location.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:6b98b92b-4f00-4f62-b4fe-4d1920215771",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential DLL Sideloading Of Non-Existent DLLs From System Folders",
+   "author": "Nasreddine Bencherchali (Nextron Systems), SBousseaden",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_side_load_non_existent_dlls.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b6f91281-20aa-446a-b986-38a92813a18f",
+   "source": "SigmaHQ/sigma",
+   "name": "DLL Search Order Hijackig Via Additional Space in Path",
+   "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_dll_sideloading_space_path.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c0e0bdec-3e3d-47aa-9974-05539c999c89",
+   "source": "SigmaHQ/sigma",
+   "name": "Registry Modification for OCI DLL Redirection",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_potential_oci_dll_redirection.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:34cb2dfb-1dec-4b6b-bc72-c3904e5e4521",
+   "source": "splunk/security_content",
+   "name": "Windows Phantom DLL Created on Disk",
+   "author": "Onur Mustafa Erdogan, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_phantom_dll_created_on_disk.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:3cf85c02-f9d6-4186-bf3c-e70ee99fbc7f",
+   "source": "splunk/security_content",
+   "name": "Windows Unsigned DLL Side-Loading In Same Process Path",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_unsigned_dll_side_loading_in_same_process_path.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

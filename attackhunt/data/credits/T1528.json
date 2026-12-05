@@ -1,0 +1,59 @@
+{
+ "technique": "T1528",
+ "references": [
+  {
+   "id": "hearth:H208",
+   "source": "THORCollective/HEARTH",
+   "name": "An adversary phished a user into completing the OAuth device authorization grant, yielding attacker-held access/refresh tokens that bypass MFA. Succes [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H208.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H445",
+   "source": "THORCollective/HEARTH",
+   "name": "One source address holds client secrets for several registered applications: Entra service principal sign-ins fan out across unrelated app IDs, and an invalid-secret failure is followed by a success",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H445.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:a6355fbe-f36f-45d8-8efc-ab42465cbc52",
+   "source": "SigmaHQ/sigma",
+   "name": "Delegated Permissions Granted For All Users",
+   "author": "Bailey Bercik '@baileybercik', Mark Morowczynski '@markmorow'",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/azure/audit_logs/azure_app_delegated_permissions_all_users.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c1d147ae-a951-48e5-8b41-dcd0170c7213",
+   "source": "SigmaHQ/sigma",
+   "name": "App Granted Microsoft Permissions",
+   "author": "Bailey Bercik '@baileybercik', Mark Morowczynski '@markmorow'",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/azure/audit_logs/azure_app_permissions_msft.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:10ec9031-015b-4617-b453-c0c1ab729007",
+   "source": "splunk/security_content",
+   "name": "Azure AD OAuth Application Consent Granted By User",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/azure_ad_oauth_application_consent_granted_by_user.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d68d8732-6f7e-4ee5-a6eb-737f2b990b91",
+   "source": "splunk/security_content",
+   "name": "Azure AD Device Code Authentication",
+   "author": "Mauricio Velazco, Gowthamaraj Rajendran,  Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/azure_ad_device_code_authentication.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

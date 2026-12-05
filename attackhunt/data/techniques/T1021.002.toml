@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a valid account to reach another Windows host's administrative shares over SMB, to copy files or drive execution there and move laterally."
+benign = "Software deployment, patching, inventory, backup and monitoring tools write to ADMIN$ and C$ and create services from fixed servers with service accounts. Administrators copy files and run PsExec for support. Domain controllers serve SYSVOL and IPC$ to everyone: that is not admin share use. Separate by source host role, account, file name and signer, and whether the same pattern recurs across many targets on a schedule or ticket."
+blind = "Share access events (5140, 5145) exist only if file share auditing is on. SMB encryption hides content from network capture. Samba and non-Windows clients or servers are only partly covered. Execution by an existing service or by a library swap may show no new process name. Reading data from ordinary shares is T1039, and pass the hash or ticket changes how the logon looks but not what is done."
+next = ["T1569.002", "T1053.005", "T1047", "T1570", "T1550.002", "T1078", "T1039"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "named-pipe-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On targets: 5140 and 5145 for ADMIN$, C$ or other drive shares, with account and source address. Baseline source, account and target triples over 30 days or more."
+suspicious = "First-seen triple, workstation to workstation, a user account outside the admin group of this tier, or one source touching many hosts' admin shares faster than any scheduled tool does."
+carry = "Source address, account, share, target, logon ID, first and last time."
+basis = "ref:sigma:098d7118-55bc-4912-a836-dc6483a8d150"
+
+[[steps]]
+platform = "Windows"
+look = "Writes through those shares: 5145 with write access for executables, DLLs, drivers, scripts or archives; the matching file creation by the System process on the target."
+suspicious = "A new executable or script landing in the Windows folder root, Temp, ProgramData or Users\\Public, with a short or random name, or the same hash arriving on several hosts."
+carry = "File name, path, hash, writing session, time."
+basis = "ref:splunk:f63c34fe-a435-11eb-935a-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Network logons: 4624 type 3 (note NTLM or Kerberos) with 4672 on the target; on the source 4648 where explicit credentials were given."
+suspicious = "Local administrator accounts over the network, NTLM where the pair normally uses Kerberos, or one account authenticating from a host its owner does not use."
+carry = "Account, authentication package, source workstation and address."
+basis = "analytic:AN1468"
+
+[[steps]]
+platform = "Windows"
+look = "Execution right after the share access: service installs (7045, 4697), task creation, WMI children, or a process started from the copied path."
+suspicious = "A service whose image points at the copied file or runs cmd.exe with redirects and self-deleting batch files, removed minutes later; PSEXESVC or a renamed equivalent on hosts where nobody uses it."
+carry = "Service or task name, image path, run account, child commands."
+basis = "ref:sigma:52a85084-6989-40c3-8f32-091e12e13f09"
+
+[[steps]]
+platform = "Windows"
+look = "Named pipes over IPC$ (5145 relative names such as svcctl, atsvc) and pipes created by remote execution tools."
+suspicious = "Service control or scheduler pipes opened from a user workstation, or pipe names of remote execution helpers. Management consoles open the same pipes from admin hosts."
+carry = "Pipe name, source, account, what followed."
+basis = "ref:sigma:586a8d6b-6bfe-4ad9-9d78-888cd2fe50c3"
+
+[[steps]]
+platform = "Windows"
+look = "On sources: net use or New-PSDrive naming \\\\host\\ADMIN$ or C$, copy, xcopy and robocopy to those paths, and outbound 445 from processes."
+suspicious = "A password on the command line, loops over host lists, or 445 connections to many peers from a script, shell or unusual binary rather than the System process."
+carry = "Source process chain, user, all targets, files sent."
+basis = "ref:sigma:3abd6094-7027-475f-9630-8ab9be7b9725"
+
+[disposition]
+confirm = "Admin share access from an unexplained source or account, followed by a file write or remote execution that no tool or administrator accounts for."
+refute = "Source is a documented deployment, backup or admin host, account and files match that product or a change record, and nothing unexplained ran afterwards."
+open = "Logon and share access are seen but not what was written or run, or the source is unmanaged. Examine the target's file system for new files around the session and watch the account."

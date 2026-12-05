@@ -1,0 +1,105 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone obtained an application access token, from a workload, a pipeline or a user's OAuth consent or device code approval, and used it to reach APIs or data as that identity."
+benign = "New integrations are consented by users and administrators; command line tools and meeting room devices use device code sign-in; workloads read their mounted service account token and call the metadata service constantly; CI jobs mint short-lived tokens. Separate by whether the app, scope, workload and calling address are known for that identity, whether an approval or ticket exists, and what the token then did."
+blind = "Reading a token file or memory is often unlogged, and a stolen token used from the same network or host looks like its owner. Many services log the token's use poorly or keep it briefly, and non-interactive sign-ins may be collected separately or not at all. Session cookie theft is T1539 and replay of material already held is T1550.001; this hunt looks for the obtaining and its first use."
+next = ["T1550.001", "T1552.005", "T1539", "T1566.002", "T1098.001", "T1098.003", "T1530", "T1114.002"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Containers"
+why = "The cluster's API audit records are what show the token being used"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "Containers"
+look = "Reads of files under /var/run/secrets/kubernetes.io/serviceaccount/ by process and pod, and cluster API audit entries for system:serviceaccount identities."
+suspicious = "A shell, curl or unexpected binary reading the token; that identity calling from an address outside the cluster or its pod, with a new user agent, listing secrets or creating pods or bindings it never did before."
+carry = "Pod, namespace, service account, source address, verbs and resources."
+basis = "analytic:AN1423"
+
+[[steps]]
+platform = "IaaS"
+look = "API calls made with role or managed identity credentials issued to an instance or pipeline: source address, user agent and operations, against that identity's history."
+suspicious = "Instance credentials used from outside the provider or your egress ranges, from a second host, or for discovery and permission changes the workload never performs."
+carry = "Role or identity, session identifier, issuing resource, addresses, calls made."
+basis = "analytic:AN1424"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Application registrations and consent events (consent to application, delegated permission grant, app role assignment)."
+suspicious = "A new or unverified app, a look-alike name, an unfamiliar reply URL, offline_access with mail or file scopes, or tenant-wide consent by an account that does not normally grant it."
+carry = "App and client ID, scopes, granting user, time, address."
+basis = "ref:splunk:10ec9031-015b-4617-b453-c0c1ab729007"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Sign-ins using the device code flow. Compare user, client application, resource and location with who normally uses that flow."
+suspicious = "A first-time device code user, approval followed by token use from a different place, or a device registration soon after. Phishing relies on the victim completing the code."
+carry = "User, client app, both addresses, later sign-ins and devices."
+basis = "ref:hearth:H208"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail, file and calendar access by application identity: which client IDs read what, from where, how much, relative to each app's baseline."
+suspicious = "A recently consented or unknown app reading many mailboxes or files, or a known app's volume or address changing sharply."
+carry = "Client ID, users and items accessed, volume, addresses."
+basis = "analytic:AN1426"
+
+[[steps]]
+platform = "SaaS"
+look = "Audit records of tokens and connected apps in code hosting, chat and customer platforms: token creation, authorisation and use."
+suspicious = "A dormant token becoming active, use from a new network or client, bulk repository clones, record exports or channel reads far above that identity's norm."
+carry = "Token or app identifier, owner, address, objects taken."
+basis = "analytic:AN1427"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Service principal sign-ins grouped by source address, including failures for bad or expired secrets."
+suspicious = "One address trying several unrelated application IDs, failures then success, then requests for several resources. Allow for known gateways that front many apps."
+carry = "Address, application IDs, results, resources requested."
+basis = "ref:hearth:H445"
+
+[disposition]
+confirm = "A token or grant obtained without the owner's intent, or used from a place or client the identity does not use, with access to data or changes that follow."
+refute = "The owner or administrator confirms the app and grant, or the calls come from the workload itself with its normal operations."
+open = "Use is odd but the origin of the token is unknown. Revoke or rotate it, then search the workload, pipeline or user's device for how it could have been read."

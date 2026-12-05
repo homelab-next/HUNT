@@ -1,0 +1,84 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone planted, replaced or redirected a DLL so that a legitimate Windows program loads their code, to run it quietly, persist or take the program's higher rights."
+benign = "Per-user applications ship their own runtime DLLs under AppData and load them daily, some unsigned. Installers and updaters write DLLs beside executables; developers build and load unsigned ones. Old software carries private copies of system-named libraries. Tell apart by who wrote the file, whether the same hash and path sit on many hosts, whether the signer matches the program's vendor, and whether a deployment record explains it."
+blind = "Without module load records only the file write shows. A DLL loaded before logging began, or from a file already there for months, looks like installed software. A malicious DLL signed with a stolen or abused certificate passes signer checks, and one that forwards calls to the real library leaves the program working. In-memory reflective loading and other loader hijacks (PATH variable, service paths, COM) are other techniques."
+next = ["T1574.008", "T1574.009", "T1546.015", "T1543.003", "T1055.001", "T1036.005", "T1105"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Module loads where the program and the DLL sit in the same folder outside Windows and Program Files (AppData, ProgramData, Users\\Public, Temp). Group by program name, DLL name, path, signer and hash across hosts."
+suspicious = "A validly signed program loading an unsigned, invalidly signed or other-vendor DLL beside it, on one or few hosts where the fleet baseline has none."
+carry = "Host, user, program path and signer, DLL path, hash, signer, first load time."
+basis = "ref:splunk:3cf85c02-f9d6-4186-bf3c-e70ee99fbc7f"
+
+[[steps]]
+platform = "Windows"
+look = "The program itself: compare its path and file name with its version resource's original name and with where that product installs. Include copies of Windows binaries outside System32 and SysWOW64."
+suspicious = "A renamed or relocated signed binary, often freshly written, that normally lives elsewhere, then loading a neighbour DLL. This is side-loading brought along by the attacker."
+carry = "The whole folder's files, the process that wrote them, any archive or installer they came from."
+basis = "ref:hearth:H187"
+
+[[steps]]
+platform = "Windows"
+look = "System DLL names (such as version.dll, dbghelp.dll, cryptbase.dll) loaded or written outside System32, SysWOW64 and WinSxS."
+suspicious = "A system-named DLL in an application or user-writable folder that is not signed by Microsoft and is new there. Rank by how rare that program and DLL pair is in your estate."
+carry = "DLL hash and signer, loading program, creator of the file."
+basis = "ref:sigma:4fc0deee-0057-4998-ab31-d24e46e0aba4"
+
+[[steps]]
+platform = "Windows"
+look = "Phantom names that Windows asks for but may not ship, written to or loaded from system folders: for example wlbsctrl.dll, TSMSISrv.dll, TSVIPSrv.dll in System32, or wbemcomn.dll under System32\\wbem."
+suspicious = "Creation by anything other than the operating system or a known installer, or a load of such a file not signed by Microsoft, especially into a service running as SYSTEM."
+carry = "File path, writer process and account, service or process that loaded it, reboot or service restart times."
+basis = "ref:sigma:6b98b92b-4f00-4f62-b4fe-4d1920215771"
+
+[[steps]]
+platform = "Windows"
+look = "DLL writes into folders that existing services, auto-start or elevated programs run from; substitution of a DLL already there; look-alike folders such as C:\\Windows with a trailing space."
+suspicious = "A writer that is a user's script, shell, browser or remote copy; hash change of a vendor DLL with no update; a lower-privileged user writing where a privileged program loads."
+carry = "Old and new hash, writer, folder permissions, next load by the privileged program."
+basis = "analytic:AN0577"
+
+[[steps]]
+platform = "Windows"
+look = "Redirection settings: new <program>.exe.local files or folders and application manifests beside executables; DevOverrideEnable under Image File Execution Options; SafeDllSearchMode set to 0; changed KnownDLLs entries."
+suspicious = "Any of these set outside a documented vendor fix, shortly before the same program loads a DLL from a new place."
+carry = "Value or file, who set it, the DLL then loaded."
+basis = "ref:car:CAR-2021-11-001"
+
+[[steps]]
+platform = "Windows"
+look = "For each candidate, follow the host process after the load: network connections, child processes, file writes, and the autorun, service or task that starts it again."
+suspicious = "A program that normally has no network use connecting out, spawning shells, or being relaunched by a new task or Run value."
+carry = "Destinations, children, persistence entry, further files dropped."
+basis = "writer"
+
+[disposition]
+confirm = "An unexplained DLL, not from the program's vendor, loads into a legitimate program from a planted or altered location, particularly with persistence or outbound activity from that process."
+refute = "The DLL's hash and signer match the vendor's release, an installer or update put it there, and the same pair is on other hosts with that product."
+open = "The DLL or program is gone, or the signer is unknown and no load record exists. Recover the files from the host or a copy of the folder and examine the exports and imports."

@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used Windows Management Instrumentation to run commands or change a host, locally or from another machine, outside normal administration."
+benign = "Inventory, monitoring, deployment and backup agents query WMI constantly and some start processes through it: the same command from the same management server and service account, on many hosts, on a schedule. Vendor software queries its own classes locally. Administrators run wmic or CIM cmdlets from admin workstations. Judge by source host, account, command and whether it recurs; a query alone is far weaker than a process creation or delete method."
+blind = "Scripts and programs using the COM interfaces leave no wmic or cmdlet command line. Read-only queries are usually not logged on the target. The WMI operational log does not record every successful remote method call. Source hosts without process logging, or non-Windows attacker machines, are invisible except through the target's logon. Permanent event subscriptions are T1546.003."
+next = ["T1546.003", "T1021.003", "T1021.006", "T1078", "T1490", "T1059.001", "T1021.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "wmi-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+why = "Ties a process started by WmiPrvSE.exe to the account and address that asked for it"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Children of wbem\\WmiPrvSE.exe. Stack child image and command line against 30 days or more of the same host group."
+suspicious = "Shells, script hosts, rundll32, regsvr32, mshta, certutil or binaries from user-writable folders, rare for that host group. Management agents form the baseline; do not exclude by parent alone."
+carry = "Command line, user, logon ID, integrity level, time, grandchildren."
+basis = "ref:sigma:8a582fe2-0882-4b89-a82a-da6b2dc32937"
+
+[[steps]]
+platform = "Windows"
+look = "Output redirection by remote execution toolkits: WmiPrvSE.exe starting cmd.exe /Q /c with output to \\\\127.0.0.1\\ADMIN$\\ or another share, and files named __ followed by digits in the Windows folder."
+suspicious = "This pattern is characteristic of wmiexec-style tools; one hit is worth reading. Variants rename the file, so also look for any redirect of a WMI child to a share."
+carry = "Commands in order, account, output file names, source of the logon."
+basis = "ref:splunk:d6e464e4-5c6a-474e-82d2-aed616a3a492"
+
+[[steps]]
+platform = "Windows"
+look = "For each odd child, find the network logon (4624 type 3) with the same logon ID on the target, and RPC connections (port 135 then a high port) or WinRM (5985, 5986) from that source."
+suspicious = "Source is a workstation or a host that never administers this one; account is new to the pair; the same source reaches many targets in a short span."
+carry = "Source host and address, account, all targets, logon ID."
+basis = "analytic:AN1031"
+
+[[steps]]
+platform = "Windows"
+look = "On source hosts: wmic with /node:, Invoke-WmiMethod or Invoke-CimMethod against Win32_Process Create, New-CimSession, in command lines and script block records (4104)."
+suspicious = "A remote target named by a user or process with no admin role, explicit credentials (/user:) on the line, or targets looped from a list."
+carry = "Source process and parent, target names, the command sent."
+basis = "ref:splunk:d25d2c3d-d9d8-40ec-8fdf-e86fe155a3da"
+
+[[steps]]
+platform = "Windows"
+look = "Local or remote destructive and tampering use: wmic or CIM calls that delete shadow copies, uninstall products, stop processes or services, or alter registry through StdRegProv."
+suspicious = "Shadow copy deletion or removal of protective software outside maintenance, or several of these in one session. Hunt these even where WMI is used all day."
+carry = "Command, account, host, preceding logon."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Callers with no command line: processes outside system and program folders loading WMI client libraries (wbemprox.dll, fastprox.dll, wbemsvc.dll), or scripts naming winmgmts."
+suspicious = "An unsigned or newly seen binary, office program or script host using WMI, particularly one that then connects to other hosts on port 135."
+carry = "Program hash, parent, destinations."
+basis = "ref:sigma:671bb7e3-a020-4824-a00e-2ee5b55f385e"
+
+[[steps]]
+platform = "Windows"
+look = "WMI-Activity operational log: 5858 failed operations (client machine, user, operation), 5857 provider loads, 5860 and 5861 consumer registrations."
+suspicious = "Bursts of failures from one remote client or user, or a provider DLL loaded from outside system and vendor folders. A 5861 binding belongs to the event subscription hunt."
+carry = "Client machine, user, namespace and operation, provider path."
+basis = "evidence:wmi-creation"
+
+[disposition]
+confirm = "WMI started a command or made a change that no tool or administrator owns, from a source or account without that role, or followed by discovery, tool transfer or further movement."
+refute = "The source is a known management server, the account its service account, the command part of that product's recurring set, or an administrator confirms it with a ticket."
+open = "A WmiPrvSE child with no logon or source record. Check the source side of likely administrators and collect the host's WMI and process logs before they roll over."

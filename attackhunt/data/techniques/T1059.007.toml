@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran their own JavaScript or JScript outside the browser sandbox, through Windows script hosts, macOS Open Scripting Architecture or a server runtime such as Node.js, to execute actions on a host."
+benign = "Logon scripts, vendor installers and old line-of-business tools use wscript and cscript with fixed paths under program or share folders. Developers and build agents run node with arbitrary files and install scripts all day. Desktop applications embed their own runtime. macOS management tools call osascript. Judge by parent, script location, how the file arrived and whether the same script and command recur across a role."
+blind = "Script content is often not recorded: a command line shows only a file path, and the file may be deleted or obfuscated. Code evaluated inside an already running process, a browser or a long-lived server leaves no new process. Compiled scripts and OSAKit use inside another app avoid osascript. Browser-side script in web pages is not covered. AppleScript is T1059.002 and HTA delivery through mshta overlaps T1218.005."
+next = ["T1218.005", "T1059.002", "T1204.002", "T1027", "T1105", "T1195.002", "T1505.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "wscript.exe, cscript.exe and mshta.exe running .js, .jse or .wsf files, or any file with //E:jscript. Stack script path and parent across hosts."
+suspicious = "Script in Downloads, Temp, AppData, ProgramData or a path inside an opened archive; parent is a browser, mail, office or archive program; engine forced on a non-script extension such as .txt."
+carry = "Command line, parent, script path and hash, user."
+basis = "ref:sigma:cea72823-df4d-4567-950c-0b579eaf0846"
+
+[[steps]]
+platform = "Windows"
+look = "Where the script came from and what it did: file creation of .js and similar files (and their downloaded-from-internet mark), then children and connections of the script host."
+suspicious = "A double-clicked script that then connects out, writes executables or further scripts, or starts PowerShell, cmd or rundll32."
+carry = "Origin file, URL or archive, destinations, dropped files, children."
+basis = "analytic:AN0733"
+
+[[steps]]
+platform = "Windows"
+look = "JScript engines or WMI and directory libraries loaded into script hosts or unexpected programs; script content captured by script scanning where it exists."
+suspicious = "jscript.dll in a program with no reason to script, or a script host loading WMI or LDAP libraries outside known admin scripts."
+carry = "Process, module, any recovered script text."
+basis = "ref:splunk:2eba3d36-14a6-11ec-a682-acde48001122"
+
+[[steps]]
+platform = "macOS"
+look = "osascript with -l JavaScript, inline -e code or .js and compiled script files; osacompile use. Record the parent."
+suspicious = "ObjC bridge calls, eval of data fetched from a URL, shell commands run through the script, or a parent that is a browser, document app, launch agent or newly installed app."
+carry = "Full command line, parent chain, script file, user."
+basis = "ref:sigma:f1408a58-0e94-4165-b80a-da9f96cf6fc3"
+
+[[steps]]
+platform = "macOS"
+look = "Effects of those runs: prompts imitating system password dialogs, reads of keychain or browser data, new LaunchAgents plists, outbound connections."
+suspicious = "Any of these in the minutes after an osascript run that management tooling does not perform."
+carry = "Files touched, plist path, destinations."
+basis = "analytic:AN0734"
+
+[[steps]]
+platform = "Linux"
+look = "node (also deno or bun) executions: parent, user, working directory, script path, and -e or --eval inline code."
+suspicious = "Started by a web server account, cron or a shell in a web session; script in /tmp, /dev/shm or a hidden folder; a runtime binary renamed or unpacked into a user folder on a host that has no development role."
+carry = "Command line, script copy and hash, parent, user."
+basis = "ref:sigma:8537c866-072e-460d-bfff-aaf39cbd73d3"
+
+[[steps]]
+platform = "Linux"
+look = "Package install and server processes: children and connections of npm lifecycle scripts, and shells spawned by a long-running node service."
+suspicious = "An install step reading credential files, contacting hosts other than the package registry, or adding cron or service files; a node web service starting sh with an outbound socket."
+carry = "Package name and version, project, children, destinations, secrets exposed on the host."
+basis = "ref:hearth:H199"
+
+[disposition]
+confirm = "Script of unknown origin executed and then fetched, dropped, harvested or persisted, or a server runtime spawned commands its application never issues."
+refute = "The script is a known vendor, administrative or build file, unchanged from its source, run by its usual parent with its usual effects."
+open = "The script is gone or unreadable and effects are unclear. Recover it from disk, archive or download history, deobfuscate offline, and review what the host process touched."
