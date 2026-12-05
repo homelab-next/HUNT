@@ -73,3 +73,27 @@ basis = "analytic:AN1535"
 confirm = "MSBuild executed code from a file that belongs to no project, with effects a build would not have."
 refute = "The project is part of known source or a product, run by its usual parent, with only build output."
 open = "MSBuild ran in an odd place but the project file is gone. Look for compile artefacts, module loads and its connections."
+
+[[evasion]]
+defeats = 1
+how = "The build engine is run through the dotnet host, so no MSBuild process appears."
+still_seen = "Process records of dotnet with a build or msbuild command line, its parent and project path."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The code sits in a file MSBuild imports automatically or by reference, leaving the named project clean."
+still_seen = "Where file creation is recorded, new or changed props and targets files near the project."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The project file is deleted straight after the run."
+still_seen = "Its earlier creation and the command line naming it, where those records exist."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The task is hidden in a genuine project tree built by the usual build agent."
+gap = true
+needs = "Source control history and review records for build files, compared with what the agent built."

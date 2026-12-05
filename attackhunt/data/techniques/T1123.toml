@@ -104,3 +104,27 @@ basis = "analytic:AN0621"
 confirm = "An unrecognised or hidden program used the microphone or wrote recordings while no call or user recording was under way."
 refute = "The use maps to a known application and a meeting or the user's own recording."
 open = "A device-use record with no program file or recording left. Recover the program and check its persistence."
+
+[[evasion]]
+defeats = 1
+how = "Capture happens inside a conferencing client or browser that already uses the microphone."
+gap = true
+needs = "Application, extension or injection evidence showing what code inside it recorded."
+
+[[evasion]]
+defeats = 3
+how = "Audio is streamed or held in memory, or stored under another extension."
+still_seen = "Where consent records are present, the program and microphone use times."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "A custom program records through the sound server and never opens the capture device itself."
+gap = true
+needs = "Sound server client logs naming each recording program."
+
+[[evasion]]
+defeats = 5
+how = "Code runs inside an application that already has microphone permission."
+gap = true
+needs = "Injection or plug-in evidence and API-level capture tracing."

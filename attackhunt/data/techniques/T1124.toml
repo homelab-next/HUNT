@@ -112,3 +112,21 @@ basis = "analytic:AN0434"
 confirm = "A time query by an unexpected process or account sits in a discovery chain or precedes delayed execution, scheduling or conditional behaviour nobody owns."
 refute = "The query is from a known script, agent or administrator with usual frequency and nothing follows."
 open = "A lone query by an unfamiliar account. Review the session around it."
+
+[[evasion]]
+defeats = 1
+how = "Time, zone or uptime is read through system calls inside the implant, so no command runs."
+gap = true
+needs = "API or system-call tracing of the process; the read alone is weak evidence even then."
+
+[[evasion]]
+defeats = 2
+how = "Delay is produced by an in-process sleep or a different waiting method instead of the time utility."
+gap = true
+needs = "API-level tracing of waits, or sandbox detonation of the script or binary."
+
+[[evasion]]
+defeats = 3
+how = "The action that depends on the time is scheduled well after the query, outside a short follow-on window."
+still_seen = "Where task creation is recorded, the job with its specific trigger time, its creator and action."
+module = "scheduled-job-creation"

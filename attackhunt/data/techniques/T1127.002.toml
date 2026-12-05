@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "An unknown ClickOnce application from an untrusted source ran and behaved unlike business software."
 refute = "The deployment URL and publisher belong to an approved application and its behaviour matches it."
 open = "The app is unfamiliar but quiet. Collect its files and manifest, and check the URL and publisher with its owner."
+
+[[evasion]]
+defeats = 1
+how = "The application is opened through a browser or an existing reference file, with no listed rundll32 or Applaunch line."
+still_seen = "Where process records exist, the deployed application still appears as a child of dfsvc.exe."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "A genuine signed application is deployed with a substituted or added library."
+still_seen = "Where module loads are recorded, the unsigned or unrelated library loaded by it."
+module = "module-load"
+
+[[evasion]]
+defeats = "all"
+how = "A vendor's genuine deployment is altered at its source, keeping the usual URL, publisher and spread."
+gap = true
+needs = "File hashes and manifests compared with a vendor reference for that version."

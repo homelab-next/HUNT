@@ -109,3 +109,27 @@ basis = "analytic:AN0570"
 confirm = "An unrecognised or hidden program used the camera or wrote captures while the user was not recording or in a call."
 refute = "The use matches an installed application and a meeting or deliberate recording."
 open = "Device use with no surviving program or files. Recover the binary and review persistence and egress."
+
+[[evasion]]
+defeats = 1
+how = "Capture happens inside a conferencing client or browser that already uses the camera."
+gap = true
+needs = "Application, extension or injection evidence showing what code inside it recorded."
+
+[[evasion]]
+defeats = 2
+how = "Another library or custom program records instead of ffmpeg."
+still_seen = "Where consent records are present, the program path and camera use times."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "Frames are sent straight out without being written as video files."
+still_seen = "Where connection records exist, sustained upload by the unfamiliar process that used the camera."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "A program takes video through a media server, so only that server opens the device."
+gap = true
+needs = "Media server client logs naming each consumer of the camera."
