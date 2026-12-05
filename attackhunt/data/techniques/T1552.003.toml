@@ -1,0 +1,76 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone read shell history files, their own account's or others', to find passwords and tokens typed on command lines."
+benign = "Users run history or search their own history to recall a command, from an interactive shell, for non-secret terms. Backup, indexing, dotfile sync and forensic collection read many home files including history: they read everything, from a known service. Shells and PSReadLine read and write their own file at start and exit."
+blind = "The shell built-in history, Get-History and in-memory history create no file read by another process. File reads are visible only where access auditing covers the history files. A copied home directory or disk image is searched off the host. Whether a secret was actually found is not observable."
+next = ["T1552.001", "T1552.004", "T1070.003", "T1078", "T1021.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+why = "Reading the PowerShell history file shows as a command naming it."
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Linux"
+look = "Commands naming history files (.bash_history, .zsh_history, .sh_history, fish_history and other *_history) with cat, grep, less, head, tail, strings, cp, tar or similar."
+suspicious = "Reading another user's or root's history; a wildcard over /home; grep for pass, token, key or sshpass."
+carry = "Command line, user and original login user, parent process."
+basis = "ref:splunk:0e4c2544-b27a-4a2d-b9be-cac8efe515fb"
+
+[[steps]]
+platform = "Linux"
+look = "File access records on history files, by process and by the account compared with the file's owner, especially soon after su or sudo."
+suspicious = "A script interpreter, web service account or unknown binary opening history files, or one process opening several users' files."
+carry = "Process, files read, any new file or archive written afterwards."
+basis = "analytic:AN1085"
+
+[[steps]]
+platform = "macOS"
+look = "Reads of .zsh_history, .bash_history and the per-session files under .zsh_sessions by processes other than the user's own shell."
+suspicious = "A launch agent, script or unsigned application reading them, particularly together with keychain or browser data."
+carry = "Process path, signature, parent, destination of collected data."
+basis = "analytic:AN1086"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines and script blocks naming ConsoleHost_history.txt or calling (Get-PSReadLineOption).HistorySavePath, including loops across other users' profiles."
+suspicious = "Content searched for password terms, other profiles' history read, or the file copied or compressed."
+carry = "User, host process, profiles read, copy destination."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "After a read: logins, su, sudo or service authentications with accounts whose commands in that history held secrets. Inspect the file for what was exposed."
+suspicious = "First use of such an account from the reading host or user."
+carry = "Accounts and secrets to rotate, further hosts."
+basis = "writer"
+
+[disposition]
+confirm = "History belonging to others, or searched for secrets, is read by a user or process with no reason, or an exposed credential is used afterwards."
+refute = "The reader is the file's owner recalling a command, or a known backup or collection job reading whole home directories."
+open = "A read is seen without knowing what was matched or copied. Check the file for secrets, rotate those, and review the session."

@@ -1,0 +1,83 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone took a signed-in user's web session cookie and used it elsewhere to reach a cloud, office or SaaS service without logging in."
+benign = "One session legitimately changes address with mobile handoff, travel, split tunnelling, privacy relays and secure web gateways with many exits: the browser and device stay the same. Back-end integrations and sync features can reuse a session from the provider's own address space. Browser updates change the version, not the browser family or operating system."
+blind = "Not every service records a session identifier or logs reads. A replay through a proxy on the victim's own machine, or with a copied user agent from a nearby network, looks like the user. Cookie theft itself happens on the endpoint or in an intercepting phishing page and is hunted elsewhere. Short log retention loses the original sign-in."
+next = ["T1539", "T1557", "T1566.002", "T1098.005", "T1114.002", "T1564.008"]
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+why = "Shows what the session read, sent or changed."
+
+[[steps]]
+platform = "SaaS"
+look = "Group sign-in and activity records by session identifier. For each, list network owner, country, user agent and device identifier over time."
+suspicious = "One session used from a second network and a different browser or operating system, especially while the first is still active, with no new authentication between."
+carry = "Session identifier, both origins, user agents, first time of the second."
+basis = "analytic:AN0202"
+
+[[steps]]
+platform = "SaaS"
+look = "User agents on authenticated sessions that were started interactively in a browser."
+suspicious = "The session continues from a script library or command line HTTP client, or from a hosting provider network the user has never used."
+carry = "Client string, address, requests made."
+basis = "ref:hearth:H302"
+
+[[steps]]
+platform = "IaaS"
+look = "Console activity: tie each console session or its temporary access key back to the sign-in that created it, then compare source address and user agent of every later call."
+suspicious = "Console-session calls from an origin that never completed a sign-in or multi-factor check, or from two distant origins at once."
+carry = "Identity, session or key identifier, addresses, API calls."
+basis = "analytic:AN0201"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail, file and chat access by session: compare client and address with the sign-ins and managed devices of that user."
+suspicious = "Access from a client or address with no matching sign-in or token refresh, followed by bulk reads, searches for money or password terms, or downloads."
+carry = "Items accessed, searches, address, session."
+basis = "analytic:AN0203"
+
+[[steps]]
+platform = "SaaS"
+look = "Changes made inside a suspect session: authentication methods added, devices registered, application consents, new tokens, forwarding or hiding mail rules."
+suspicious = "Persistence set up soon after the session appears at a new origin."
+carry = "Each new method, device, grant or rule, to revoke."
+basis = "ref:hearth:H411"
+
+[[steps]]
+platform = "Office Suite"
+look = "How the original sign-in happened: the link or site visited before it, and the address that completed it."
+suspicious = "A sign-in that passed multi-factor from a server network right after the user opened a mailed link, which points to an intercepting proxy."
+carry = "Phishing domain, other recipients, proxy address; search all users for it."
+basis = "writer"
+
+[disposition]
+confirm = "A session is used from an origin or client the user cannot explain while their own sign-in explains only the first, particularly with data access or persistence changes."
+refute = "Both origins are the user's devices or their organisation's gateways, and device identifiers and the user's account of travel agree."
+open = "Only address differs, with no device or client detail. Revoke sessions if the account is sensitive and watch for the same origin on other users."

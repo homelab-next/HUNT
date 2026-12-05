@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone authenticated to other hosts with a password hash taken from elsewhere, without knowing the password, to move laterally."
+benign = "NTLM network logons are everywhere: connections by IP address, workgroup hosts, legacy applications, scanners and backup accounts. These repeat from the same source to the same targets. runas /netonly also gives logon type 9: it has a user who typed it and a matching parent process. Management tools that start processes under other credentials should match a known image and schedule."
+blind = "A passed hash looks on the target like any NTLM logon with the real password; the difference is in context and on the source. A source that is unmanaged or attacker-owned leaves only target and domain controller records. NTLM validation of local accounts is recorded only on the target itself. Reuse along the account's usual paths will not stand out."
+next = ["T1003.001", "T1003.002", "T1550.003", "T1021.002", "T1569.002", "T1078"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On targets: 4624 type 3 with NTLM authentication, leaving out ANONYMOUS LOGON. Baseline each account's source host, source address and target set over weeks."
+suspicious = "A first-seen source for the account; workstation to workstation; a privileged or local administrator account fanning out; NTLM where this account and target normally use Kerberos."
+carry = "Account, source name and address, targets, logon IDs, times."
+basis = "analytic:AN1144"
+
+[[steps]]
+platform = "Windows"
+look = "NTLM validation: 4776 on domain controllers for domain accounts, or on the target for local accounts, joined to the target logons. Compare the workstation name with the source address."
+suspicious = "A workstation name that is not an inventoried host or does not belong to that address; one workstation validating many accounts; the same local administrator name succeeding on many hosts (shared hash)."
+carry = "Workstation name, accounts, first and last time."
+basis = "ref:sigma:24549159-ac1b-479c-8175-d42aea947cae"
+
+[[steps]]
+platform = "Windows"
+look = "On the source: 4624 type 9 with logon process seclogo and package Negotiate, then processes and connections carrying that new logon ID."
+suspicious = "A type 9 session with no runas /netonly or known tool behind it, followed by SMB, RPC or remote management connections as a different account."
+carry = "Source host, original user, supplied account, process that created the session."
+basis = "ref:sigma:192a0330-c20b-4356-90b6-7b7049ae0b87"
+
+[[steps]]
+platform = "Windows"
+look = "Tooling on the source: command lines holding an NT hash argument (for example sekurlsa::pth with /ntlm:, or -H or -hashes options of remote execution tools), and process access to lsass.exe just before."
+suspicious = "Any hash passed on a command line; an unusual process opening lsass.exe with write or read rights, then new remote logons."
+carry = "Command line, file hash, accounts named, user running it."
+basis = "ref:atomic:T1550.002"
+
+[[steps]]
+platform = "Windows"
+look = "Overpass the hash: 4768 and 4769 on domain controllers requested from the suspect source address for the account, noting ticket encryption type."
+suspicious = "RC4 (0x17) tickets for an account or host that normally uses AES, or a ticket request for a user from a machine they have never used."
+carry = "Account, client address, encryption type, services requested."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On targets, what each suspect logon ID did: share access (5140, 5145 on ADMIN$ or C$), service installation (7045), new scheduled tasks, processes."
+suspicious = "Administrative share writes followed by a new service or task within minutes of an unusual NTLM logon."
+carry = "Files, service or task names, commands; repeat the hunt from each target."
+basis = "writer"
+
+[disposition]
+confirm = "An NTLM or type 9 logon the account owner did not make, from a source with hash theft or pass-the-hash tooling, or fanning out and running things on targets."
+refute = "The source, account and targets match a known application, scanner or administrator task, and the owner or system record accounts for it."
+open = "The source host is unknown or unmonitored, so only target records exist. Find the device, and treat the account's hash as exposed until shown otherwise."

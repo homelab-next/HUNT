@@ -1,0 +1,78 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A domain user searched SYSVOL for Group Policy Preference XML files holding cpassword values, to decrypt and use the stored passwords."
+benign = "Every domain member reads policy files from SYSVOL at refresh, usually as the system or logged-on user, only for policies applying to it. Policy backup, auditing and antivirus scan SYSVOL from known hosts. Administrators may search for cpassword to clean it up: expect a named person, an admin host and removal afterwards."
+blind = "One read of a known file looks like policy processing. Without share or file auditing on domain controllers the read is invisible, and a copy of SYSVOL taken earlier is searched offline. Decryption can happen anywhere. Old backups and scripts may hold the same values outside SYSVOL."
+next = ["T1078.002", "T1110.002", "T1615", "T1552.001", "T1021.002"]
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+why = "Object auditing shows which process or user opened a given XML file."
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "First establish exposure: search SYSVOL Policies for cpassword in Groups.xml, Services.xml, ScheduledTasks.xml, DataSources.xml, Drives.xml and Printers.xml."
+suspicious = "Any non-empty cpassword is readable by every domain user. If none exists now, check whether one existed during the hunt window."
+carry = "File paths, account names inside, hosts the policy applied to."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines with findstr or similar searching for cpassword, or recursive listings of \\\\domain\\SYSVOL for *.xml."
+suspicious = "A content search across all policies from a workstation or by an ordinary user."
+carry = "Command, user, host, output file."
+basis = "ref:splunk:1631ac2d-f2a9-42fa-8a59-d6e210d472f5"
+
+[[steps]]
+platform = "Windows"
+look = "Script block logs (4104) and command lines for Get-GPPPassword, Get-CachedGPPPassword, gpprefdecrypt or code handling cpassword."
+suspicious = "Any of these outside an approved assessment."
+carry = "Script text, source of the script, user."
+basis = "ref:splunk:0130a0df-83a1-4647-9011-841e950ff302"
+
+[[steps]]
+platform = "Windows"
+look = "On domain controllers: 5145 on the SYSVOL share for the preference XML names, counted per account and source over time. Linux or unmanaged tools show only here."
+suspicious = "One source reading preference files from many policies, including ones that do not apply to it, or from a host that never refreshes policy."
+carry = "Account, source address, files, times."
+basis = "ref:hearth:H267"
+
+[[steps]]
+platform = "Windows"
+look = "A planted decoy: an unlinked policy folder with a preference file holding a cpassword for a monitored dummy account, with object auditing (4663) on it."
+suspicious = "Any read other than known backup or scanning accounts, and any logon attempt with the dummy account."
+carry = "Reader's account and address."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Use of the exposed accounts: 4624, 4625 and 4776 for each, especially local accounts across many hosts."
+suspicious = "Network or remote logons from the searching host, or the same local password working on a series of machines."
+carry = "Targets reached, further commands; rotate the passwords."
+basis = "writer"
+
+[disposition]
+confirm = "A search or tool for GPP passwords with no authorised purpose, or an account stored in SYSVOL used from an unexpected source after such reads."
+refute = "Reads are normal policy processing or a known backup or scanner, or an administrator confirms a clean-up search."
+open = "Exposed passwords exist and reading cannot be ruled out. Remove the files, rotate the passwords and watch those accounts."

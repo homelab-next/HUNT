@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone searched or read the Windows Registry to collect passwords stored there by the system or by applications."
+benign = "Inventory, vulnerability and compliance scanners read Winlogon and application keys on a schedule from a known account. Administrators checking autologon query one named value. Kiosk and build processes write autologon values during provisioning. The applications that own a key read it constantly; the signal is another program reading it."
+blind = "Reads leave no record unless registry auditing is set on the key in advance. Code calling the registry API, remote registry use without share auditing, and offline copies of hives parsed elsewhere leave little. Command-line hunting misses renamed values and applications you did not list."
+next = ["T1003.002", "T1552.001", "T1012", "T1078", "T1021.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "reg.exe query with /f and a word such as password or pwd together with /s, over HKLM or HKCU; also renamed copies, by original file name."
+suspicious = "A recursive value search of a whole hive, run from a shell, script or remote session, by an account with no support task."
+carry = "Command line, user, parent process, output file if redirected."
+basis = "ref:atomic:T1552.002"
+
+[[steps]]
+platform = "Windows"
+look = "Commands naming credential-bearing keys of third-party clients (for example PuTTY sessions, saved FTP, VNC or mail client settings), including reg export or save of them."
+suspicious = "Several unrelated applications' keys in one run, or an export written to a temporary or share path."
+carry = "Keys targeted, export file, what read or moved that file."
+basis = "ref:sigma:cc1abf27-78a3-4ac5-a51c-f3070b1d8e40"
+
+[[steps]]
+platform = "Windows"
+look = "Script logs and command lines reading values through PowerShell registry paths (Get-ItemProperty, Get-ChildItem -Recurse on HKLM: or HKCU:)."
+suspicious = "Loops that filter value names or data for password terms, or read DefaultPassword under Winlogon."
+carry = "Script text, host process, user."
+basis = "analytic:AN0694"
+
+[[steps]]
+platform = "Windows"
+look = "Where auditing exists: 4656 and 4663 on the sensitive keys, grouped by reading process."
+suspicious = "A process that is neither the owning application nor a known scanner reads Winlogon or a client's saved-session keys."
+carry = "Process path and hash, logon ID, keys read."
+basis = "analytic:AN0694"
+
+[[steps]]
+platform = "Windows"
+look = "Remote reading: 5145 for the winreg pipe, with the source address and account, and Remote Registry service starts."
+suspicious = "A source that is not an administration host, or one source touching many hosts' registries in succession."
+carry = "Source, account, targets."
+basis = "ref:sigma:68fcba0d-73a5-475e-a915-e8b4c576827e"
+
+[[steps]]
+platform = "Windows"
+look = "What is exposed and then used: whether Winlogon holds DefaultPassword with AutoAdminLogon, and later logons by accounts stored on the searched host."
+suspicious = "A stored account signing in from a new source after the search."
+carry = "Account, new sources and targets; passwords to rotate."
+basis = "writer"
+
+[disposition]
+confirm = "A registry search or export for credentials with no owner or task behind it, or followed by use of an account whose secret was stored there."
+refute = "The reader is a known scanner, installer or the owning application, or an administrator confirms checking a specific value."
+open = "Only a broad query is seen and the output cannot be traced. List the secrets that were readable and watch those accounts."
