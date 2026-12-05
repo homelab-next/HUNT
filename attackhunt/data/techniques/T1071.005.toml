@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised host or device takes tasking and returns data through a publish/subscribe broker."
+benign = "IoT, building and industrial devices, mobile push, chat clients and application message queues hold long broker sessions as their normal job. They reach named brokers with fixed client identities and topics. The protocol alone is never the finding: look at which device, which broker and what happens on the host."
+blind = "TLS or broker-over-WebSocket hides topics and content. A public or already-approved broker looks legitimate. Unmanaged devices give only network records."
+next = ["T1071.001", "T1571", "T1573", "T1102"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Processes connecting to MQTT (1883, 8883), AMQP (5671, 5672), XMPP (5222) or STOMP brokers, or speaking these protocols on other ports."
+suspicious = "PowerShell, python, rundll32 or an unsigned program as the client; a public or newly seen broker."
+carry = "Process, broker, port, client ID, session length."
+basis = "analytic:AN0002"
+
+[[steps]]
+platform = "Linux"
+look = "mosquitto_pub, mosquitto_sub, scripts using broker libraries; topics, publish rate and payloads where visible."
+suspicious = "Subscribe to a host-specific topic then command execution; encoded payloads; run by a service account."
+carry = "Command, topics, broker, credentials, parent."
+basis = "analytic:AN0003"
+
+[[steps]]
+platform = "macOS"
+look = "Long-lived or periodic sessions to brokers by osascript, curl or unknown binaries."
+suspicious = "No installed messaging application explains the client."
+carry = "Process, signer, destination, timing."
+basis = "analytic:AN0004"
+
+[[steps]]
+platform = "Network Devices"
+look = "Broker sessions leaving the network from embedded devices (signage, media, cameras), with preceding configuration fetches."
+suspicious = "Device first fetches broker details from an HTTP endpoint on an odd port, then holds the session and downloads software or opens relays."
+carry = "Device, broker, configuration address, traffic shape."
+basis = "ref:hearth:H461"
+
+[[steps]]
+platform = "Network Devices"
+look = "Per-broker allow list against observed brokers and ports."
+suspicious = "New or dynamic-name broker, high message rate from a device that should be quiet."
+carry = "Device list reaching it, first seen, volumes."
+basis = "analytic:AN0005"
+
+[disposition]
+confirm = "A host with no messaging role keeps a session to an unapproved broker, and downloads, commands or data transfer follow messages."
+refute = "Broker, topics and client belong to an inventoried product or application."
+open = "Broker traffic is seen from an unmanaged device with no content. Isolate it for observation and check firmware and vendor."

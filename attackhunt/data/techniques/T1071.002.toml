@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised host is exchanging commands or data with an attacker over FTP, FTPS, TFTP or SMB used as a control channel."
+benign = "Backup jobs, partner file exchanges, scanners and printers writing to shares, firmware downloads and network device configuration archives use these protocols. They have fixed servers, accounts, schedules and file naming. A new client process, an internet server, or repeated small polls of the same file stand out."
+blind = "Encrypted FTPS and SMB hide commands and file names. Transfers by a program's own library show only a connection. Internal relays that use these protocols look like file sharing."
+next = ["T1048", "T1105", "T1021.002", "T1570", "T1571"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Connections on 20, 21, 69 (UDP) or 445 by process: PowerShell, cmd, rundll32, unsigned programs; ftp.exe with -s: script, tftp.exe."
+suspicious = "Process in a user-writable folder; script host talking FTP; regular intervals to one server."
+carry = "Process, hash, command line, server, account, bytes."
+basis = "analytic:AN1169"
+
+[[steps]]
+platform = "Windows"
+look = "SMB to addresses outside the organisation (139, 445)."
+suspicious = "Any allowed internet SMB session that no provider relationship explains; repeats at intervals."
+carry = "Source host and process, destination, bytes, logon used."
+basis = "ref:splunk:1bed7774-304a-4e8f-9d72-d80e45ff492b"
+
+[[steps]]
+platform = "Linux"
+look = "curl, ftp, lftp, tftp, smbclient or library clients run by services, cron or non-interactive shells; their servers and volumes."
+suspicious = "Polls of the same remote file on a timer, uploads of command output, credentials in the command line."
+carry = "Command, parent, server, file names."
+basis = "analytic:AN1170"
+
+[[steps]]
+platform = "macOS"
+look = "curl, lftp or tftp launched by launch agents, osascript or Automator, with flows to file transfer ports."
+suspicious = "Unfamiliar server, odd port, timer-driven."
+carry = "Parent, plist or script, destination, bytes."
+basis = "analytic:AN1171"
+
+[[steps]]
+platform = "ESXi"
+look = "Outbound FTP or TFTP and shell commands fetching or sending files from /tmp or scratch space."
+suspicious = "Any transfer to a server outside management and update systems."
+carry = "Server, files, account, session source."
+basis = "analytic:AN1172"
+
+[[steps]]
+platform = "Network Devices"
+look = "Sessions on FTP, TFTP or SMB to external servers, file transfer protocol on other ports (FTP content on 80), upload-heavy or periodic sessions."
+suspicious = "Protocol and port mismatch, new external server, beacon-like repeats."
+carry = "Source, destination, commands and file names if cleartext."
+basis = "analytic:AN1173"
+
+[disposition]
+confirm = "An unexplained process polls or exchanges files with a server nobody owns, and host activity follows the exchanges."
+refute = "Server, account, schedule and process belong to a documented transfer or backup."
+open = "Only flow records exist. Find the process and inspect the server side or capture traffic."

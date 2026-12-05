@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised host is receiving instructions or returning data through mail protocols or mail services."
+benign = "Mail clients, relays, applications sending alerts and reports, monitoring and ticket intake connect on mail ports. They go to your mail servers or the provider, from known programs with steady content. Scheduled machine mail is regular too: compare destination, mailbox, process and what comes back."
+blind = "TLS hides messages; use of the organisation's own mail service or a web mail API looks like a client. Drafts-folder exchange sends nothing. Mailbox content is often unavailable to the hunter."
+next = ["T1071.001", "T1114.002", "T1048", "T1102", "T1070.008"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Connections to 25, 465, 587, 110, 995, 143 or 993 by processes other than approved mail software."
+suspicious = "Program from a temporary or profile folder, PowerShell or rundll32, with a direct outside mail server."
+carry = "Process, path, hash, server, timing."
+basis = "ref:splunk:ac3311f5-661d-4e99-bd1f-3ec665b05441"
+
+[[steps]]
+platform = "Windows"
+look = "Programmatic mailbox use: processes automating the mail client, or web mail service API calls that create, find, read and delete items."
+suspicious = "Items created and deleted in a loop, or a mailbox read at fixed intervals by a script or server module."
+carry = "Mailbox, client string, process, message patterns."
+basis = "ref:hearth:H159"
+
+[[steps]]
+platform = "Linux"
+look = "sendmail, mailx or script SMTP by services or cron; direct connections from processes that are not the mail transfer agent."
+suspicious = "Attachments or encoded bodies to outside addresses; web or database user sending."
+carry = "Command, recipient, server, parent."
+basis = "analytic:AN0380"
+
+[[steps]]
+platform = "macOS"
+look = "curl with smtp or imap URLs, AppleScript or Automator sending or reading mail."
+suspicious = "From launch agents or unsigned programs, on a timer."
+carry = "Script, destination, account."
+basis = "analytic:AN0381"
+
+[[steps]]
+platform = "Network Devices"
+look = "Outbound mail sessions from hosts that are not mail servers, and interval regularity of port 25 sessions, including from mail gateways."
+suspicious = "Steady beacon-like timing, TLS upgrade followed by traffic unlike mail delivery, unknown relay."
+carry = "Source, destination, intervals, bytes."
+basis = "ref:hearth:M055"
+
+[disposition]
+confirm = "A non-mail process or device exchanges mail with a mailbox or server nobody owns, in a pattern tied to host activity."
+refute = "The sender, server and content belong to a known application or user."
+open = "Sessions are encrypted and the mailbox is outside reach. Identify the process and its credentials."

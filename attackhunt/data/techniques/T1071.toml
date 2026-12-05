@@ -1,0 +1,30 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran command and control inside an ordinary application protocol so the traffic would pass as normal."
+benign = "Browsers, updaters, mail clients, file transfer jobs, telemetry and messaging platforms produce the same protocols in volume. They come from known programs to known services and follow user or schedule patterns. Judge the pairing of process, destination, timing and byte balance, not the protocol alone."
+blind = "Encrypted content hides what is carried. Traffic through a legitimate service or from inside a trusted process looks normal. Without process-to-connection records only the host is known."
+next = ["T1571", "T1572", "T1573", "T1102", "T1095"]
+
+[[triage]]
+if = "the traffic is HTTP, HTTPS or WebSocket: web requests, proxy records, TLS sessions to web ports. Carry: process, host name, URI pattern, user agent, interval, bytes each way"
+then = "T1071.001"
+
+[[triage]]
+if = "the traffic is a file transfer protocol (FTP, FTPS, TFTP, SMB): transfers, directory listings or files polled as a mailbox between host and server. Carry: process, server, account, file names, volumes"
+then = "T1071.002"
+
+[[triage]]
+if = "the traffic is a mail protocol (SMTP, IMAP, POP3, or a mail web API): sessions or messages used to send and fetch instructions. Carry: process, mail server, mailbox, subjects, timing"
+then = "T1071.003"
+
+[[triage]]
+if = "the traffic is DNS: queries and answers carrying data, long or random labels, unusual record types or resolvers. Carry: process, domain, query pattern, resolver"
+then = "T1071.004"
+
+[[triage]]
+if = "the traffic is publish/subscribe (MQTT, AMQP, XMPP, STOMP) through a broker. Carry: process, broker, client ID, topics or queues, credentials used"
+then = "T1071.005"
+
+[disposition]
+confirm = "A process with no reason for the protocol talks regularly to an unexplained destination and its behaviour follows what arrives."
+refute = "The process, destination and pattern match a product or business service."
+open = "The traffic is odd but content and process are unknown. Capture on the host and check the destination's age and other visitors."
