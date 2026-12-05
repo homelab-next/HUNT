@@ -129,3 +129,21 @@ basis = "analytic:AN0461"
 confirm = "An account or host with no audit role reads the policy, especially with other discovery or followed by many failed logons."
 refute = "A known compliance job or administrator task explains the read."
 open = "A single read by an ordinary user. Watch for later guessing from that user or host."
+
+[[evasion]]
+defeats = 1
+how = "The rules are read from the group policy files that domain members fetch normally, or through the directory interface with no policy command."
+gap = true
+needs = "File access auditing on the policy share or directory query logging on domain controllers, neither usually on."
+
+[[evasion]]
+defeats = 3
+how = "The files are read by a script or interpreter directly, so no cat, grep or chage command appears."
+still_seen = "Where file access auditing is configured on those files, reads by a process outside the login and password tooling."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "No read is needed: the policy is learnt from a public sign-up or reset page, or guessing is simply kept very slow."
+gap = true
+needs = "Failed sign-in records across many accounts over long windows to catch the guessing itself."

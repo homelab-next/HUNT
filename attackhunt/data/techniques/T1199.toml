@@ -154,3 +154,21 @@ basis = "analytic:AN1350"
 confirm = "Third-party access outside its agreed scope, source or time that the provider cannot account for, especially with new privileges, accounts or data access."
 refute = "The provider ties the session to a ticket and a named person, and the actions match the task."
 open = "The provider cannot yet answer, or shares one account among staff. Restrict or suspend the access while waiting."
+
+[[evasion]]
+defeats = 1
+how = "The provider's own machines, accounts and hours are used, from its usual addresses."
+gap = true
+needs = "The provider's endpoint and authentication records, and per-session ticket or approval data to compare each logon with."
+
+[[evasion]]
+defeats = 2
+how = "The work done resembles maintenance, using only built-in tools and the provider's existing remote client."
+still_seen = "Where process and account-change records are kept, actions on hosts or data outside the ticket's scope, such as new accounts or bulk reads."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "The attacker avoids new role grants and uses delegated rights the partner already holds."
+still_seen = "Tenant sign-in and audit records of what that partner identity actually changed or read, compared with its past activity."
+module = "application-log-content"

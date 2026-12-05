@@ -75,3 +75,21 @@ basis = "writer"
 confirm = "A job nobody's software owns fetched or sent files from an unrecognised place, or carries a notify command that runs an unexplained program."
 refute = "Job, URL, owner and files match an updater, management agent or administrator's transfer, and no unexpected completion command exists."
 open = "The job is gone and only traffic or a log fragment remains. Recover the downloaded file, search for its execution, and parse the preserved job database."
+
+[[evasion]]
+defeats = 2
+how = "The job is created through the programming interface, so no bitsadmin or cmdlet line is recorded."
+still_seen = "BITS client operational events for job creation and transfer, with owner and remote address, where that log is collected."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "The job takes the title of a real updater and fetches from a widely used hosting service, with a file name and folder that look ordinary."
+still_seen = "The creating process and job owner, which differ from the real updater's; later execution or loading of the downloaded file."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "No notify command is set; the job only transfers, and the file is run by another mechanism."
+still_seen = "The transfer events and the written file, then whatever later starts or loads it."
+module = "file-creation"

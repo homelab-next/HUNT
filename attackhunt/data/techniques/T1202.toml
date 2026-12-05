@@ -59,7 +59,7 @@ basis = "ref:sigma:dec44ca7-61ad-493c-bfd7-8819c5faa09b"
 
 [[steps]]
 platform = "Windows"
-look = "ssh.exe, scp.exe or sftp.exe with ProxyCommand, LocalCommand, PKCS11Provider, an alternative program given with -S or -D, or a command run against localhost, and writes to %USERPROFILE%\\.ssh\\config adding them."
+look = "ssh.exe, scp.exe or sftp.exe with ProxyCommand, LocalCommand, PKCS11Provider, an alternative program given with -S (scp, sftp) or -D (sftp), or a command run against localhost, and writes to %USERPROFILE%\\.ssh\\config adding them."
 suspicious = "The command given is a shell, downloader or script, not a connection helper; the config written by a non-editor process; outbound SSH to an unknown host."
 carry = "Command or config lines, destination, writer."
 basis = "analytic:AN0576"
@@ -89,3 +89,27 @@ basis = "writer"
 confirm = "An indirection utility launched a command with no administrative or application purpose, leading to download, script execution, persistence or other follow-on activity."
 refute = "The same invocation belongs to a known script or product, recurs on its hosts and starts only its own programs."
 open = "The launched program has gone or its purpose is unclear. Retrieve the input script or config and the target, and trace the first parent."
+
+[[evasion]]
+defeats = 1
+how = "A launcher that is not on the watched list, or a less common option of a known one, is used."
+still_seen = "Parent and child pairs that are new for the host, such as any signed utility starting a shell, script host or file in a writable folder."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The utility is copied under another name before use, so name matches miss it."
+still_seen = "Original file name or hash on the process record, where collected, and the creation of the renamed copy."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Work is done wholly with Linux tools inside the subsystem, so no Windows child appears."
+still_seen = "The wsl.exe launch itself on a host with no such need, with file and network effects seen from the Windows side or outside the host."
+module = "process-creation"
+
+[[evasion]]
+defeats = 7
+how = "The invocation is placed in a script or configuration file, so the command line shows only the file's name."
+still_seen = "The writing of that script or file shortly before, and the children the utility then starts."
+module = "file-creation"

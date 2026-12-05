@@ -115,3 +115,27 @@ basis = "analytic:AN0186"
 confirm = "A device that nobody authorised or can account for is found or evidenced, particularly one that typed commands, bridged a network or appeared on a restricted system."
 refute = "The device is identified in hand or in the asset record, belongs there, and nothing unusual ran or connected after it appeared."
 open = "The log shows an unknown device that is gone or cannot be located. Inspect the port and machine, check cameras and visitor records, and block the IDs or MAC."
+
+[[evasion]]
+defeats = 1
+how = "The device copies the vendor, product and serial values of an approved model."
+still_seen = "Attachment events at times or on hosts where nobody replugged anything, or a second instance of a device already present."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Input is delayed until later and paced like a person typing, so it is not tied to the moment of attachment."
+still_seen = "Process records showing a shell or download command at a time the user was away or the session idle, on a host with a newly seen input device."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "An inline or cloned-address box reuses the identity of the equipment it sits beside, or connects out over its own radio link."
+gap = true
+needs = "Switch link-state and physical-layer history, wireless surveys and physical inspection."
+
+[[evasion]]
+defeats = "all"
+how = "A passive tap or a radio-only implant never presents itself to a host or the network."
+gap = true
+needs = "Physical inspection of ports, cabling and rooms."
