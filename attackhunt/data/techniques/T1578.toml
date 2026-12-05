@@ -1,0 +1,50 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed cloud compute components (instances, disks, snapshots, settings) to get around controls or to remove traces, outside any approved work."
+benign = "Infrastructure automation, autoscaling, backup policies and engineers create, change and delete compute all day. Tell them apart by the identity (pipeline or service role), its usual source and region, a matching change or deployment run, and tags that follow the local standard."
+blind = "Control records show the call, not what happened inside the machine or on the disk. Regions, accounts and projects without audit collection are invisible. A hijacked automation role making calls like its normal ones is hard to separate."
+next = ["T1535", "T1530", "T1685.002", "T1496.001", "T1078.004"]
+
+[[evidence]]
+id = "snapshot-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-start"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-stop"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "volume-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[triage]]
+if = "a point-in-time copy was made of a disk, volume, database or machine and nothing was rolled back: CreateSnapshot, CopySnapshot, CreateImage or the platform's equivalent, often followed by sharing or a new volume. Carry: snapshot ID, source, actor, address"
+then = "T1578.001"
+
+[[triage]]
+if = "a new machine appeared: RunInstances, a virtual machine write for a name not seen before, or an insert call, often with a mounted copy, open firewall rule or strong role. Carry: instance ID, image, role, network, actor"
+then = "T1578.002"
+
+[[triage]]
+if = "a machine was terminated or deleted, especially a short-lived one or one under investigation, with its disks. Carry: instance ID, lifetime, who created and who deleted it, any surviving snapshot or log"
+then = "T1578.003"
+
+[[triage]]
+if = "an existing machine or disk was put back to an earlier state: restore from snapshot, root volume replacement, or a stop and start that clears temporary storage. Carry: resource, restore point, actor, what the rollback erased"
+then = "T1578.004"
+
+[[triage]]
+if = "the limits or rules around compute changed rather than one machine: quota requests, allowed regions or sizes, tenant policy, subscription or account membership. Carry: setting, old and new value, actor, resources made afterwards"
+then = "T1578.005"
+
+[disposition]
+confirm = "Compute changes that no owner, pipeline run or ticket explains, from an unusual identity or source, especially copy then mount then delete."
+refute = "The identity, source, resources and timing match a known pipeline run, policy or change record."
+open = "A shared or automation identity made the calls and its run history is missing. Trace how its credential was issued and used."

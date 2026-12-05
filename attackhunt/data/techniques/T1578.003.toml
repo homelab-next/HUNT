@@ -1,0 +1,71 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone deleted a cloud instance to destroy what it held after using it, or to remove a machine that recorded their activity."
+benign = "Autoscaling scale-in, spot reclaim, blue-green deployments, test teardown and cost clean-up delete instances constantly. These come from scaling or pipeline identities, hit machines with matching tags and follow a deployment. Platform-initiated interruptions are recorded differently from a user's call."
+blind = "Deletion removes the local disk, memory and logs unless disks were kept or logs shipped. The record does not say why. Retention may have lost the creation event. Deletions in unmonitored regions or accounts are unseen."
+next = ["T1578.002", "T1578.001", "T1485", "T1078.004", "T1685.002"]
+
+[[evidence]]
+id = "instance-deletion"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-stop"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "IaaS"
+why = "flow records survive the machine and show what it did"
+
+[[steps]]
+platform = "IaaS"
+look = "TerminateInstances and virtual machine delete calls. Stack actor, address and user agent against who normally deletes in that account."
+suspicious = "An identity that never deletes compute, a new address, or a person deleting what a pipeline built."
+carry = "Instance IDs, actor, access key, address, time, result."
+basis = "analytic:AN0234"
+
+[[steps]]
+platform = "IaaS"
+look = "Lifetime: pair each deletion with its creation event."
+suspicious = "Created and deleted within a span short for that workload, by a hand-driven identity, in an unusual region."
+carry = "Creator, deleter, lifetime, image, role, network."
+basis = "analytic:AN0234"
+
+[[steps]]
+platform = "IaaS"
+look = "Before deletion: StopInstances, ModifyInstanceAttribute turning off termination protection (disableApiTermination), snapshot or image creation, changes to delete-on-termination."
+suspicious = "Protection removed just to delete, or a snapshot taken, shared and then the original destroyed."
+carry = "Attribute changes, snapshot IDs and their permissions."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Around it: DeleteSnapshot, DeleteVolume, log settings and other deletions by the same identity."
+suspicious = "Many instances plus their backups removed together, which is destruction rather than tidying; logging reduced first."
+carry = "All deleted resources and what can still be recovered."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Identity-related infrastructure removals, such as delete calls on a federation health service."
+suspicious = "Removal of a monitored identity service entry by someone who does not run it, particularly after it was newly added."
+carry = "Resource ID, caller, address; check identity sign-ins in that window."
+basis = "ref:sigma:48739819-8230-4ee3-a8ea-e0289d1fb0ff"
+
+[disposition]
+confirm = "An instance deleted by an identity or source with no reason, soon after unusual creation or use, or while it was under investigation."
+refute = "Scaling activity, a pipeline run, a ticket or the owner explains the deletion and the instance's life was ordinary."
+open = "The machine is gone and its creator or use is unknown. Recover kept volumes and snapshots, flow records and the role's calls."

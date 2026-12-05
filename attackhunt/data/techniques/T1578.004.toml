@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone rolled a cloud instance or disk back to an earlier state, or reset its temporary storage, to erase evidence of what they did there."
+benign = "Operators restore from snapshot after a bad patch, corruption or failed release, and refresh test environments on a schedule. These have an incident or change record, a restore point chosen just before the fault and an owner who asked. Scheduled stop and start to save cost also clears temporary storage."
+blind = "Whatever the rollback overwrote is gone from the live machine. A rollback done inside the guest or by a storage tool leaves no control record. Many platforms have no single revert call: it appears as ordinary volume detach, create and attach."
+next = ["T1578.001", "T1578.003", "T1070", "T1078.004"]
+
+[[evidence]]
+id = "instance-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-stop"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-start"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "volume-creation"
+need = "helpful"
+platform = "IaaS"
+why = "a restore is often a new volume built from a snapshot"
+
+[[evidence]]
+id = "snapshot-creation"
+need = "helpful"
+platform = "IaaS"
+why = "dates the restore point"
+
+[[steps]]
+platform = "IaaS"
+look = "Direct restores: revert or restore-from-snapshot actions, CreateReplaceRootVolumeTask, database restore from snapshot or to a point in time."
+suspicious = "A first-time actor or address, or a restore of a machine with a recent alert or odd logons."
+carry = "Resource, restore point, actor, address, time, replaced volume ID."
+basis = "analytic:AN0953"
+
+[[steps]]
+platform = "IaaS"
+look = "Manual swaps: StopInstances, DetachVolume, CreateVolume from a snapshot, AttachVolume to the same device, StartInstances."
+suspicious = "That sequence on one instance by one identity with no recovery record, then the old volume deleted."
+carry = "Old and new volume IDs, snapshot used, whether the old volume survives."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Snapshot creation followed by restore of the same resource; compare the snapshot's date with the intrusion timeline."
+suspicious = "A restore point taken by the same actor before their activity, or chosen to predate the first alert."
+carry = "Snapshot creator and time, the window of lost state."
+basis = "analytic:AN0953"
+
+[[steps]]
+platform = "IaaS"
+look = "Stop and start (not guest reboot) of instances with temporary local storage."
+suspicious = "An unplanned stop and start by an unusual identity right after suspicious use, where work files lived on temporary disks."
+carry = "Instance, actor, times, what the temporary disk normally holds."
+basis = "analytic:AN0953"
+
+[[steps]]
+platform = "IaaS"
+look = "Gap check: central logs and flows from the machine that describe activity no longer present on its disk."
+suspicious = "The disk shows a quiet history while central records show logons, processes or traffic in the discarded period."
+carry = "The lost-period events; hunt the same accounts and destinations elsewhere."
+basis = "writer"
+
+[disposition]
+confirm = "A restore or reset nobody requested, by an unusual identity, that discards the period in which suspicious activity happened."
+refute = "A change or incident record and the owner explain the restore, and the restore point fits the stated fault."
+open = "The restore is recorded but the reason or lost state is unknown. Image the replaced volume if it still exists and use central logs."

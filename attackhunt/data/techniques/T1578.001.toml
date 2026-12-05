@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone copied a disk, database or machine by snapshot to reach its data from a place where the source's access controls do not apply."
+benign = "Backup and lifecycle policies, pre-patch snapshots, image pipelines and disaster-recovery copies. These run as a service or pipeline role on a schedule, keep naming and retention tags and stay in your own accounts. A one-off snapshot by a person during a documented fix is also normal: match the ticket and check it is removed."
+blind = "A snapshot record does not show what the disk holds or who reads it. Copies made inside the guest are not control events. Data events for direct block reads are often off. Another account's use of a shared copy is invisible."
+next = ["T1578.002", "T1537", "T1530", "T1005", "T1578.003"]
+
+[[evidence]]
+id = "snapshot-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "snapshot-metadata"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "snapshot-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "volume-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "CreateSnapshot, CreateSnapshots, CreateImage, CreateDBSnapshot or the platform's snapshot write. Stack actor, source address, user agent and source resource against 30 days or more."
+suspicious = "An identity that never made snapshots, a console or command-line call where backups come from a service, or a source disk holding a directory service, database or secrets."
+carry = "Snapshot ID, source resource and its owner, actor, access key, address, time."
+basis = "analytic:AN1187"
+
+[[steps]]
+platform = "IaaS"
+look = "DescribeSnapshots, DescribeVolumes and instance listings by the same identity before the snapshot."
+suspicious = "A first-time identity listing volumes across regions, then snapshotting a chosen few."
+carry = "Identity, regions listed, resources picked, error codes."
+basis = "analytic:AN1187"
+
+[[steps]]
+platform = "IaaS"
+look = "Sharing or moving the copy: ModifySnapshotAttribute (createVolumePermission), ModifyDBSnapshotAttribute, CopySnapshot to another region, export tasks, or a download access grant on a disk or snapshot."
+suspicious = "Permission to an account outside your list or to all, a copy to a region you do not use, or a share removed again soon after."
+carry = "Granted account, destination region or storage, duration of the grant."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "CreateVolume from the snapshot, then AttachVolume, or RunInstances from the resulting image. Match on snapshot and volume IDs."
+suspicious = "The volume is attached to a new or unrelated instance, soon opened to inbound access or given a key the owners do not know."
+carry = "Instance ID, its security rules, role, key name, network destinations."
+basis = "analytic:AN1187"
+
+[[steps]]
+platform = "IaaS"
+look = "Clean-up after use: DeleteSnapshot, DeleteVolume, DetachVolume and TerminateInstances on the same IDs."
+suspicious = "The whole chain created and removed by one identity within a short span compared with your backup retention."
+carry = "Full timeline and every identity and address in it."
+basis = "writer"
+
+[disposition]
+confirm = "A snapshot outside any policy, by an identity with no backup role, then shared, copied out, exported or mounted on an instance nobody owns."
+refute = "A backup policy, pipeline or ticket accounts for the actor and snapshot, and the copy stayed private and in expected accounts and regions."
+open = "The snapshot exists but later access cannot be seen. Check current and past sharing permissions and the volumes made from it."

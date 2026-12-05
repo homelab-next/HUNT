@@ -1,0 +1,71 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created a cloud instance of their own to work outside the controls on existing machines, mount copied disks or run workloads unnoticed."
+benign = "Autoscaling and infrastructure code create instances in bursts from approved images with standard tags, networks and roles, under a pipeline identity. Developers start test machines by hand: check they sit in their usual account and region, use an approved image and size, and are removed. A new instance type alone is only a lead."
+blind = "Startup scripts may be redacted. Activity inside the new machine is unseen unless it runs your agent, which an adversary's will not. Managed services create machines under their own identity. Unmonitored regions or accounts hide everything."
+next = ["T1578.001", "T1535", "T1496.001", "T1578.003", "T1098.004", "T1686.001"]
+
+[[evidence]]
+id = "instance-start"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "IaaS"
+why = "shows what the new machine talked to, which control records cannot"
+
+[[steps]]
+platform = "IaaS"
+look = "RunInstances, virtual machine write or insert calls. Stack actor, source address, user agent, region and account against their history. A write call also covers updates: keep only new resource names."
+suspicious = "A new or rarely used identity, an unfamiliar address, or a region or account where this actor never builds."
+carry = "Instance ID, actor, access key, address, region."
+basis = "analytic:AN1242"
+
+[[steps]]
+platform = "IaaS"
+look = "The request's shape: image and its owner, instance type, count, tags, key name, public address, startup data."
+suspicious = "An image from an unknown owner, accelerator or very large types never used, many at once, missing required tags, or startup data that downloads and runs code."
+carry = "Image ID and owner, startup data, key name, count."
+basis = "ref:splunk:c6ddbf53-9715-49f3-bb4c-fb2e8a309cda"
+
+[[steps]]
+platform = "IaaS"
+look = "Launch templates and fleets: CreateLaunchTemplate, CreateLaunchTemplateVersion, then RunInstances or scaling groups that use them."
+suspicious = "A template made or altered by an identity that does not manage templates, with production-looking tags that no pipeline wrote."
+carry = "Template name and version, its image, role and startup data, every instance launched from it."
+basis = "ref:atomic:T1578.002"
+
+[[steps]]
+platform = "IaaS"
+look = "Access given around creation: security group or firewall rules, attached role or service identity, key pair import."
+suspicious = "Inbound administration ports open to any address, a role stronger than the creator normally assigns, or a freshly imported key."
+carry = "Rule changes, role name, key fingerprint."
+basis = "analytic:AN1242"
+
+[[steps]]
+platform = "IaaS"
+look = "What it did: AttachVolume of existing or snapshot-built volumes, calls made with the instance's role, and flows from its addresses."
+suspicious = "Production data mounted, role credentials listing or reading data, large outbound volume or mining-like long connections."
+carry = "Volumes mounted, role calls, destinations, bytes."
+basis = "writer"
+
+[disposition]
+confirm = "An instance no person or pipeline claims, created by an unusual identity, with open access, a mounted copy, a strong role or abusive traffic."
+refute = "The creator confirms it, or the pipeline run, image, tags, network and role match approved deployment."
+open = "The creator is an automation identity with no run record, or the instance is gone. Use flow records and the identity's other calls."
