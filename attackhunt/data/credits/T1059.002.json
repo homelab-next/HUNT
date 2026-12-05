@@ -1,0 +1,77 @@
+{
+ "technique": "T1059.002",
+ "references": [
+  {
+   "id": "hearth:H147",
+   "source": "THORCollective/HEARTH",
+   "name": "Threat actors deliver macOS infostealers via ClickFix lures that trick users into pasting a base64-encoded shell pipeline into Terminal, decoding into [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H147.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:1bc2e6c5-0885-472b-bed6-be5ea8eace55",
+   "source": "SigmaHQ/sigma",
+   "name": "MacOS Scripting Interpreter AppleScript",
+   "author": "Alejandro Ortuno, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_applescript.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Execution via macOS Script Editor",
+   "author": "Tim Rauch (rule), Elastic (idea)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_susp_execution_macos_script_editor.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:7794fa3c-edea-4cff-bec7-267dd4770fd7",
+   "source": "SigmaHQ/sigma",
+   "name": "Clipboard Access Via OSAScript",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_clipboard_access_via_osascript.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a753a6af-3126-426d-8bd0-26ebbcb92254",
+   "source": "SigmaHQ/sigma",
+   "name": "Osacompile Execution By Potentially Suspicious Applet/Osascript",
+   "author": "Sohan G (D4rkCiph3r), Red Canary (Idea)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_suspicious_applet_behaviour.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b9d9b652-d8ed-4697-89a2-a1186ee680ac",
+   "source": "SigmaHQ/sigma",
+   "name": "OSACompile Run-Only Execution",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_osacompile_runonly_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:ceee1f2b-4b40-4721-b91e-40d1134e9dc4",
+   "source": "splunk/security_content",
+   "name": "MacOS AppleScript Shell Execution and Compilation",
+   "author": "Radka Viskova, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/macos_applescript_shell_execution_and_compilation.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d565ae18-7db6-460c-a2eb-a7109f18bc5e",
+   "source": "splunk/security_content",
+   "name": "MacOS Osascript Displaying Suspicious User Prompt",
+   "author": "Radka Viskova, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/macos_osascript_displaying_suspicious_user_prompt.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

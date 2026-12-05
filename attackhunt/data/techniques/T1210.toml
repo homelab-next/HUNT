@@ -1,0 +1,131 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone exploited a flaw in a service on an internal system to run code there or gain access, moving from a host they already control without needing normal credentials."
+benign = "Vulnerability scanners and penetration tests send exploit-like traffic and crash fragile services, from known addresses and windows. Services crash from bugs, bad patches and resource exhaustion, with no odd source and no new child. Management software makes services start shells during maintenance. Require more than one link: unusual source, then fault or odd child, then new behaviour, compared with the service's own history."
+blind = "A reliable exploit may cause no crash or log. In-memory payloads inside the service create no child process. Encrypted protocols hide the request. Appliances, embedded devices and unmanaged hosts often send nothing. Public-facing exploitation is T1190 and local elevation is T1068; logons with valid credentials belong to remote services techniques."
+next = ["T1046", "T1190", "T1068", "T1505.003", "T1021.002", "T1003.001", "T1105"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Faults of listening services: application errors (1000), service terminated unexpectedly (7031, 7034), with inbound connections to that service's port just before. Compare with the host's usual crash rate."
+suspicious = "A first or clustered crash of a rarely failing service, or the same fault on several hosts in sequence, after connections from one internal source."
+carry = "Faulting process and module, time, inbound source, hosts affected."
+basis = "analytic:AN0327"
+
+[[steps]]
+platform = "Windows"
+look = "Children and file writes of network service processes: lsass, spoolsv, the Remote Desktop service host (svchost with termsvcs), database and web service processes."
+suspicious = "A shell, script host or new binary where that service never starts one, or a DLL or executable written by it."
+carry = "Parent service, child command, files, account, preceding connections."
+basis = "ref:sigma:1012f107-b8f1-4271-af30-5aed2de89b39"
+
+[[steps]]
+platform = "Windows"
+look = "Vulnerability-specific traces the system records itself: Audit-CVE events in the Application log; on domain controllers 4742 where ANONYMOUS LOGON changed a computer account password."
+suspicious = "Any Audit-CVE entry not from a scheduled test. A domain controller's own account reset this way points to Netlogon exploitation; some legacy devices produce the pattern for themselves."
+carry = "CVE or account named, source address, later use of the account."
+basis = "ref:splunk:1400624a-d42d-484d-8843-e6753e6e3645"
+
+[[steps]]
+platform = "Linux"
+look = "Segfaults, core dumps and unexpected restarts of sshd, smbd, database, web and other network daemons, set beside inbound connections."
+suspicious = "Faults from one internal peer, repeated attempts followed by a success, or a daemon restarting once and then behaving differently."
+carry = "Daemon and version, kernel or service messages, peer, core file."
+basis = "analytic:AN0328"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started by service accounts or daemons: sh, bash, curl, wget, nc, python, perl; for example any of these under redis-server."
+suspicious = "A shell or downloader under a daemon with no such function, followed by an outbound connection."
+carry = "Parent, command line, service user, destination."
+basis = "ref:splunk:098bbfa8-a591-44ab-9ec0-ae8ee82b4450"
+
+[[steps]]
+platform = "ESXi"
+look = "hostd, vpxa and vmkernel logs for backtraces, panics and unexpected restarts; management and discovery ports reached from hosts outside the management network."
+suspicious = "A crash or restart after contact from a non-management source, then outbound sessions the hypervisor never makes, new accounts or shell access enabled."
+carry = "Source, port, log lines, build number, later sessions."
+basis = "analytic:AN0329"
+
+[[steps]]
+platform = "macOS"
+look = "Crashes and launchd restarts of exposed services (SSH, screen sharing, web services) and the processes they spawn."
+suspicious = "A shell or scripting runtime under such a service after a crash or an unusual inbound peer."
+carry = "Crash report, peer, child commands."
+basis = "analytic:AN0330"
+
+[[steps]]
+platform = "Windows"
+look = "From any suspect target: new outbound connections to internal hosts and the same service port, and from the suspected source: scanning before the attempt."
+suspicious = "The target begins probing or administering peers, or one source touched many hosts' same port before the fault."
+carry = "Order of hosts, ports, source of origin."
+basis = "analytic:AN0327"
+
+[disposition]
+confirm = "A service fault or odd child tied to a connection from an unexplained internal source, followed by new access, files or onward movement, on a version with a known flaw."
+refute = "The source is an authorised scanner or test in its window, or the fault reproduces with no network trigger and nothing new followed."
+open = "A crash with no child, file or identified source. Check the version against known flaws, keep the dump, and watch the host and its peers."

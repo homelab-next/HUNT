@@ -1,0 +1,68 @@
+{
+ "technique": "T1552.004",
+ "references": [
+  {
+   "id": "hearth:H223",
+   "source": "THORCollective/HEARTH",
+   "name": "AD FS active token-signing key theft via machine DPAPI enabling Golden SAML",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H223.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:1f978c6a-4415-47fb-aca5-736a44d7ca3d",
+   "source": "SigmaHQ/sigma",
+   "name": "Cisco Crypto Commands",
+   "author": "Austin Clark",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/network/cisco/aaa/cisco_cli_crypto_actions.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:213d6a77-3d55-4ce8-ba74-fcfef741974e",
+   "source": "SigmaHQ/sigma",
+   "name": "Private Keys Reconnaissance Via CommandLine Tools",
+   "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_private_keys_recon.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9e716b33-63b2-46da-86a4-bd3c3b9b5dfb",
+   "source": "SigmaHQ/sigma",
+   "name": "Certificate Exported Via PowerShell",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_powershell_export_certificate.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:dca1b3e8-e043-4ec8-85d7-867f334b5724",
+   "source": "SigmaHQ/sigma",
+   "name": "PFX File Creation",
+   "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/file/file_event/file_event_win_pfx_file_creation.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:d8ddfa9b-b724-4df9-9dbe-f34cc0936714",
+   "source": "splunk/security_content",
+   "name": "Windows Export Certificate",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_export_certificate.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:e2d2bd10-dcd1-4b2f-8a76-0198eab32ba5",
+   "source": "splunk/security_content",
+   "name": "Linux Auditd Find Ssh Private Keys",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_auditd_find_ssh_private_keys.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

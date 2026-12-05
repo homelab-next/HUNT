@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone searched for, read or exported private keys (SSH, certificate or signing keys) to authenticate as their owner or decrypt data."
+benign = "SSH clients and agents read their own keys on every use; certificate renewal, web servers, backup tools and configuration management read and write key files; PKI staff export certificates with a ticket; developers generate test keys. Tell apart by whether the reader is the program that owns that key, whether one account suddenly reads many users' keys, and whether an export or search has a change record."
+blind = "File reads are logged only where auditing covers the key paths. Keys copied from backups, images or memory, or used through an agent without reading the file, are not seen. A search that matches by file content or renamed extensions escapes name filters. Passphrase cracking happens elsewhere. Forged certificates or tokens made with the key belong to later techniques."
+next = ["T1021.004", "T1649", "T1560.001", "T1005", "T1552.001", "T1606.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Searches for key material: dir /s, Get-ChildItem or findstr naming .pem, .key, .ppk, .pfx, .p12, .gpg or .asc."
+suspicious = "A recursive search across profiles or shares, run from a script or remote session by someone with no PKI role."
+carry = "Command, user, parent, roots searched, what followed."
+basis = "ref:sigma:213d6a77-3d55-4ce8-ba74-fcfef741974e"
+
+[[steps]]
+platform = "Windows"
+look = "Certificate exports: Export-PfxCertificate, certutil -exportPFX, and certificate lifecycle export records (1007), plus new .pfx, .p12 or .pvk files."
+suspicious = "Export of a server, code signing or identity provider certificate outside renewal; a .pfx written to Temp or a user folder by a script or unknown binary."
+carry = "Certificate subject and thumbprint, exporter, output path."
+basis = "ref:splunk:d8ddfa9b-b724-4df9-9dbe-f34cc0936714"
+
+[[steps]]
+platform = "Windows"
+look = "Reads of user .ssh folders and key stores (ProgramData\\Microsoft\\Crypto, AppData\\Roaming\\Microsoft\\Crypto) by processes other than the owning service."
+suspicious = "A tool reading many keys, or any other process reading a signing key on a federation or certificate server."
+carry = "Process, account, files, host role."
+basis = "ref:hearth:H223"
+
+[[steps]]
+platform = "Linux"
+look = "Opens of ~/.ssh private keys, /etc/ssh host keys and service key directories; find or grep for id_rsa, *.pem, *.key."
+suspicious = "Reader is cat, cp, tar, curl, a script or a web service account; one user reading other users' keys; many keys in one burst."
+carry = "Process chain, user, files, archive or destination."
+basis = "ref:splunk:e2d2bd10-dcd1-4b2f-8a76-0198eab32ba5"
+
+[[steps]]
+platform = "macOS"
+look = "Access to /Users/*/.ssh keys and .p12 or .pem files by shells, python, osascript or newly installed apps."
+suspicious = "A process that is neither an SSH client nor a known backup reading keys, then compressing or sending them."
+carry = "Process, signer, parent, files, destination."
+basis = "analytic:AN1518"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command accounting for crypto pki export and related trustpoint or key export commands."
+suspicious = "Any export outside a documented migration, from an unusual source, account or hour, or after a privilege change."
+carry = "Device, user, session source, command, destination of the export."
+basis = "analytic:AN1519"
+
+[[steps]]
+platform = "Linux"
+look = "Use after theft: public key logons for the same key fingerprint from new source addresses on any host that trusts it."
+suspicious = "A key appearing from a host its owner does not use, soon after it was read."
+carry = "Fingerprint, accounts, sources, targets."
+basis = "writer"
+
+[disposition]
+confirm = "A key was searched out, copied or exported by an account or process with no reason to, or used from a new place afterwards."
+refute = "The owning application, a renewal job, backup or PKI change explains the access, and the key did not leave its normal places."
+open = "Access is seen but not whether the content was taken. For an unexplained reader, rotate the key, remove its trust entries and watch for its use."

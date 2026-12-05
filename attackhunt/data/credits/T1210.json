@@ -1,0 +1,41 @@
+{
+ "technique": "T1210",
+ "references": [
+  {
+   "id": "sigma:1012f107-b8f1-4271-af30-5aed2de89b39",
+   "source": "SigmaHQ/sigma",
+   "name": "Terminal Service Process Spawn",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_svchost_termserv_proc_spawn.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:48d91a3a-2363-43ba-a456-ca71ac3da5c2",
+   "source": "SigmaHQ/sigma",
+   "name": "Audit CVE Event",
+   "author": "Florian Roth (Nextron Systems), Zach Mathis",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/application/microsoft-windows_audit_cve/win_audit_cve.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:098bbfa8-a591-44ab-9ec0-ae8ee82b4450",
+   "source": "splunk/security_content",
+   "name": "Linux Suspicious Redis Activity",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_suspicious_redis_activity.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:1400624a-d42d-484d-8843-e6753e6e3645",
+   "source": "splunk/security_content",
+   "name": "Detect Computer Changed with Anonymous Account",
+   "author": "Rod Soto, Jose Hernandez, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/detect_computer_changed_with_anonymous_account.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

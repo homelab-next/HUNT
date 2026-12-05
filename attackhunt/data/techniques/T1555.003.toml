@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone read or copied a web browser's saved passwords, or took them from the running browser, to reuse the accounts elsewhere."
+benign = "The browser itself, its updaters, backup and file sync agents, anti-malware scanners, search indexers, password managers with an import feature and profile migration tools all open these files. A browser import by a second browser is normal once. Tell apart by the reader's signer and path, how many users or hosts show that reader, whether it touched one store or many, and what it did next."
+blind = "File reads are logged only where read auditing is set on the profile files. Code injected into the browser, its own debugging interface or extension APIs reads secrets as the browser. Memory reading may leave no file event. Copies taken from backups or disk images are invisible. Session cookie theft is T1539 and operating system credential vaults are T1555.004 and T1555.001."
+next = ["T1539", "T1555.004", "T1555.001", "T1005", "T1560.001", "T1041", "T1078"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Reads (4663, where auditing is set) of Login Data and Local State in Chromium profiles and logins.json and key4.db in Firefox profiles, by any process other than that browser. Stack by reader path and signer."
+suspicious = "A reader from a user-writable folder, unsigned or rare, or one process reading several browsers' stores within moments."
+carry = "Reader image, hash, parent, user, files touched, time."
+basis = "ref:sigma:4b60e527-ec73-4b47-8cb3-f02ad927ca65"
+
+[[steps]]
+platform = "Windows"
+look = "Copy commands and scripts that name browser profile folders: copy, Copy-Item, robocopy, xcopy, esentutl, in command lines and script block records."
+suspicious = "A store copied to Temp, Public or a staging folder, outside a documented profile migration."
+carry = "Command, parent chain, destination, user."
+basis = "ref:sigma:47147b5b-9e17-4d76-b8d2-7bac24c5ce1b"
+
+[[steps]]
+platform = "Windows"
+look = "New files in temporary or staging folders that are copies or dumps of the stores (names around login, password, cookie, master key), and database files written by non-browser programs."
+suspicious = "Such a file followed by an archive or an upload by the same process tree."
+carry = "File names and hashes, writer, later archive and destination."
+basis = "ref:splunk:b36b23ea-763c-417b-bd4a-6a378dabad1a"
+
+[[steps]]
+platform = "Windows"
+look = "Browsers started by unusual parents with headless, no-sandbox or remote debugging options; handles to browser processes with memory read rights from other programs."
+suspicious = "A script or unknown binary driving or reading the browser while the user is not interacting with it."
+carry = "Parent, command line, accessing process, rights requested."
+basis = "ref:hearth:H126"
+
+[[steps]]
+platform = "Linux"
+look = "Opens of ~/.mozilla/firefox/*/logins.json and key4.db and ~/.config/google-chrome/*/Login Data (and Chromium equivalents); ptrace or gdb attaching to a browser or keyring daemon."
+suspicious = "Reader is a shell, interpreter, cp, tar or binary from /tmp or a hidden folder, or a different user than the profile owner, including root outside backup jobs."
+carry = "Process, user, files, parent, destination of copies."
+basis = "analytic:AN0106"
+
+[[steps]]
+platform = "macOS"
+look = "Reads of Login Data and logins.json under ~/Library/Application Support; sqlite3, cp, ditto or scripts naming them; the security tool used with find-generic-password for browser safe storage items or dump-keychain."
+suspicious = "Any of these from a script, newly downloaded app or unsigned binary, especially after a password prompt raised by a script."
+carry = "Process, signer, parent, items requested, files."
+basis = "analytic:AN0107"
+
+[[steps]]
+platform = "Windows"
+look = "After any hit: outbound connections and archives from that process tree, then sign-ins by the user's accounts from new sources."
+suspicious = "Collection followed within hours or days by use of those credentials elsewhere."
+carry = "Destinations, accounts to reset, first foreign sign-in."
+basis = "writer"
+
+[disposition]
+confirm = "An unrecognised process read or copied a password store, or drove or read the browser, particularly with staging, upload or later foreign use of the accounts."
+refute = "The reader is a known scanner, backup, sync, password manager or migration the user or IT started, and no copy left the host."
+open = "A store was touched but the reader or what it took cannot be established. Treat saved passwords as exposed if the reader is unexplained, reset them and watch those accounts."

@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created a Background Intelligent Transfer Service job to download or upload data, or to run their program when the job finishes or fails, so it survives restarts and looks like system traffic."
+benign = "Operating system and application updaters, software distribution and management agents use BITS constantly, with vendor URLs and jobs owned by SYSTEM or the updating product. Administrators move large files with Start-BitsTransfer. Tell apart by job name, owner, remote host, local path and file type, whether a notify command is set, and how many hosts have the same job."
+blind = "Jobs made through the COM interface leave no bitsadmin or cmdlet line. If the BITS client log is not collected, a job may show only as traffic and files from the service host process. The job database is not readable as plain text and finished jobs disappear. Traffic over HTTPS hides content. Other downloaders are T1105 and are not covered."
+next = ["T1105", "T1048.003", "T1546", "T1053.005", "T1070", "T1059.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "BITS-Client operational log: job creation (3), transfer start and stop (59, 60) and added file (16403). Stack remote host, local path and creating process across hosts."
+suspicious = "Remote host that is a bare address, file sharing site or rare domain; local file executable or script, or in Temp, ProgramData, AppData or Public; creator not an updater."
+carry = "Job ID and title, owner, URL, local path, creating process, bytes."
+basis = "evidence:application-log-content"
+
+[[steps]]
+platform = "Windows"
+look = "bitsadmin with /transfer, /create, /addfile, /resume or /complete, and Start-BitsTransfer or Add-BitsFile in command lines and script block records."
+suspicious = "Run by a script host, office program or remote execution parent; destination renamed to a different extension; a job name imitating an updater."
+carry = "Command line, parent chain, user, URL, file."
+basis = "ref:sigma:d059842b-6b9d-4ed1-b5c3-5b89143c6ede"
+
+[[steps]]
+platform = "Windows"
+look = "Completion actions: bitsadmin /SetNotifyCmdLine or /SetNotifyFlags, and /SetMinRetryDelay on jobs that cannot succeed."
+suspicious = "A notify program that is cmd, regsvr32, a script host or a file in a writable folder. A failing URL with retries can re-run it for as long as the job lives."
+carry = "Notify program and arguments, job owner, retry settings."
+basis = "ref:splunk:e97a5ffe-90bf-11eb-928a-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Children of the svchost.exe instance hosting the BITS service, which is how a notify command starts."
+suspicious = "Any shell, script host or user-folder binary as its child. Baseline first: few products rely on this."
+carry = "Child command line, time, the job it came from, file hashes."
+basis = "analytic:AN0274"
+
+[[steps]]
+platform = "Windows"
+look = "Uploads: jobs or commands using the upload job type (/upload, -TransferType Upload)."
+suspicious = "Data sent to a host that is not an approved publishing or support endpoint, especially an archive just created."
+carry = "Source file, destination URL, size, user."
+basis = "ref:splunk:dd9f870b-a5c7-462e-bf0c-7022e818e9b5"
+
+[[steps]]
+platform = "Windows"
+look = "On suspect hosts list current jobs for all users (bitsadmin /list /allusers /verbose) and preserve the job database under ProgramData\\Microsoft\\Network\\Downloader."
+suspicious = "Old or suspended jobs, jobs owned by a person on a server, or notify commands set, with no product that explains them."
+carry = "Full job listing, creation and expiry times, files referenced."
+basis = "writer"
+
+[disposition]
+confirm = "A job nobody's software owns fetched or sent files from an unrecognised place, or carries a notify command that runs an unexplained program."
+refute = "Job, URL, owner and files match an updater, management agent or administrator's transfer, and no unexpected completion command exists."
+open = "The job is gone and only traffic or a log fragment remains. Recover the downloaded file, search for its execution, and parse the preserved job database."

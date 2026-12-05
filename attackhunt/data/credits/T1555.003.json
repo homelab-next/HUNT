@@ -1,0 +1,59 @@
+{
+ "technique": "T1555.003",
+ "references": [
+  {
+   "id": "hearth:H126",
+   "source": "THORCollective/HEARTH",
+   "name": "An adversary is harvesting stored browser credentials by spawning headless Chrome or Edge instances with --no-sandbox flags from an unexpected parent [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H126.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:47147b5b-9e17-4d76-b8d2-7bac24c5ce1b",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Browser Data Stealing",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_copy_browser_data.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:4b60e527-ec73-4b47-8cb3-f02ad927ca65",
+   "source": "SigmaHQ/sigma",
+   "name": "Access To Browser Credential Files By Uncommon Applications - Security",
+   "author": "Daniel Koifman (@Koifsec), Nasreddine Bencherchali",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/builtin/security/win_security_file_access_browser_credential.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a1dfd976-4852-41d4-9507-dc6590a3ccd0",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious File Access to Browser Credential Storage",
+   "author": "frack113, X__Junior (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems), Parth-FourCore",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_access/file_access_win_susp_process_access_browser_cred_files.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:fc028194-969d-4122-8abe-0470d5b8f12f",
+   "source": "SigmaHQ/sigma",
+   "name": "Access to Browser Login Data",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_access_to_browser_login_data.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:b36b23ea-763c-417b-bd4a-6a378dabad1a",
+   "source": "splunk/security_content",
+   "name": "Windows Credentials from Web Browsers Saved in TEMP Folder",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_credentials_from_web_browsers_saved_in_temp_folder.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "technique": "T1197",
+ "references": [
+  {
+   "id": "atomic:T1197",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: BITS Jobs",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1197/T1197.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2021-05-004",
+   "source": "mitre-attack/car",
+   "name": "BITS Job Persistence",
+   "author": "Splunk Threat Research <(email removed)>",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2021-05-004.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:1ff315dc-2a3a-4b71-8dde-873818d25d39",
+   "source": "SigmaHQ/sigma",
+   "name": "New BITS Job Created Via Bitsadmin",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/bits_client/win_bits_client_new_job_via_bitsadmin.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b9cbbc17-d00d-4e3d-a827-b06d03d2380d",
+   "source": "SigmaHQ/sigma",
+   "name": "Monitoring For Persistence Via BITS",
+   "author": "Sreeman",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_bitsadmin_potential_persistence.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d059842b-6b9d-4ed1-b5c3-5b89143c6ede",
+   "source": "SigmaHQ/sigma",
+   "name": "File Download Via Bitsadmin",
+   "author": "Michael Haag, FPT.EagleEye",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_bitsadmin_download.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:dd9f870b-a5c7-462e-bf0c-7022e818e9b5",
+   "source": "splunk/security_content",
+   "name": "Windows BITS Upload Activity",
+   "author": "Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_bits_upload_activity.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:e97a5ffe-90bf-11eb-928a-acde48001122",
+   "source": "splunk/security_content",
+   "name": "BITS Job Persistence",
+   "author": "Michael Haag, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/bits_job_persistence.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

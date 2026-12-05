@@ -1,0 +1,57 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran AppleScript on a Mac, through osascript, a script file, an applet or an in-process scripting API, to execute commands, drive other applications or trick the user."
+benign = "Management agents, installers, uninstallers, developer tools, editors reading the clipboard and users' own automations call osascript, often showing dialogs. These recur across many Macs from a signed parent with the same text. Tell apart by parent, where the script came from, what the dialog asks for, which apps it controls and whether network or file activity follows."
+blind = "NSAppleScript and OSAScript run inside a process without osascript, so only its effects show. Scripts read from standard input or saved run-only hide their text. AppleEvents between applications are rarely logged. Mail rules, calendar alarms and Automator workflows may start scripts from unexpected parents. JavaScript for Automation is T1059.007."
+next = ["T1059.007", "T1059.004", "T1056.002", "T1555.001", "T1543.001", "T1204.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "osascript executions with -e or a script file (.scpt, .applescript), and shebang scripts. Stack command text and parent across the fleet."
+suspicious = "Rare text or parent: a browser, chat, office app, downloaded applet or an interpreter from a package install; scripts in /tmp, Downloads or hidden folders."
+carry = "Full command line, script copy, parent chain, user."
+basis = "ref:sigma:1bc2e6c5-0885-472b-bed6-be5ea8eace55"
+
+[[steps]]
+platform = "macOS"
+look = "Dialogs raised by scripts: display dialog or display alert in the command text, especially with hidden answer."
+suspicious = "Text asking for a password, update or system access, from anything that is not known management tooling. Look for a following password check or keychain access."
+carry = "Prompt text, parent, user, commands in the next minutes."
+basis = "ref:splunk:d565ae18-7db6-460c-a2eb-a7109f18bc5e"
+
+[[steps]]
+platform = "macOS"
+look = "Shell execution from scripts: do shell script in text, and children of osascript (sh, zsh, bash, curl, python)."
+suspicious = "Downloads, encoded strings, interactive shell flags, or privilege requests through the script."
+carry = "Children, command lines, URLs, files written."
+basis = "ref:splunk:ceee1f2b-4b40-4721-b91e-40d1134e9dc4"
+
+[[steps]]
+platform = "macOS"
+look = "Pasted command chains: Terminal or a shell piping curl or decoded base64 into osascript."
+suspicious = "A user shell fetching script text and feeding it straight to osascript is rarely legitimate outside developer work."
+carry = "Whole pipeline, URL, preceding web visit, payload."
+basis = "ref:hearth:H147"
+
+[[steps]]
+platform = "macOS"
+look = "Script Editor starting tools (curl, shells, chmod, xattr, python), and osacompile run by osascript or an applet, or producing run-only output."
+suspicious = "Script Editor opened from a link or download; compiled applets written to user folders; run-only compilation on a non-developer Mac."
+carry = "Applet path, signer, source text if given, parent."
+basis = "ref:sigma:6e4dcdd1-e48b-42f7-b2d8-3b413fc58cb4"
+
+[[steps]]
+platform = "macOS"
+look = "Application control and collection: scripts that read the clipboard, send keystrokes through System Events, or gather files, keychain or browser data."
+suspicious = "Combined collection and archive, or keystrokes sent into terminal or password applications."
+carry = "Target apps, files read, archive, destination."
+basis = "analytic:AN1164"
+
+[disposition]
+confirm = "A script of unexplained origin prompted for secrets, ran downloaded code, drove other applications or collected data."
+refute = "The script belongs to known management, installer or developer tooling, matches that product's text and parent, and its effects are the expected ones."
+open = "Script text is unavailable or run inside another process. Examine that application's origin and signer, files changed and connections around the run."
