@@ -1,0 +1,156 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An attacker is using access that a supplier, partner or service provider legitimately holds to get into our systems or tenant."
+benign = "Providers log in at odd hours, from changing addresses, with high rights: that is the service. Compare with the contract: named accounts, expected source ranges, hosts in scope, ticket or maintenance window. A provider's new egress address or tool should be confirmed by a known contact, not by replying to a message."
+blind = "A compromised provider using its usual machines, tools and hours looks identical to normal work. We rarely see inside the partner's environment. Physical and network links without authentication logs are not covered."
+next = ["T1078", "T1078.004", "T1133", "T1219", "T1098.003", "T1021.001"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "List provider accounts and links, then their 4624 and 4648 events (4776 and 4771 on domain controllers): source, target, type, hours."
+suspicious = "A new source or workstation name, hosts outside the contract, interactive use of a service account, access after the contract ended."
+carry = "Account, source address, targets, logon IDs."
+basis = "analytic:AN1344"
+
+[[steps]]
+platform = "Windows"
+look = "What the session did: processes, new accounts or group changes, second remote access tools installed, security settings altered."
+suspicious = "Work unrelated to the ticket; another instance of a remote management client pointing at an unknown relay."
+carry = "Commands, tool server address, changes made."
+basis = "ref:hearth:H489"
+
+[[steps]]
+platform = "Linux"
+look = "sshd accepted logins from provider identities or ranges, then sudo, su and onward SSH. On macOS the same through login and sshd records."
+suspicious = "New key or source, privilege change soon after, movement to hosts the provider does not manage."
+carry = "Key fingerprint, source, commands, next hosts."
+basis = "analytic:AN1345"
+
+[[steps]]
+platform = "macOS"
+look = "Remote logins by third parties, device management enrolment or profile installs, admin group changes."
+suspicious = "A profile or administrator added by a provider account outside agreed work."
+carry = "Account, source, profile, hosts."
+basis = "analytic:AN1346"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Partner, guest and delegated-admin sign-ins; role grants, consent and support impersonation grants."
+suspicious = "A partner identity from an unfamiliar network gaining admin roles; an impersonation grant nobody requested."
+carry = "Partner tenant, actor, roles, targets."
+basis = "ref:sigma:fe04b26b-0ac4-45d7-9404-4b9f16a440a9"
+
+[[steps]]
+platform = "IaaS"
+look = "Cross-account role assumptions and external principals, then the API calls under each session; review trust policies."
+suspicious = "Assumption from outside the vendor's addresses, IAM or key creation, broad reads; a trust policy lacking conditions or newly widened."
+carry = "Role, external account, session name, calls."
+basis = "analytic:AN1348"
+
+[[steps]]
+platform = "SaaS"
+look = "Third-party app connections, their scopes, app sign-ins and what the app reads or changes."
+suspicious = "App-only sign-in from outside the vendor's egress, credentials added to the app, mail or file reads across many users."
+carry = "App ID, secret or certificate used, data touched."
+basis = "ref:hearth:H428"
+
+[[steps]]
+platform = "Office Suite"
+look = "Delegated admin relationships, partner roles and mailbox delegation or impersonation grants, and use of them."
+suspicious = "A new or widened relationship, or partner access to mailboxes not covered by a request."
+carry = "Relationship, grantor, mailboxes, addresses."
+basis = "analytic:AN1350"
+
+[disposition]
+confirm = "Third-party access outside its agreed scope, source or time that the provider cannot account for, especially with new privileges, accounts or data access."
+refute = "The provider ties the session to a ticket and a named person, and the actions match the task."
+open = "The provider cannot yet answer, or shares one account among staff. Restrict or suspend the access while waiting."

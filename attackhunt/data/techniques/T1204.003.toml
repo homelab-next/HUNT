@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone started a virtual machine or container from a malicious or untrusted image, and its built-in code is now running."
+benign = "Teams try new public base images and vendors publish new versions under new IDs or digests. Compare publisher, registry and digest with the approved list, and check the pipeline that built or chose it."
+blind = "A backdoor that stays quiet shows no behaviour. A poisoned image under a trusted name and registry passes source checks. Without in-guest or in-container process records only control-plane and network records remain."
+next = ["T1496.001", "T1525", "T1610", "T1578.002", "T1552.005"]
+
+[[evidence]]
+id = "instance-creation"
+need = "required"
+platform = "IaaS"
+why = "The launch record names the image used."
+
+[[evidence]]
+id = "instance-start"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "container-creation"
+need = "required"
+platform = "Containers"
+why = "Creation records name the image and who asked for it."
+
+[[evidence]]
+id = "container-start"
+need = "required"
+platform = "Containers"
+why = "Start time anchors the runtime behaviour to review."
+
+[[evidence]]
+id = "image-creation"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Image pulls and container or pod creation: registry, repository, tag and digest; stack against approved sources."
+suspicious = "A first-seen registry or publisher, a name one character off a common image, mutable tags, a digest changed under the same tag."
+carry = "Image, digest, who deployed, cluster, namespace."
+basis = "analytic:AN0691"
+
+[[steps]]
+platform = "Containers"
+look = "Processes soon after start compared with the image's stated purpose."
+suspicious = "curl, wget, shells, miners or scanners started by the entrypoint."
+carry = "Commands, files, container ID."
+basis = "analytic:AN0691"
+
+[[steps]]
+platform = "Containers"
+look = "Outbound traffic from the new workload."
+suspicious = "Mining pools, new external hosts, calls to the metadata service or cluster API."
+carry = "Destinations, credentials reachable from the workload."
+basis = "analytic:AN0691"
+
+[[steps]]
+platform = "IaaS"
+look = "Instance launches (RunInstances and equivalents): image ID, image owner or publisher, launching principal."
+suspicious = "A community or marketplace image never used before, an unknown owner account, large instance types or unused regions."
+carry = "Image ID, owner, instance, principal, address."
+basis = "analytic:AN0692"
+
+[[steps]]
+platform = "IaaS"
+look = "First-boot behaviour: startup scripts, agents, in-guest processes and egress."
+suspicious = "Downloads at boot, added keys or users, mining or beaconing."
+carry = "Destinations, accounts, role attached to the instance."
+basis = "analytic:AN0692"
+
+[[steps]]
+platform = "Containers"
+look = "Search registries and running workloads for the same digest; check who pushed it into our own registry."
+suspicious = "Copies in internal registries or other clusters, pushed by an unexpected identity."
+carry = "All places running it, pusher."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Find every instance and template built from the image, including auto-scaling definitions."
+suspicious = "A template or group that will relaunch it."
+carry = "Instances, templates, snapshots."
+basis = "writer"
+
+[disposition]
+confirm = "An unapproved or look-alike image was run and behaves beyond its purpose: miner, downloader, credential access or unexplained traffic."
+refute = "Image source and digest are approved and runtime behaviour matches the application."
+open = "An unknown image with no observed behaviour. Keep it isolated and inspect its layers and startup entries."

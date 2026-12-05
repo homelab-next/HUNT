@@ -1,0 +1,30 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A person was led to run, open, paste or install something that gave an attacker code execution."
+benign = "Users open files, follow links and install software all day. What matters is where the thing came from and what ran afterwards."
+blind = "The persuasion itself often happens outside our records (phone, personal mail, chat). Only its results show."
+next = ["T1566.001", "T1566.002", "T1189", "T1059"]
+
+[[triage]]
+if = "a link was clicked and code or a download followed directly from the browser or application that handled it"
+then = "T1204.001"
+
+[[triage]]
+if = "the user opened a file: document, script, shortcut, installer or archive member that ran code"
+then = "T1204.002"
+
+[[triage]]
+if = "a cloud instance or container was started from an untrusted or look-alike image"
+then = "T1204.003"
+
+[[triage]]
+if = "the user pasted or typed a command into a Run box, terminal, address bar or similar because a page or message told them to"
+then = "T1204.004"
+
+[[triage]]
+if = "the user installed a library or package from a package manager or repository that ran hostile code"
+then = "T1204.005"
+
+[disposition]
+confirm = "A user action on attacker-supplied content is followed by code the user did not intend."
+refute = "The content is from a known source and only expected processes ran."
+open = "Something suspicious arrived but no execution is visible. Check retention and the user's other devices."

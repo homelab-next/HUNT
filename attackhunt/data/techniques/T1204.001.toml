@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user followed a link that led their machine to download or run attacker code."
+benign = "People click links constantly and download installers from vendors. Link-protection services visit URLs before users do. Software portals and meeting tools launch helper programs from the browser. Weigh the domain's age and prevalence and what ran after the click."
+blind = "Clicks on personal devices or inside unlogged apps are missed. Without proxy or DNS records the URL may be unknown. Pages that only steal credentials execute nothing here. Exploits in the browser may leave no download."
+next = ["T1566.002", "T1204.002", "T1189", "T1203", "T1204.004"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Join mail or chat delivery of a URL to proxy or DNS records of the visit: sender, redirect chain, domain age."
+suspicious = "Shortener or redirect chains to a new or rare domain, several recipients, a file type unrelated to the pretext."
+carry = "URL, domain, recipients, who clicked, time."
+basis = "analytic:AN0178"
+
+[[steps]]
+platform = "Windows"
+look = "Files written by browsers or mail clients just after, with the downloaded-from-internet zone mark: executables, scripts, archives, disk images, shortcuts."
+suspicious = "A download from that domain with an executable or container type, then mounted or extracted."
+carry = "File, hash, source URL."
+basis = "analytic:AN0178"
+
+[[steps]]
+platform = "Windows"
+look = "Processes started by the browser, mail or office application, or by the downloaded file."
+suspicious = "Shells, mshta, msiexec, rundll32 or script hosts within minutes of the click."
+carry = "Process tree, command lines, further connections."
+basis = "analytic:AN0178"
+
+[[steps]]
+platform = "Linux"
+look = "Browser or mail client starts with URLs, then new files in Downloads, /tmp or ~/.cache and execute permission or runs."
+suspicious = "A script or desktop file saved and run shortly after visiting a rare domain."
+carry = "URL, file, command, user."
+basis = "analytic:AN0179"
+
+[[steps]]
+platform = "macOS"
+look = "Quarantined files from browser or mail downloads, disk images mounted, Gatekeeper prompts, Script Editor opening."
+suspicious = "A script or unsigned app opened within minutes, or Script Editor started from a link and spawning shells."
+carry = "Source URL, file, signer, children."
+basis = "analytic:AN0180"
+
+[[steps]]
+platform = "macOS"
+look = "Outbound connections of whatever was started."
+suspicious = "A new process contacting the link's domain or other rare hosts repeatedly."
+carry = "Destinations, process, times."
+basis = "analytic:AN0180"
+
+[[steps]]
+platform = "Windows"
+look = "Search all hosts and mailboxes for the domain, URL path and file hash."
+suspicious = "Other users who visited or downloaded."
+carry = "Affected users and hosts."
+basis = "writer"
+
+[disposition]
+confirm = "A link from an unexpected sender or new domain is followed by a download that ran, or by suspicious children of the browser."
+refute = "The destination is a known service and no unexpected file ran."
+open = "A visit to a suspect page with nothing after it. Check the user's downloads and credential use."

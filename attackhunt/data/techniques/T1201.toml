@@ -1,0 +1,131 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone read password or lockout rules to shape password guessing that stays under the limits."
+benign = "Audit scripts, compliance scanners, identity tools and administrators read these rules on a schedule from known hosts and accounts. PAM and login.defs are read by the system at every login; only reads by people and unusual tools matter. Password change tools check the policy for one user."
+blind = "Directory queries and graphical consoles may leave only a generic read. Many cloud and identity platforms do not log read calls by default. Policy readable from public sign-up pages needs no telemetry-visible step."
+next = ["T1110.003", "T1110.001", "T1087.002", "T1069.002", "T1087.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "net accounts (with or without /domain), secedit /export, Get-ADDefaultDomainPasswordPolicy, Get-ADFineGrainedPasswordPolicy, Get-DomainPolicy."
+suspicious = "Run from a script host or remote session, by a non-admin, or beside account and group listing."
+carry = "Command, parent, user, host."
+basis = "ref:splunk:e52f7865-be78-46bf-b7ed-150fbe447613"
+
+[[steps]]
+platform = "Windows"
+look = "Remote policy reads without those commands: 4661 on the domain object in the account database and directory reads of password settings objects, where audited."
+suspicious = "Reads from a workstation or account that never administers the domain, often with guessing tools."
+carry = "Source logon, account, domain controller."
+basis = "ref:sigma:12ba6a38-adb3-4d6b-91ba-a7fb248e3199"
+
+[[steps]]
+platform = "Linux"
+look = "chage -l, and cat, grep or less of /etc/login.defs, /etc/security/pwquality.conf and /etc/pam.d files."
+suspicious = "By a web or service account, from a reverse shell, or as part of an enumeration script reading many such files."
+carry = "Command, user, parent, other files read."
+basis = "analytic:AN0456"
+
+[[steps]]
+platform = "macOS"
+look = "pwpolicy (getaccountpolicies and similar) and reads of configuration profiles."
+suspicious = "Run by an app, script or remote session rather than device management."
+carry = "Command, parent, user."
+basis = "analytic:AN0457"
+
+[[steps]]
+platform = "IaaS"
+look = "Cloud audit calls that fetch the password policy, such as GetAccountPasswordPolicy."
+suspicious = "A principal or address that never audits, often with user or key listing."
+carry = "Principal, address, adjacent calls."
+basis = "analytic:AN0458"
+
+[[steps]]
+platform = "Identity Provider"
+look = "API access logs for reads of password, lockout and authentication policies. For software and office tenants check admin shell and portal cmdlet records too."
+suspicious = "A new app, token or ordinary user reading tenant policy."
+carry = "Actor, client, address."
+basis = "analytic:AN0459"
+
+[[steps]]
+platform = "SaaS"
+look = "Admin API or remote shell reads of tenant password and sign-in settings, including office suite tenants."
+suspicious = "Reads followed by mailbox or setting changes in the same session."
+carry = "Session, actor, cmdlets."
+basis = "analytic:AN0460"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command accounting for show commands covering AAA and password policy."
+suspicious = "Run by an account or source that does not manage the device, or followed by AAA changes."
+carry = "Account, source, device, commands."
+basis = "analytic:AN0461"
+
+[disposition]
+confirm = "An account or host with no audit role reads the policy, especially with other discovery or followed by many failed logons."
+refute = "A known compliance job or administrator task explains the read."
+open = "A single read by an ordinary user. Watch for later guessing from that user or host."
