@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised system is exchanging commands or data with an outside controller inside DNS queries and answers, directly or through the organisation's resolvers."
+benign = "Content delivery, anti-spam and reputation lookups, telemetry, service discovery and some security and licensing products send long, random-looking or very frequent names and use TXT records. They go to a small set of well-known parent domains, from many hosts alike. Check the parent domain's owner and age, which process asked, how many hosts do it and whether names carry changing encoded data."
+blind = "Encrypted DNS (over HTTPS or TLS) hides names. Resolver logs lose the originating host behind forwarders and often drop answers. Slow, low-volume channels sit inside normal rates. Host query events may not exist on Linux, macOS, ESXi or appliances. Domain generation is a separate technique."
+next = ["T1048.003", "T1568.002", "T1572", "T1090.004", "T1132.001", "T1041"]
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-dns"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Network Devices"
+look = "Resolver logs by source and registered parent domain: unique subdomains, name length, character randomness, record types, volume, against 30 days."
+suspicious = "One source making far more unique names under one rarely seen domain than local norm; long encoded labels; heavy TXT, NULL or CNAME use."
+carry = "Source, parent domain, sample names, types, first seen."
+basis = "analytic:AN1124"
+
+[[steps]]
+platform = "Network Devices"
+look = "Timing and responses: regular intervals, failed lookups, unusual answer contents."
+suspicious = "Steady beaconing to one domain around the clock, bursts of NXDOMAIN, TXT answers containing encoded or command text."
+carry = "Interval, answers, return codes."
+basis = "ref:sigma:8ae51330-899c-4641-8125-e39f2e07da72"
+
+[[steps]]
+platform = "Network Devices"
+look = "Clients sending port 53 traffic to anything but approved resolvers, and large or non-DNS payloads on that port."
+suspicious = "Direct outside queries from workstations or servers, or sessions on 53 with volumes DNS would not need."
+carry = "Source, destination, bytes, duration."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The process making the queries."
+suspicious = "rundll32, PowerShell, a script host, unsigned binary or nslookup loop querying a rare domain; a non-resolver process talking to port 53 itself."
+carry = "Image, command line, parent, user."
+basis = "analytic:AN1121"
+
+[[steps]]
+platform = "Linux"
+look = "Query-making processes and cron or service entries; tools such as iodine or dnscat2, and dig or host in loops."
+suspicious = "Scripts building names from file or command output, tunnel interfaces appearing, shells tied to DNS activity."
+carry = "Command, parent, files read, domain."
+basis = "analytic:AN1122"
+
+[[steps]]
+platform = "macOS"
+look = "DNS flows and requesting processes, including scripts, osascript and non-system binaries."
+suspicious = "Encoded subdomains or beaconing from a process with no network role."
+carry = "Process, signer, domain, persistence item."
+basis = "analytic:AN1123"
+
+[[steps]]
+platform = "ESXi"
+look = "DNS from hypervisor management addresses and scripts or added packages running there."
+suspicious = "Any lookup outside the management domains and configured resolvers."
+carry = "Host, names, resolver, session or package responsible."
+basis = "analytic:AN1125"
+
+[disposition]
+confirm = "Queries to a domain with no business purpose carry encoded changing data or regular beacons from a process that cannot be explained."
+refute = "The domain belongs to a known product or service, many hosts use it alike, and the asking process is that product."
+open = "Pattern looks like encoding but the process or domain owner is unknown. Capture packets, check domain registration and passive DNS, and consider blocking or sinkholing while watching."

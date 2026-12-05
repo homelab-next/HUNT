@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An implant is receiving commands and returning results through a legitimate web service (code host, chat, social, cloud storage, mail or paste API) under an account the attacker controls."
+benign = "Sync clients, chat apps, bots, CI runners, monitoring webhooks and developer tools poll these services regularly and upload data. Browsers do it all day. Normal use is a known signed application, for your organisation's tenant or repositories, on hosts with that role. Suspect the unexpected process, host or account using a service, and activity that reads, acts, then writes back."
+blind = "TLS hides paths, tokens and which account or tenant is used unless inspected. Code injected into a browser or the real client blends in fully. The service's own logs belong to the attacker's account. Off-network devices are unseen. One-way retrieval or upload are sibling techniques."
+next = ["T1102.001", "T1102.003", "T1071.001", "T1567", "T1573", "T1055"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "For each popular web service API domain, list processes that connect or resolve it; compare with 30 days and the rest of the estate."
+suspicious = "Script hosts, system binaries, service DLL hosts or unsigned programs in user-writable paths; a process seen on one host only; use by a server with no such application."
+carry = "Process, hash, parent, domain, first seen."
+basis = "analytic:AN0100"
+
+[[steps]]
+platform = "Windows"
+look = "Request pattern: method sequence, interval, upload to download ratio, user agent and any API endpoint visible through a proxy."
+suspicious = "Regular polling with small replies, then an upload after a larger one; get, post, delete cycles on the same objects; bot API calls without the vendor's client."
+carry = "Intervals, bytes, URI, agent string."
+basis = "ref:sigma:b494b165-6634-483d-8c47-2026a6c52372"
+
+[[steps]]
+platform = "Windows"
+look = "What the process did between a fetch and the next upload."
+suspicious = "Child shells, discovery commands, file collection or archive creation timed to the service traffic."
+carry = "Commands, files, ordering with network times."
+basis = "analytic:AN0100"
+
+[[steps]]
+platform = "Windows"
+look = "Tokens and identities: API keys or bot tokens in command lines or scripts, tenant restriction records, self-hosted CI runners."
+suspicious = "Credentials for an outside tenant, repository or bot; a runner registered on a host that is not build infrastructure."
+carry = "Token owner if known, tenant or repo, host."
+basis = "ref:sigma:5bac7a56-da88-4c27-922e-c81e113b20cb"
+
+[[steps]]
+platform = "Linux"
+look = "Non-interactive processes (services, cron, scripts) making HTTPS to consumer web services; flow volume and rhythm."
+suspicious = "curl or an interpreter fetching from a paste or chat service and piping to a shell, then posting back."
+carry = "Unit or cron entry, command, destination."
+basis = "analytic:AN0101"
+
+[[steps]]
+platform = "macOS"
+look = "osascript, Python, shell or unsigned apps contacting social or file-sharing platforms on a schedule."
+suspicious = "Fetch followed by execution and upload, tied to a LaunchAgent or a recently downloaded app."
+carry = "Process, signer, plist, domain."
+basis = "analytic:AN0102"
+
+[[steps]]
+platform = "Windows"
+look = "Stack destination, account and rhythm across all hosts using the same service to find other victims."
+suspicious = "The same unusual process, interval or object names on further hosts."
+carry = "Host list, earliest contact."
+basis = "ref:hearth:M036"
+
+[disposition]
+confirm = "A process with no legitimate reason exchanges data with a service in a command and response pattern, with local execution matching it."
+refute = "The process is an approved client or integration using the organisation's own tenant, and its activity matches its documented function."
+open = "Content is encrypted and the process is plausible. Inspect traffic if permitted, collect the binary and memory, and check whether the token or tenant is yours."

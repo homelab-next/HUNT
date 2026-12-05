@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone deleted their tools, payloads, outputs or traces from a host to hide what was done there."
+benign = "Installers, updaters, builds, log rotation, temp cleaners, package removal and privacy tools delete files in large numbers, many with scripts that delete themselves. These come from known programs, repeat, and touch their own folders. Suspicion comes from what the file was, who made it, how soon it went and whether the deleter had any reason. A count alone means nothing without the host's baseline."
+blind = "Deletion is often not recorded at all unless object auditing covers the path. Shell built-ins create no process. Files removed through an API, from memory file systems, or before a restart may leave no event. Content is gone unless archived. Clearing event logs and timestamp changes are sibling techniques."
+next = ["T1070", "T1070.003", "T1685.005", "T1070.006", "T1485", "T1105"]
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Deletion records for executables, scripts and archives in Temp, AppData, ProgramData, Public, PerfLogs and web roots. Join each to its creation and any execution."
+suspicious = "A file created, run and deleted in a short span, or deleted by a shell or remote session rather than its installer."
+carry = "Path, hash, creator, deleter, all times."
+basis = "analytic:AN0392"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines and script blocks: del, erase, rmdir /s, Remove-Item, and delayed self-delete such as ping or timeout chained before del."
+suspicious = "A process removing its own image, quiet recursive deletion of staging folders, or wildcard deletion after discovery or archiving."
+carry = "Command, parent, user, what the parent did before."
+basis = "ref:sigma:54786ddc-5b8a-11ed-9b6a-0242ac120002"
+
+[[steps]]
+platform = "Windows"
+look = "Secure deletion and wiping: sdelete (any name), cipher /w, fsutil zeroing."
+suspicious = "Any use on a host or by an account where it is not a documented practice."
+carry = "Binary, arguments, targets."
+basis = "ref:splunk:31702fc0-2682-11ec-85c3-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Deletion of forensic traces: Prefetch files, Zone.Identifier streams, Default.rdp and RDP cache, backup catalogues, product logs."
+suspicious = "Removal by cmd, PowerShell or an unknown program rather than the owning service."
+carry = "Items removed, deleter, session."
+basis = "ref:sigma:0a1f9d29-6465-4776-b091-7f43b26e4c89"
+
+[[steps]]
+platform = "Linux"
+look = "rm, unlink, shred or find -delete after execution from /tmp, /dev/shm or web folders; removal of service, cron, key or log files."
+suspicious = "A payload deleted right after start while its process still runs (path marked deleted under /proc), or deletion by a web or service account."
+carry = "Command, parent, user, running processes with deleted images."
+basis = "analytic:AN0393"
+
+[[steps]]
+platform = "macOS"
+look = "rm or secure removal from shells and scripts on temp folders, downloads, LaunchAgents and LaunchDaemons."
+suspicious = "A plist or binary removed shortly after it loaded, or quarantine and history files targeted."
+carry = "Command, file, creator, session."
+basis = "analytic:AN0394"
+
+[[steps]]
+platform = "ESXi"
+look = "rm in shell history under /tmp, /scratch, /var/core and datastores."
+suspicious = "Deletion of dropped files, cores or logs after an SSH session outside maintenance."
+carry = "Session source, commands, times."
+basis = "analytic:AN0395"
+
+[disposition]
+confirm = "The deleted items were attacker tools, outputs or evidence, or deletion follows other suspect activity by the same process, session or account."
+refute = "The files and deleter belong to an installer, build, rotation or cleanup job that behaves this way regularly."
+open = "File names are known but content and origin are not. Try to recover from file system records, shadow copies or backups, and search other hosts for the same names."

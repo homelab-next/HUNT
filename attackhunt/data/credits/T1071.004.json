@@ -1,0 +1,41 @@
+{
+ "technique": "T1071.004",
+ "references": [
+  {
+   "id": "hearth:H012",
+   "source": "THORCollective/HEARTH",
+   "name": "An adversary is utilizing DNS tunneling to exfiltrate data through DNS port 53.",
+   "author": "Cody Lunday",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H012.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:2975af79-28c4-4d2f-a951-9095f229df29",
+   "source": "SigmaHQ/sigma",
+   "name": "Cobalt Strike DNS Beaconing",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/network/dns/net_dns_mal_cobaltstrike.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8ae51330-899c-4641-8125-e39f2e07da72",
+   "source": "SigmaHQ/sigma",
+   "name": "DNS TXT Answer with Possible Execution Strings",
+   "author": "Markus Neis",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/network/dns/net_dns_susp_txt_exec_strings.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:104658f4-afdc-499e-9719-17243f9826f1",
+   "source": "splunk/security_content",
+   "name": "Excessive DNS Failures",
+   "author": "bowesmana, Bhavin Patel, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/network/excessive_dns_failures.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

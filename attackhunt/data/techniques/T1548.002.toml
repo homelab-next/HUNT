@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process running as an administrator at medium integrity obtained a high-integrity token without the user approving a prompt, by abusing an auto-elevating program, object or policy."
+benign = "Elevation after a consent or credential prompt is normal, as are management agents and services already running high or as SYSTEM, installers, and administrators who lower prompt settings by policy. Windows settings pages launch fodhelper and similar tools without extra children. Look for the combination: a user-writable change, an auto-elevated program, then an elevated child that program has no reason to start."
+blind = "Methods that call elevated COM objects or patch memory may leave only an elevated process under dllhost or an unexpected parent. Integrity level is not logged by every source. Keys may be set and removed in seconds. Hosts at the highest prompt level or standard users see different behaviour. Token theft is another technique."
+next = ["T1546.015", "T1574.001", "T1112", "T1134.001", "T1685", "T1003.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes under the user's Software\\Classes shell\\open\\command keys (ms-settings, mscfile, Folder) including DelegateExecute, App Paths entries and the Environment\\windir value."
+suspicious = "Any of these set by a script or unfamiliar program, especially followed within minutes by fodhelper, computerdefaults, eventvwr, sdclt or the SilentCleanup task, then removed."
+carry = "Key, data, writer, SID, times."
+basis = "ref:splunk:909f8fd8-7ac8-11eb-a1f3-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Children of auto-elevated programs (fodhelper, computerdefaults, eventvwr, sdclt, wsreset, slui, cmstp, consent) with high or system integrity."
+suspicious = "A shell, script host or a program from a user-writable folder as child; medium-integrity grandparent with no prompt. werfault alone is often benign."
+carry = "Chain with integrity levels, command lines, hashes."
+basis = "analytic:AN1094"
+
+[[steps]]
+platform = "Windows"
+look = "Libraries loaded by auto-elevated or mmc processes from user-writable or look-alike paths, and files created in a folder such as \"C:\\Windows \\\" with a trailing space."
+suspicious = "Unsigned library in an elevated Windows binary, a copied system executable beside a new DLL, or any trusted-directory imitation."
+carry = "Paths, hashes, creator, load time."
+basis = "ref:splunk:de8cc077-2dba-4060-af78-c98b3cfc5407"
+
+[[steps]]
+platform = "Windows"
+look = "Elevated processes whose command lines show COM elevation use (rundll32 or dllhost with elevation class IDs) or profiler environment variables pointing at a user DLL."
+suspicious = "dllhost.exe starting shells, or elevated mmc loading a profiler DLL set by the user."
+carry = "Class ID or variable, parent, children."
+basis = "ref:sigma:93a19907-d4f9-4deb-9f91-aac4692776a6"
+
+[[steps]]
+platform = "Windows"
+look = "Policy values under Policies\\System: EnableLUA, ConsentPromptBehaviorAdmin, PromptOnSecureDesktop, LocalAccountTokenFilterPolicy."
+suspicious = "UAC or prompts switched off, or remote token filtering removed, outside policy management and shortly before elevated or remote activity."
+carry = "Old and new value, writer, who followed."
+basis = "ref:car:CAR-2021-01-008"
+
+[[steps]]
+platform = "Windows"
+look = "Special-privilege logons and full-token processes for users compared with their usual activity; handles opened on elevated processes."
+suspicious = "A user's process gaining full privileges with no matching consent, followed by credential access, service creation or security setting changes."
+carry = "Logon ID, account, actions taken elevated."
+basis = "analytic:AN1094"
+
+[disposition]
+confirm = "A user-writable change or planted library is followed by an elevated process that no prompt, installer or management action explains."
+refute = "The elevation matches an approved prompt or product, no hijack key or planted file exists, and the child belongs to that software."
+open = "Only a setting change or a lone key is seen. Check what ran next on that logon, whether the account is meant to be an administrator, and recover removed keys from backups or hive files."

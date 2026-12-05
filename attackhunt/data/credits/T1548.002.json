@@ -1,0 +1,68 @@
+{
+ "technique": "T1548.002",
+ "references": [
+  {
+   "id": "car:CAR-2021-01-008",
+   "source": "mitre-attack/car",
+   "name": "Disable UAC",
+   "author": "Cyware Labs",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2021-01-008.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:724ea201-6514-4f38-9739-e5973c34f49a",
+   "source": "SigmaHQ/sigma",
+   "name": "Bypass UAC Using SilentCleanup Task",
+   "author": "frack113, Nextron Systems",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_bypass_uac_using_silentcleanup_task.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:93a19907-d4f9-4deb-9f91-aac4692776a6",
+   "source": "SigmaHQ/sigma",
+   "name": "UAC Bypass Using .NET Code Profiler on MMC",
+   "author": "Christian Burkard (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_uac_bypass_dotnet_profiler.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:453a6b0f-b0ea-48fa-9cf4-20537ffdd22c",
+   "source": "splunk/security_content",
+   "name": "Windows UAC Bypass Suspicious Child Process",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_uac_bypass_suspicious_child_process.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:909f8fd8-7ac8-11eb-a1f3-acde48001122",
+   "source": "splunk/security_content",
+   "name": "FodHelper UAC Bypass",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/fodhelper_uac_bypass.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:9928b732-210e-11ec-b65e-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Disable UAC Remote Restriction",
+   "author": "Teoderick Contreras, Splunk, Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/disable_uac_remote_restriction.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:de8cc077-2dba-4060-af78-c98b3cfc5407",
+   "source": "splunk/security_content",
+   "name": "Windows Mock Trusted Directory MSC File Creation",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_mock_trusted_directory_msc_file_creation.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

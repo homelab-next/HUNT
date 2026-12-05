@@ -1,0 +1,149 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised internal system is relaying command-and-control or other traffic between further internal systems and the outside, so that they need no direct outside connection."
+benign = "Forward proxies, jump hosts, load balancers, reverse proxies, container networking, developers' SSH port forwards, remote access and virtualisation tools all relay traffic. They are listed assets with stable configuration. Suspect a workstation or ordinary server that starts accepting connections from peers while connecting onward, especially with a new listener, rule or tool."
+blind = "Relays over SMB named pipes or other protocols already in use look like normal traffic. Without internal flow records east-west links are invisible. Code in a legitimate service can relay with no new process. Rules set before retention show only in current configuration."
+next = ["T1090.002", "T1572", "T1021.004", "T1021.001", "T1071.001", "T1686"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "named-pipe-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Internal flows: hosts that both receive from peers and connect onward or outward at matching times; new peer pairs against 30 days."
+suspicious = "A workstation taking inbound sessions from other workstations; one internal host as the only path for several others; long sessions on unusual ports or SMB between peers."
+carry = "Relay host, clients, onward destinations, ports, times."
+basis = "analytic:AN0204"
+
+[[steps]]
+platform = "Windows"
+look = "netsh interface portproxy commands and the Services\\PortProxy key; inbound firewall rules added; proxy settings pointed at an internal host."
+suspicious = "A new v4tov4 mapping or rule on a host with no proxy role; clients' proxy set to a peer."
+carry = "Listen and connect addresses, writer, account."
+basis = "ref:splunk:c137bfe8-6036-4cff-b77b-4e327dd0a1cf"
+
+[[steps]]
+platform = "Windows"
+look = "Tunnel and relay tools (chisel, plink or ssh with -L, -R or -D, htran-like utilities, renamed copies) and unusual processes listening."
+suspicious = "SOCKS or forwarding arguments, binaries in temporary folders, services or tasks keeping them running."
+carry = "Command line, hash, listener port, persistence."
+basis = "ref:sigma:8b0e12da-d3c3-49db-bb4f-256703f380e5"
+
+[[steps]]
+platform = "Linux"
+look = "socat, ncat, ssh forwarding, iptables or nft redirect rules, from users or cron; IP forwarding switched on."
+suspicious = "Any of these on a host that is not a gateway, with internal peers connecting to the new port."
+carry = "Command, rule, user, peers."
+basis = "analytic:AN0205"
+
+[[steps]]
+platform = "macOS"
+look = "ssh -L or socat launched by scripts, and LaunchAgents or daemons that keep tunnels open; pf records."
+suspicious = "A persistent tunnel on a user's Mac serving other hosts."
+carry = "Plist, command, peers."
+basis = "analytic:AN0206"
+
+[[steps]]
+platform = "ESXi"
+look = "nc, socat, perl or python relays in the shell, new listeners and firewall changes on the hypervisor."
+suspicious = "Management addresses carrying traffic onward for other systems."
+carry = "Command, ports, session source."
+basis = "analytic:AN0207"
+
+[[steps]]
+platform = "Network Devices"
+look = "New or changed NAT, port forwarding or proxy rules between internal segments; matching inter-segment flows."
+suspicious = "A rule with no change record that lets one segment reach another or the outside through a particular host."
+carry = "Rule, admin account, source, traffic seen."
+basis = "analytic:AN0208"
+
+[disposition]
+confirm = "An unapproved listener, rule or tool on an internal host relays traffic from other hosts to a suspect destination."
+refute = "The host is an approved proxy, jump host or developer tunnel with a known owner, expected clients and destinations."
+open = "The relay pattern is seen but not its process. Collect the listener list and connections live, check both ends, and follow the onward destination."

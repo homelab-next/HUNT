@@ -1,0 +1,50 @@
+{
+ "technique": "T1070.004",
+ "references": [
+  {
+   "id": "atomic:T1070.004",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Indicator Removal: File Deletion",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.004/T1070.004.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:0a1f9d29-6465-4776-b091-7f43b26e4c89",
+   "source": "SigmaHQ/sigma",
+   "name": "Prefetch File Deleted",
+   "author": "Cedric MAURUGEON",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_delete/file_delete_win_delete_prefetch.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:54786ddc-5b8a-11ed-9b6a-0242ac120002",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Ping/Del Command Combination",
+   "author": "Ilya Krestinichev",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_cmd_ping_del_combined_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:7eac0a16-5832-4e81-865f-0268a6d19e4b",
+   "source": "SigmaHQ/sigma",
+   "name": "ADS Zone.Identifier Deleted",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/file/file_delete/file_delete_win_zone_identifier_ads.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:31702fc0-2682-11ec-85c3-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Sdelete Application Execution",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/sdelete_application_execution.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
