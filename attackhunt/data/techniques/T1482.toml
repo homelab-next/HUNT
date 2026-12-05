@@ -26,7 +26,7 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "nltest with /domain_trusts, /all_trusts, /trusted_domains or parentdomain; dsquery or AdFind with trustedDomain or trustdmp. Match original file names too."
+look = "nltest with /domain_trusts, /all_trusts, /trusted_domains or parentdomain; netdom query trust; dsquery or AdFind with trustedDomain or trustdmp. Match original file names too."
 suspicious = "Run by a user or service account that does not manage the directory, from a workstation or web server, or beside other discovery commands."
 carry = "Command, parent, account, logon ID, host."
 basis = "ref:sigma:5cc90652-4cbd-4241-aa3b-4b462fa5a248"

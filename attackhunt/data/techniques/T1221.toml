@@ -37,14 +37,14 @@ basis = "writer"
 [[steps]]
 platform = "Windows"
 look = "Children of the document viewer after the fetch: shells, script hosts, mshta, rundll32, msdt or the equation editor."
-suspicious = "Any interpreter spawned by a viewer, or by a helper it started, following an external request."
+suspicious = "Any interpreter spawned by a viewer or by a helper following an external request. The equation editor (EQNEDT32.EXE) normally starts under svchost.exe, not the viewer, so check it and its children by time; code run through msdt appears under sdiagnhost.exe."
 carry = "Process tree, command lines, files written."
 basis = "analytic:AN1564"
 
 [[steps]]
 platform = "Windows"
-look = "Handler abuse: values set under HKCR\\ms-msdt\\ and msdt.exe started from an Office process."
-suspicious = "msdt launched by a document viewer, or the protocol handler key written."
+look = "Handler abuse: msdt.exe started from an Office process, and values written under HKCR\\ms-msdt\\ (the exploit need not write any, since the handler ships with Windows)."
+suspicious = "msdt launched by a document viewer, or an unexplained change to the protocol handler key."
 carry = "Command line, registry writer, patch level."
 basis = "ref:sigma:2d9403d5-7927-46b7-8216-37ab7c9ec5e3"
 

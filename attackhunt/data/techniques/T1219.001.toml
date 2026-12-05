@@ -72,14 +72,14 @@ basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "code or code-cli run with tunnel arguments, JetBrains remote development server processes (remote-dev-server.sh), writes to ~/.vscode-cli/code_tunnel.json, and the resulting connections."
+look = "code or code-cli run with tunnel arguments, JetBrains remote development server processes (remote-dev-server.sh), writes to ~/.vscode/cli/code_tunnel.json (older builds: ~/.vscode-cli/), and the resulting connections."
 suspicious = "Tunnel started by a web or service account, from /tmp or /dev/shm, under nohup or a systemd unit, on a production server."
 carry = "Account, binary, command line, parent, unit file, destinations."
 basis = "analytic:AN0376"
 
 [[steps]]
 platform = "macOS"
-look = "Creation of ~/.vscode-cli/code_tunnel.json, code or JetBrains processes with tunnel or remote arguments, LaunchAgents that start them, and connections to the tunnel domains."
+look = "Creation of ~/.vscode/cli/code_tunnel.json (older builds: under ~/.vscode-cli/), code or JetBrains processes with tunnel or remote arguments, LaunchAgents that start them, and connections to the tunnel domains."
 suspicious = "A tunnel profile on a non-developer's Mac, or one started by a script or installer rather than from the editor."
 carry = "User, file time, launch item, command line, domains."
 basis = "analytic:AN0377"

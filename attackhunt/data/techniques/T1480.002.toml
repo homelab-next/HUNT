@@ -76,8 +76,8 @@ needs = "Handle listing or memory capture from the running process, or API-level
 [[evasion]]
 defeats = 2
 how = "The marker name is derived per host or imitates a legitimate product, so name sweeps and reporting matches find nothing."
-still_seen = "On a live or imaged host where handles can be listed, a mutant held by an unsigned or unknown process, whatever its name."
-module = "process-metadata"
+gap = true
+needs = "Handle listings or memory images from suspect hosts, to find the marker by its owning process instead of its name."
 
 [[evasion]]
 defeats = 2

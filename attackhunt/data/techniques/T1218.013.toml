@@ -43,9 +43,9 @@ basis = "ref:sigma:4f73421b-5a0b-4bbf-a892-5a7fb99bea66"
 
 [[steps]]
 platform = "Windows"
-look = "The /HMODULE form, which alters a binary's import table instead of a live process."
-suspicious = "A system or application file rewritten by mavinject."
-carry = "Modified file, added DLL, hashes."
+look = "The /HMODULE form (process ID, /HMODULE= with a base address, DLL path, ordinal number), which adds an import table entry for the DLL to the module at that address in a running process."
+suspicious = "Use by anything other than the virtualisation client, followed by the target process loading the named DLL."
+carry = "Target PID, base address, DLL path and hash."
 basis = "analytic:AN1207"
 
 [[steps]]

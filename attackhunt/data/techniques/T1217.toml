@@ -107,7 +107,7 @@ basis = "analytic:AN0038"
 [[steps]]
 platform = "macOS"
 look = "Access to ~/Library/Safari (History.db, Bookmarks.plist) and ~/Library/Application Support/Google/Chrome or Firefox by shells, scripts or unsigned programs."
-suspicious = "sqlite3, plutil, cp or osascript on these files, or a new program prompting for disk access."
+suspicious = "sqlite3, plutil, cp or osascript on these files, or a program that has newly been granted Full Disk Access."
 carry = "Process, signer, files, user."
 basis = "analytic:AN0039"
 
