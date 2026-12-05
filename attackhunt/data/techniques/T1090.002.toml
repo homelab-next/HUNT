@@ -132,3 +132,27 @@ basis = "analytic:AN0926"
 confirm = "An unapproved process or rule keeps sending traffic to an intermediary with no business purpose, especially with persistence, matched command activity or several hosts on one relay."
 refute = "The destination and software are an approved service, with the owner and expected users confirmed."
 open = "The destination is unattributed and content hidden. Collect the process and its configuration, and watch for other hosts using it."
+
+[[evasion]]
+defeats = 1
+how = "The intermediary sits on a large, widely used provider or service, so the destination is neither rare nor ill-reputed."
+still_seen = "A process with no reason to use that service connecting to it, where connections are tied to processes."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The intermediary address is built into the program, so no proxy option, variable or registry value is set."
+still_seen = "The process's own outbound sessions to that address, where connections are recorded by process."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "Short, irregular check-ins replace the long-lived or evenly spaced session."
+still_seen = "Contacts to the same destination from that server summed over weeks, where flow records are retained."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "The device works off your network, or through intermediaries that change often and hide what lies behind."
+gap = true
+needs = "Endpoint connection records from off-network devices; nothing local shows the real destination beyond the intermediary."

@@ -110,3 +110,33 @@ basis = "analytic:AN1258"
 confirm = "A process or device with no reason to do so exchanges a patterned or content-bearing flow over such a protocol with an unapproved peer, matched by command execution or file movement."
 refute = "The traffic belongs to a known tool or protocol with expected peers, and payloads match what it should send."
 open = "Protocol and peer are odd but no process or content is available. Capture packets and list sockets live."
+
+[[evasion]]
+defeats = 1
+how = "Messages are small and sent at rates and sizes like ordinary monitoring pings."
+still_seen = "Where ICMP is kept in flow or capture data, echo exchanges with a peer that is not a monitoring system or its target."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 1
+how = "The traffic is sent through system or kernel facilities, so host records do not name the real process."
+still_seen = "Protocol, peer and payload patterns in network capture taken off the host."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "A compiled program opens the socket, so there is no script block or netcat-like command line."
+still_seen = "Where connections are recorded by process, an unknown binary talking raw TCP or UDP to an outside peer."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "A kernel component hides the socket, filter or process from host tools."
+still_seen = "Traffic to or from the host in off-host capture that its socket listing does not account for."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 5
+how = "The channel stays between guest and hypervisor and never crosses a network sensor."
+gap = true
+needs = "Hypervisor-side records of channel connections and the processes on both ends."

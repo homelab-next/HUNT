@@ -71,3 +71,27 @@ basis = "analytic:AN0249"
 confirm = "The same hidden or encoded files are written on one host and consumed by a program on another, with execution or collection tied to them, and no owner."
 refute = "The files are a documented transfer, opened by the people or tools meant to, with expected content."
 open = "Only one side is visible. Image the drive and the other hosts it has been in."
+
+[[evasion]]
+defeats = 1
+how = "Messages are carried inside ordinary-looking documents the user moves anyway, not in hidden files."
+still_seen = "Where writes to removable media are recorded, a background process, not the user's application, changing documents on the drive."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Different drives are used over time, so no single serial links the hosts."
+still_seen = "The same file names, paths or hashes appearing on different drives and hosts, where file records exist."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The program waits or polls on a delay instead of acting when the drive arrives."
+still_seen = "Where removable storage auditing is on, reads and writes on the volume by an unexplained process at any time after arrival."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "Data is kept outside the file system, in raw or unused areas of the device."
+gap = true
+needs = "A forensic image of the device, and raw disk access records on the hosts."

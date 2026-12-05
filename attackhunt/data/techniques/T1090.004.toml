@@ -65,7 +65,7 @@ basis = "ref:sigma:8cb4d14e-776e-43c2-8fb9-91e7fcea32b4"
 
 [[steps]]
 platform = "Linux"
-look = "curl or wget with a Host header or --connect-to or --resolve overrides; other clients whose server name and Host differ."
+look = "curl or wget with a Host header override, perhaps with --connect-to or --resolve (which alone only change the address); other clients whose server name and Host differ."
 suspicious = "A header naming a domain unrelated to the URL, from cron, a service or a temporary-folder script."
 carry = "Command line, both names, user."
 basis = "analytic:AN0565"
@@ -88,3 +88,27 @@ basis = "analytic:AN0567"
 confirm = "Server name and Host point to unrelated owners, or the server name is empty, from a process with no reason to do so, with beacon-like or command-driven traffic."
 refute = "Both names belong to one organisation or a documented product behaviour, from the expected signed client."
 open = "Only the delivery network connection is visible. Inspect that process's traffic if permitted, or collect its binary and configuration."
+
+[[evasion]]
+defeats = 2
+how = "The sessions are made from a browser or other expected network program, so filtering to non-browser processes misses them."
+still_seen = "Where connections are recorded by process, a delivery domain first seen in the estate with regular sessions from one or few hosts."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "A custom client sets both names itself, so no command line shows a Host override."
+still_seen = "Server name and Host disagreeing in inspection or proxy records, where TLS is inspected."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = "all"
+how = "The session bypasses inspection or is exempt from it, so the inner Host is never seen."
+gap = true
+needs = "TLS inspection or endpoint records of the request's Host; flow data alone shows only a delivery network."
+
+[[evasion]]
+defeats = 1
+how = "Encrypted client hello hides the real server name, so the visible name cannot be compared with Host."
+gap = true
+needs = "Decrypted session records, or client-side records of the name actually requested."

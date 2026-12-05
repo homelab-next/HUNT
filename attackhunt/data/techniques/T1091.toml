@@ -68,3 +68,27 @@ basis = "writer"
 confirm = "A file on removable media ran or was copied and ran, and it is unsigned, disguised or writes itself to drives, with no owner explanation; stronger when the same hash appears on more hosts."
 refute = "Device and files are known, the files are signed or expected, and nothing was written back to drives or made persistent."
 open = "The drive is gone or events are missing. Get the device, and watch for its serial and the file hashes elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "The device presents itself as something other than a storage drive, so no drive letter or storage registry entry appears."
+still_seen = "Where PnP auditing is on, 6416 for a new device of an unexpected class."
+module = "drive-creation"
+
+[[evasion]]
+defeats = 2
+how = "The file is copied to the local disk and run from there, so no process runs from the removable drive."
+still_seen = "Where file and process creation are recorded, a file written locally soon after a drive arrived and then executed."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "Existing documents or programs on the drive are altered rather than new files added."
+still_seen = "Where removable storage auditing is on, write access to existing files on the drive with the writing process."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "The drive was prepared elsewhere and is used on isolated or unaudited machines."
+gap = true
+needs = "Device, file and process records from those machines, or forensic examination of the drive and hosts."
