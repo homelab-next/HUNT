@@ -131,7 +131,9 @@ def _unknown(table, keys, where, out):
 
 
 def _text(table, key, out, label=None, cap=None, required=True):
-    """The text under a key, checked; '' when it is not there or not text."""
+    """The text under a key, checked; '' when it is not there or not text.
+
+    It is served as part of a line, so it is one printable line: no text of a file can write a line of an answer."""
     label = label or key
     value = table.get(key)
     if value is None or value == "":
@@ -143,6 +145,8 @@ def _text(table, key, out, label=None, cap=None, required=True):
         return ""
     if cap is not None and len(value) > cap:
         out.append(f"{label} is {len(value)} characters, the cap is {cap}")
+    if not value.isprintable():
+        out.append(f"{label} must be one printable line")
     return value
 
 
@@ -174,6 +178,8 @@ def load_credits(data_dir, number):
             value = entry.get(key)
             if not isinstance(value, str) or len(value) > CREDIT_CAP or (not value and key not in ("author", "commit")):
                 out.append(f"{where} {key} must be text of at most {CREDIT_CAP} characters")
+            elif not value.isprintable():
+                out.append(f"{where} {key} must be one printable line")
     return ([] if out else data["references"]), out
 
 
@@ -343,7 +349,7 @@ def module_problems(data):
             _text(data, key, out, cap=CAPS["module"])
     attributes = data.get("attributes")
     if not isinstance(attributes, list) or not attributes or \
-            not all(isinstance(a, str) and a and len(a) <= 100 for a in attributes):
+            not all(isinstance(a, str) and a and len(a) <= 100 and a.isprintable() for a in attributes):
         out.append("attributes must be a list of plain names, each at most 100 characters")
     return out + _denied(data)
 
@@ -696,7 +702,8 @@ def binding_problems(data, known, modules, platforms, verified=None):
         for key in ("source", "table"):
             _text(entry, key, out, f"{component} {key}")
         fields = entry.get("fields")
-        if not isinstance(fields, dict) or not all(isinstance(v, str) and v for v in fields.values()):
+        if not isinstance(fields, dict) \
+                or not all(isinstance(v, str) and v and v.isprintable() for v in fields.values()):
             out.append(f"{component} fields must be a table of plain attribute = field")
         elif component in modules:
             attributes = modules[component].get("attributes", [])

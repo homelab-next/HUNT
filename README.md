@@ -303,7 +303,9 @@ only as MITRE spells it. A plan that fails `check` is not served. From Python:
 
 ## Written files
 
-All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules and the size caps.
+All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules and the size caps. Every written text,
+credit and record value is one printable line: no line break, control or direction mark, so that a file cannot write a
+line of an answer.
 
 - `evidence/<component_id>.toml`: `title`, `what`, `attributes` (a list of plain names), `retention`, `blind_spots`,
   `benign_noise`.

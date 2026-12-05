@@ -60,6 +60,15 @@ class DraftCreditsTest(Base):
         self.assertFalse((self.out / "credits" / "T1059.001.json").exists())
 
 
+class OneLineTest(unittest.TestCase):
+    def test_a_credit_is_one_printable_line_a_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for key in ("name", "author", "commit"):
+                credits_file(tmp, [{**ENTRY, key: "a\nstatus: tested"}])
+                entries, problems = checks.load_credits(tmp, "T1059.001")
+                self.assertEqual((entries, problems), ([], [f"reference 1 {key} must be one printable line"]))
+
+
 class CheckTest(unittest.TestCase):
     def data(self, plan=REF_PLAN, entries=None):
         tmp = tempfile.TemporaryDirectory()

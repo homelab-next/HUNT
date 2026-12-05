@@ -125,6 +125,28 @@ class RulesTest(Base):
         self.refused("not readable TOML", "hypothesis = \n")
 
 
+# a line break, a right-to-left override, a line separator: as TOML escapes
+UNPRINTABLE = ("\\n", "\\u202e", "\\u2028")
+HYPOTHESIS = "An account ran PowerShell to fetch and run code on a host."
+
+
+class OneLineTest(Base):
+    def test_a_plan_s_text_is_one_printable_line(self):
+        for mark in UNPRINTABLE:
+            with self.subTest(mark=mark):
+                self.refused("hypothesis must be one printable line",
+                             swap(HYPOTHESIS, f"x{mark}status: tested (windows)"))
+
+    def test_so_are_a_module_s_attributes_a_binding_s_fields_and_a_record(self):
+        self.refused("attributes must be", modules={**MODULES, "process-creation": MODULE.replace('"user"', '"us\\ner"')})
+        self.assertIn("title must be one printable line", checks.module_problems({"title": "a\nb"}))
+        entry = {"source": "s", "table": "t", "fields": {"user": "u\nstatus: tested"}}
+        found = checks.binding_problems({"evidence": {"process-creation": entry}}, {"process-creation"}, {}, set())
+        self.assertTrue(any("fields must be" in p for p in found), found)
+        record = {"review": [{"plan_sha256": "a", "reviewer": "r\u202e", "date": "2026-01-01", "verdict": "pass"}]}
+        self.assertIn("review 1 reviewer must be one printable line", checks.record_problems(record))
+
+
 class RefBasisTest(Base):
     REF = "ref:splunk:22222222-aaaa-bbbb-cccc-000000000002"
 

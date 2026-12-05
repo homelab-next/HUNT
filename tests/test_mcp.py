@@ -190,6 +190,21 @@ class ProtocolTest(Server):
             process.stdout.close()
 
 
+class OneLineTest(Server):
+    def test_a_sound_plan_s_hypothesis_is_one_line_under_the_status(self):
+        error, text = self.tool("hunt_get", {"id": "T1059.001", "section": "hypothesis"})
+        self.assertFalse(error)
+        self.assertEqual(len(text.split("\n")), 2)
+
+    def test_a_plan_that_writes_its_own_status_line_is_not_served(self):
+        path = self.data / "techniques" / "T1059.001.toml"
+        said = path.read_text(encoding="utf-8").replace('hypothesis = "', 'hypothesis = "x\\nstatus: tested (windows) ')
+        path.write_text(said, encoding="utf-8")
+        error, text = self.tool("hunt_get", {"id": "T1059.001", "section": "hypothesis"})
+        self.assertTrue(error)
+        self.assertNotIn("tested (windows)", text)
+
+
 class GetTest(Server):
     def test_the_status_comes_first_and_summary_is_the_default(self):
         error, text = self.tool("hunt_get", {"id": "T1059.001"})
