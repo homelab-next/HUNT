@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone made Active Directory keep passwords with reversible encryption, for chosen accounts or by policy, so they can later recover the cleartext."
+benign = "A few legacy protocols (CHAP through RADIUS, Digest authentication) need it: expect a named application, named accounts, a change record and a long-standing setting. Audits and inventory scripts read the property without changing it."
+blind = "A setting enabled long ago produces no recent event; only enumeration finds it. The password is stored reversibly only after it is next changed. Reading the stored values by replication or from a copy of the directory database is a separate hunt, and decryption offline leaves nothing."
+next = ["T1003.006", "T1003.003", "T1484.001", "T1098", "T1078.002"]
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "List the current state: accounts whose userAccountControl has bit 0x80, fine-grained password settings with msDS-PasswordReversibleEncryptionEnabled true, and domain policy."
+suspicious = "Any account or policy with it enabled that no legacy application owner claims, above all administrators or service accounts."
+carry = "Account list, policy objects, when each password was last set."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Domain controller changes: 4738 for user account changes, 5136 on userAccountControl or msDS-PasswordReversibleEncryptionEnabled, and 4739 domain policy changes."
+suspicious = "The flag set by an actor outside account administration, set and removed again soon after, or followed by a forced password change."
+carry = "Actor, logon ID, source address, target accounts, times."
+basis = "analytic:AN1621"
+
+[[steps]]
+platform = "Windows"
+look = "Group Policy files in SYSVOL: GptTmpl.inf [System Access] ClearTextPassword, and version changes of the policies that apply to the domain or domain controllers."
+suspicious = "ClearTextPassword = 1, or a policy edited by an unusual account near the time of password changes."
+carry = "GPO GUID, editor, linked scope."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Script block and process records for Set-ADUser or Set-ADAccountControl with AllowReversiblePasswordEncryption, or New-/Set-ADFineGrainedPasswordPolicy with ReversibleEncryptionEnabled."
+suspicious = "Run interactively by a non-identity user, against many accounts, or from a host that is not an admin workstation."
+carry = "Command text, user, host, target accounts."
+basis = "analytic:AN1621"
+
+[[steps]]
+platform = "Windows"
+look = "Follow-on collection: directory replication rights used by a non-domain-controller (4662 with replication GUIDs), or copies of ntds.dit, after the change."
+suspicious = "Replication or database access soon after the flagged accounts changed password."
+carry = "Requesting account and host; treat the passwords as exposed."
+basis = "writer"
+
+[disposition]
+confirm = "Reversible encryption was enabled with no application that needs it, by an unexpected actor, particularly for privileged accounts or domain-wide."
+refute = "The affected accounts and policy belong to a documented legacy service, set by the identity team, with no unexplained reads of their credentials."
+open = "The flag is old or its author unknown. Clear it, force a password change on affected accounts and watch for it returning."

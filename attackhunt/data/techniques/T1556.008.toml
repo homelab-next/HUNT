@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered a Windows network provider DLL so that mpnotify.exe hands it each user's cleartext password at logon."
+benign = "VPN clients, single sign-on agents, file system clients, virtualisation shared folders and remote desktop add genuine providers: signed by the product vendor, DLL in its install folder or System32, present on all machines with that product and installed with it."
+blind = "Registry changes go unrecorded without auditing or registry telemetry; compare the current provider list instead. A genuine provider DLL replaced in place keeps the registry unchanged. Captured passwords stored or sent later may not be linked. Password filters in LSA are a sibling hunt."
+next = ["T1556.002", "T1112", "T1003.001", "T1078", "T1547.005"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Across hosts, read Control\\NetworkProvider\\Order (ProviderOrder) and each Services\\<name>\\NetworkProvider\\ProviderPath; stack names, paths, signers and hashes."
+suspicious = "A rare provider name, unsigned or oddly signed DLL, or a name imitating a Windows provider."
+carry = "Service name, DLL path, hash, hosts."
+basis = "ref:hearth:H156"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to those keys (4657 with auditing, or registry telemetry), and reg.exe, PowerShell or installer commands naming NetworkProvider."
+suspicious = "ProviderOrder edited or a new NetworkProvider subkey made by something other than a product installer."
+carry = "Writing process, account, old and new value."
+basis = "analytic:AN1598"
+
+[[steps]]
+platform = "Windows"
+look = "New DLLs written to System32 or the path a new provider names, near the registry change."
+suspicious = "A DLL dropped by a script, shell or remote session shortly before it was registered."
+carry = "File hash, creator process, parent chain."
+basis = "analytic:AN1598"
+
+[[steps]]
+platform = "Windows"
+look = "Modules loaded by mpnotify.exe, and the processes it starts, at logon."
+suspicious = "Any non-Windows DLL not tied to a known product, or mpnotify.exe writing or connecting somewhere."
+carry = "DLL, user logons since first load."
+basis = "analytic:AN1598"
+
+[[steps]]
+platform = "Windows"
+look = "Output of the provider: small files first written or growing at logon times, and connections following a logon from the process hosting it."
+suspicious = "A text or binary log in a temporary or public folder that grows with each logon."
+carry = "File content (handle as secrets), exposed accounts, readers of the file."
+basis = "writer"
+
+[disposition]
+confirm = "A provider that no installed product accounts for is registered, or an unknown DLL is loaded by mpnotify.exe."
+refute = "Every provider in the order list resolves to a signed file from a known, installed product with matching hash across hosts."
+open = "A provider is registered but its file is gone or cannot be attributed. Preserve the keys, find what wrote them and plan password resets for users of that host."

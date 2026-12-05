@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered a network device's operating system image so that a password of their choosing is accepted, bypassing the device's normal authentication."
+benign = "Planned upgrades and vendor patches replace images and change checksums: match the new hash to the vendor's published value for that exact release and to a change ticket. Break-glass or local fallback logins occur when the central authentication server is unreachable: confirm the outage in the same window."
+blind = "A patched image may log nothing for the implanted password and may lie in its own show commands or hash output. Memory-only changes vanish on reload. Without central logs, off-box image copies and flow records from outside the device, little can be tested. Ordinary stolen passwords look the same in login records."
+next = ["T1601.001", "T1542.005", "T1078.003", "T1205", "T1040", "T1556"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Hash the stored and running image on each device (for example verify /md5; show software authenticity running) and compare with the vendor's published values, not with a value kept on the device."
+suspicious = "A mismatch, an unsigned image, a release string that fits no published build, or one device differing from its peers on the same version."
+carry = "Device, version, both hashes, image file time and size."
+basis = "analytic:AN0758"
+
+[[steps]]
+platform = "Network Devices"
+look = "Image transfers to devices and boot changes in AAA command accounting and logs: copy or tftp/scp/ftp of an image, boot system changes, reloads; flows of image-sized transfers into management addresses."
+suspicious = "An image pushed from a host that is not the management server, outside a change window, or a reload nobody scheduled."
+carry = "Source host, account, file name, transfer time, reload time."
+basis = "analytic:AN0758"
+
+[[steps]]
+platform = "Network Devices"
+look = "Reconcile successful console, SSH and Telnet logins on the device with the central authentication server's records for the same time, account and source."
+suspicious = "A device session with no matching authentication request, success for an unknown or disabled account, or a password accepted after the real one was changed."
+carry = "Account, source address, session time, device."
+basis = "analytic:AN0758"
+
+[[steps]]
+platform = "Network Devices"
+look = "Management-plane traffic seen from outside the device: who connects to it, and what the device itself initiates."
+suspicious = "Administration from a user or outside address, unusual crafted packets preceding a session, or the device starting connections it never made before."
+carry = "Peer addresses, ports, times; check other devices for the same peer."
+basis = "writer"
+
+[disposition]
+confirm = "The running or stored image does not match the vendor's release and nobody can account for it, or logins succeed that the credential store cannot explain."
+refute = "Image and memory checks verified out of band match the vendor's values, and every administrative login maps to a known account, source and authentication record."
+open = "Verification cannot be run or depends only on the device's own answers. Capture the image for offline or vendor analysis and restrict management access meanwhile."

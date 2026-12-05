@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed or removed the conditions under which access is granted (location, device, risk, region) so that their sign-ins or API calls are allowed."
+benign = "Identity and cloud teams roll out policies in report-only mode, add office address ranges, make break-glass exclusions and deploy IAM changes through infrastructure pipelines. Check for the pipeline identity, code review or ticket, and whether the change narrows or widens access."
+blind = "A policy that was always weak shows no change. Effects of group membership on exclusions look like ordinary group edits. Stolen tokens used within existing conditions need no change. Audit retention limits how far back changes can be traced. MFA factor tampering is a sibling hunt."
+next = ["T1556.006", "T1078.004", "T1098.003", "T1484.002", "T1550.001"]
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "group-modification"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Audit for conditional access, sign-on policy and rule events: add, update, delete, disable, report-only; diff old and new conditions."
+suspicious = "Broader exclusions, device or location requirement removed, risk condition dropped, rule priority moved above a block."
+carry = "Policy, actor, source address, before and after."
+basis = "analytic:AN0088"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Changes to what policies refer to: named locations or network zones, trusted address ranges, and membership of excluded groups."
+suspicious = "A new trusted range belonging to a hosting provider or unknown network, or accounts quietly added to an excluded group."
+carry = "Range or group, who added it, members."
+basis = "writer"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Sign-ins after each change that the previous version would have blocked or challenged."
+suspicious = "First successes from the newly trusted address, an unmanaged device or the excluded account."
+carry = "Accounts, addresses, applications, session IDs."
+basis = "analytic:AN0088"
+
+[[steps]]
+platform = "IaaS"
+look = "IAM and organisation policy writes (PutUserPolicy, PutRolePolicy, PutGroupPolicy, CreatePolicyVersion, SetDefaultPolicyVersion, UpdateAssumeRolePolicy or equivalents); diff Condition blocks."
+suspicious = "Removal or widening of source address, MFA-present or region conditions, by a caller that does not normally manage policy."
+carry = "Caller, access key, policy, version diff."
+basis = "analytic:AN0087"
+
+[[steps]]
+platform = "IaaS"
+look = "Calls made under the loosened policy, from addresses or regions it formerly refused."
+suspicious = "Activity in a never-used region or from a new network soon after the edit."
+carry = "Principal, calls, resources touched."
+basis = "writer"
+
+[disposition]
+confirm = "A condition was loosened by someone who should not or cannot explain it, and access that the old condition would have blocked followed."
+refute = "The change matches an approved request or reviewed code, the actor and source are usual, and no newly permitted access is unexplained."
+open = "The change is by a shared or automation identity with no record. Restore the previous version, revoke sessions that used the gap and trace that identity."

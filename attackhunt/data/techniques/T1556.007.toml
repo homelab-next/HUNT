@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone tampered with the components that tie on-premises identities to a cloud tenant (sync, pass-through or federation) to accept, capture or mint authentication they should not."
+benign = "Identity teams add or upgrade pass-through agents, rotate federation certificates, convert domains between managed and federated, and edit claim rules during migrations. These come from known administrators on known servers, with tickets. Automatic agent updates replace signed binaries."
+blind = "A patched agent can approve sign-ins that look ordinary in cloud logs. Without module and file telemetry on the sync and federation servers, injected code is unseen. Forged federation tokens made elsewhere with a stolen key are a separate hunt. Older changes may be past audit retention."
+next = ["T1606.002", "T1552.004", "T1484.002", "T1078.004", "T1003.006", "T1556.001"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "Windows"
+look = "On pass-through, sync and federation servers, list modules loaded by AzureADConnectAuthenticationAgentService.exe and Microsoft.IdentityServer.ServiceHost.exe, including their .NET assemblies."
+suspicious = "Unsigned or newly written DLLs, a module found on only one server, or a vendor library whose signature or hash differs from the installed release."
+carry = "Module path, hash, signer, load time, server."
+basis = "analytic:AN0814"
+
+[[steps]]
+platform = "Windows"
+look = "On the same servers: writes to agent and federation program folders, .config files and the assembly cache; processes opening the agent or federation service memory; interactive logons."
+suspicious = "Changes outside an upgrade, an injector or debugger touching the service, or an administrator logging on who does not manage identity."
+carry = "File, writer process, account, logon source."
+basis = "analytic:AN0814"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Tenant audit for new connector or pass-through agent registrations and domain federation or authentication-method changes; compare registered agents with your server list."
+suspicious = "An agent on an unknown address or machine name, registration by an unusual administrator, or a domain switched to federation or pass-through unplanned."
+carry = "Actor, source address, agent or domain, time."
+basis = "analytic:AN0815"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Cross-check cloud sign-ins validated on-premises with domain controller and agent logs for the same user and time."
+suspicious = "Cloud success with no on-premises validation, success with wrong or expired passwords, or MFA claimed by federation that never occurred."
+carry = "User, source address, application, correlation ID."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Cloud audit of identity provider and connector changes, such as CreateSAMLProvider or UpdateSAMLProvider, and directory connector registration."
+suspicious = "Federation metadata replaced or a new provider trusted by a caller outside identity administration."
+carry = "Caller, provider, certificate, roles that trust it."
+basis = "analytic:AN0816"
+
+[[steps]]
+platform = "Office Suite"
+look = "Tenant federation and authentication settings: federated domain properties, issuer, signing certificates, accepted federated MFA."
+suspicious = "A second signing certificate, changed issuer or sign-in URL, or the tenant newly trusting the federation server's MFA claim."
+carry = "Domain, old and new values, actor."
+basis = "analytic:AN0817"
+
+[[steps]]
+platform = "SaaS"
+look = "Applications' single sign-on settings fed by the hybrid identity: signing certificate, endpoints, claim mapping."
+suspicious = "New certificate or endpoint, or a mapping that grants an elevated role, with no ticket."
+carry = "Application, actor, certificate thumbprint, later logins."
+basis = "analytic:AN0818"
+
+[disposition]
+confirm = "A hybrid agent, federation trust or claim rule was added or altered by someone the identity team does not recognise, or agent servers load code that is not the vendor's."
+refute = "Every agent, trust, certificate and rule matches the inventory and a change, binaries are signed and unaltered, and sign-ins agree between cloud and directory records."
+open = "Records for the agent server or tenant are missing. Compare current configuration with a known-good export and treat the servers as top-tier assets until checked."
