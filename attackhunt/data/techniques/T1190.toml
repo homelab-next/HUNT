@@ -1,0 +1,173 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent crafted input to a service we expose to the Internet and made it run code, read data or create access that its design does not allow."
+benign = "Vulnerability scanners and bug bounty testers send real exploit strings: match their source and schedule, and check that nothing ran. Mass Internet probing hits software you do not run and gets 404. Some applications start shells themselves (image conversion, backups, plug-in install, health checks): the same command line recurs for months and across like servers. Deployments write new server-side files in a release window from the pipeline account. Error spikes follow bad releases and broken clients, with ordinary request content."
+blind = "Request bodies and headers are rarely logged, and encrypted traffic hides them from sensors. Code that stays inside the service process (in-memory shells, data pulled through SQL injection) starts no process. Appliances and managed services often give only syslog or nothing. Exploited hosts may have had their logs edited. Scanning without success looks like an attempt that worked until the host side is checked. Software unknown to the inventory is not hunted."
+next = ["T1505.003", "T1059.004", "T1059.003", "T1552.005", "T1611", "T1133", "T1068"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "List exposed services with product and version. In their web logs (IIS: inetpub\\logs\\LogFiles) group requests by source, path, method and status; look for traversal, SQL or template syntax, encoded commands and never-before-seen paths."
+suspicious = "A source or path new against the site's own history that gets 200 or 500 after a run of 4xx; a large POST answered by a server error; probes that match a flaw in the version you run."
+carry = "Source addresses, paths, status, time window, host."
+basis = "analytic:AN0219"
+
+[[steps]]
+platform = "Windows"
+look = "Children of service processes: w3wp.exe, httpd.exe, nginx.exe, php-cgi.exe, java.exe or tomcat, database and product service binaries. Compare each parent-child-command line with that server's own baseline."
+suspicious = "cmd.exe, powershell.exe, whoami, net, nltest, certutil or curl under a service process that has not started them before, above all within minutes of the odd requests."
+carry = "Command lines, user, parent, child tree, time."
+basis = "ref:splunk:8fdb41ad-091c-4d7a-af1d-9123fe94b539"
+
+[[steps]]
+platform = "Windows"
+look = "Files written by those service processes into web roots or temporary folders (aspx, ashx, jsp, php, war, dll), modules they newly load, and outbound connections they start."
+suspicious = "Server-side script or library created outside a release; a server that normally only answers connects out to a new address or domain."
+carry = "File paths and hashes, destinations, first-seen times."
+basis = "analytic:AN0219"
+
+[[steps]]
+platform = "Linux"
+look = "Web, proxy and application logs and any request capture: exploit syntax, bursts of errors, application stack traces (deserialisation, expression injection, SQL syntax errors). Then execve events whose parent is apache2, httpd, nginx, php-fpm, java, node, python or the database."
+suspicious = "sh -c, bash, curl, wget, nc, socat, id or uname from a service user that does not normally run them; new files in web roots, /tmp or /dev/shm run by that user."
+carry = "Requests, commands, uid, dropped files, destinations."
+basis = "analytic:AN0220"
+
+[[steps]]
+platform = "macOS"
+look = "Logs of hosted web or application services, and exec events with a web server or runtime (nginx, httpd, node, java, python) as parent; outbound connections after errors or restarts."
+suspicious = "A hosted service that crashes or errors on an outside request and then starts a shell or download tool, or writes an executable file."
+carry = "Request, child command, files, destinations."
+basis = "analytic:AN0221"
+
+[[steps]]
+platform = "Containers"
+look = "Ingress and application logs for the exposed workload; processes started inside its containers compared with what the image normally runs; their egress, including to the metadata address 169.254.169[.]254."
+suspicious = "A shell, package manager or download tool in a container whose image runs one service; first-time calls to the metadata service or the cluster API; new files executed after start."
+carry = "Pod, image, namespace, commands, service account used."
+basis = "analytic:AN0222"
+
+[[steps]]
+platform = "IaaS"
+look = "Load balancer, gateway or firewall HTTP logs for long URIs, odd methods, serialised or template payloads and error bursts; then flow records from the backing instance."
+suspicious = "After such requests the instance opens new outbound destinations or reaches internal services it never used. Role credentials of the instance used from an outside address also count."
+carry = "Instance, role, source addresses, destinations."
+basis = "analytic:AN0223"
+
+[[steps]]
+platform = "ESXi"
+look = "hostd.log and management server (vCenter) logs around inbound connections: faults, crashes and service restarts. Establish who can reach port 427 and the management web services."
+suspicious = "A crash or restart on an outside request, followed by new accounts, configuration changes, shell access or traffic from the management interface to the Internet, or files appearing on a datastore."
+carry = "Host, version, source address, changes made."
+basis = "analytic:AN0224"
+
+[[steps]]
+platform = "Network Devices"
+look = "Syslog and configuration history of exposed routers, firewalls and VPN portals: HTTP errors on the management portal, Smart Install or SNMP events, unexpected restarts, commands and changes; flows from the device's own address."
+suspicious = "Changes or new accounts with no matching administrator login; a device that starts connections to an Internet address; files or pages added to a portal."
+carry = "Device, firmware version, configuration difference, destinations."
+basis = "analytic:AN0225"
+
+[disposition]
+confirm = "A crafted request is followed by something only successful exploitation explains: a child process, a written file, a callback, a new account, or data returned that the request should not get."
+refute = "The activity is a known scanner or tester, or requests failed against software not present and the host shows no new process, file, change or connection; or the process and file belong to a documented application function or release."
+open = "Exploit-shaped requests got success responses but the host or appliance gives no process or file evidence. Patch state, a forensic copy of the host and the data volume returned decide it; treat as possibly breached."

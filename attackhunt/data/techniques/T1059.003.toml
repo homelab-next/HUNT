@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone drove cmd.exe or a batch file to run their commands, either by hand through a remote channel or as a script chained from another program."
+benign = "cmd.exe is everywhere: logon and deployment scripts, installers, scheduled jobs, build agents and monitoring start it constantly with the same parent, command line and account. Developers and administrators type commands from explorer or a terminal. Software that wraps a call in cmd /c to redirect output is normal. Separate by whether this parent, command shape and account have appeared before and across how many hosts."
+blind = "Commands typed inside one interactive cmd.exe start no process when they are shell built-ins (dir, cd, echo, type, set), and there is no history file. Batch content is not logged; only the file shows it. Command line auditing must be enabled. Caret, quoting and variable substring tricks defeat plain string matching. PowerShell and other script hosts are separate techniques."
+next = ["T1059.001", "T1059.005", "T1027.010", "T1105", "T1087", "T1021.002", "T1569.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "All cmd.exe starts (4688 with command line, or other process records), grouped by parent image and a normalised command line. Review parent and command pairs that are new or rare against 30 days or more."
+suspicious = "Parent is an office program, browser, mail client, web or database server, or an unsigned file in a user folder."
+carry = "Parent, command line, user, host, logon ID."
+basis = "analytic:AN0578"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines of cmd /c or /k for obfuscation: carets, doubled quotes, variable substrings (%var:~n,m%), for /f loops building text, long number or hex lists, set followed by call, very long lines (judge length against your own)."
+suspicious = "Text that hides the command it runs; delayed expansion switched on to assemble a program name; output of one program piped into cmd."
+carry = "Raw and decoded command, parent, any URL or path."
+basis = "ref:splunk:155020ba-3fd8-4109-a83d-091aeb966dba"
+
+[[steps]]
+platform = "Windows"
+look = "Chains in one line or one shell: commands joined with &, && or ||, downloads (curl, certutil, bitsadmin) followed by execution, ping or timeout used as a delay, self-deletion with del."
+suspicious = "Fetch, wait, run and delete together, particularly into AppData, ProgramData, Public or Temp."
+carry = "Files, URLs, hashes, what ran next."
+basis = "ref:sigma:e5144106-8198-4f6e-bfc2-0a551cc8dd94"
+
+[[steps]]
+platform = "Windows"
+look = "Remote and hands-on use: cmd.exe under services.exe, WmiPrvSE.exe, wsmprovhost.exe, sshd.exe, a remote support tool or an unknown program; redirects to \\\\127.0.0.1\\ADMIN$ or other shares."
+suspicious = "A shell whose output goes to an administrative share or a pipe; a long-lived cmd.exe under a program that holds a network connection."
+carry = "Source of the session, account, output file names."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Children of each suspect shell, in order and timing: whoami, net, nltest, tasklist, ipconfig, systeminfo, reg, vssadmin, wevtutil, schtasks, sc."
+suspicious = "Several discovery or tampering tools within minutes under one shell or logon, with pauses that look like a person typing."
+carry = "Ordered command list, accounts and hosts named in it."
+basis = "analytic:AN0578"
+
+[[steps]]
+platform = "Windows"
+look = "Batch files: creation of .bat and .cmd files and what runs them (cmd /c path, Run keys, scheduled tasks, startup folder)."
+suspicious = "A batch file written by a network-facing or document program, run once and deleted, or set to run at logon; the same one on many hosts in a short time."
+carry = "File content and hash, writer, persistence entry."
+basis = "evidence:file-creation"
+
+[disposition]
+confirm = "A shell or batch file with no owner runs obfuscated, downloading, discovery or destructive commands, from a parent or session that has no reason to start one."
+refute = "Parent, account and command match a deployment, script or tool that recurs across hosts or has a change record, and the script content does what it claims."
+open = "A shell appears with an odd parent but its commands were built-ins or arguments are missing. Keep the parent under review and recover the batch file or console traces from the host."

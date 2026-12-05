@@ -1,0 +1,141 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used an Internet-facing remote access service (VPN, remote desktop or gateway, SSH, screen sharing, container or cluster API) to get in or keep a way back in."
+benign = "Staff travel, use mobile carriers and consumer VPNs, so addresses and countries change: check device, client and authentication method too. Contractors and suppliers connect from their own networks in agreed windows. Password changes cause failures from a user's own phone before success. Internet scanners hit every open port and log in nowhere. Monitoring probes ports without authenticating. Sanctioned remote support tools run from known paths and tenants."
+blind = "A valid account used from a plausible address with working second factor looks like its owner. Appliance logs are often short and carry an internal pool address that must be mapped to the user session. Tunnels and relay services that dial outward need no inbound port. Unauthenticated services may log nothing. Hidden onion services show only the outbound client."
+next = ["T1078", "T1110.003", "T1621", "T1021.001", "T1021.004", "T1090.003", "T1219"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "container-creation"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Windows"
+look = "First list what is reachable from outside (gateways, VPN, RDP, WinRM, VNC). For each, per account, collect source address, network owner, country, client, device and time of successful sessions; compare with 30 days or more."
+suspicious = "First-seen network owner or device for an account; sessions from two distant places overlapping; hosting or anonymising networks; hours the account never works."
+carry = "Account, source, device, session times, assigned internal address."
+basis = "analytic:AN1004"
+
+[[steps]]
+platform = "Windows"
+look = "Failures before success: gateway failures and 4625 or 4776 by source and by account, followed by a success."
+suspicious = "One source trying many accounts, or one account with many failures, then a session; success right after repeated second factor prompts."
+carry = "Sources, accounts tried, the successful one."
+basis = "analytic:AN1004"
+
+[[steps]]
+platform = "Windows"
+look = "Hosts reachable directly: 4624 type 10 or type 3 with a public source address. Check firewall and address translation rules that publish 3389, 445 or 5985."
+suspicious = "Any public source on a host not meant to be published, or a publishing rule added recently with no change record."
+carry = "Host, source, rule, account."
+basis = "ref:sigma:259a9cdf-c4dd-4fa2-b243-2269e5ab18a2"
+
+[[steps]]
+platform = "Windows"
+look = "Gateway configuration: new portals, local gateway accounts, authentication rules, split tunnel or second factor exemptions. Also remote access tools or browser VPN extensions newly installed on hosts."
+suspicious = "A portal, account or exemption nobody requested; an unsanctioned remote tool or tunnel that starts with the system."
+carry = "Change, who made it, when, tool path and destination."
+basis = "ref:hearth:B021"
+
+[[steps]]
+platform = "Windows"
+look = "After the session: what the assigned address or session did inside, such as new hosts contacted, shares, remote logons and volume sent out."
+suspicious = "Scanning, administrative protocols or bulk transfer within hours of a first-seen external session."
+carry = "Internal targets, tools, bytes."
+basis = "analytic:AN1004"
+
+[[steps]]
+platform = "Linux"
+look = "sshd and VPN service records: failed and accepted logons from public addresses, key fingerprint or method, then the session's commands and file copies."
+suspicious = "Acceptance from a first-seen address or key, password logon where keys are the norm, a service account logging in, scp or sftp soon after; port forwarding or an onion service set up."
+carry = "Account, source, key, commands, files moved."
+basis = "analytic:AN1005"
+
+[[steps]]
+platform = "macOS"
+look = "Remote login and screen sharing attempts and inbound connections to SSH and VNC ports; whether those services were recently switched on."
+suspicious = "External sources reaching them, failures then success, or sharing enabled by a script or at an odd time."
+carry = "Source, account, enabling process."
+basis = "analytic:AN1006"
+
+[[steps]]
+platform = "Containers"
+look = "Exposure of the Docker API (2375/2376), Kubernetes API (6443), kubelet (10250) and dashboards; audit records of requests from outside, anonymous access, exec, and container or workload creation."
+suspicious = "Requests that succeed without credentials or from unknown addresses, followed by a new privileged container, host mount, exec session or new service account binding."
+carry = "Source, identity, image, objects created."
+basis = "analytic:AN1007"
+
+[disposition]
+confirm = "An external session the account owner denies, or from infrastructure with no business reason, or an exposed unauthenticated service that ran commands or created workloads."
+refute = "Owner confirms the session, the device and network fit their history or a supplier agreement, and internal activity matches their role."
+open = "A first-seen source with a successful session but no odd follow-on and no reachable owner. Check the second factor record and device identity, reset credentials if unsure and keep watching the account."

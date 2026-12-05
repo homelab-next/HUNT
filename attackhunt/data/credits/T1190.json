@@ -1,0 +1,50 @@
+{
+ "technique": "T1190",
+ "references": [
+  {
+   "id": "sigma:5513deaf-f49a-46c2-a6c8-3f111b5cb453",
+   "source": "SigmaHQ/sigma",
+   "name": "SQL Injection Strings In URI",
+   "author": "Saw Win Naung, Nasreddine Bencherchali (Nextron Systems), Thurein Oo (Yoma Bank)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/web/webserver_generic/web_sql_injection_in_access_logs.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8202070f-edeb-4d31-a010-a26c72ac5600",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Process By Web Server Process",
+   "author": "Thomas Patzke, Florian Roth (Nextron Systems), Zach Stanford @svch0st, Tim Shelton, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_webshell_susp_process_spawned_from_webserver.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8a670c6d-7189-4b1c-8017-a417ca84a086",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious SQL Error Messages",
+   "author": "Bjoern Kimminich",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/application/sql/app_sqlinjection_errors.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:59a644b2-51eb-4995-9fc5-b0ff08926d73",
+   "source": "splunk/security_content",
+   "name": "Linux Auditd Web or Application Server Spawning a Shell",
+   "author": "Raven Tait, Nasreddine Bencherchali, Onur Mustafa Erdogan, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_auditd_web_or_application_server_spawning_a_shell.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:8fdb41ad-091c-4d7a-af1d-9123fe94b539",
+   "source": "splunk/security_content",
+   "name": "Web or Application Server Spawning a Shell",
+   "author": "Michael Haag, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/web_or_application_server_spawning_a_shell.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

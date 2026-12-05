@@ -1,0 +1,32 @@
+{
+ "technique": "T1059.003",
+ "references": [
+  {
+   "id": "atomic:T1059.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Command and Scripting Interpreter: Windows Command Shell",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1059.003/T1059.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:e5144106-8198-4f6e-bfc2-0a551cc8dd94",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Pikabot Infection - Suspicious Command Combinations Via Cmd.EXE",
+   "author": "Alejandro Houspanossian ('@lekz86')",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-emerging-threats/2023/Malware/Pikabot/proc_creation_win_malware_pikabot_combined_commands_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:155020ba-3fd8-4109-a83d-091aeb966dba",
+   "source": "splunk/security_content",
+   "name": "Windows Cmd Command Line With Encoded Character Sequences",
+   "author": "Onur Mustafa Erdogan, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_cmd_command_line_with_encoded_character_sequences.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

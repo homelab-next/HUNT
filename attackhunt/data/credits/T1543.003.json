@@ -1,0 +1,41 @@
+{
+ "technique": "T1543.003",
+ "references": [
+  {
+   "id": "car:CAR-2013-09-005",
+   "source": "mitre-attack/car",
+   "name": "Service Outlier Executables",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2013-09-005.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:26481afe-db26-4228-b264-25a29fe6efc7",
+   "source": "SigmaHQ/sigma",
+   "name": "Uncommon Service Installation Image Path",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/system/service_control_manager/win_system_service_install_uncommon.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:38879043-7e1e-47a9-8d46-6bec88e201df",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Attempt Via Existing Service Tampering",
+   "author": "Sreeman",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_sc_service_tamper_for_persistence.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:612e47e9-8a59-43a6-b404-f48683f45bd6",
+   "source": "SigmaHQ/sigma",
+   "name": "ServiceDll Hijack",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_servicedll_hijack.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

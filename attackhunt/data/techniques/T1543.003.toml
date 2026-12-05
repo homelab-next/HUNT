@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or changed a Windows service or driver so that their code runs with high privilege and starts again after reboot."
+benign = "Software installs and upgrades register services: signed binaries under Program Files or System32, present on many hosts, from an installer in a deployment window. Updaters and some support tools install a service, use it and remove it each run. Management tools create services remotely from known servers under known accounts. Driver and hardware utility packages load signed kernel drivers. Judge by spread, signer, path and who installed it."
+blind = "Direct registry writes and API calls on an existing service may log no install event. A swapped binary or script behind an unchanged service path shows only in file records. A signed vulnerable driver looks legitimate except by its hash or version. Services older than retention show only by listing hosts. A rootkit driver may hide its own entry. 4697 needs system extension auditing."
+next = ["T1569.002", "T1574.011", "T1068", "T1036.004", "T1112", "T1021.002"]
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Installs: Security 4697 and System 7045 (Service Control Manager). Read service name, image path, type, start type and account; stack name with path across all hosts."
+suspicious = "Rare across hosts; binary in Users, ProgramData, Temp, a share or a pipe path; image path holding cmd, powershell or encoded text; random-looking name; auto start as LocalSystem; a vendor-like name with an unsigned file."
+carry = "Service name, image path, account, installer, host, time."
+basis = "ref:sigma:26481afe-db26-4228-b264-25a29fe6efc7"
+
+[[steps]]
+platform = "Windows"
+look = "Changed services: writes to ImagePath, Parameters\\ServiceDll, FailureCommand, Start and ObjectName under HKLM\\SYSTEM\\CurrentControlSet\\Services; sc.exe config or failure; Set-Service."
+suspicious = "An existing service now pointing at a new or user-writable file; a recovery command that starts an interpreter; a disabled or manual service flipped to auto start after its path changed."
+carry = "Old and new values, writing process, user."
+basis = "ref:sigma:38879043-7e1e-47a9-8d46-6bec88e201df"
+
+[[steps]]
+platform = "Windows"
+look = "What made it: sc.exe create, New-Service, reg.exe add under Services, or no command (API). Take the creator's parent chain and logon ID; match a network logon (4624 type 3) for remote installs."
+suspicious = "Creator descends from an office program, browser, script host or web server; install arrives over the network from a workstation; the same service lands on several hosts within minutes."
+carry = "Creating process, source host, account, other targets."
+basis = "analytic:AN1527"
+
+[[steps]]
+platform = "Windows"
+look = "Drivers: driver load records and services of kernel type (sc create type= kernel). Check signer, hash, path and first seen across the estate against public lists of vulnerable drivers."
+suspicious = "A .sys loaded from Temp, ProgramData or a user folder; unsigned or revoked signature; an old driver of a product not installed on the host; load followed by protective tools stopping."
+carry = "Driver hash, signer, path, loading host and time."
+basis = "analytic:AN1527"
+
+[[steps]]
+platform = "Windows"
+look = "Runs: children of services.exe and processes from the new image path; their network connections and children; whether the file was written shortly before install."
+suspicious = "A service binary that starts a shell or injects, connects to an unfamiliar address, or exits at once after launching something else."
+carry = "Image hashes, child commands, destinations."
+basis = "ref:car:CAR-2013-09-005"
+
+[[steps]]
+platform = "Windows"
+look = "Hiding: sc.exe sdset on a service, and registry service keys that the service manager listing on the host does not show."
+suspicious = "A security descriptor that denies query or stop to administrators; a key with an image path but absent from the listing."
+carry = "Service name, descriptor, who set it."
+basis = "writer"
+
+[disposition]
+confirm = "A service or driver nobody owns runs an unrecognised binary or command, or an existing service was repointed at one, with a creator that has no administrative reason."
+refute = "Signer, path, spread across hosts and installer all match a known product, deployment or change record, and the binary behind it is unmodified."
+open = "The service exists but its file is gone or unreadable and no creation record survives. Recover the file from disk or backup and compare the key's last write time with other activity."
