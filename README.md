@@ -98,7 +98,9 @@ and `credits/<ID>.json` to `data/credits/`.
 python3 -m attackhunt.draft T1059.001 --base-url http://localhost:8080/v1 --model NAME --out DIR
 ```
 
-The endpoint is any OpenAI-compatible `/chat/completions`; no key is sent, no proxy is used, no redirect is followed.
+The endpoint is any OpenAI-compatible `/chat/completions`; no proxy is used and no redirect is followed. No key is
+sent unless `--token-env VARIABLE` names an environment variable that holds a bearer token; it goes in the
+`Authorization` header only and is never printed or written. Every command that calls a model does it this way.
 The prompt holds MITRE's skeleton, the sibling techniques, the evidence modules, the references (ranked, trimmed to
 `--budget` characters), the plan format with its rules, and rules against bare-number thresholds, invented artefacts,
 sibling confusion and filler. The answer is checked as `check` would check it, and asked again with the errors at most

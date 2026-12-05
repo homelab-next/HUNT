@@ -3,38 +3,30 @@
     python -m attackhunt.draft ID --base-url URL --model NAME --out DIR
 
 The prompt holds MITRE's skeleton, the evidence modules, the harvested references (hunts/.cache, ranked and trimmed to
---budget characters) and the plan format with its rules. The answer is checked as `hunt check` would check it, against
-a temporary copy of the data folder; a refused answer is asked again with the errors, twice at most. Written to --out:
+--budget characters) and the plan format with its rules. The answer is checked as `hunt check` would check it; a refused answer is asked again with the errors, twice at most. Written to --out:
 <ID>.toml (only when it passes; its author is the model), credits/<ID>.json (who every reference shown is from, written
 here from the cache, never by the model) and <ID>.json (time, tokens, retries, check failures).
-Nothing is written into a data folder, and nothing is sent anywhere but the base URL: no proxy, no redirect.
+Nothing is written into a data folder, and nothing is sent anywhere but the base URL: no proxy, no redirect (llm.py;
+--token-env names the environment variable of a bearer token).
 
 A draft is a draft: a basis says what the model claims a step rests on, and review is what tests the claim.
 """
 
 import argparse
-import http.client
 import json
 import re
-import shutil
 import sys
-import tempfile
 import time
 import tomllib
-import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
-from . import checks, credits
+from . import checks, credits, llm
 from .build import defang
 from .harvest import CACHE, real_false_positives
 from .library import DATA, Library
 from .model import UnknownTechnique
 
 BUDGET = 24_000            # characters of references in the prompt
-RETRIES = 2
-ANSWER_CAP = 4_000_000     # bytes read of one answer
 # what of one reference goes into the prompt
 SHOWN = {"description": 300, "logic": 1200, "false_positives": 600, "how_to": 400, "command": 400}
 TESTS_SHOWN = 3
@@ -261,37 +253,7 @@ def build_prompt(library, number, cache, budget=BUDGET):
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(parts)}], shown
 
 
-# -- the model -------------------------------------------------------------------------------------------------------
-
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-def chat(base_url, model, messages, timeout, max_tokens=None):
-    """(the answer's text, usage, finish reason). One POST to <base_url>/chat/completions and nothing else."""
-    body = {"model": model, "messages": messages, "temperature": 0.2, "stream": False}
-    if max_tokens:
-        body["max_tokens"] = max_tokens
-    request = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"}, method="POST")
-    # no proxy from the environment and no redirect: the prompt goes to the given address only
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
-    with opener.open(request, timeout=timeout) as response:
-        data = response.read(ANSWER_CAP + 1)
-    if len(data) > ANSWER_CAP:
-        raise ValueError("the answer is too large")
-    try:
-        answer = json.loads(data)
-        choice = answer["choices"][0]
-        content = choice["message"].get("content") or ""
-        if not isinstance(content, str):
-            raise TypeError
-        usage = answer.get("usage")
-        return content, usage if isinstance(usage, dict) else {}, choice.get("finish_reason")
-    except (KeyError, IndexError, TypeError, AttributeError, RecursionError) as error:
-        raise ValueError("the answer is not a chat completion") from error
-
+# -- the answer ------------------------------------------------------------------------------------------------------
 
 _REASONING = r"(?:think|thinking|reasoning|reflection)"
 
@@ -322,23 +284,22 @@ def finalise(text, model):
 # -- checking --------------------------------------------------------------------------------------------------------
 
 class Checker:
-    """The checks of `hunt check` on a temporary copy of the data folder, plus: only a reference that was shown."""
+    """What `hunt check` would say of this text as the technique's plan, plus: only a reference that was shown."""
 
-    def __init__(self, folder, data_dir, cache, number, shown, credited):
-        self.data = Path(folder) / "data"
-        shutil.copytree(data_dir, self.data)
-        (self.data / "techniques").mkdir(exist_ok=True)
-        credits.write(self.data, number, credited)
-        self.refs, self.number, self.shown = Path(cache) / "refs", number, set(shown)
+    def __init__(self, library, cache, number, shown):
+        self.skeletons, self.number, self.shown = library.skeletons, number, set(shown)
+        # every module file there is, as `check` takes them
+        self.modules = {p.stem for p in library.data_dir.glob("evidence/*.toml")}
+        self.refs = Path(cache) / "refs"
 
     def problems(self, text):
         try:
             data = tomllib.loads(text)
         except (tomllib.TOMLDecodeError, RecursionError) as error:
             return [f"not readable TOML: {str(error)[:300]}"]
-        (self.data / "techniques" / f"{self.number}.toml").write_text(text, encoding="utf-8")
-        label = f"techniques/{self.number}.toml: "
-        found = [p[len(label):] for p in checks.check(self.data, refs=self.refs) if p.startswith(label)]
+        # every reference shown is credited by code beside the plan, so those are the ids with a credit
+        found = checks.plan_problems(self.number, data, self.skeletons, self.modules,
+                                     checks.reference_ids(self.refs, self.number), self.shown)
         steps = data.get("steps")
         for position, step in enumerate(steps if isinstance(steps, list) else [], 1):
             basis = step.get("basis") if isinstance(step, dict) else None
@@ -349,6 +310,18 @@ class Checker:
 
 # -- one draft -------------------------------------------------------------------------------------------------------
 
+def write_file(path, text):
+    """The whole file or none of it: a run that is stopped leaves no half-written plan."""
+    path = Path(path)
+    part = path.with_name(path.name + ".part")
+    part.write_bytes(text.encode("utf-8"))
+    part.replace(path)
+
+
+def write_json(path, value):
+    write_file(path, json.dumps(value, indent=1, ensure_ascii=False) + "\n")
+
+
 def credit(cache, number, library, shown):
     """The credit entries of the references shown, from the cache."""
     skeleton = library.skeletons[number]
@@ -357,50 +330,32 @@ def credit(cache, number, library, shown):
     return [credits.entry(found[i], at) for i in shown]
 
 
-def draft(number, base_url, model, out, data_dir=DATA, cache=CACHE, budget=BUDGET, timeout=600, retries=RETRIES,
-          max_tokens=None):
+def draft(number, endpoint, out, data_dir=DATA, cache=CACHE, budget=BUDGET, library=None, retries=llm.RETRIES):
     """Draft one plan; returns the sidecar, which is also written to out/<number>.json."""
-    library = Library(data_dir)
+    library = library or Library(data_dir)
     library.technique(number)
     messages, shown = build_prompt(library, number, cache, budget)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    side = {"technique": number, "model": model, "ok": False, "retries": 0, "seconds": 0.0,
-            "tokens": {"prompt": 0, "completion": 0, "total": 0}, "prompt_characters": sum(len(m["content"]) for m in messages),
-            "references_shown": shown, "check_failures": [], "finish_reasons": [], "error": None}
+    log = llm.new_log()
+    side = {"technique": number, "model": endpoint.model, "ok": False, "seconds": 0.0,
+            "prompt_characters": sum(len(m["content"]) for m in messages), "references_shown": shown}
     credited = credit(cache, number, library, shown)
+    checker = Checker(library, cache, number, shown)
+
+    def judge(content):
+        text = finalise(clean(content), endpoint.model)
+        return clean(content), checker.problems(text), text
+
     started = time.monotonic()
-    with tempfile.TemporaryDirectory() as temporary:
-        checker = Checker(temporary, data_dir, cache, number, shown, credited)
-        for attempt in range(retries + 1):
-            side["retries"] = attempt
-            try:
-                content, usage, finish = chat(base_url, model, messages, timeout, max_tokens)
-            except urllib.error.HTTPError as error:
-                side["error"] = f"the endpoint answered {error.code} {error.reason}"
-                error.close()
-                break
-            except (OSError, ValueError, http.client.HTTPException) as error:
-                side["error"] = f"no answer: {str(error)[:300]}"
-                break
-            for key in side["tokens"]:
-                count = usage.get(f"{key}_tokens")
-                side["tokens"][key] += count if isinstance(count, int) else 0
-            side["finish_reasons"].append(finish)
-            text = finalise(clean(content), model)
-            problems = checker.problems(text)
-            side["check_failures"].append(problems)
-            if not problems:
-                # the credits first: a plan in --out always has them beside it
-                credits.write(out, number, credited)
-                (out / f"{number}.toml").write_text(text, encoding="utf-8")
-                side["ok"] = True
-                break
-            messages = [*messages, {"role": "assistant", "content": clean(content)},
-                        {"role": "user", "content": "The checks refused this plan:\n- " + "\n- ".join(problems[:40])
-                         + "\nAnswer with the whole corrected TOML document and nothing else."}]
-    side["seconds"] = round(time.monotonic() - started, 2)
-    (out / f"{number}.json").write_text(json.dumps(side, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    text = llm.converse(endpoint, messages, judge, log, retries=retries)
+    if text is not None:
+        # the credits first: a plan in --out always has them beside it
+        credits.write(out, number, credited)
+        write_file(out / f"{number}.toml", text)
+        side["ok"] = True
+    side.update(log, seconds=round(time.monotonic() - started, 2))
+    write_json(out / f"{number}.json", side)
     return side
 
 
@@ -409,30 +364,36 @@ def _inside(path, folder):
     return path == folder or folder in path.parents
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python -m attackhunt.draft", description=__doc__.splitlines()[0])
-    parser.add_argument("id")
-    parser.add_argument("--base-url", required=True, help="an OpenAI-compatible endpoint, up to and including /v1")
-    parser.add_argument("--model", required=True, help="the model's id; it becomes the plan's author")
-    parser.add_argument("--out", required=True, help="the folder for <ID>.toml and <ID>.json")
+def check_out(out, data_dir):
+    if _inside(out, data_dir) or _inside(out, DATA):
+        raise ValueError("--out must not be inside a data folder: a draft never overwrites a written plan")
+
+
+def add_common(parser):
+    """The arguments every command that asks a model for something takes."""
+    llm.add_arguments(parser)
+    parser.add_argument("--out", required=True, help="the folder to write to; never inside a data folder")
     parser.add_argument("--data", default=str(DATA), help="a data folder other than the package's")
     parser.add_argument("--cache", default=str(CACHE), help="the harvested references (default hunts/.cache)")
     parser.add_argument("--budget", type=int, default=BUDGET, help=f"characters of references (default {BUDGET})")
-    parser.add_argument("--timeout", type=float, default=600, help="seconds for one answer (default 600)")
-    parser.add_argument("--max-tokens", type=int, help="the answer's token limit, when the server's own is too low")
+
+
+def warn_without_cache(cache, program):
+    if not (Path(cache) / "refs").is_dir():
+        print(f"{program}: no harvested references, going on without them (python -m attackhunt.harvest)",
+              file=sys.stderr)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python -m attackhunt.draft", description=__doc__.splitlines()[0])
+    parser.add_argument("id")
+    add_common(parser)
     args = parser.parse_args(argv)
     try:
-        if urllib.parse.urlsplit(args.base_url).scheme not in ("http", "https"):
-            raise ValueError("--base-url must be an http or https address")
-        if _inside(args.out, args.data) or _inside(args.out, DATA):
-            raise ValueError("--out must not be inside a data folder: a draft never overwrites a written plan")
-        if not 0 < len(args.model) <= 100 or not args.model.isprintable():
-            raise ValueError("--model must be a printable name of at most 100 characters")
-        if not (Path(args.cache) / "refs").is_dir():
-            print("draft: no harvested references, drafting without them (python -m attackhunt.harvest)",
-                  file=sys.stderr)
-        side = draft(args.id, args.base_url, args.model, args.out, args.data, args.cache, args.budget, args.timeout,
-                     max_tokens=args.max_tokens)
+        endpoint = llm.endpoint(args)
+        check_out(args.out, args.data)
+        warn_without_cache(args.cache, "draft")
+        side = draft(args.id, endpoint, args.out, args.data, args.cache, args.budget)
     except (UnknownTechnique, ValueError, OSError) as error:
         print(f"draft: {error}", file=sys.stderr)
         return 2

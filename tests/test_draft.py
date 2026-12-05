@@ -1,14 +1,16 @@
 import contextlib
 import io
 import json
+import os
 import tempfile
 import threading
 import tomllib
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
-from attackhunt import draft
+from attackhunt import draft, llm
 from attackhunt.library import Library
 from support import MODULE, PLAN, TRIAGE, make_data
 
@@ -29,14 +31,16 @@ def ref(rid, **more):
 class Fake(ThreadingHTTPServer):
     def __init__(self, answers):
         super().__init__(("127.0.0.1", 0), Handler)
-        self.answers, self.requests = list(answers), []
+        self.answers, self.requests = answers if callable(answers) else list(answers), []
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.requests.append((self.path, dict(self.headers), body))
-        answer = self.server.answers.pop(0)
+        # answers: a list taken in order, or one function of the request for tests with many requests at once
+        answers = self.server.answers
+        answer = answers(body) if callable(answers) else answers.pop(0)
         if isinstance(answer, tuple):
             status, headers = answer
             self.send_response(status)
@@ -73,7 +77,7 @@ class Base(unittest.TestCase):
         (self.cache / "refs" / f"{number}.json").write_text(json.dumps({"technique": number, "references": references}))
 
     def serve(self, *answers):
-        server = Fake(answers)
+        server = Fake(answers[0] if len(answers) == 1 and callable(answers[0]) else answers)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -84,8 +88,12 @@ class Base(unittest.TestCase):
                 "--out", str(out or self.out), "--data", str(self.data), "--cache", str(self.cache), "--timeout", "20",
                 *extra]
         err = io.StringIO()
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-            code = draft.main(argv)
+        self.stdout = io.StringIO()
+        with contextlib.redirect_stdout(self.stdout), contextlib.redirect_stderr(err):
+            try:
+                code = draft.main(argv)
+            except SystemExit as stop:
+                code = stop.code
         return code, err.getvalue()
 
     def sidecar(self, number="T1059.001"):
@@ -195,6 +203,54 @@ class DraftTest(Base):
             code = draft.main(["T1059.001", "--base-url", "file:///etc", "--model", "m", "--out", str(self.out)])
         self.assertEqual(code, 2)
         self.assertIn("http", err2.getvalue())
+
+
+# invented; put together so that no scanner takes it for a real one
+TOKEN = "-".join(["not", "a", "real", "token", "42"])
+
+
+class TokenTest(Base):
+    def token(self, value):
+        patch = mock.patch.dict(os.environ, {"HUNT_TEST_TOKEN": value})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_with_token(self, server):
+        return self.run_draft(server, extra=("--token-env", "HUNT_TEST_TOKEN"))
+
+    def everything(self, err):
+        return err + self.stdout.getvalue() + "".join(p.read_text() for p in self.out.rglob("*") if p.is_file())
+
+    def test_the_token_is_sent_and_never_written_or_printed(self):
+        self.token(TOKEN)
+        # an endpoint that says the token back
+        server = self.serve("nonsense " + TOKEN, GOOD.replace("an office program", TOKEN))
+        code, err = self.run_with_token(server)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(server.requests[0][1].get("Authorization"), "Bearer " + TOKEN)
+        self.assertTrue(self.plan())
+        self.assertNotIn(TOKEN, self.everything(err))
+        self.assertNotIn(TOKEN, json.dumps(server.requests[1][2]))
+
+    def test_a_refusal_by_the_endpoint_does_not_show_it(self):
+        self.token(TOKEN)
+        code, err = self.run_with_token(self.serve((401, {})))
+        self.assertEqual(code, 1)
+        self.assertIn("401", err)
+        self.assertNotIn(TOKEN, self.everything(err))
+        self.assertTrue(self.sidecar().get("server_error"))
+
+    def test_an_unset_or_unusable_variable_sends_nothing(self):
+        server = self.serve()
+        for value in ("", "two words", TOKEN + "\nX-Other: 1"):
+            with self.subTest(value=value[:5]):
+                self.token(value)
+                code, err = self.run_with_token(server)
+                self.assertEqual(code, 2)
+                self.assertIn("--token-env", err)
+                self.assertNotIn(TOKEN, err)
+        self.assertEqual(server.requests, [])
+        self.assertNotIn(TOKEN, repr(llm.Endpoint("http://localhost/v1", "m", token=TOKEN)))
 
 
 class PromptTest(unittest.TestCase):
