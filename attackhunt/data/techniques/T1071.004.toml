@@ -117,3 +117,21 @@ basis = "analytic:AN1125"
 confirm = "Queries to a domain with no business purpose carry encoded changing data or regular beacons from a process that cannot be explained."
 refute = "The domain belongs to a known product or service, many hosts use it alike, and the asking process is that product."
 open = "Pattern looks like encoding but the process or domain owner is unknown. Capture packets, check domain registration and passive DNS, and consider blocking or sinkholing while watching."
+
+[[evasion]]
+defeats = 1
+how = "Queries are few and slow, short, or spread over several parent domains, staying under volume and length thresholds."
+still_seen = "Where resolver logs are retained, long-lived repeated lookups of a domain that is new to the organisation and used by very few hosts."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = "all"
+how = "Names are carried inside encrypted DNS over HTTPS to a public or attacker-run service."
+gap = true
+needs = "DNS query names from the endpoint, or inspection of that HTTPS traffic."
+
+[[evasion]]
+defeats = 4
+how = "A system service or browser resolves the names, so the asking process looks like the resolver."
+still_seen = "Where resolver logs keep the client address, the domain still tied to the source host."
+module = "network-traffic-content"

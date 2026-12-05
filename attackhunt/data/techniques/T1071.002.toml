@@ -90,3 +90,21 @@ basis = "analytic:AN1173"
 confirm = "An unexplained process polls or exchanges files with a server nobody owns, and host activity follows the exchanges."
 refute = "Server, account, schedule and process belong to a documented transfer or backup."
 open = "Only flow records exist. Find the process and inspect the server side or capture traffic."
+
+[[evasion]]
+defeats = "all"
+how = "The channel goes to a compromised or shared server of a known partner or provider, on the usual schedule and with ordinary file names."
+gap = true
+needs = "Server-side logs or content inspection showing which files were exchanged and what they held."
+
+[[evasion]]
+defeats = 1
+how = "An ordinary system or business program, or a library inside one, makes the transfer, so the process looks legitimate."
+still_seen = "Where flow records are retained, a server that this host or its peers have not used before, and the timing and volume of sessions."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 6
+how = "Encrypted FTPS or SMB is used on expected ports to hide commands and file names."
+gap = true
+needs = "Decrypted content or endpoint file records at the client."

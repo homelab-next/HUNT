@@ -78,3 +78,21 @@ basis = "analytic:AN0005"
 confirm = "A host with no messaging role keeps a session to an unapproved broker, and downloads, commands or data transfer follow messages."
 refute = "Broker, topics and client belong to an inventoried product or application."
 open = "Broker traffic is seen from an unmanaged device with no content. Isolate it for observation and check firmware and vendor."
+
+[[evasion]]
+defeats = 1
+how = "The broker is reached over WebSocket or another web port with TLS, so port and protocol matching miss it."
+still_seen = "Where connection records carry the process, a long-lived or regular session from a program with no messaging role."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "An approved or large public broker service already in use carries the topics, from a device that normally talks to it."
+gap = true
+needs = "Broker-side logs of client identities, topics and message volumes."
+
+[[evasion]]
+defeats = 4
+how = "The broker address is built in or fetched over ordinary HTTPS, so no odd configuration request precedes the session."
+still_seen = "Where flow records are retained, a quiet embedded device holding a session to a first-seen destination."
+module = "network-traffic-flow"

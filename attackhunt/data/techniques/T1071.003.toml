@@ -78,3 +78,21 @@ basis = "ref:hearth:M055"
 confirm = "A non-mail process or device exchanges mail with a mailbox or server nobody owns, in a pattern tied to host activity."
 refute = "The sender, server and content belong to a known application or user."
 open = "Sessions are encrypted and the mailbox is outside reach. Identify the process and its credentials."
+
+[[evasion]]
+defeats = 1
+how = "The channel uses a large mail provider or the organisation's own mail service, often through its web API, instead of a direct mail-port connection by an odd process."
+still_seen = "Where mailbox audit records are kept, access by an unfamiliar client or application and items created and removed in a pattern."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "The exchange goes through drafts or folders from the approved mail client, and nothing is sent."
+gap = true
+needs = "Item-level mailbox auditing with folder, client and application identity."
+
+[[evasion]]
+defeats = 5
+how = "Intervals are irregular and low in volume, so no beacon pattern forms."
+still_seen = "Where flow records are retained, a host with no mail role that holds sessions to mail ports at all."
+module = "network-traffic-flow"

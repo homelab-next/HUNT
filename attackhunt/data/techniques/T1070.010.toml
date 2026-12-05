@@ -73,3 +73,21 @@ basis = "analytic:AN1219"
 confirm = "An unrecognised file relocated itself or was relocated from a delivery folder, and the original was removed or the new copy given persistence."
 refute = "The movement belongs to an installer or updater and the file verifies."
 open = "The new copy exists with no record of its movement. Search by hash for earlier paths and hosts."
+
+[[evasion]]
+defeats = 1
+how = "The copy is altered so its hash differs from the original, or the move is a rename on one volume that logs no new file."
+still_seen = "Where process creation is recorded, an unsigned or rare image first running from the new path."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "No persistence or exclusion names the copy: an existing legitimate task or program is relied on to start it."
+still_seen = "Where file records are kept, a write that replaces a file an existing autostart already points to."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The file is renamed or staged on a device that does not record file operations."
+gap = true
+needs = "Command accounting plus periodic storage listings and image hashes from the device."
