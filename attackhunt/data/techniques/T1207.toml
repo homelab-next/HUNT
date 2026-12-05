@@ -1,0 +1,88 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone made a machine that is not a domain controller register as one, to push changes into the directory by replication (DCShadow)."
+benign = "Promoting or demoting a real domain controller creates and removes server and nTDSDSA objects and adds the same service principal names: match to a change record, the machine's role and the promoting administrator. Directory synchronisation tools request replication but do not register themselves as a replication source. Lingering-metadata cleanup deletes server objects without a new registration just before."
+blind = "Needs directory change auditing with suitable SACLs on the configuration partition and domain controller logs from every DC. Changes injected this way arrive as replication, so ordinary change events for them may be absent. Registration can be reversed within seconds. Reading secrets by replication is T1003.006."
+next = ["T1003.006", "T1558.001", "T1098", "T1484.001", "T1134.005", "T1078.002"]
+
+[[evidence]]
+id = "active-directory-object-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "required"
+platform = "Windows"
+why = "Replication source and ticket events show the rogue partner"
+
+[[evidence]]
+id = "active-directory-object-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Security 5137 and 5141 for server and nTDSDSA objects under CN=Sites in the Configuration partition. Pair creation with deletion of the same object."
+suspicious = "An object for a host that is not a known DC, or one created and removed within a very short time (seconds to minutes, as an example)."
+carry = "Object DN, subject account, logon ID, DC that logged it, times."
+basis = "ref:splunk:193769d3-1e33-43a9-970e-ad4a88256cdb"
+
+[[steps]]
+platform = "Windows"
+look = "5136 or 4742 on computer accounts adding servicePrincipalName values beginning GC/ or E3514235-4B06-11D1-AB04-00C04FC2DCD2/."
+suspicious = "Either value added to a workstation or member server, especially if removed again shortly after."
+carry = "Computer name, who changed it, add and remove times."
+basis = "ref:splunk:57e27f27-369c-4df8-af08-e8c7ee8373d4"
+
+[[steps]]
+platform = "Windows"
+look = "Replication partner events on real DCs (4928, 4929 replica source established or removed) and directory replication RPC, such as DrsReplicaAdd, on the network."
+suspicious = "A source or destination that is not in the DC inventory."
+carry = "Partner name and address, naming context, time window."
+basis = "analytic:AN0770"
+
+[[steps]]
+platform = "Windows"
+look = "Logon ID of the account that made the registration: its 4624 and source, and on the rogue host, tools run as SYSTEM and a second process running with domain administrator rights."
+suspicious = "A privileged logon from a workstation right before the objects appear; known directory attack tool command lines such as lsadump::dcshadow."
+carry = "Source host, account, process tree."
+basis = "ref:atomic:T1207"
+
+[[steps]]
+platform = "Windows"
+look = "Replication metadata of sensitive objects (repadmin /showobjmeta): originating DC and time for attributes such as sIDHistory, primaryGroupID, group membership and adminSDHolder permissions."
+suspicious = "A change originating from a DC that does not exist or inside the registration window, with no matching change event anywhere."
+carry = "Object, attribute, originating identifier, version, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Permission changes on the domain head or sites that grant an unusual principal rights to add, remove or synchronise replicas."
+suspicious = "A user or computer given replication management rights without a directory project."
+carry = "Principal, rights, who granted them."
+basis = "ref:splunk:ae915743-1aa8-4a94-975c-8062ebc8b723"
+
+[disposition]
+confirm = "A host that is not an approved domain controller registered replication objects or acted as a replication source."
+refute = "The host is a documented promotion, demotion or recovery exercise by the directory team."
+open = "Only some traces survive, such as a short-lived name with no network capture. Compare replication metadata across DCs and examine the named host."

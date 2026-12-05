@@ -1,0 +1,34 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone collected information in bulk or selectively from a shared repository they had no task-related reason to read."
+benign = "Onboarding, audits, migrations, backup and indexing services read widely. Check the identity's role, history and ticket, and whether the volume follows a known job schedule."
+blind = "Read access is often unlogged or kept briefly. A patient reader who stays near normal volume is hard to see. Ordinary file shares are T1039."
+next = ["T1213.001", "T1213.002", "T1213.003", "T1213.004", "T1213.005", "T1213.006", "T1530", "T1039", "T1567", "T1078"]
+
+[[triage]]
+if = "the content was read from a Confluence wiki: page views, searches, space exports or content REST API calls in its access or audit log. Carry: account, spaces, address, user agent, counts"
+then = "T1213.001"
+
+[[triage]]
+if = "it came from SharePoint or a document library: file access, download, sync or search records, or the web server logs of an on-premises farm. Carry: account, sites, files, address"
+then = "T1213.002"
+
+[[triage]]
+if = "it is source code: clone, fetch, archive download or API reads on a code hosting service. Carry: actor, token or key, repositories, address"
+then = "T1213.003"
+
+[[triage]]
+if = "it is customer records in a CRM: record views, report runs, bulk or API exports. Carry: user or connected application, objects, row counts, address"
+then = "T1213.004"
+
+[[triage]]
+if = "it is chat history or channel files: message search, history reads, exports or eDiscovery on a messaging service. Carry: actor or application, channels, address"
+then = "T1213.005"
+
+[[triage]]
+if = "it is rows from a database: client or dump tool execution, database audit queries, snapshots or table exports. Carry: database account, tables, source host, output location. Repositories of another kind: apply the same questions (who, how much, versus their history) to that service's own access log"
+then = "T1213.006"
+
+[disposition]
+confirm = "Reads or exports outside the identity's role, from an unexplained source or tool, that the owner cannot account for."
+refute = "A known job, project or role explains the identity, scope and volume."
+open = "Records show access but not volume or content. Ask the data owner and preserve the service logs before they expire."

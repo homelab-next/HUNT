@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a Confluence account or token to find and take wiki content beyond what their work needs."
+benign = "Search indexers, backup and migration tools and documentation sync jobs crawl whole spaces: fixed identity, address and schedule. New joiners and incident responders read many pages, but mostly within their team's spaces and by browser. Space owners export before reorganising."
+blind = "Page views may not be audited unless access logging or higher audit levels are on. Copying by hand or screenshot looks like reading. Anonymous spaces give no identity."
+next = ["T1552", "T1078", "T1213.005", "T1213.003", "T1567", "T1530"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "helpful"
+platform = "SaaS"
+why = "Token use shows scripted access"
+
+[[steps]]
+platform = "SaaS"
+look = "Count distinct pages and spaces read per account per day, against that account's and its team's history over 30 days or more."
+suspicious = "Many spaces the account never opened, or a steady machine-like pace through page after page."
+carry = "Account, spaces, page count, first and last time."
+basis = "analytic:AN1019"
+
+[[steps]]
+platform = "SaaS"
+look = "Content and search REST requests (such as /rest/api/content and /rest/api/search) in access logs, with user agent and token."
+suspicious = "A scripting library or unknown agent, sequential content IDs, paging through all results, or a new API token."
+carry = "Token or app, agent, address, request count."
+basis = "analytic:AN1019"
+
+[[steps]]
+platform = "SaaS"
+look = "Searches by the account for words such as password, secret, key, VPN, diagram or credentials."
+suspicious = "A run of secret-hunting terms followed by opening the hits."
+carry = "Terms, pages opened; treat any secrets on them as exposed."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Space or page exports, attachment downloads and changes to space permissions or anonymous access in the audit log."
+suspicious = "Export or bulk attachment download by someone who does not own the space, or access opened shortly before."
+carry = "Export type, space, actor, permission change."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "The sign-ins behind the sessions: source address, device, method and any token creation, compared with the user's norm."
+suspicious = "First-seen network or device, a dormant or leaving user, an administrator reading ordinary content in volume."
+carry = "Sign-in details, other services reached from that address."
+basis = "analytic:AN1019"
+
+[disposition]
+confirm = "Mass or targeted reading or export from an unexplained source, tool or account with no work reason."
+refute = "A known integration, migration or assigned task explains the account, tool and scope."
+open = "Only sign-ins are logged, not page access. Confirm with the owner and enable access logging while watching the account."

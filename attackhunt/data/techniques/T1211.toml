@@ -1,0 +1,120 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone exploited a flaw in a security, logging or platform component so that later activity would go unrecorded or look trusted."
+benign = "Security agents and services crash from bad updates, full disks or conflicting software: the same fault then repeats on many hosts with that version, with no odd input or follow-on. Planned agent upgrades and maintenance leave logging gaps that match change records. Vulnerability scanners and authorised tests trigger crash and CVE events from known sources."
+blind = "A reliable exploit may crash nothing and log nothing, and the component that would record it may be the one broken. Cloud and SaaS provider internals are not visible. Turning a control off with normal rights is a different technique, not this one."
+next = ["T1068", "T1685.001", "T1203", "T1210", "T1190", "T1055"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+why = "Crash and exploit reports are the first sign"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "host-status"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Application log 1000 and 1001 faults in security and logging processes; Microsoft-Windows-Audit-CVE event 1; detections reported against \\\\globalroot paths."
+suspicious = "A fault on one host or a few, soon after an untrusted file or low-privilege process appears, or any CVE audit event."
+carry = "Faulting process and module, host, time, preceding processes."
+basis = "ref:sigma:48d91a3a-2363-43ba-a456-ca71ac3da5c2"
+
+[[steps]]
+platform = "Windows"
+look = "Modules loaded into and children of security agent processes; processes gaining SYSTEM whose parent is an agent or protected service."
+suspicious = "A library from a user-writable path or an unsigned one inside a defensive process, or a shell as its child."
+carry = "Module path and hash, process tree, user."
+basis = "analytic:AN1633"
+
+[[steps]]
+platform = "Windows"
+look = "For each fault or odd load, the host's event flow afterwards: expected sources that stop while the host stays up."
+suspicious = "A source going silent without a service stop, restart or upgrade record."
+carry = "Gap start and end, sources missing, activity seen by other sources."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Kernel and system logs for segmentation faults or oopses involving auditd, security agents or their libraries, and the processes started just before."
+suspicious = "A crash following execution of a new binary by an unprivileged user, then root processes or missing audit records."
+carry = "Process, signal, user, binary hash."
+basis = "analytic:AN1634"
+
+[[steps]]
+platform = "macOS"
+look = "Crash reports and unified log entries for security daemons, and unsigned processes active around them."
+suspicious = "A security daemon terminating abnormally after an unsigned or newly written program runs."
+carry = "Daemon, crash report, program path and signer."
+basis = "analytic:AN1635"
+
+[[steps]]
+platform = "IaaS"
+look = "Audit trail for API calls from principals whose effects show in resource state or billing but not in the expected log, and for malformed or unusual calls to logging services."
+suspicious = "Resources changed with no corresponding event, or delivery stopping after odd requests."
+carry = "Principal, resource, region, gap window."
+basis = "analytic:AN1636"
+
+[[steps]]
+platform = "SaaS"
+look = "Application integration and audit events: unexpected service principals, API errors against audit or consent features, and actions visible in data but absent from audit."
+suspicious = "Changes by an integration nobody approved, or a hole in an otherwise steady audit stream."
+carry = "Application ID, actions, time window."
+basis = "analytic:AN1637"
+
+[disposition]
+confirm = "A crash or anomaly traces to crafted input or an untrusted process and is followed by hidden or unlogged activity or higher privilege."
+refute = "The fault matches a known product defect or upgrade seen fleet-wide, and logging resumes with nothing unexplained."
+open = "A gap or crash with no cause found. Preserve dumps and the binaries, check versions against published flaws and watch the host by an independent source."

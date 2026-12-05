@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone exploited a software flaw in an authentication component to obtain credentials or tokens or to authenticate without them."
+benign = "Old applications and clock skew produce Kerberos failures steadily from the same hosts. Authentication services crash after patches or third-party plug-ins, across many hosts alike. Load balancers and retries can resend requests that look like replay. Authorised scanners test for old flaws from known addresses on a schedule."
+blind = "Successful exploits of memory or protocol logic may look like normal logons. Provider-side identity flaws are largely invisible to tenants. Dumping memory, guessing passwords and stealing stored files are other techniques."
+next = ["T1003.001", "T1558.003", "T1550.003", "T1068", "T1190", "T1078"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+why = "Service faults and CVE events mark exploit attempts"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+why = "Daemon crashes are recorded here"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "On DCs, 4768, 4769 and 4771 failures with integrity, modified or replay codes (0x1F, 0x29, 0x22), stacked by client and account against their usual rate."
+suspicious = "A new burst from one client, or a failure followed by success with more access than the account has."
+carry = "Client address, account, service, codes, times."
+basis = "ref:sigma:f7644214-0eb0-4ace-9455-331ec4c09253"
+
+[[steps]]
+platform = "Windows"
+look = "4672 and privileged access by accounts that hold no privileged group, after a Kerberos logon (the MS14-068 pattern on unpatched DCs)."
+suspicious = "Special privileges for an ordinary user, or ticket details naming a different account from the logon."
+carry = "Account, logon ID, source, patch level of the DC."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Crashes of lsass.exe or other authentication services (Application 1000), Audit-CVE event 1, and unexpected restarts."
+suspicious = "A crash or CVE event preceded by connections from an unusual source."
+carry = "Faulting module, source of preceding traffic, time."
+basis = "ref:sigma:48d91a3a-2363-43ba-a456-ca71ac3da5c2"
+
+[[steps]]
+platform = "Linux"
+look = "Authentication logs and kernel messages: segfaults in sshd, sudo, login or PAM modules, then successful logins or root sessions."
+suspicious = "Success after crashes or without the matching authentication step, from a rare source."
+carry = "Service, source, account, module versions."
+basis = "analytic:AN0494"
+
+[[steps]]
+platform = "macOS"
+look = "Crashes of opendirectoryd, securityd or similar, and Keychain access or sudo events around them."
+suspicious = "A crash after a new program runs, followed by Keychain reads or elevation it should not have."
+carry = "Program, signer, crash report, items touched."
+basis = "analytic:AN0495"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Token issuance and renewal, compared with interactive sign-ins and the client applications known to the tenant."
+suspicious = "Tokens with no preceding authentication, odd lifetimes or audiences, or use that skips required factors."
+carry = "Token or session ID, user, application, address."
+basis = "analytic:AN0496"
+
+[disposition]
+confirm = "Crafted or anomalous authentication traffic or a service fault leads to access or credentials the actor could not otherwise have."
+refute = "Errors and crashes trace to a known misconfiguration, defect or authorised test, with no gained access."
+open = "Anomaly with no visible outcome. Check patch state, capture traffic if it recurs and watch the accounts involved."
