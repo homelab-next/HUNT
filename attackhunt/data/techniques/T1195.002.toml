@@ -134,3 +134,27 @@ basis = "writer"
 confirm = "A vendor-delivered file or package behaves in a way the genuine product does not (code, destination or signature differs) and the same artefact is tied to follow-on activity, or its hash matches a confirmed advisory."
 refute = "The change matches the vendor's published release: same publisher, hash agreeing with the vendor's, documented new behaviour and destinations."
 open = "A new behaviour or destination with a valid signature and no explanation. Ask the vendor, hold the rollout, preserve the installer and keep affected hosts watched."
+
+[[evasion]]
+defeats = 1
+how = "The change is made at the vendor before signing, so hashes and signer agree across all hosts and match what was published."
+gap = true
+needs = "Vendor or third-party disclosure, or independent comparison of the build with its source; retained installers to match afterwards."
+
+[[evasion]]
+defeats = 2
+how = "The added code runs inside the genuine program and starts no new child or persistence, or sleeps for weeks first."
+still_seen = "Module and network records over a long retention period: first-time destinations or libraries for that program, even long after the update."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "Traffic goes to common cloud services or hosts that resemble the vendor's, in the protocol the product normally uses."
+still_seen = "Name lookups and flows for hosts earlier versions never contacted, compared between updated and not yet updated machines."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "Only a few chosen targets receive the active payload; elsewhere the same version behaves normally."
+gap = true
+needs = "Per-host behaviour and the exact binary each host received; a quiet peer does not clear the version."

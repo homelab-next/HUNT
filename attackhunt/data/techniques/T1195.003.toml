@@ -102,3 +102,21 @@ basis = "writer"
 confirm = "A firmware image or component differs from the vendor's published one for that model, with no authorised change to explain it."
 refute = "Firmware hashes and parts match vendor references and drift traces to a documented update."
 open = "Anomalies persist but firmware cannot be read reliably. Isolate the unit and send it for hardware examination."
+
+[[evasion]]
+defeats = 1
+how = "Altered firmware reports the expected version, settings and measurements to the operating system."
+gap = true
+needs = "Out-of-band reading of firmware images compared with vendor references, or hardware examination."
+
+[[evasion]]
+defeats = 2
+how = "The implant loads no operating system driver and leaves no file for the OS to check, or acts from a management controller."
+still_seen = "If network records from outside the host are kept, traffic from the device or its management interface that no host process accounts for."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "An added component stays dormant, or communicates by its own radio or only when triggered, so neither host nor network shows it."
+gap = true
+needs = "Physical inspection against a reference unit and radio monitoring."

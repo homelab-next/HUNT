@@ -142,3 +142,27 @@ basis = "analytic:AN0501"
 confirm = "A site visit is followed by unexplained browser children, an unwanted download that ran, or session misuse, with the redirect chain showing where it came from."
 refute = "The activity is a known updater or user-chosen install from the genuine vendor, signed and seen across many users, with ordinary referrers."
 open = "The page no longer serves the content or traffic was encrypted. Isolate on strong host signs, keep browser history and cache, block the domains and watch other visitors."
+
+[[evasion]]
+defeats = 1
+how = "The code stays in the browser or hands work to an already running or system-brokered process, so the browser gains no unusual child."
+still_seen = "Where network and sign-in records are retained, the redirect chain to rare domains for the visit, and later use of the user's sessions from other addresses or devices."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "The download arrives in a container or is assembled by page script, so the written file may lack the expected download source or origin mark."
+still_seen = "The file being created by the browser and then opened or run, matched by time to browsing history, even with no source address recorded."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "Delivery goes through long-established, legitimate sites or cloud hosting, and is served only once or only to chosen visitors, so domain rarity and repeat visitors show nothing."
+still_seen = "Host-side effects on the visiting machine: new files written by the browser and unusual processes in the minutes after the visit."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "An in-browser exploit or script takes session data or acts inside the user's session, writing no file and starting no process, over encrypted traffic."
+gap = true
+needs = "Decrypted page content or browser-level script telemetry; the application's own record of actions in the user's session."

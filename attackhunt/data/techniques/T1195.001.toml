@@ -132,3 +132,27 @@ basis = "writer"
 confirm = "A specific package, tool or component version ran code that reaches unexplained destinations, reads secrets or persists, or is confirmed as compromised."
 refute = "The behaviour is documented for that package, matches earlier versions, comes from the genuine publisher and sends nothing sensitive out."
 open = "The package is gone or logs are ephemeral. Keep the cached archive, pin or block the version, rotate secrets the build could read, and examine other consumers."
+
+[[evasion]]
+defeats = 1
+how = "The tampered code does nothing at install or build time and waits until the shipped application runs, or acts only on particular hosts or pipelines."
+gap = true
+needs = "The package contents for the exact version used (retained artefacts), and runtime process and network records of the applications that include it."
+
+[[evasion]]
+defeats = 3
+how = "The hook starts no shell or downloader: the work is done inside the language runtime already running the install."
+still_seen = "Where file access auditing is configured, that runtime reading key or credential files; outbound connections from it to non-registry hosts."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 4
+how = "Data goes to the package registry, source hosting or another service builds already contact."
+still_seen = "Uploads, publishes, new repositories or tokens in that service's audit log under identities used by the build."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 7
+how = "The poisoned version carries a genuine package name and a normal publisher account that was taken over, with no advisory yet."
+still_seen = "Lockfile and cache records of which version each build fetched, so its install-time behaviour can be compared with the version before."
+module = "file-metadata"

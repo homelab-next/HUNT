@@ -171,3 +171,27 @@ basis = "analytic:AN0225"
 confirm = "A crafted request is followed by something only successful exploitation explains: a child process, a written file, a callback, a new account, or data returned that the request should not get."
 refute = "The activity is a known scanner or tester, or requests failed against software not present and the host shows no new process, file, change or connection; or the process and file belong to a documented application function or release."
 open = "Exploit-shaped requests got success responses but the host or appliance gives no process or file evidence. Patch state, a forensic copy of the host and the data volume returned decide it; treat as possibly breached."
+
+[[evasion]]
+defeats = 1
+how = "The malicious input travels in a request body or header that is not logged, or in a request that looks like normal use of the application, answered with an ordinary success status."
+gap = true
+needs = "Capture of full requests and responses at a point after decryption, or application-level audit of the actions performed."
+
+[[evasion]]
+defeats = 2
+how = "Code runs inside the service process (script engine, in-memory web shell, built-in functions for files and network), so no child process starts."
+still_seen = "Where file and connection records are kept, new server-side files, newly loaded modules or first-time outbound connections by the service process."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "Nothing is written and no connection goes out: the attacker keeps using the inbound web channel to read data."
+still_seen = "Web or gateway logs showing repeated requests to one path with unusual response sizes, from sources that never used it."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "The process reuses the workload's normal destinations and tools already in the image."
+still_seen = "Process records, where collected for the container, showing a parent-child or command line the image has not produced before."
+module = "process-creation"
