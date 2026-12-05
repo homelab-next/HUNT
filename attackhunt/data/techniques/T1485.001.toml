@@ -1,0 +1,43 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with write access to cloud storage added or changed a lifecycle rule so the provider itself would delete our objects soon, quietly and at scale."
+benign = "Cost and retention work adds lifecycle rules to expire logs, temporary uploads and old versions, usually through infrastructure code from the pipeline identity, with expiry matching a written retention period. Check the bucket's contents, the age chosen and who normally manages it."
+blind = "Expiry actions happen inside the provider and may not appear as ordinary delete calls, so later object loss can look unexplained. Without management event logging the rule change is unseen. Rules set before retention are found only by listing current configuration. Direct object deletion belongs to T1485."
+next = ["T1490", "T1078.004", "T1098.001", "T1685.002", "T1486"]
+
+[[evidence]]
+id = "cloud-storage-modification"
+need = "required"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Lifecycle changes: PutBucketLifecycle, PutLifecycleConfiguration, SetBucketLifecycle, storage.buckets.update with lifecycle rules. List actor and bucket against history."
+suspicious = "An identity or source address that never managed lifecycle; console or CLI use where infrastructure code is normal."
+carry = "Bucket, actor, access key, address, user agent, time."
+basis = "analytic:AN0117"
+
+[[steps]]
+platform = "IaaS"
+look = "Read the rule body: expiry days, filter prefix, noncurrent version expiry and delete markers."
+suspicious = "Very short expiry (one or a few days is a loud example) applied to the whole bucket, to versions too, or to log and backup buckets."
+carry = "Rule text, previous rule, data at risk, deadline."
+basis = "ref:splunk:ce1c0e2b-9303-4903-818b-0d9002fc6ea4"
+
+[[steps]]
+platform = "IaaS"
+look = "The same identity across many buckets and accounts, and its other calls: listing buckets, suspending versioning, removing object lock or backups, changing logging."
+suspicious = "A sweep of rules within minutes, or rules paired with disabling of recovery or audit settings."
+carry = "All buckets touched, other settings changed."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Current lifecycle configuration of important buckets compared with the declared infrastructure state."
+suspicious = "A rule that exists in the account but in no code or retention record."
+carry = "Drifted buckets and rules; remove or disable before expiry."
+basis = "writer"
+
+[disposition]
+confirm = "A rule nobody requested would expire or has expired data that must be kept, or it targets logs or backups after unusual access."
+refute = "The rule matches a retention policy or code change, set by the usual identity on suitable data."
+open = "Owner of the bucket unknown. Suspend the rule if possible while you find them, and check for data already removed."

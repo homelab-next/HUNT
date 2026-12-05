@@ -1,0 +1,14 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone destroyed or overwrote data or cloud resources so that it could not be recovered, to disrupt us."
+benign = "Cleanup jobs, retention policies, decommissioning, test environment teardown and storage reclamation delete large amounts of data. They have an owner, a schedule or ticket and a bounded scope, and backups are left alone."
+blind = "Direct destruction has no sub-technique: hunt it here from deletion and overwrite records (rm -rf, shred, dd, sdelete, cipher /w, bulk delete or terminate API calls, VM disk removal). Without file or object-level logging only the loss is seen. Disk structure wiping and encryption are separate hunts."
+next = ["T1490", "T1489", "T1486", "T1561", "T1078", "T1070.004"]
+
+[[triage]]
+if = "cloud storage objects disappear, or are set to, through a lifecycle or retention rule added or shortened on a bucket or container (for example PutBucketLifecycle). Carry: bucket, rule, expiry age, actor, access key, source address, time. Otherwise (files, disks, virtual machines, snapshots or databases removed or overwritten directly) stay on this technique: scope what, how many and by which process or identity"
+then = "T1485.001"
+
+[disposition]
+confirm = "Data or resources were destroyed or scheduled for destruction by a process or identity with no task for it, particularly alongside removal of backups or logs."
+refute = "The deletion matches a ticketed decommission or an established job with its usual scope and actor."
+open = "Loss is confirmed but the actor is not. Stop further deletion, protect backups, preserve logs and trace the account's sessions."

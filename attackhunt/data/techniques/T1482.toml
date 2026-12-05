@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone enumerated domain and forest trust relationships from a host of ours to find other domains they could move into."
+benign = "Domain controllers and member computers locate controllers constantly. Administrators, directory health checks, migration tools, inventory and audit scanners list trusts, from known admin hosts and accounts on a schedule. nltest /dsgetdc: during troubleshooting is common. Judge the account, host, parent and neighbouring commands."
+blind = "Enumeration by API or LDAP leaves no command line, and 4662 needs auditing set on the objects. Query filters are seen only with LDAP client or server diagnostics. A previously collected directory snapshot can be read offline. Cloud tenant relationships are not covered."
+next = ["T1087.002", "T1069.002", "T1018", "T1558.003", "T1134.005", "T1021.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "nltest with /domain_trusts, /all_trusts, /trusted_domains or parentdomain; dsquery or AdFind with trustedDomain or trustdmp. Match original file names too."
+suspicious = "Run by a user or service account that does not manage the directory, from a workstation or web server, or beside other discovery commands."
+carry = "Command, parent, account, logon ID, host."
+basis = "ref:sigma:5cc90652-4cbd-4241-aa3b-4b462fa5a248"
+
+[[steps]]
+platform = "Windows"
+look = "Script block records for Get-ADTrust, Get-ADForest, Get-DomainTrust, Get-NetDomainTrust, Get-NetForestTrust or GetAllTrustRelationships."
+suspicious = "Offensive module names, encoded or downloaded scripts, or output written to a staging folder."
+carry = "Script text, output path, user."
+basis = "analytic:AN0016"
+
+[[steps]]
+platform = "Windows"
+look = "Directory collection tools: files and processes from graph collectors or AD snapshot tools (BloodHound output archives, ADExplorer .dat snapshots)."
+suspicious = "Collection by a non-administrator or from an unmanaged path."
+carry = "Output file, tool hash, account."
+basis = "ref:sigma:02773bed-83bf-469f-b7ff-e676e7d78bab"
+
+[[steps]]
+platform = "Windows"
+look = "LDAP queries for (objectClass=trustedDomain) in client diagnostic logs, and 4662 on trustedDomain objects where audited."
+suspicious = "A first-seen process or account asking, particularly one making many other broad directory queries."
+carry = "Process, filter, account, source host."
+basis = "ref:sigma:31d68132-4038-47c7-8f8e-635a39a7c174"
+
+[[steps]]
+platform = "Windows"
+look = "What followed: authentication, share access or ticket requests from the same account or host into the trusted domains."
+suspicious = "First-time access across a trust soon after enumeration."
+carry = "Target domain and hosts, accounts, times."
+basis = "writer"
+
+[disposition]
+confirm = "Trust enumeration by an account or process with no directory role, as part of a discovery sequence or followed by activity in the trusted domain."
+refute = "A known administrator or scanner on its usual host and schedule, confirmed by its owner."
+open = "A single lookup with no context. Check the session's other commands and logon source, and keep the account under watch."

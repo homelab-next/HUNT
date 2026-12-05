@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or altered a domain trust or tenant federation so that identities from a party they control are accepted by our domain or tenant."
+benign = "Mergers, partner onboarding, identity provider migrations, new verified domains and certificate rollover all change trusts, rarely and with planning. Trust account passwords rotate on their own and update the trust object. Verify the other party and the request, not just the admin's name."
+blind = "A trust or provider added before log retention shows only by listing current configuration. A stolen signing certificate lets tokens be forged with no change at all (T1606.002). Changes made in the partner's own environment are invisible to us. Group Policy edits are T1484.001."
+next = ["T1606.002", "T1078.004", "T1098.003", "T1482", "T1484.001", "T1550"]
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "On domain controllers: 4706 (trust created), 4716 (trust information modified), 4707 (removed), and 5136 or 5137 on trustedDomain objects."
+suspicious = "A new trust, a change to direction or attributes (such as SID filtering relaxed or delegation allowed), by an unusual account."
+carry = "Partner domain, direction, attributes, account, logon ID."
+basis = "analytic:AN1259"
+
+[[steps]]
+platform = "Windows"
+look = "netdom trust, nltest or Active Directory PowerShell trust commands, and the logon that ran them."
+suspicious = "Trust commands from a workstation or by an account that never administers trusts."
+carry = "Command line, parent, source of the logon."
+basis = "analytic:AN1259"
+
+[[steps]]
+platform = "Windows"
+look = "List all current trusts and compare with the documented set, including attributes."
+suspicious = "A trust with no owner, or filtering disabled with no recorded reason."
+carry = "Trust names, creation times, attributes."
+basis = "writer"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Audit operations such as Set domain authentication, Set federation settings on domain, add federated identity provider and new domain added or verified."
+suspicious = "A domain moved from managed to federated, an unfamiliar issuer or sign-on URL, a second signing certificate, or an actor who recently gained the role."
+carry = "Domain, issuer, certificate, actor, source address."
+basis = "ref:splunk:a87cd633-076d-4ab2-9047-977751a3c1a0"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Cross-tenant access partners added or removed, and the inbound trust settings granted to them."
+suspicious = "A partner tenant nobody recognises, or one trusted to satisfy multifactor requirements."
+carry = "Partner tenant ID, settings, actor."
+basis = "ref:splunk:7c0fa490-12b0-4d0b-b9f5-e101d1e0e06f"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Sign-ins accepted through the new or changed federation, especially for administrators."
+suspicious = "Privileged or dormant users arriving from the new issuer, or claims of multifactor from it."
+carry = "Users, addresses, applications, times."
+basis = "analytic:AN1260"
+
+[disposition]
+confirm = "A trust, federated domain or provider that nobody requested, or a changed certificate or setting no owner recognises."
+refute = "The partner, issuer and settings match an approved project, confirmed with both sides."
+open = "Change attributed to an administrator whose account may be compromised. Confirm out of band and review sign-ins that relied on it."

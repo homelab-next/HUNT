@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed a domain-wide or tenant-wide policy or trust to gain rights, run code on many systems or accept identities they control."
+benign = "A few administrators change Group Policy, trusts and tenant federation as planned work, with change records. Mergers, new identity providers and hardening projects cause real changes. Match actor, source, time and the exact setting to a request."
+blind = "Needs directory change auditing and tenant audit logs, both with limited retention. Changes made and reverted between collections, or by editing files directly, may be missed. Other directory object ACL changes and device management policies have no sub-technique here: check 5136 on the domain root and sensitive groups, and management console audit."
+next = ["T1078.002", "T1098", "T1222.001", "T1606.002", "T1685"]
+
+[[triage]]
+if = "a Group Policy object, its links, permissions or SYSVOL files changed: 5136, 5137 or 5141 on groupPolicyContainer objects, gPLink changes, writes under SYSVOL Policies. Carry: GPO GUID and name, account, logon ID, source host, files and settings changed, scope linked"
+then = "T1484.001"
+
+[[triage]]
+if = "a trust or federation changed: a domain or forest trust created or altered (4706, 4716, trustedDomain objects), or tenant domain authentication, federated identity provider or cross-tenant settings changed in audit logs. Carry: trusted party or domain, direction, certificate or issuer, actor, source address, time"
+then = "T1484.002"
+
+[disposition]
+confirm = "A policy or trust change that no administrator owns, or from an unexpected account or source, granting access, code execution or weakened protection."
+refute = "Actor, source and settings match an approved change and nothing beyond it was altered."
+open = "Attributed to an administrator but with no record. Confirm with the person out of band and review what the change has since allowed."
