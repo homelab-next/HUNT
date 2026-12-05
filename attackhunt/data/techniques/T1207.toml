@@ -86,3 +86,21 @@ basis = "ref:splunk:ae915743-1aa8-4a94-975c-8062ebc8b723"
 confirm = "A host that is not an approved domain controller registered replication objects or acted as a replication source."
 refute = "The host is a documented promotion, demotion or recovery exercise by the directory team."
 open = "Only some traces survive, such as a short-lived name with no network capture. Compare replication metadata across DCs and examine the named host."
+
+[[evasion]]
+defeats = 1
+how = "The registration is made and removed quickly, with directory change auditing absent on the partition or on the domain controller that received it."
+gap = true
+needs = "Directory change auditing on the configuration partition of every domain controller, forwarded off the host."
+
+[[evasion]]
+defeats = 2
+how = "An existing computer or inactive domain controller registration that already carries the needed names is reused, so no new name is added."
+still_seen = "Replication traffic or partner events involving a host that is not an approved, active domain controller."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 5
+how = "The injected changes carry replication metadata set to look like a real domain controller and an unremarkable time."
+gap = true
+needs = "Periodic snapshots of sensitive attributes to compare values independently of their replication metadata."

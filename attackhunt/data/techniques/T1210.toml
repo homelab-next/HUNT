@@ -129,3 +129,27 @@ basis = "analytic:AN0327"
 confirm = "A service fault or odd child tied to a connection from an unexplained internal source, followed by new access, files or onward movement, on a version with a known flaw."
 refute = "The source is an authorised scanner or test in its window, or the fault reproduces with no network trigger and nothing new followed."
 open = "A crash with no child, file or identified source. Check the version against known flaws, keep the dump, and watch the host and its peers."
+
+[[evasion]]
+defeats = 1
+how = "The exploit is reliable or the service recovers in place, so there is no crash or restart event."
+still_seen = "Unusual children or file writes by the service, and the inbound connection from a source that does not normally use it."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The payload stays in the service process and creates no shell or file."
+still_seen = "If connection records are kept, the service process or host starting internal connections it never made before."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 8
+how = "Onward movement waits, or uses valid credentials taken from the target instead of another exploit."
+still_seen = "Logons from the target using accounts that never signed in from it before."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = "all"
+how = "An appliance or unmanaged host is exploited and sends no logs."
+gap = true
+needs = "Network capture or flow around the device, and its own memory or log export."

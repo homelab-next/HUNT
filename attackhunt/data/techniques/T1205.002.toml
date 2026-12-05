@@ -117,3 +117,21 @@ basis = "analytic:AN0464"
 confirm = "An unexplained program holds a capture filter, or connects back to a source just after an odd packet from it."
 refute = "The capture handle belongs to a known, unmodified monitoring or network service."
 open = "An unknown filter or driver whose owner cannot be found. Collect memory and the filter program."
+
+[[evasion]]
+defeats = 1
+how = "The filter is an extended BPF program or hides in the kernel, so the classic socket listing shows no filter or owner."
+gap = true
+needs = "Inventory of loaded BPF programs and socket attachments, or memory analysis of the kernel."
+
+[[evasion]]
+defeats = 2
+how = "The program is started at boot under the name of a normal daemon, before anyone is watching it attach."
+still_seen = "Where auditing runs from boot, the packet-socket call by an executable whose path or hash does not match the daemon it names."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "After the trigger the program opens no connection back; it acts locally or replies through a port a real service already has open."
+still_seen = "Process or file changes on the host shortly after the odd inbound packet, where both records exist."
+module = "process-creation"

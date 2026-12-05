@@ -105,3 +105,21 @@ basis = "analytic:AN0845"
 confirm = "The same source touches a repeated sequence of closed ports, a rule or listener appears, and it then connects successfully."
 refute = "A documented knock service with expected sources explains rules and sessions."
 open = "A knock-like pattern with no change or session, or a rule with no visible knock. Inspect the host for a daemon."
+
+[[evasion]]
+defeats = 1
+how = "The knocks are spread over a long time or mixed among other traffic, so a short window shows no sequence."
+still_seen = "Over long retention of blocked-connection records, the same source touching the same closed ports before an accepted session."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "The listener reads the knocks itself or reuses an already open port, changing no firewall rule."
+still_seen = "A process holding a capture or raw socket, or an accepted connection followed by behaviour the owning service never shows."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The signal is a single crafted packet, or comes from several sources, and blocked traffic is not logged."
+gap = true
+needs = "Full packet capture or flow records including refused connections, and host socket inventory."

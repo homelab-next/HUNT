@@ -118,3 +118,21 @@ basis = "analytic:AN1637"
 confirm = "A crash or anomaly traces to crafted input or an untrusted process and is followed by hidden or unlogged activity or higher privilege."
 refute = "The fault matches a known product defect or upgrade seen fleet-wide, and logging resumes with nothing unexplained."
 open = "A gap or crash with no cause found. Preserve dumps and the binaries, check versions against published flaws and watch the host by an independent source."
+
+[[evasion]]
+defeats = 1
+how = "The flaw is used without crashing the component or raising an exploit report."
+still_seen = "Where other sources still record, a gap or drop in the component's expected events while the host is up."
+module = "host-status"
+
+[[evasion]]
+defeats = 3
+how = "Only chosen events are suppressed or altered while the source keeps sending, so no silence appears."
+still_seen = "Actions visible to an independent source (network records, resource state) that have no matching entry in the affected log."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "The component that would record the activity is the exploited one and no independent source covers the same actions."
+gap = true
+needs = "A second, independent record of the same activity held off the host or outside the service."
