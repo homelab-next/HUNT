@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is listing the folders shared by this or other hosts to find data to collect or places to move to."
+benign = "Logon scripts and users browse a few known file servers. Vulnerability scanners, inventory, backup and audit tools list shares on many hosts: fixed source, fixed service account, a schedule. A new laptop mapping drives reaches only the usual servers. Administrators run net share or Get-SmbShare locally when checking one server."
+blind = "Listing through the API from an unusual program shows no command line. Without share auditing on targets only network flows remain. Browsing in the file manager looks like normal use. A single query against one server will not stand out. Searching file contents inside a share is a different step."
+next = ["T1039", "T1021.002", "T1018", "T1083", "T1087.002", "T1046"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "named-pipe-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "net.exe or net1.exe with view or share; Get-SmbShare, Win32_Share queries, Invoke-ShareFinder and similar in script block logs; scanner binaries."
+suspicious = "Run from a script host, remote shell or user who never does this; net view over many names; share-finder scripts; /all or checks for access."
+carry = "Command line, parent, user, host, target names."
+basis = "analytic:AN0513"
+
+[[steps]]
+platform = "Windows"
+look = "On file servers and workstations: 5140 and 5145 for IPC$ with target name srvsvc, and failed or successful opens of ADMIN$ and C$, grouped by source and account."
+suspicious = "One source touching far more hosts or shares in a short window than its baseline (for example dozens in minutes), many denials in a row."
+carry = "Source address, account, hosts and shares touched, window."
+basis = "ref:splunk:d92f2d95-05fb-48a7-910f-4d3d61ab8655"
+
+[[steps]]
+platform = "Windows"
+look = "Processes connecting to port 445 or 139 on many hosts; opens of the srvsvc pipe."
+suspicious = "A process other than the system or a known management tool fanning out, especially unsigned or from a user-writable folder."
+carry = "Process path and hash, parent, destinations."
+basis = "analytic:AN0513"
+
+[[steps]]
+platform = "Linux"
+look = "Executions of smbclient -L, smbmap, rpcclient (netshareenum), nmblookup, showmount -e, or tools such as NetExec; flows to 139, 445 or 2049 from the host."
+suspicious = "Run on a server or account with no file-sharing role, looped over an address range, with credentials on the command line or anonymous."
+carry = "Command, user, parent shell, targets, credentials named."
+basis = "analytic:AN0514"
+
+[[steps]]
+platform = "macOS"
+look = "Executions of sharing -l, smbutil view, mount_smbfs or showmount, and the connections that follow."
+suspicious = "smbutil view looped over hosts, a script or app as parent, mounts of shares the user never used."
+carry = "Command, parent, user, targets, mounts made."
+basis = "analytic:AN0515"
+
+[[steps]]
+platform = "macOS"
+look = "What followed on any host listed: mounts, recursive listings, copies and archive creation from the share."
+suspicious = "Enumeration followed within the session by bulk reads or staging."
+carry = "Share paths, files, staging location."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What followed: drive mappings (net use), recursive listings, copies and archives from shares just found, new remote logons."
+suspicious = "Bulk reads or staging from a newly discovered share, or administrative share writes."
+carry = "Share paths, files, onward hosts."
+basis = "writer"
+
+[disposition]
+confirm = "A user, host or process with no inventory role lists shares on many hosts or runs share-finding tools, particularly followed by file access or movement."
+refute = "The source is a known scanner, inventory or admin job and its account, targets and timing match its history."
+open = "Only flows to port 445 are seen with no process or share events. Identify the source process on that host."

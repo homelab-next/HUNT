@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone wrote another principal's SID, often a privileged one, into an account's sIDHistory so its logons carry rights that its group memberships do not show."
+benign = "Domain migrations fill sIDHistory in bulk: a migration service account, a planned window, many accounts, values from the old (source) domain with ordinary RIDs. Old values stay for years after a migration. A value from the account's own domain, or ending in a privileged RID such as -500, -512, -518 or -519, is not a normal migration result."
+blind = "Offline edits of the directory database and values planted before retention leave no change event; only listing the attribute finds them. Without directory change auditing there is no 5136. Extra SIDs forged straight into a Kerberos ticket never touch the attribute: that is ticket forgery, not this."
+next = ["T1558.001", "T1003.003", "T1003.006", "T1098", "T1484.002"]
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "List the state first: every user, computer and group with sIDHistory set (Get-ADObject -LDAPFilter \"(sIDHistory=*)\" -Properties sIDHistory). Resolve each value to its domain and RID."
+suspicious = "A SID from the account's own domain, a RID of a built-in administrator or admin group, a domain no migration used, or a value on a service or rarely used account."
+carry = "Account, each SID value, resolved name, object change time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On domain controllers: 4765 (SID history added) and 4766 (attempt failed); 4738 or 4742 with the SidHistory field filled; 5136 for attribute sIDHistory."
+suspicious = "Any addition outside a migration window or by an identity that is not the migration account. A run of 4766 then success shows someone trying."
+carry = "Target, value added, subject account and logon ID, domain controller, time."
+basis = "ref:sigma:2632954e-db1c-49cb-9936-67d1ef1d17d2"
+
+[[steps]]
+platform = "Windows"
+look = "The subject's logon on that domain controller (4624 for the logon ID) and what ran in it: process creation, PowerShell, remote sessions."
+suspicious = "Mimikatz sid:: commands, credential tools, unfamiliar binaries on a domain controller, or a logon from a workstation."
+carry = "Source host, tool command lines, account used."
+basis = "ref:atomic:T1134.005"
+
+[[steps]]
+platform = "Windows"
+look = "Offline tampering: stop of the directory service (NTDS) or a restart into restore mode, new modules or DSInternals cmdlets such as Add-ADDBSidHistory on a domain controller."
+suspicious = "Directory service stopped outside patching, followed by a new sIDHistory value that has no 5136 or 4765."
+carry = "Domain controller, stop and start times, who did it."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Use of the account after the change: logons (4624, 4672), group-restricted share and object access, and 4675 where SID filtering dropped values across a trust."
+suspicious = "An ordinary user receiving special privileges or reaching administrator-only systems it never touched, or filtered privileged SIDs arriving over a trust."
+carry = "Systems reached, privileges, trust involved, onward accounts."
+basis = "analytic:AN0383"
+
+[disposition]
+confirm = "An sIDHistory value with no migration behind it, especially a same-domain or privileged SID, on an account that is then used."
+refute = "Every added value maps to an object in a documented source domain, written by the migration identity inside its window."
+open = "The value predates retention or the old domain is gone and nobody can map it. Treat a privileged RID as hostile until explained."

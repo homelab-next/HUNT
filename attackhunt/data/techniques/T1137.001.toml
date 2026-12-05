@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone put a macro into a template or workbook that Word or Excel opens at every start, or repointed Word's global template, so their code runs with the application."
+benign = "Users record macros into PERSONAL.XLSB and customise Normal.dotm; Word rewrites Normal.dotm when styles or settings change. Departments deploy templates from a known share by policy. Judge by who wrote the file (Office itself or another process) and by what the macro does."
+blind = "Editing a template inside Office looks like normal saving. Macro content is not logged; the file must be collected and read. Script block and process logs show nothing if the macro stays inside Office. Cloud-only users of web Office do not run VBA."
+next = ["T1566.001", "T1204.002", "T1059.005", "T1112", "T1137.006"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to Normal.dotm under AppData\\Roaming\\Microsoft\\Templates and to files in Excel\\XLSTART or Word\\STARTUP; note the writing process."
+suspicious = "Written by anything other than Word or Excel (script host, shell, archive tool, browser), or a PERSONAL.XLSB appearing for a user who never had one."
+carry = "File path, hash, writer process, user, time."
+basis = "analytic:AN1436"
+
+[[steps]]
+platform = "Windows"
+look = "Registry changes under the user's Office keys: Word\\Options GlobalDotName; Security values AccessVBOM and VBAWarnings; new Trusted Locations."
+suspicious = "GlobalDotName pointing to a temp folder, share or URL; macro warnings lowered or project access enabled by a script."
+carry = "Key, value, process that set it, referenced file."
+basis = "analytic:AN1436"
+
+[[steps]]
+platform = "Windows"
+look = "Collect the template and extract its VBA. Look for AutoExec, AutoOpen, Workbook_Open and calls to shells, downloads or Windows APIs. Compare with a clean copy."
+suspicious = "Auto-run procedures that launch processes, fetch content or copy themselves into other documents; obfuscated strings."
+carry = "Macro text, addresses and files it names."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Children, module loads and network connections of winword.exe and excel.exe shortly after start, with no document opened from mail or web."
+suspicious = "cmd, PowerShell, mshta, wscript or rundll32 as children, or connections to unfamiliar hosts at every launch."
+carry = "Child command lines, destinations, repeat times."
+basis = "analytic:AN1436"
+
+[[steps]]
+platform = "Office Suite"
+look = "Tenant and policy audit: changes to trusted locations, macro policy and shared template locations (for example Set-TrustedLocation or policy changes)."
+suspicious = "A new trusted location or relaxed macro setting made by an unexpected administrator, then templates appearing there."
+carry = "Setting, actor, address, affected users."
+basis = "analytic:AN1437"
+
+[disposition]
+confirm = "A startup template contains macro code the user and deployment cannot explain, or Office spawns tools or connects out from it."
+refute = "The template matches the deployed master, or the user wrote the macro and it does only that task."
+open = "The template changed but cannot be collected or read. Obtain it before closing."

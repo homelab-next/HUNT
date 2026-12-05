@@ -1,0 +1,81 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set a web page as an Outlook folder's home page so that script runs whenever the user opens that folder."
+benign = "A few older intranet setups set a folder home page to an internal portal by policy. The feature is legacy and disabled on current builds, so any new setting, or one pointing outside the organisation, needs an owner."
+blind = "A setting synchronised through the mailbox may not be written by a process you can see. Remote page content can change or vanish. Script runs inside Outlook, so quiet actions may leave no child process."
+next = ["T1137.003", "T1137.005", "T1112", "T1078.004"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+why = "The home page is a registry value on the client."
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "Registry: URL values under HKCU\\Software\\Microsoft\\Office\\<version>\\Outlook\\WebView\\<folder>, current state and changes."
+suspicious = "A URL outside the organisation, a local file in a user-writable folder, or a value written by reg.exe or a script."
+carry = "Folder, URL, writer process, time."
+basis = "ref:atomic:T1137.004"
+
+[[steps]]
+platform = "Windows"
+look = "Changes under the Outlook Security and policy keys that re-allow home pages, such as EnableRoamingFolderHomepages or NonDefaultStoreScript."
+suspicious = "Any user-level change turning these on, especially beside a new WebView value."
+carry = "Value, process, user."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "outlook.exe loading script engines or HTML components, spawning children, or fetching the URL."
+suspicious = "Shells or script hosts under outlook.exe, or repeated fetches to one outside page whenever Outlook runs."
+carry = "Destinations, child commands, times."
+basis = "analytic:AN0502"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mailbox side: folder home page settings on suspect mailboxes and the sign-ins or clients that changed the mailbox."
+suspicious = "A home page on a mailbox accessed from a new address or by a non-Outlook client."
+carry = "Mailbox, folder, URL, access address."
+basis = "analytic:AN0503"
+
+[[steps]]
+platform = "Windows"
+look = "Search other hosts and proxy logs for the same URL or domain."
+suspicious = "Further users loading the same page."
+carry = "Affected users, first request time."
+basis = "writer"
+
+[disposition]
+confirm = "A folder home page points to a page nobody owns, or the feature was re-enabled and Outlook then ran code."
+refute = "The URL is a known internal portal set by policy."
+open = "The page can no longer be fetched. Use proxy history and cached copies, and keep the setting as evidence."

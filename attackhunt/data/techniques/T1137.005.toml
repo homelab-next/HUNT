@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created an Outlook rule that starts a program or script when a crafted message arrives, giving them execution on demand."
+benign = "Users make many rules that file, flag or forward mail; those are not this technique. Rules that start an application are rare and blocked by default on current clients; the few real ones are old personal automation the user can explain."
+blind = "Client-only rules are not in the mail service audit. Tools can write rules with blank or odd names that the Outlook dialog hides. Rules that only forward or delete mail belong to other hunts."
+next = ["T1114.003", "T1564.008", "T1137.003", "T1078.004", "T1112"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "outlook.exe starting shells, script hosts, mshta, or executables from user folders or shares, timed against message arrival."
+suspicious = "Any such child with no click on an attachment or link; the same command repeating when similar mail arrives."
+carry = "Command, target file, arrival time, sender, subject."
+basis = "analytic:AN0263"
+
+[[steps]]
+platform = "Windows"
+look = "Registry: EnableUnsafeClientMailRules and similar values under the user's Outlook Security key or policy."
+suspicious = "The setting that re-allows run-application rules switched on, shortly before a new rule."
+carry = "Value, writer process, user."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "List all rules, including hidden ones, on suspect mailboxes (MFCMAPI or the mail platform's rule listing with hidden rules shown). Read every action."
+suspicious = "A start-application or script action, empty or unprintable rule name, provider field that does not match Outlook, trigger on an odd subject."
+carry = "Rule name, trigger, action path, creation time."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Audit operations New-InboxRule, Set-InboxRule and UpdateInboxRules, with the client, address and session."
+suspicious = "Rule changes from a new address or client, by an administrator on another's mailbox, or in several mailboxes at once."
+carry = "Mailbox, rule parameters, actor, address."
+basis = "ref:splunk:449f525a-7b42-47be-96a7-d9724e336c19"
+
+[[steps]]
+platform = "Office Suite"
+look = "Message trace for mail matching the rule's trigger text or sender."
+suspicious = "An outside or compromised sender delivering the trigger; same trigger sent to several users."
+carry = "Sender, recipients, delivery times."
+basis = "analytic:AN0264"
+
+[disposition]
+confirm = "A rule runs an application or script that the user did not create, or outlook.exe starts code when mail from a sender or subject arrives."
+refute = "The user made the rule and its program is their known tool."
+open = "The rule is gone or unreadable but the audit shows a change. Recover rule items and trace the session that made it."

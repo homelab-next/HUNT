@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered or dropped an Office add-in so that Word, Excel, Outlook or another Office application loads their code at every start."
+benign = "Document management, PDF, meeting and finance products install add-ins: signed, under Program Files, same ProgID across many hosts, put there by deployment. Analysts build their own XLL or XLAM files. Rarity plus an unsigned file in a user folder is what stands out."
+blind = "Add-ins that predate logging show only in a sweep. Web add-ins run in a sandbox and appear only in tenant audit and consent records. Code inside the Office process may create no child process."
+next = ["T1112", "T1546.015", "T1566.001", "T1137.001"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "Files written to Word\\STARTUP, Excel\\XLSTART and AppData\\Roaming\\Microsoft\\AddIns: .wll, .xll, .xla, .xlam, .ppam."
+suspicious = "Written by a browser, mail client, archive tool or script rather than an installer."
+carry = "File, hash, signer, writer process."
+basis = "ref:sigma:8e1cb247-6cf6-42fa-b440-3f27d57e9936"
+
+[[steps]]
+platform = "Windows"
+look = "Registry: Excel\\Options OPEN values starting /R; Office\\<app>\\Addins\\<ProgID> with LoadBehavior and Manifest; VBA editor add-in keys."
+suspicious = "A manifest or library in a user-writable folder or remote location, LoadBehavior 3 set by a script, an OPEN value naming an unfamiliar XLL."
+carry = "Key, ProgID, resolved file, writer."
+basis = "ref:sigma:961e33d1-4f86-4fcf-80ab-930a708b2f82"
+
+[[steps]]
+platform = "Windows"
+look = "For COM add-ins follow the ProgID to its CLSID and InprocServer32, including per-user class keys."
+suspicious = "A per-user COM server in AppData or one that is a script component."
+carry = "CLSID, server path, hash."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Registration by script: PowerShell creating an Office application object and calling RegisterXLL."
+suspicious = "Any use outside developer or finance tooling."
+carry = "Script text, user, XLL path."
+basis = "ref:sigma:36fbec91-fa1b-4d5d-8df1-8d8edcb632ad"
+
+[[steps]]
+platform = "Windows"
+look = "Office processes after start: loads of the add-in, children and connections."
+suspicious = "Shells or script hosts as children, new outbound destinations at each start."
+carry = "Command lines, destinations, hosts."
+basis = "analytic:AN0137"
+
+[[steps]]
+platform = "Office Suite"
+look = "Add-in load warnings and tenant records of add-in deployment or user consent."
+suspicious = "An unsigned or newly deployed add-in with broad mail or file permissions, added by an unexpected account."
+carry = "Add-in ID, permissions, actor, users."
+basis = "analytic:AN0138"
+
+[disposition]
+confirm = "An add-in with no publisher or deployment record loads into Office and runs code or connects out."
+refute = "The add-in is signed, deployed and present across the expected population."
+open = "The registration exists but its file or manifest is gone. Search file history and other hosts."

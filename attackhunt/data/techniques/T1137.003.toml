@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added a custom form to a mailbox so that Outlook runs their script when a message of that form's class arrives or is opened."
+benign = "Organisations publish custom forms for requests and approvals: published by a known team, in the organisation forms library, many users, no script that starts programs. Line-of-business add-ons also cache form files."
+blind = "The form lives in the mailbox; the endpoint sees only a cache and Outlook's behaviour. Script held in a form is not logged. Patched and hardened clients block much form script, so absence of execution does not mean absence of a form."
+next = ["T1137.005", "T1137.004", "T1078.004", "T1114.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "Files created by outlook.exe under AppData\\Local\\Microsoft\\FORMS, with folder names carrying the message class."
+suspicious = "A new form cache for a class that is not a published organisation form, on one user only."
+carry = "Message class, files, first time, user."
+basis = "ref:sigma:c3edc6a5-d9d4-48d8-930e-aab518390917"
+
+[[steps]]
+platform = "Windows"
+look = "List forms in suspect mailboxes: hidden items of form class in Inbox and folders (MFCMAPI or Microsoft's published script for listing tenant rules and forms)."
+suspicious = "A custom IPM.Note subclass carrying script, an odd or blank display name, added when no one was working."
+carry = "Message class, script text, creation time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "outlook.exe children and unusual module loads, such as script engines, after a message arrives."
+suspicious = "Outlook starting shells or script hosts, or connecting to unfamiliar hosts, with no attachment or link opened."
+carry = "Child command lines, triggering message, sender."
+basis = "analytic:AN0085"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail audit and message trace: items of non-standard class delivered to the mailbox; sign-ins and clients that wrote to it beforehand."
+suspicious = "A message with a custom class from outside or from another compromised mailbox; mailbox access from a new address or client."
+carry = "Sender, class, access address, client, other mailboxes with the class."
+basis = "analytic:AN0086"
+
+[[steps]]
+platform = "Office Suite"
+look = "Sweep other mailboxes for the same message class, and review who can publish to the organisation forms library."
+suspicious = "The class spread to several mailboxes, or the library changed by an unexpected account."
+carry = "Mailboxes affected, publisher."
+basis = "writer"
+
+[disposition]
+confirm = "A personal or folder form with script that no business owner claims, or Outlook spawns tools when a particular message arrives."
+refute = "The form is a published business form with an owner and its content matches."
+open = "Cache files exist but the mailbox cannot be inspected. Examine the mailbox hidden items before closing."

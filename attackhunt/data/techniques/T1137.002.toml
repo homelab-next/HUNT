@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered a DLL under the Office Test registry key so that every Office application loads their code at start."
+benign = "The key does not exist after a normal Office installation. Add-in developers and Office testers may create it on their own machines; confirm the owner, the DLL's signer and that it is not on ordinary user hosts."
+blind = "Without registry auditing the creation is missed, though a host sweep still finds the value. If the DLL was removed after loading, only module load records show it. Code that runs inside the Office process may create no child."
+next = ["T1112", "T1574.001", "T1566.001", "T1137.006"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "Sweep and watch HKCU and HKLM \\Software\\Microsoft\\Office test\\Special\\Perf, including each loaded user hive and the WOW6432Node view."
+suspicious = "Any value on a host that is not an Office development machine."
+carry = "Hive, DLL path, writer process, user, time."
+basis = "ref:sigma:3d27f6dd-1c74-4687-b4fa-ca849d128d1c"
+
+[[steps]]
+platform = "Windows"
+look = "What set it: reg.exe add, PowerShell, an installer or document macro; the process chain before."
+suspicious = "A script host, Office document or download as the origin."
+carry = "Command line, parent chain, source file."
+basis = "ref:atomic:T1137.002"
+
+[[steps]]
+platform = "Windows"
+look = "The DLL on disk: creation time, writer, signature, rarity across hosts."
+suspicious = "Unsigned, in AppData, Temp or ProgramData, written minutes before the key."
+carry = "Hash, path, origin of the file."
+basis = "analytic:AN0880"
+
+[[steps]]
+platform = "Windows"
+look = "Module loads of that DLL by winword.exe, excel.exe, powerpnt.exe or outlook.exe, then children and connections."
+suspicious = "The load recurs at each Office start and is followed by new processes or outbound traffic."
+carry = "Processes, times, destinations, hosts affected."
+basis = "analytic:AN0880"
+
+[[steps]]
+platform = "Office Suite"
+look = "Add-in and component inventory from Office client telemetry for non-standard modules loaded at startup."
+suspicious = "A component present on one or few users with no publisher."
+carry = "Component name, path, users."
+basis = "analytic:AN0881"
+
+[disposition]
+confirm = "The key names a DLL that no developer or product claims, or an Office process loaded it."
+refute = "A known developer set it on a test machine and the DLL is their build."
+open = "The value exists but the DLL is missing. Search for the file by name and hash records and check past loads."

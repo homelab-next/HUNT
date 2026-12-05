@@ -1,0 +1,50 @@
+{
+ "technique": "T1137.006",
+ "references": [
+  {
+   "id": "atomic:T1137.006",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Office Application Startup: Add-ins",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1137.006/T1137.006.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:36fbec91-fa1b-4d5d-8df1-8d8edcb632ad",
+   "source": "SigmaHQ/sigma",
+   "name": "Code Executed Via Office Add-in XLL File",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_office_comobject_registerxll.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8e1cb247-6cf6-42fa-b440-3f27d57e9936",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via Microsoft Office Add-In",
+   "author": "NVISO",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_office_addin_persistence.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:961e33d1-4f86-4fcf-80ab-930a708b2f82",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via Excel Add-in - Registry",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_persistence_xll.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9d15044a-7cfe-4d23-8085-6ebc11df7685",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via Visual Studio Tools for Office",
+   "author": "Bhabesh Raj",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_persistence_office_vsto.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

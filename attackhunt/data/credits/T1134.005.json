@@ -1,0 +1,50 @@
+{
+ "technique": "T1134.005",
+ "references": [
+  {
+   "id": "atomic:T1134.005",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Access Token Manipulation: SID-History Injection",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1134.005/T1134.005.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:2632954e-db1c-49cb-9936-67d1ef1d17d2",
+   "source": "SigmaHQ/sigma",
+   "name": "Addition of SID History to Active Directory Object",
+   "author": "Thomas Patzke, @atc_project (improvements)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_susp_add_sid_history.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:1155e47d-307f-4247-beab-71071e3a458c",
+   "source": "splunk/security_content",
+   "name": "Windows AD SID History Attribute Modified",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_ad_sid_history_attribute_modified.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:5fde0b7c-df7a-40b1-9b3a-294c00f0289d",
+   "source": "splunk/security_content",
+   "name": "Windows AD Same Domain SID History Addition",
+   "author": "Dean Luxton",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_ad_same_domain_sid_history_addition.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:6b521149-b91c-43aa-ba97-c2cac59ec830",
+   "source": "splunk/security_content",
+   "name": "Windows AD Privileged Account SID History Addition",
+   "author": "Dean Luxton",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_ad_privileged_account_sid_history_addition.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

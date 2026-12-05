@@ -1,0 +1,34 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone planted something that an Office application loads or runs by itself, so their code returns each time the application is used."
+benign = "Add-ins, shared templates and inbox rules are ordinary business use. Match them to software deployment, a template owner or the mailbox user before calling them hostile."
+blind = "Mailbox-held items (rules, forms, home pages) may leave nothing on disk, and client-side items nothing in the mail service audit. Check both sides."
+next = ["T1566.001", "T1114.003", "T1564.008", "T1546.015"]
+
+[[triage]]
+if = "a macro-bearing base template: Normal.dotm, PERSONAL.XLSB or another file in XLSTART or Word's STARTUP written or changed, or GlobalDotName pointing elsewhere"
+then = "T1137.001"
+
+[[triage]]
+if = "a value under a Software\\Microsoft\\Office test\\Special\\Perf key, naming a DLL that Office applications then load"
+then = "T1137.002"
+
+[[triage]]
+if = "a custom Outlook form: a non-standard IPM message class, new files in the Outlook forms cache, outlook.exe acting when a particular message arrives"
+then = "T1137.003"
+
+[[triage]]
+if = "a folder home page: an Outlook WebView URL value or folder setting pointing at a web or local page, code running when the folder is opened"
+then = "T1137.004"
+
+[[triage]]
+if = "a mail rule that starts an application or script on arrival (client rule). Forwarding or hiding mail alone is T1114.003 or T1564.008"
+then = "T1137.005"
+
+[[triage]]
+if = "an add-in: a WLL, XLL, COM, VSTO, VBA-editor or web add-in registered or dropped so the application loads it"
+then = "T1137.006"
+
+[disposition]
+confirm = "An autoload item that nobody deployed or requested, which runs code or spawns processes from an Office application."
+refute = "The item belongs to deployed software or to the user's own documented automation."
+open = "The Office application misbehaves but the mechanism is not found: list registry, startup folders and mailbox items for that user."
