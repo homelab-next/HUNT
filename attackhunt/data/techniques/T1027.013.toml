@@ -102,3 +102,21 @@ basis = "analytic:AN0239"
 confirm = "The file decodes to malicious content, or a process decodes it and then acts maliciously."
 refute = "The writing and reading software is known and the file is its normal data."
 open = "It cannot be decrypted. Find the key or capture memory while the reader runs."
+
+[[evasion]]
+defeats = 1
+how = "The content is made to look low-entropy and ordinary, or is appended to a normal-looking file."
+still_seen = "Where process and module records exist, an unsigned or out-of-place program that reads the file and then loads code or connects out."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "Decryption happens inside the program that uses the data, with no decoding command or pipe."
+still_seen = "Where process access, module or connection records exist, what that process does after reading the file."
+module = "process-access"
+
+[[evasion]]
+defeats = "all"
+how = "The key is fetched at run time or derived from the target, so the stored file cannot be decoded afterwards."
+gap = true
+needs = "A memory image taken while the reader runs, or the retrieved key from captured traffic."

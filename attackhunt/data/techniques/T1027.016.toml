@@ -73,3 +73,21 @@ basis = "analytic:AN0915"
 confirm = "Analysis shows deliberate junk code in a file whose behaviour is malicious."
 refute = "The file is a known signed product or ordinary compiler output."
 open = "The code is not yet analysed. Run it in isolation and search for related samples."
+
+[[evasion]]
+defeats = 1
+how = "The program is kept small and unremarkable, so size does not single it out."
+still_seen = "Where process creation is recorded, a rare unsigned program from a user path started soon after it arrived."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Useless code is written to feed real values and calls, so it cannot be told from working logic."
+gap = true
+needs = "Execution traces from an isolated analysis system showing which code affects behaviour."
+
+[[evasion]]
+defeats = "all"
+how = "Junk is regenerated for each copy so that samples do not match each other."
+still_seen = "Where process and connection records exist, the same behaviour and destinations across files with different hashes."
+module = "process-creation"

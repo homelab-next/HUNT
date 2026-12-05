@@ -83,3 +83,21 @@ basis = "analytic:AN0921"
 confirm = "Successive versions come from the code itself and its behaviour is malicious."
 refute = "Changes line up with updates, builds or a documented protector from a known publisher."
 open = "Several variants but no proof of self-change. Compare their code and watch the path."
+
+[[evasion]]
+defeats = 1
+how = "The file on disk stays the same and the code changes only in memory."
+gap = true
+needs = "Memory images over time, or memory protection and write records."
+
+[[evasion]]
+defeats = 1
+how = "Each copy gets a new name and path, so there is no hash history for one path."
+still_seen = "Where process, persistence and connection records exist, one-off files that share parent, command line shape or destinations."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Variants are produced on a server and delivered ready-made, so nothing rewrites itself on the host."
+still_seen = "Where file creation is recorded, repeated delivery of new hashes by the same process or from the same source."
+module = "file-creation"

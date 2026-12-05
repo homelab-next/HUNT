@@ -95,3 +95,21 @@ basis = "analytic:AN0784"
 confirm = "Unpacked content is malicious, or the archive was built to show different content to inspectors."
 refute = "A known publisher or user workflow explains the archive and nothing odd ran from it."
 open = "The password is unknown. Search the message and command lines for it and watch the recipient's host."
+
+[[evasion]]
+defeats = 1
+how = "The archive is fetched from a link, or uses a disk image or less common format, so mail inspection never sees it."
+still_seen = "Where file creation is recorded, the downloaded container and the files extracted from it."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "Content is extracted by hand to an ordinary folder before it is run, so no temporary extraction path is used."
+still_seen = "Where process creation is recorded, the first run of a new program or script, with file records linking it to the archive."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Layers are encrypted with a password sent separately, so contents cannot be listed at inspection."
+gap = true
+needs = "The password, or collection of the extracted files from the recipient's host."
