@@ -1,0 +1,32 @@
+{
+ "technique": "T1134.004",
+ "references": [
+  {
+   "id": "hearth:H321",
+   "source": "THORCollective/HEARTH",
+   "name": "Auto-elevating Windows binary appearing as the PARENT of sc.exe or powershell.exe — parent PID spoofing off a cloned ComputerDefaults.exe handle",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H321.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:52ff7941-8211-46f9-84f8-9903efb7077d",
+   "source": "SigmaHQ/sigma",
+   "name": "HackTool - PPID Spoofing SelectMyParent Tool Execution",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hktl_selectmyparent.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:17f8f69c-5d00-4c88-9c6f-493bbdef20a1",
+   "source": "splunk/security_content",
+   "name": "Windows Parent PID Spoofing with Explorer",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_parent_pid_spoofing_with_explorer.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

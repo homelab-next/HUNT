@@ -1,0 +1,71 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process duplicated an existing token of another user or SYSTEM and impersonated it on a thread to act with that identity."
+benign = "lsass, winlogon, services, antivirus and management agents, web, database and print servers impersonate clients and open other processes' tokens as part of their work. They are signed, in system or program folders and do it the same way on every host. Look for the rare actor."
+blind = "SetThreadToken and ImpersonateLoggedOnUser rarely leave events, and nothing new starts. Handle auditing is often absent. Network use of an impersonated token looks like that user."
+next = ["T1134.002", "T1134.003", "T1003.001", "T1055", "T1569.002", "T1021.002"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+why = "the named pipe variant installs a service"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Handle opens with duplicate-handle or query rights on winlogon.exe, lsass.exe and processes of privileged users, by source process."
+suspicious = "Source outside Windows and Program Files, a script host, or first seen on the fleet."
+carry = "Source image, hash, target, access mask, user."
+basis = "ref:splunk:b8f7ed6b-0556-4c84-bffd-839c262b0278"
+
+[[steps]]
+platform = "Windows"
+look = "API telemetry for DuplicateToken or DuplicateTokenEx followed by ImpersonateLoggedOnUser or SetThreadToken."
+suspicious = "The chain in an unsigned binary, script host or injected process, aimed at another user."
+carry = "Process, token owner, time."
+basis = "analytic:AN1324"
+
+[[steps]]
+platform = "Windows"
+look = "Named pipe escalation: new services (7045, or 4697) whose command echoes data into \\\\.\\pipe\\ or runs a library with a pipe argument."
+suspicious = "A short-lived randomly named service run by cmd or rundll32, then SYSTEM activity from the requesting process."
+carry = "Service name, command, installer logon ID."
+basis = "ref:sigma:843544a7-56e0-4dcc-a44f-5cc266dd97d6"
+
+[[steps]]
+platform = "Windows"
+look = "Privilege readiness: processes enabling SeDebugPrivilege (4703) from unusual paths, in accounts that do not debug."
+suspicious = "Enabled shortly before the token access."
+carry = "Process, account, logon ID."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Effect: actions after the access attributed to the impersonated user (file, share, directory or remote logons) from this host that the user did not make."
+suspicious = "A privileged account's activity from a host where its only presence is an older session."
+carry = "Account, targets, originating process."
+basis = "writer"
+
+[disposition]
+confirm = "An unexpected process took another identity's token and then acted as that identity."
+refute = "The actor is a system or product component with the same behaviour fleet-wide."
+open = "Token access is seen but no later use. Review the source process's origin and what the impersonated account touched."

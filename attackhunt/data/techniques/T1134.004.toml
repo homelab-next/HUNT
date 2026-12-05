@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process was created with a chosen false parent, to look like normal lineage or to inherit that parent's rights."
+benign = "UAC elevation sets the requesting program as parent although a system service creates the process; error reporting, some sandboxes, installers and debuggers also reparent. These involve known system creators. Elsewhere a parent that could not have done the launch deserves a look."
+blind = "Most process logs show only the assigned parent. Without a second record of the real creator, only implausibility gives it away, and a well chosen parent such as explorer.exe passes that."
+next = ["T1134.002", "T1055", "T1204.002", "T1059.001", "T1548.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Compare the creating process from kernel process events (the event header process ID) with the recorded parent ID."
+suspicious = "They differ and the creator is not the elevation or error reporting service."
+carry = "Real creator, claimed parent, child."
+basis = "analytic:AN1351"
+
+[[steps]]
+platform = "Windows"
+look = "Implausible pairs: explorer.exe as parent of processes in session 0 or under another user; shells under system processes that never spawn them."
+suspicious = "Child's user, session or start context does not fit the parent."
+carry = "Pair, users, command lines."
+basis = "ref:splunk:17f8f69c-5d00-4c88-9c6f-493bbdef20a1"
+
+[[steps]]
+platform = "Windows"
+look = "Auto-elevating Windows binaries appearing as parent of sc.exe or powershell.exe."
+suspicious = "A parent that normally has no children suddenly has administrative ones."
+carry = "Chain, integrity levels."
+basis = "ref:hearth:H321"
+
+[[steps]]
+platform = "Windows"
+look = "Handle opens with create-process rights on the claimed parent shortly before the child starts."
+suspicious = "An office program, script host or unknown binary opening a system or shell process just then."
+carry = "Opener, target, access mask."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Known tooling and code: command lines naming parent spoofing; scripts or macros using UpdateProcThreadAttribute."
+suspicious = "Any use outside testing."
+carry = "Script, document, user."
+basis = "ref:sigma:52ff7941-8211-46f9-84f8-9903efb7077d"
+
+[disposition]
+confirm = "The recorded parent did not create the process, and the real creator is not a system component with a reason."
+refute = "The mismatch is a documented Windows or product reparenting behaviour."
+open = "Lineage is implausible but no creator record exists. Examine the host's process memory and the claimed parent's activity."

@@ -1,0 +1,50 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process is acting under an access token or parent identity it should not have, to gain rights or hide its origin."
+benign = "Services, UAC elevation, scheduled tasks, runas, management agents and web or database servers change security context constantly by design. Judge by which program does it, for which account, and what it does after."
+blind = "Impersonation on a single thread creates no new process and often no log. Without API or handle telemetry only later effects show. Kernel tampering with tokens is not covered."
+next = ["T1134.001", "T1134.002", "T1134.003", "T1134.004", "T1134.005", "T1078"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[triage]]
+if = "an existing user's or SYSTEM token is opened or duplicated and put on a thread of a running process (including named pipe impersonation by a service). Carry: source process, token owner, pipe or service"
+then = "T1134.001"
+
+[[triage]]
+if = "a new process starts under another account's token or credentials (runas, CreateProcessWithTokenW, CreateProcessAsUser). Carry: parent, child, both accounts and logon IDs"
+then = "T1134.002"
+
+[[triage]]
+if = "a new logon session is made from known credentials and impersonated (LogonUser, runas /netonly; 4624 type 9 or others with no one at the keyboard). Carry: logon ID, account, calling process"
+then = "T1134.003"
+
+[[triage]]
+if = "the recorded parent of a new process is not the process that created it. Carry: real creator, claimed parent, child"
+then = "T1134.004"
+
+[[triage]]
+if = "an account's SID history holds extra SIDs, especially privileged ones, outside a migration. Carry: account, added SIDs, who changed it"
+then = "T1134.005"
+
+[disposition]
+confirm = "A process obtained a context its account and role do not explain, and used it."
+refute = "The context change matches a service, elevation or administration tool behaving as it does elsewhere."
+open = "A context mismatch with unclear mechanism. Run the sub-technique hunts for the host and logon IDs."

@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A new process was started with another account's token or credentials, so that it runs as that account while launched by someone else."
+benign = "UAC elevation, runas by administrators, deployment and management agents, task and service hosts and CI agents start processes as other users. They have stable parents, accounts and programs. Interactive runas of admin consoles by IT staff on their own hosts is normal."
+blind = "API creation may not show which function was used. If process records lack the user or logon ID of both parent and child, the mismatch cannot be seen. Normal service launches hide abuse by a service-level attacker."
+next = ["T1134.001", "T1134.003", "T1134.004", "T1078", "T1543.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Process starts where user or logon ID differs from the parent's. In 4688 compare Creator Subject with Target Subject."
+suspicious = "A user-level parent with a child as SYSTEM or another user, or a service account launching shells as an administrator."
+carry = "Both accounts, logon IDs, command lines."
+basis = "analytic:AN1253"
+
+[[steps]]
+platform = "Windows"
+look = "SYSTEM children of parents that are not system accounts."
+suspicious = "A shell, script host or unknown binary running as SYSTEM under a normal user's program."
+carry = "Parent path, child, integrity level."
+basis = "ref:sigma:590a5f4c-6c8c-4f10-8307-89afe9453a9d"
+
+[[steps]]
+platform = "Windows"
+look = "runas and launcher tools (for example AdvancedRun with /RunAs) in command lines; 4648 naming the other account."
+suspicious = "Run from scripts or remote sessions, with an account unrelated to the user."
+carry = "Command, account, source session."
+basis = "ref:sigma:fa00b701-44c6-4679-994d-5a18afa8a707"
+
+[[steps]]
+platform = "Windows"
+look = "Token access before the launch: the parent opening a process of the child's account."
+suspicious = "Handle to winlogon or a privileged user's process seconds before the new process."
+carry = "Source, target, times."
+basis = "analytic:AN1253"
+
+[[steps]]
+platform = "Windows"
+look = "What the new process does: discovery, credential access, remote connections."
+suspicious = "Interactive tools under an account that normally runs one service."
+carry = "Children, destinations."
+basis = "writer"
+
+[disposition]
+confirm = "A process runs as an account that its launcher had no legitimate way or reason to use."
+refute = "The pair of parent and child accounts is a known elevation, service or administration pattern."
+open = "The mismatch is real but the token's origin unknown. Look back for token access, new logons and credential theft."

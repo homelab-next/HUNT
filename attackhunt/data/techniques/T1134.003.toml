@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process used known credentials to create a new logon session and token, then impersonated it to act as that account."
+benign = "Services, task engines, web application pools, backup tools and administrators using runas /netonly to manage another domain all create logon sessions. They use the same program, account and target each time. LogonUser calls by product services are routine."
+blind = "A netonly session is not validated locally, so a wrong password shows only at the remote end. LogonUser calls are rarely logged directly. The remote side sees an ordinary logon."
+next = ["T1134.001", "T1550.002", "T1078", "T1021.002", "T1003"]
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "4624 type 9 (new credentials) with the logon process, calling process and the network account named."
+suspicious = "Logon process seclogo or Advapi from an unusual program, or network account more privileged than the local one."
+carry = "Both accounts, logon ID, process."
+basis = "ref:hearth:H216"
+
+[[steps]]
+platform = "Windows"
+look = "runas /netonly and scripts that call LogonUser through P/Invoke."
+suspicious = "Launched by a script or remote shell, or code that also calls SetThreadToken or ImpersonateLoggedOnUser."
+carry = "Command or script, account supplied."
+basis = "analytic:AN1375"
+
+[[steps]]
+platform = "Windows"
+look = "4648 and type 2 or 3 logons created by non-system processes with no interactive desktop behind them."
+suspicious = "A process outside Windows and Program Files presenting other accounts' credentials, especially to localhost."
+carry = "Process, target account, time."
+basis = "ref:sigma:e3c6d245-7b8f-4e2a-c17f-a9d0e5b38f62"
+
+[[steps]]
+platform = "Windows"
+look = "Privileges on the new session (4672) and what carries its logon ID."
+suspicious = "Administrator rights assigned to a session born from a script."
+carry = "Logon ID, processes."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Network use after: logons on other hosts and domain controllers by the network account from this host."
+suspicious = "Share, directory or remote execution use by an account whose owner never works here."
+carry = "Targets, protocols, times."
+basis = "writer"
+
+[disposition]
+confirm = "A session was made for an account by a process and person with no right to its credentials, then used."
+refute = "The calling program and account pairing is documented service or administration behaviour."
+open = "A new-credentials logon with no visible use. Follow the account's network logons from this host."

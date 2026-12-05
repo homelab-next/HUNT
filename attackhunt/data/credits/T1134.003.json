@@ -1,0 +1,23 @@
+{
+ "technique": "T1134.003",
+ "references": [
+  {
+   "id": "hearth:H216",
+   "source": "THORCollective/HEARTH",
+   "name": "A process that is not a legitimate Windows authentication service (lsass.exe, services.exe, winlogon.exe) creates a new access token via `LogonUser` a [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H216.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:e3c6d245-7b8f-4e2a-c17f-a9d0e5b38f62",
+   "source": "SigmaHQ/sigma",
+   "name": "Potentially Suspicious Explicit Credential Local Logon",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_explicit_credential_local_logon.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}
