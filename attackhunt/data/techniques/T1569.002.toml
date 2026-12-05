@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used the Service Control Manager to run a command or program, often as SYSTEM and often on another host, through a new, altered or on-demand service."
+benign = "Installers, patch tools, backup and management agents create and start services constantly: signed binaries in program folders, same name and path on many hosts, during a deployment. Administrators and software distribution use PsExec-like tools from management servers under a few accounts with change records. Some products create short-lived helper or driver services with changing names: confirm by signer and by the installing program."
+blind = "Without service audit or system log records only the child of services.exe shows. A service that loads a DLL into svchost.exe, or an existing service whose file was swapped, may look routine. Remote calls to the service manager are not recorded as commands on the source. The first moments of a renamed tool look like any installer. Persistence by services that start at boot belongs to the Windows Service technique; this hunt is about running something now."
+next = ["T1543.003", "T1021.002", "T1570", "T1078", "T1003.001", "T1059.001"]
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "named-pipe-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Service installs: System 7045 and Security 4697. Stack service name, image path, account and start type across hosts over a long window."
+suspicious = "Rare service; image path that runs cmd.exe, %COMSPEC% or PowerShell, redirects output, or points to ADMIN$, Temp, Users or ProgramData; random-looking name; demand start under LocalSystem."
+carry = "Host, service name, full image path, account, installing user, time."
+basis = "analytic:AN1185"
+
+[[steps]]
+platform = "Windows"
+look = "Children of services.exe and their descendants. Baseline image path and command line per host role."
+suspicious = "A shell, script host, or binary rare for the host started directly by services.exe, running as SYSTEM, especially one that lives for seconds."
+carry = "Command line, hash, signer, children, logon ID."
+basis = "analytic:AN1185"
+
+[[steps]]
+platform = "Windows"
+look = "PsExec and look-alikes: a PSEXESVC service or PSEXESVC.exe on targets, its named pipe, and the client on sources with a remote host argument or -accepteula. Look for the same shape under other service names."
+suspicious = "PsExec from a workstation, by an account that does not use it, to many hosts, or with -s; a renamed service binary written to the Windows folder just before the install."
+carry = "Source host, account, target list, command run."
+basis = "ref:sigma:42c575ea-e41e-41f1-b248-8093c3e82a28"
+
+[[steps]]
+platform = "Windows"
+look = "sc.exe create, start, config binPath= and delete, locally or with a \\\\host argument; net start; PowerShell New-Service and Start-Service."
+suspicious = "Create, start and delete in quick succession; binPath changed on an existing service, started, then restored; an interactive user or script host doing this."
+carry = "Full command lines, parent chain, target host and service."
+basis = "ref:atomic:T1569.002"
+
+[[steps]]
+platform = "Windows"
+look = "ImagePath and ServiceDll values written under HKLM\\SYSTEM\\CurrentControlSet\\Services followed soon by a process start. This catches changes that raise no install event."
+suspicious = "A value changed by something other than an installer, pointing at an interpreter or writable path, then run; the old value put back."
+carry = "Key, old and new value, writer, time of execution."
+basis = "analytic:AN1185"
+
+[[steps]]
+platform = "Windows"
+look = "Start failures that follow an install: System 7000 and 7009 where the image is a command rather than a real service."
+suspicious = "A one-off service reporting it failed or timed out although its command ran: typical when a plain command line is registered as a service."
+carry = "Service name, image path, matching process records."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Remote origin: match the install or start to a 4624 type 3 logon and to ADMIN$ or IPC$ share access (svcctl pipe) just before it."
+suspicious = "A source that is not a management server logs on, copies a file, creates a service and starts it within minutes, repeating across hosts."
+carry = "Source address, account, file copied, every target; hunt the source."
+basis = "writer"
+
+[disposition]
+confirm = "A service was used to run a command or file that no installer or administrator accounts for, particularly when it was created remotely, ran a shell as SYSTEM, or was removed or restored afterwards."
+refute = "The service belongs to signed software or a known management tool, installed from an expected source and account during a recorded change, and the same appears on its peers."
+open = "Service record without the binary or any process record. Recover the file or command, check the installing logon, and search other hosts for the same name and path."

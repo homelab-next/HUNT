@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with administrative access created a new account on a single system, device or container so they can sign in again later."
+benign = "Provisioning, imaging, password management tools and package installs create local accounts: the same name across many hosts, made by a known management account or installer, in a rollout. Service packages add system users with no login shell. Helpdesk may add a temporary local administrator under a ticket and remove it. Windows creates built-in and default accounts at setup and upgrade: check the creating subject and timing."
+blind = "Accounts made before retention show only by listing hosts. Direct edits of account databases may create no account event. Re-enabling or repurposing an existing account is not creation. Containers that are replaced leave nothing without runtime records. Devices that log only to local buffers lose history. Domain and cloud accounts are separate techniques and are not covered."
+next = ["T1098", "T1078.003", "T1564.002", "T1021.001", "T1021.004", "T1070"]
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "4720 on workstations and member servers (on a domain controller it means a domain account). Join to the creating process: net or net1 user /add, New-LocalUser, WMI, or none. Stack account name and creator."
+suspicious = "A rare or imitative name, one ending in $, a creator that is not a provisioning account, a shell descended from a web server or remote execution, creation out of hours."
+carry = "Host, account name and SID, creator, logon ID, command line, time."
+basis = "analytic:AN1235"
+
+[[steps]]
+platform = "Windows"
+look = "What the new account got: 4732 adds to Administrators or Remote Desktop Users, 4722, 4724, then 4624 by it; also 4726 and Winlogon SpecialAccounts\\UserList values."
+suspicious = "Added to a privileged group within minutes, hidden from the logon screen, set never to expire, used remotely, or deleted after a short use."
+carry = "Group changes, logon sources, deletion time."
+basis = "ref:splunk:b25f6f62-0712-43c1-b203-083231ffd97d"
+
+[[steps]]
+platform = "Linux"
+look = "useradd or adduser in authentication logs and audit records (ADD_USER), and any write to /etc/passwd or /etc/shadow not made by account tools."
+suspicious = "UID 0 for a name other than root, a system-looking name with a login shell, an editor or redirect changing passwd, followed by sudoers or authorized_keys changes."
+carry = "Account, UID, shell, home, creating user and process tree."
+basis = "analytic:AN1236"
+
+[[steps]]
+platform = "macOS"
+look = "dscl . -create or sysadminctl -addUser, and new or changed records under /var/db/dslocal/nodes/Default/users/."
+suspicious = "Accounts made from a script or remote session; IsHidden set or an unusually low UID; added to the admin group; unknown to device management."
+carry = "Record name, UID, groups, parent process, time."
+basis = "analytic:AN1237"
+
+[[steps]]
+platform = "ESXi"
+look = "Host shell and management logs for esxcli system account add, and permission grants (esxcli system permission set); compare the account list with the baseline."
+suspicious = "Any new local account on a centrally managed host, particularly one given the Admin role, with shell or SSH enabled around then."
+carry = "Account, role, source address, session user, host."
+basis = "analytic:AN1238"
+
+[[steps]]
+platform = "Containers"
+look = "Commands run inside running containers: useradd, adduser, or writes to /etc/passwd; also who opened the exec session."
+suspicious = "Account changes after the container has started (not during image build), especially UID 0, in a workload that never manages users."
+carry = "Container, image, pod, command, actor."
+basis = "analytic:AN1239"
+
+[[steps]]
+platform = "Network Devices"
+look = "Authentication, command accounting and configuration logs for username commands; diff running configuration against the approved copy."
+suspicious = "A new username with high privilege entered from an unusual source or outside a change window, or present on the device but not in central records."
+carry = "Device, username, privilege level, source, who entered it."
+basis = "analytic:AN1240"
+
+[disposition]
+confirm = "A new account that no owner, ticket or tool accounts for exists or existed, especially if privileged, hidden or already used to sign in."
+refute = "The creator, name and group membership match provisioning, a package install or a recorded request, and sign-ins fit that purpose."
+open = "The account is listed but its creation is outside retention or the creator is a shared administrator. Disable pending an owner, and trace its sign-ins and the creator's session."

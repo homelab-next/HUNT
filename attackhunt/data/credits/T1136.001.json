@@ -1,0 +1,68 @@
+{
+ "technique": "T1136.001",
+ "references": [
+  {
+   "id": "atomic:T1136.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Create Account: Local Account",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1136.001/T1136.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:460479f3-80b7-42da-9c43-2cc1d54dbccd",
+   "source": "SigmaHQ/sigma",
+   "name": "Creation of a Local Hidden User Account by Registry",
+   "author": "Christian Burkard (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_event/registry_event_add_local_hidden_user.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:51719bf5-e4fd-4e44-8ba8-b830e7ac0731",
+   "source": "SigmaHQ/sigma",
+   "name": "Creation Of A Local User Account",
+   "author": "Alejandro Ortuno, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_create_account.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:66b6be3d-55d0-4f47-9855-d69df21740ea",
+   "source": "SigmaHQ/sigma",
+   "name": "Local User Creation",
+   "author": "Patrick Bareiss",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_user_creation.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:759d0d51-bc99-4b5e-9add-8f5b2c8e7512",
+   "source": "SigmaHQ/sigma",
+   "name": "Creation Of An User Account",
+   "author": "Marie Euler, Pawel Mazur",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/auditd/syscall/lnx_auditd_create_account.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:7b449a5e-1db5-4dd0-a2dc-4e3a67282538",
+   "source": "SigmaHQ/sigma",
+   "name": "Hidden Local User Creation",
+   "author": "Christian Burkard (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_hidden_user_creation.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:b25f6f62-0712-43c1-b203-083231ffd97d",
+   "source": "splunk/security_content",
+   "name": "Detect New Local Admin account",
+   "author": "David Dorsey, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/detect_new_local_admin_account.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

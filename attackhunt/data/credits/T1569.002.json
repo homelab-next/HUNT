@@ -1,0 +1,68 @@
+{
+ "technique": "T1569.002",
+ "references": [
+  {
+   "id": "atomic:T1569.002",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: System Services: Service Execution",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1569.002/T1569.002.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2014-03-005",
+   "source": "mitre-attack/car",
+   "name": "Remotely Launched Executables via Services",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2014-03-005.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:259e5a6a-b8d2-4c38-86e2-26c5e651361d",
+   "source": "SigmaHQ/sigma",
+   "name": "PsExec Service File Creation",
+   "author": "Thomas Patzke",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_sysinternals_psexec_service.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:42c575ea-e41e-41f1-b248-8093c3e82a28",
+   "source": "SigmaHQ/sigma",
+   "name": "PsExec Service Installation",
+   "author": "Thomas Patzke",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/system/service_control_manager/win_system_service_install_sysinternals_psexec.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:4a5f5a5e-ac01-474b-9b4e-d61298c9df1d",
+   "source": "SigmaHQ/sigma",
+   "name": "PowerShell as a Service in Registry",
+   "author": "oscd.community, Natalia Shornikova",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_powershell_as_service.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:52a85084-6989-40c3-8f32-091e12e13f09",
+   "source": "SigmaHQ/sigma",
+   "name": "smbexec.py Service Installation",
+   "author": "Omer Faruk Celik",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/system/service_control_manager/win_system_hack_smbexec.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:429141be-8311-11eb-adb6-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Windows Service Created with Suspicious Service Path",
+   "author": "Teoderick Contreras, Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_service_created_with_suspicious_service_path.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

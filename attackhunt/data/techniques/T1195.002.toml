@@ -1,0 +1,136 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A software product or update from a trusted vendor or package source was tampered with before it reached us, and installing or updating it ran the attacker's code on our hosts."
+benign = "Updates change binaries, start scripts and contact new content hosts as normal: signed by the same publisher as before, same hash on many hosts in the rollout, from the vendor's documented hosts, matching release notes. Installers often run shells and register services. Vendors change signing certificates and delivery networks: confirm from the vendor's notice. Internal builds are unsigned and rare: match them to the build pipeline."
+blind = "A build tampered with at the vendor may be validly signed, distributed from the real update server and installed everywhere at once, so rarity and signature checks pass. Code that waits weeks or acts only on chosen targets shows nothing in a short window. Web scripts and cloud services run by suppliers are outside host records. Without version inventory or retained installers you cannot prove which copy a host received."
+next = ["T1195.001", "T1553.002", "T1574.001", "T1071.001", "T1059", "T1543.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "For each installer, updater and vendor service, list binaries it wrote or replaced, by version. Compare hash, signer and signature state with the previous version and across hosts."
+suspicious = "Unsigned or invalidly signed files in an update that used to be signed; a changed signer; same version number with different hashes; an added DLL beside a signed program."
+carry = "Product, version, paths, hashes, signer, install time, host list."
+basis = "analytic:AN0862"
+
+[[steps]]
+platform = "Windows"
+look = "First run after install or update: children and loaded modules of the updated program and its updater, compared with what the previous version did."
+suspicious = "Shells, PowerShell, script hosts or discovery tools never seen from this program; a new or unsigned DLL loaded; a new service, driver or autostart entry unrelated to the product."
+carry = "Process tree, command lines, modules, persistence created."
+basis = "analytic:AN0862"
+
+[[steps]]
+platform = "Windows"
+look = "Connections and name lookups by the updater and updated program in the days after install, against the destinations of earlier versions."
+suspicious = "A destination first seen with this version, newly registered or unrelated to the vendor; regular beaconing; an update fetched from somewhere other than the vendor's hosts."
+carry = "Domains, addresses, first-seen time, process, other hosts contacting them."
+basis = "analytic:AN0862"
+
+[[steps]]
+platform = "Linux"
+look = "Package manager and vendor updater records (dpkg, apt, yum, dnf, journal) joined to processes: files written under /usr/bin, /usr/local/bin, /opt or ~/.local, and what install scripts ran."
+suspicious = "A package from an unexpected repository or hand-fetched archive; install or first run starting sh, curl or wget; files that fail package verification or belong to no package."
+carry = "Package name, version, source repository, files, hashes, commands."
+basis = "analytic:AN0863"
+
+[[steps]]
+platform = "Linux"
+look = "Outbound flows after the transaction from the updated service or its children, compared with the same host before it and with peers not yet updated."
+suspicious = "New external destinations that appear only on updated hosts."
+carry = "Destinations, process, first-seen time, hosts."
+basis = "analytic:AN0863"
+
+[[steps]]
+platform = "macOS"
+look = "Install records (installer packages, software update, Homebrew, app self-updaters) and new Mach-O files under /Applications, /Library, /usr/local or /opt/homebrew; signature, Team ID and notarisation; first-run children."
+suspicious = "Signature or notarisation failure, changed Team ID, or the app starting sh, zsh, osascript or curl."
+carry = "Bundle, version, Team ID, hashes, process tree."
+basis = "analytic:AN0864"
+
+[[steps]]
+platform = "macOS"
+look = "Network destinations of the new version in its first days, against the vendor's usual ones."
+suspicious = "Rare or new domains contacted only after the update, by the app or a helper it installed."
+carry = "Domains, first-seen time, process, other affected hosts."
+basis = "analytic:AN0864"
+
+[[steps]]
+platform = "Windows"
+look = "Outside reports: match vendor and public advisories naming a product, versions, hashes or hosts against inventory and history, over the whole retention period."
+suspicious = "Any host that held an affected version or contacted a named destination, whether or not later stages are seen."
+carry = "Affected hosts, dates installed and removed, follow-on activity."
+basis = "writer"
+
+[disposition]
+confirm = "A vendor-delivered file or package behaves in a way the genuine product does not (code, destination or signature differs) and the same artefact is tied to follow-on activity, or its hash matches a confirmed advisory."
+refute = "The change matches the vendor's published release: same publisher, hash agreeing with the vendor's, documented new behaviour and destinations."
+open = "A new behaviour or destination with a valid signature and no explanation. Ask the vendor, hold the rollout, preserve the installer and keep affected hosts watched."

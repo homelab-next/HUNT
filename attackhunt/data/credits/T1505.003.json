@@ -1,0 +1,68 @@
+{
+ "technique": "T1505.003",
+ "references": [
+  {
+   "id": "atomic:T1505.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Server Software Component: Web Shell",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1505.003/T1505.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2021-02-001",
+   "source": "mitre-attack/car",
+   "name": "Webshell-Indicative Process Tree",
+   "author": "Nichols Jasper",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2021-02-001.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "hearth:H123",
+   "source": "THORCollective/HEARTH",
+   "name": "An adversary has deployed a web shell on a public-facing web server (IIS, Exchange, Tomcat) for persistent command execution, indicated by w3wp.exe, t [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H123.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:39f1f9f2-9636-45de-98f6-a4046aa8e4b9",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Webshell Creation On Static Website",
+   "author": "Beyu Denis, oscd.community, Tim Shelton, Thurein Oo",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_event/file_event_win_webshell_creation_detect.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:4ebc877f-4612-45cb-b3a5-8e3834db36c9",
+   "source": "SigmaHQ/sigma",
+   "name": "Webshell Hacking Activity Patterns",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_webshell_hacking.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:818f7b24-0fba-4c49-a073-8b755573b9c7",
+   "source": "SigmaHQ/sigma",
+   "name": "Linux Webshell Indicators",
+   "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/process_creation/proc_creation_lnx_webshell_detection.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:2d4470ef-7158-4b47-b68b-1f7f16382156",
+   "source": "splunk/security_content",
+   "name": "Windows Suspicious Child Process Spawned From WebServer",
+   "author": "Steven Dick, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_suspicious_child_process_spawned_from_webserver.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

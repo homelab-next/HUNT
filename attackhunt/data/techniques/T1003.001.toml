@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with administrator or SYSTEM rights read the memory of lsass.exe, or dumped it to a file, to take the credentials of accounts logged on to the host."
+benign = "Security agents, password filters, backup, monitoring and system processes open lsass.exe all day: same signed image, path, access mask and call trace across the fleet, started as a service. Crash reporting may dump a faulting lsass.exe: look for the crash that precedes it. Support staff may be asked for a dump under a vendor case: ticket, named engineer, file handled and removed. Developers' debuggers touch their own processes, not lsass.exe."
+blind = "Access is seen only where a sensor records process handles or an audit entry is set on lsass.exe. Kernel drivers and direct memory reads, handles duplicated from another process, snapshots or clones of lsass.exe, and code injected into a normal reader may leave nothing recognisable. Offline analysis of a dump, memory images of virtual machines and hibernation files are not visible here. Renamed tools and in-memory modules defeat name matching."
+next = ["T1003.002", "T1003.004", "T1550.002", "T1078", "T1021.002", "T1547.005", "T1685.002"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Process access with lsass.exe as target. Group by source image path, signer, granted access and user over 30 days or more; keep accesses that include memory read (bit 0x10, as in 0x1010, 0x1410, 0x1FFFFF)."
+suspicious = "A reader new or rare against this baseline, running from a user-writable folder, unsigned, a script host or office program, or a call trace with frames in memory not backed by any module."
+carry = "Source image, hash, process ID, user, logon ID, access mask, call trace, time."
+basis = "analytic:AN1030"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines for built-in and common dumpers: rundll32.exe with comsvcs.dll MiniDump (by name or ordinal #24), procdump -ma or -mm, rdrleakdiag.exe with /fullmemdmp, createdump.exe, sqldumper.exe, and renamed copies by original file name."
+suspicious = "Any of these aimed at lsass.exe or at its process ID, or preceded by a lookup of that ID (tasklist for lsass, Get-Process lsass). The target may appear only as a number."
+carry = "Full command line, parent chain, output path, account."
+basis = "ref:splunk:8943b567-f14d-4ee8-a0bb-2121d4ce3184"
+
+[[steps]]
+platform = "Windows"
+look = "New files that look like a memory dump: *.dmp or large new files named after lsass, written near the access, including Task Manager's lsass.DMP in a Temp folder. Check the MDMP header when the file survives, since the extension may be anything."
+suspicious = "A dump written by a shell, rundll32.exe, taskmgr.exe or an unknown binary, then renamed, compressed, copied to a share or deleted."
+carry = "Path, size, hash, writer, where the file went next."
+basis = "analytic:AN1030"
+
+[[steps]]
+platform = "Windows"
+look = "Library loads of dbghelp.dll or dbgcore.dll, which supply the minidump function, by processes that do not normally debug."
+suspicious = "A shell, script host, signed utility or unknown binary loading them shortly before it opens lsass.exe or writes a large file. The load alone is common and proves nothing."
+carry = "Process, load time, module path and signer."
+basis = "ref:sigma:0e277796-5f23-4e49-a490-483131d4f6e1"
+
+[[steps]]
+platform = "Windows"
+look = "Registry changes that arrange a dump or weaken protection: SilentProcessExit\\lsass.exe, Windows Error Reporting\\LocalDumps, WDigest UseLogonCredential, and Control\\Lsa values such as RunAsPPL."
+suspicious = "A silent-exit monitor or dump folder set for lsass.exe; UseLogonCredential set to 1; RunAsPPL removed or set to 0. These are rarely changed outside a managed baseline."
+carry = "Key, old and new value, writing process, user; any later reboot or logon."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Services and drivers installed near the access (7045, 4697, driver load), when LSA protection is on and a reader would need kernel help."
+suspicious = "A new or known-vulnerable signed driver loaded by an administrator tool, followed by access to lsass.exe."
+carry = "Driver path, hash, signer, installer, service name."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What followed: logons by accounts that had sessions on this host (4624 type 3 or 10 elsewhere, 4648 here), from the earliest suspicious access onward."
+suspicious = "Those accounts, especially privileged ones, used from this or a new source against hosts they do not usually reach."
+carry = "Accounts exposed, sessions at the time, targets, source addresses."
+basis = "writer"
+
+[disposition]
+confirm = "A process with no sanctioned reason read lsass.exe memory or wrote a dump of it, or the registry was set up to produce one, and the reader, command or file cannot be tied to a product or support case."
+refute = "The reader is an installed product, signed, seen on many hosts with the same mask and trace, or the dump matches a lsass.exe crash or an approved support request with the file accounted for."
+open = "Only an access record with a mask that permits reading and an unfamiliar source, with no file or command. Collect the source binary, check its signer and spread, and watch the exposed accounts."

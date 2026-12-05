@@ -1,0 +1,77 @@
+{
+ "technique": "T1003.001",
+ "references": [
+  {
+   "id": "atomic:T1003.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: OS Credential Dumping: LSASS Memory",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1003.001/T1003.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2019-07-002",
+   "source": "mitre-attack/car",
+   "name": "Lsass Process Dump via Procdump",
+   "author": "Kaushal Parikh/Cyware Labs, Tony Lambert/Red Canary, MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2019-07-002.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "hearth:B013",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline all processes that legitimately access lsass.exe in the environment to identify anomalous access attempts indicative of credential dumping to [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B013.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:0e277796-5f23-4e49-a490-483131d4f6e1",
+   "source": "SigmaHQ/sigma",
+   "name": "Dbghelp/Dbgcore DLL Loaded By Uncommon/Suspicious Process",
+   "author": "Perez Diego (@darkquassar), oscd.community, Ecco",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/image_load/image_load_dll_dbghelp_dbgcore_susp_load.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:2c365e57-4414-4540-8dc0-73ab10729996",
+   "source": "splunk/security_content",
+   "name": "Detect Credential Dumping through LSASS access",
+   "author": "Patrick Bareiss, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/detect_credential_dumping_through_lsass_access.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:3742ebfe-64c2-11eb-ae93-0242ac130002",
+   "source": "splunk/security_content",
+   "name": "Dump LSASS via procdump",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/dump_lsass_via_procdump.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:8943b567-f14d-4ee8-a0bb-2121d4ce3184",
+   "source": "splunk/security_content",
+   "name": "Dump LSASS via comsvcs DLL",
+   "author": "Patrick Bareiss, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/dump_lsass_via_comsvcs_dll.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:b2fbe95a-9c62-4c12-8a29-24b97e84c0cd",
+   "source": "splunk/security_content",
+   "name": "Creation of lsass Dump with Taskmgr",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/creation_of_lsass_dump_with_taskmgr.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

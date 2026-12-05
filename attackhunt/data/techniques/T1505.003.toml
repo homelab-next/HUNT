@@ -1,0 +1,131 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed or altered a script or component that a web server runs, so that web requests give them commands on that server."
+benign = "Deployments write many scripts into web roots: a release account or pipeline, many files at once, matching a repository and change record. Content systems and plugin updaters write PHP themselves. Admin panels, monitoring checks and applications that shell out (image conversion, PDF tools, backups) make the web server start child processes with fixed, repeating command lines. Authorised scanners and testers send command-like requests: check their source and schedule."
+blind = "Shells held only in memory (loaded modules, servlet filters) write no script. A backdoor added inside a large legitimate file, or run by the server's own interpreter without child processes, may show only in file content. Request bodies are rarely logged and are hidden by encryption unless captured at the server or proxy. Appliances and network devices often allow no host inspection and are not covered here."
+next = ["T1190", "T1505.004", "T1059.003", "T1059.004", "T1003.001", "T1021.004"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "New or changed script and handler files in IIS, Exchange and other web folders (.asp, .aspx, .ashx, .jsp, .jspx, .php, web.config). Compare writer and file against the last deployment."
+suspicious = "Written by w3wp.exe or another server process, a shell, or an interactive user rather than the release tooling; a lone file with an odd or imitative name; timestamps older than the creation record."
+carry = "Path, hash, writer process, account, creation time, URL that maps to the file."
+basis = "analytic:AN1108"
+
+[[steps]]
+platform = "Windows"
+look = "Children of web server processes (w3wp.exe, httpd.exe, nginx.exe, php-cgi.exe, Tomcat's java.exe) and their descendants. Baseline child and command line per application pool."
+suspicious = "cmd.exe, powershell.exe or script hosts, discovery commands (whoami, ipconfig, net, tasklist), downloads, or any binary new for that application."
+carry = "Parent command line (names the pool), child command lines, user, working directory, time."
+basis = "ref:splunk:2d4470ef-7158-4b47-b68b-1f7f16382156"
+
+[[steps]]
+platform = "Linux"
+look = "New or modified scripts under every configured document root (such as /var/www or /srv/http), upload folders included, and .htaccess files."
+suspicious = "Scripts written by the web server's own user or from /tmp-staged copies; executable code in image or upload folders; a handler directive that makes a harmless extension execute."
+carry = "Path, hash, owner, writing process, time."
+basis = "analytic:AN1109"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started by the web service user or by apache2, httpd, nginx, php-fpm, node or Tomcat's java, against what each application usually runs."
+suspicious = "sh, bash, python or perl with commands such as id, uname, cat /etc/passwd; curl, wget or nc reaching out; chmod on a new file."
+carry = "Command lines, parent, working directory, destinations."
+basis = "analytic:AN1109"
+
+[[steps]]
+platform = "macOS"
+look = "File writes in served folders (such as /Library/WebServer/Documents or /usr/local/var/www) and children of httpd or other web servers."
+suspicious = "A new or changed script followed by httpd starting zsh, bash, python or osascript."
+carry = "File path and hash, child command line, account, time."
+basis = "analytic:AN1110"
+
+[[steps]]
+platform = "Windows"
+look = "Web access logs around each suspect file or process: requests to that path since it appeared, by client address, method and agent."
+suspicious = "A rarely requested script hit with POSTs from one or few addresses, no referrer or ordinary page loads around it; commands visible in the query string; responses whose size varies with each call."
+carry = "Client addresses, URL, first and last request, agent."
+basis = "ref:hearth:H123"
+
+[[steps]]
+platform = "Linux"
+look = "The same web log review on the server or its proxy, matched in time to child processes and file writes."
+suspicious = "A request to one path preceding each spawned command; first request to a new file coming from outside the application's usual users."
+carry = "Client addresses, URL, times; search other servers for the same path and addresses."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "How it arrived: before the first write, look for uploads, exploit-like requests, errors from the application, and logons (4624, 4648) by accounts able to write the web root. Compare other servers in the farm."
+suspicious = "A file appearing right after an unusual POST or error burst, or after a network logon from an unexpected source; the same file on several servers."
+carry = "Entry request or account, source, other affected hosts."
+basis = "writer"
+
+[disposition]
+confirm = "A web-reachable file or component that nobody deployed accepts input and runs it, or requests to it line up with commands run by the web server."
+refute = "The file matches the application's release or vendor package by hash, and the child processes are documented application behaviour with fixed arguments."
+open = "A strange file with no requests or child processes, or child processes with no file found. Read the file content, check loaded modules and handlers, and keep server process starts under watch."
