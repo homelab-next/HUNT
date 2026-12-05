@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone showed a user a fake or abusive credential prompt, made to look like the system or an application, to obtain a password."
+benign = "Administrative scripts use Get-Credential, installers and updaters ask for elevation, management agents prompt macOS users for passwords during enrolment or sync, and shell helpers use zenity or kdialog for sudo. Genuine ones are signed or deployed, run at predictable times and are known to the helpdesk. Ask the user what they saw and why."
+blind = "A prompt drawn by a web page or inside an already trusted application looks like normal activity. Whether the user typed a password is often unrecorded. Compiled programs drawing their own windows leave no telling command line."
+next = ["T1548.002", "T1059.001", "T1059.002", "T1204", "T1078"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Script block and command records with PromptForCredential, Get-Credential or CredUIPromptForCredentials, with their parents."
+suspicious = "Hidden or encoded script, a message imitating Windows or Outlook, or a loop until a valid password."
+carry = "Script, parent, user, time."
+basis = "analytic:AN1440"
+
+[[steps]]
+platform = "Windows"
+look = "Loads of credui.dll or wincredui.dll by programs outside system and program folders."
+suspicious = "A rare, unsigned or script-hosted process loading them."
+carry = "Process path, hash, signer."
+basis = "ref:sigma:9ae01559-cf7e-4f8e-8e14-4c290a1b4784"
+
+[[steps]]
+platform = "Linux"
+look = "zenity, kdialog, dialog or similar asking for a password, and who started them."
+suspicious = "Launched by a background, cron or remote session, text naming sudo or an update, output piped or saved."
+carry = "Command line, parent, user."
+basis = "analytic:AN1441"
+
+[[steps]]
+platform = "Linux"
+look = "Shell startup files for sudo or su aliases and functions that read a password themselves."
+suspicious = "A wrapper that stores the typed value or sends it before calling the real command."
+carry = "File, change time, writer, output file."
+basis = "ref:hearth:H400"
+
+[[steps]]
+platform = "macOS"
+look = "osascript or AppleScript with display dialog and hidden answer, or text asking for a password."
+suspicious = "Run from Terminal paste, an installer script, a downloaded app or launch agent."
+carry = "Script, parent chain."
+basis = "ref:sigma:60f1ce20-484e-41bd-85f4-ac4afec2c541"
+
+[[steps]]
+platform = "macOS"
+look = "What follows the prompt: dscl -authonly checks, keychain unlock, writes of the value, outbound connections."
+suspicious = "Password validated or written right after a dialog."
+carry = "Files, destinations, account."
+basis = "ref:hearth:H379"
+
+[[steps]]
+platform = "Windows"
+look = "Sign-ins and use of the account after the prompt."
+suspicious = "New source or host using the credential soon afterwards."
+carry = "Sources, targets, times."
+basis = "writer"
+
+[disposition]
+confirm = "A prompt from an unexplained script or program asked for credentials, especially if the value was then checked, saved, sent or used."
+refute = "The prompt is from a deployed script or signed product the owner recognises."
+open = "The prompt ran but nothing shows what was typed. Ask the user and reset the password if they entered it."

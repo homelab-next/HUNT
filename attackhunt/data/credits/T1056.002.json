@@ -1,0 +1,41 @@
+{
+ "technique": "T1056.002",
+ "references": [
+  {
+   "id": "hearth:H379",
+   "source": "THORCollective/HEARTH",
+   "name": "macOS PKG postinstall script that prompts for the account password, verifies it is correct, and keeps it",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H379.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H400",
+   "source": "THORCollective/HEARTH",
+   "name": "A sudo alias that asks for the password itself - credential capture written into .bashrc, logging to a file named after a monitoring product",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H400.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:60f1ce20-484e-41bd-85f4-ac4afec2c541",
+   "source": "SigmaHQ/sigma",
+   "name": "GUI Input Capture - macOS",
+   "author": "remotephone, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_gui_input_capture.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9ae01559-cf7e-4f8e-8e14-4c290a1b4784",
+   "source": "SigmaHQ/sigma",
+   "name": "CredUI.DLL Loaded By Uncommon Process",
+   "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_dll_credui_uncommon_process_load.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

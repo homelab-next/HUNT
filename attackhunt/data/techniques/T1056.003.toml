@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered a login page or its handler on a web portal or access gateway to capture the credentials users submit."
+benign = "Releases, patches, branding changes, localisation, analytics and bot-protection scripts all change login pages. These arrive through the deployment account or installer, match the vendor's or repository's version and have a ticket. Authentication debug logging may record fields by mistake: report it, but check who enabled it."
+blind = "Appliances that expose no file system or process records can only be checked by vendor integrity tools or page comparison. Changes in memory, in a module, or in a third-party script loaded by the browser leave the files unchanged. Content of encrypted outbound traffic is unseen."
+next = ["T1505.003", "T1190", "T1133", "T1078", "T1505.004"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to login, authentication and script files in web roots and gateway directories; compare with package or repository."
+suspicious = "Edited by a shell, web server process or interactive user outside a release; timestamps copied from neighbours."
+carry = "Files, diff, writer, time."
+basis = "analytic:AN1320"
+
+[[steps]]
+platform = "Windows"
+look = "New or changed .aspx, .js, .dll and configuration files in IIS sites serving sign-in pages (mail, portal, VPN)."
+suspicious = "Written by an editor, shell or w3wp.exe; new modules or handlers registered."
+carry = "Paths, hashes, writer account."
+basis = "analytic:AN1321"
+
+[[steps]]
+platform = "macOS"
+look = "Changes to locally hosted login pages and links to scheduled or background jobs that touch them."
+suspicious = "Edit by a non-developer process, or a job that restores the change."
+carry = "Files, job, account."
+basis = "analytic:AN1322"
+
+[[steps]]
+platform = "Linux"
+look = "Added code in those files: reading username and password fields, then writing them or posting elsewhere; apply to every platform's portal."
+suspicious = "Writes to an odd file (often looking like an image or log), encoded values, or requests to another host."
+carry = "Collector path or address."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "What clients receive and the server sends: fetch the page from outside and compare; look for new destinations from the server."
+suspicious = "An extra script, a form action pointing elsewhere, or the server connecting out at logon times."
+carry = "Script source, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Requests for the stored capture file and sign-ins using accounts that recently used the portal."
+suspicious = "One address repeatedly reading an unusual static file; logons from new sources afterwards."
+carry = "Address, affected accounts."
+basis = "writer"
+
+[disposition]
+confirm = "A login page or handler contains code that records or forwards submitted credentials, with no authorised change behind it."
+refute = "Files match the vendor or repository build and every difference has a change record."
+open = "A file differs but its purpose is unclear or minified. Restore a known copy after preserving it, and review who wrote it."

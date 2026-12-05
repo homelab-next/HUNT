@@ -1,0 +1,116 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is silently recording keystrokes on a host or device to collect passwords or text."
+benign = "Hotkey and macro tools, accessibility software, input methods, remote support, games, push-to-talk and virtual machine clients hook or poll the keyboard. Keyboard vendors install filter drivers. Session recording for privileged accounts logs keys on purpose. Look for an owner, a visible installation, a signer, and whether the tool stores or sends what it reads."
+blind = "Hardware keyloggers, firmware implants, browser-only script capture and remote-console capture leave little or nothing. Hook registration and polling are not logged natively. A keylogger inside a legitimate process looks like that process. Encrypted output files hide content."
+next = ["T1056.004", "T1056.002", "T1078", "T1560", "T1041"]
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Processes calling SetWindowsHookEx for keyboard hooks, GetAsyncKeyState or GetKeyState in loops, or raw input registration; scripts with Get-Keystrokes or IsKeyDown (event 4104)."
+suspicious = "A windowless, rare or script process doing so, from a writable folder."
+carry = "Process, hash, user, script text."
+basis = "ref:sigma:965e2db9-eddb-4cf6-a986-7a967df651e4"
+
+[[steps]]
+platform = "Windows"
+look = "Keyboard class UpperFilters under Control\\Class\\{4d36e96b-e325-11ce-bfc1-08002be10318}, and new driver services (7045, 4697)."
+suspicious = "An added filter besides kbdclass and known vendor drivers."
+carry = "Driver file, signer, install time."
+basis = "analytic:AN0243"
+
+[[steps]]
+platform = "Windows"
+look = "Files the suspect process appends to steadily while the user types, and where they go."
+suspicious = "Growing log in AppData or ProgramData with window titles or odd extension; later upload or archive."
+carry = "Output path, content sample, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Reads of /dev/input/event* or ttys, and ptrace on shells or sshd."
+suspicious = "A non-desktop process holding an input device open; a tracer on login processes."
+carry = "Process, device, user."
+basis = "analytic:AN0244"
+
+[[steps]]
+platform = "Linux"
+look = "pam_tty_audit entries added in PAM files such as /etc/pam.d/system-auth or password-auth."
+suspicious = "Terminal input auditing enabled without a change record, particularly logging passwords."
+carry = "File changes, writer, TTY records."
+basis = "ref:sigma:49aae26c-450e-448b-911d-b3c13d178dfc"
+
+[[steps]]
+platform = "macOS"
+look = "Processes creating event taps (CGEventTapCreate) or using IOHID, and Input Monitoring or Accessibility permission grants."
+suspicious = "An unsigned or rare program granted either, or started by a launch agent."
+carry = "Binary, signer, grant time, persistence."
+basis = "analytic:AN0245"
+
+[[steps]]
+platform = "Network Devices"
+look = "Device image and boot file hashes against vendor values; unexpected image changes or reloads."
+suspicious = "Hash mismatch or boot setting pointing at an unknown image."
+carry = "Image, device, who changed it."
+basis = "analytic:AN0246"
+
+[[steps]]
+platform = "Network Devices"
+look = "Console and management sessions: telnet in use, mirroring or traffic capture configured on management paths."
+suspicious = "Cleartext management or new capture of it."
+carry = "Configuration lines, destination."
+basis = "analytic:AN0246"
+
+[disposition]
+confirm = "An unowned component reads keyboard input and stores or sends it, or a device image or PAM change records keystrokes without authority."
+refute = "The component is a known tool with an owner and purpose, and keeps or sends no keystroke data."
+open = "Capability is present without output. Analyse the binary, watch its files and traffic, and treat typed passwords on that host as at risk."

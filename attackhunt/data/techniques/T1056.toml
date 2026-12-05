@@ -1,0 +1,51 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is collecting what users type, including passwords, by recording input, faking a prompt, altering a login page or hooking credential functions."
+benign = "Accessibility tools, input methods, remote support, hotkey utilities and password managers read input. Installers and management agents ask for passwords. Login pages change with releases, and security tools hook functions. Check signer, owner, change record and whether peers show the same."
+blind = "Hardware keyloggers and capture on a device outside your telemetry leave nothing. Capture that stays in memory and sends nothing yet is hard to see. Stolen input used later shows only as normal sign-ins."
+next = ["T1078", "T1555", "T1003", "T1114"]
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "Keystrokes are recorded silently: keyboard hooks or polling, keyboard filter drivers, reads of /dev/input or PAM TTY auditing, event taps, network device image changes. Carry: process, output file, destination."
+then = "T1056.001"
+
+[[triage]]
+if = "The user is shown a prompt made to look like the system's or an application's and types a password into it: Get-Credential, credential dialogs from scripts, osascript with a hidden answer, zenity or kdialog password boxes."
+then = "T1056.002"
+
+[[triage]]
+if = "A login page or its handler on a web server or access gateway is altered to record or send what visitors submit. Carry: changed file, writer, collection path or destination."
+then = "T1056.003"
+
+[[triage]]
+if = "Functions that receive credentials are intercepted inside a process: API, import table or inline hooks, or a preloaded library in ssh, sudo or similar. Not recording keys in general."
+then = "T1056.004"
+
+[disposition]
+confirm = "Input is being captured by code or a page nobody authorised."
+refute = "The capturing component is a known product doing its stated job, or the prompt belongs to genuine software."
+open = "A capture-capable component is present but no stored or sent data is found. Preserve it and watch its output and network use."

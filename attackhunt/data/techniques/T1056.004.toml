@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone intercepted functions that handle credentials inside a process, so passwords are copied as programs pass them."
+benign = "Security, data protection, accessibility, single sign-on, monitoring and compatibility products hook functions or preload libraries. They are signed or packaged, installed by deployment, and hook the same processes on every managed host. Developers preload libraries for testing on their own sessions."
+blind = "Hooks in memory leave no log unless the load or write was recorded. Inline patching needs memory comparison. Statically linked programs ignore preloading. Hardened macOS binaries ignore injected libraries, so absence there proves little. Password filters and PAM or SSP modules are other techniques."
+next = ["T1056.001", "T1574.006", "T1556.003", "T1055.001", "T1003.001"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Memory writes and remote threads into lsass.exe, winlogon.exe, explorer.exe, browsers, remote desktop and shell clients."
+suspicious = "A source outside known protection products, then a new module in the target."
+carry = "Source, target, module, signer."
+basis = "analytic:AN0389"
+
+[[steps]]
+platform = "Windows"
+look = "Compare import tables and function starts of network, crypto and logon functions in those processes with the files."
+suspicious = "Jumps into unsigned or unbacked memory."
+carry = "Hooked function, destination module."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "LD_PRELOAD in process environments, shell and service files, and entries in /etc/ld.so.preload."
+suspicious = "A library in a temporary or hidden folder, or preload newly applied to ssh, sudo or scp."
+carry = "Library, file that sets it, writer."
+basis = "analytic:AN0390"
+
+[[steps]]
+platform = "Linux"
+look = "Libraries mapped into sshd, ssh, sudo, su and scp compared with peers."
+suspicious = "An unpackaged or deleted library, or a new file such processes append to."
+carry = "Mappings, hash, output file."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "DYLD_INSERT_LIBRARIES in launch items and process environments, and loads into applications that handle passwords."
+suspicious = "An unsigned dylib inserted into a credential-handling program."
+carry = "Dylib, plist, target."
+basis = "analytic:AN0391"
+
+[[steps]]
+platform = "Windows"
+look = "Output of the hook: files written or connections made by the hooked process that it does not normally make."
+suspicious = "A logon or client process writing a growing file or sending data out."
+carry = "Paths, destinations, affected accounts."
+basis = "writer"
+
+[disposition]
+confirm = "An unexplained hook or preloaded library sits in a credential-handling process, particularly with captured data stored or sent."
+refute = "The hooking module is a signed or packaged product deployed on purpose."
+open = "A hook is present but its behaviour is unknown. Analyse the module and treat credentials used on the host as exposed."
