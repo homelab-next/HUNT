@@ -1,0 +1,107 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Command and control uses public-key cryptography to set up its encrypted sessions, with the operator's own certificate or public key."
+benign = "All TLS and SSH use public-key exchange. Internal services, appliances and test systems present self-signed or expired certificates. Certificate checking and signing tools load the same libraries. What separates it: a certificate or public key nobody else uses, presented to a process that has no reason to connect there."
+blind = "A valid certificate from a public authority on a rented or shared service passes. Newer protocol versions hide the server certificate from passive capture. An implant using the system's TLS library looks like any application; a custom exchange inside TLS is invisible without decryption."
+next = ["T1573.001", "T1071.001", "T1587.003", "T1588.004", "T1090.004"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "TLS handshake records: server certificate subject, issuer, validity, hash, and client fingerprint; rank those rare across the estate."
+suspicious = "Self-signed or very new certificate, subject that does not match the name or reads as generated; a client fingerprint no browser or known agent shares."
+carry = "Certificate hash, fingerprints, name, address."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The process behind rare handshakes, and crypto or TLS module loads by it."
+suspicious = "A script host, office program or unsigned binary doing its own TLS; PowerShell using SslStream with a validation callback that accepts anything."
+carry = "Process, script text, hash, peer."
+basis = "analytic:AN1496"
+
+[[steps]]
+platform = "Linux"
+look = "Interpreters and binaries using libssl or libcrypto then connecting out; openssl s_client or socat with certificate checks off."
+suspicious = "A reverse shell over openssl or socat, verify=0, from a service account or cron."
+carry = "Command, uid, peer, certificate."
+basis = "analytic:AN1497"
+
+[[steps]]
+platform = "macOS"
+look = "Handshakes with unrecognised certificates joined to the process or launch job."
+suspicious = "An unsigned app or job connecting to a rare host with a self-signed certificate."
+carry = "Process, plist, certificate, peer."
+basis = "analytic:AN1498"
+
+[[steps]]
+platform = "ESXi"
+look = "Hypervisor logs and captures of handshakes to peers outside management, update and backup servers."
+suspicious = "Any such session from hostd, vpxa or an unfamiliar process."
+carry = "Host, peer, certificate."
+basis = "analytic:AN1499"
+
+[[steps]]
+platform = "Network Devices"
+look = "Captured handshakes: TLS or key exchange on ports not used for it, malformed or reused certificates."
+suspicious = "The same odd certificate on several addresses, or handshakes on 53 or 8080 from internal hosts."
+carry = "Certificate hash, ports, endpoints."
+basis = "analytic:AN1500"
+
+[disposition]
+confirm = "A process with no reason to do so holds sessions secured with an unrecognised certificate or custom public key to an untrusted peer."
+refute = "The certificate and peer belong to an internal service or known vendor."
+open = "The certificate is odd but the client unknown. Trace the client host and process, and look for the same certificate elsewhere."

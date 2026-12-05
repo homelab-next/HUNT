@@ -1,0 +1,68 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware or an operator is hiding command and control inside its own or an added layer of encryption."
+benign = "Most traffic is encrypted: browsers, updaters, agents, backups and APIs. Internal services use self-signed or private certificates. Applications that carry their own libraries load crypto code from their folder. Encryption alone is no finding; the process, destination and pattern are."
+blind = "Strong encryption inside ordinary HTTPS to a reputable service cannot be told apart by content. Built-in crypto calls leave no module trace, and statically linked code loads nothing."
+next = ["T1071.001", "T1095", "T1571", "T1572", "T1090"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Network Devices"
+
+[[triage]]
+if = "the traffic is encrypted with a shared key and shows no key exchange or standard handshake: high-entropy bytes over plain TCP, HTTP or DNS, or a key and AES, RC4 or XOR-like routine found in the sample or script. Carry: process, destination, sample bytes, any key"
+then = "T1573.001"
+
+[[triage]]
+if = "the session or protocol uses public keys: a TLS or other handshake with an odd, self-signed or reused certificate or fingerprint, or an embedded RSA or elliptic-curve public key used to protect a session key. Carry: certificate details, handshake fingerprint, public key, destination"
+then = "T1573.002"
+
+[disposition]
+confirm = "An unexplained process holds encrypted sessions with an untrusted destination, with evidence of a custom key, odd certificate or beaconing."
+refute = "The process, destination and certificate belong to known software."
+open = "Traffic is opaque and the peer unknown. Recover the binary or memory for keys and watch timing and volume."

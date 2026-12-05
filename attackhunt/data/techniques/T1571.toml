@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware or an operator is talking out, or listening, on a port that does not fit the protocol, or has moved a service to an unusual port."
+benign = "Vendor agents, VoIP, games, VPNs and developer servers use their own high ports; 8080 and 8443 are common web alternatives. Administrators move SSH or RDP ports on purpose. Peer-to-peer and passive-mode transfers pick ports at random. Check what the process normally uses, who owns the destination and whether many hosts share the pattern."
+blind = "C2 on the expected port with the expected protocol is not this technique. Flow records give port but not protocol; without protocol identification a mismatch cannot be seen. Listeners behind port forwards look normal from inside."
+next = ["T1572", "T1095", "T1071", "T1090", "T1021.001", "T1008"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Outbound connections to external addresses, grouped by process and destination port; list pairs rare across the estate over 30 days."
+suspicious = "A system binary, office program or script host connecting to a port it never uses (for example 4444 or a random high port); one host alone repeating it."
+carry = "Process, port, address, interval, bytes."
+basis = "analytic:AN0633"
+
+[[steps]]
+platform = "Windows"
+look = "Protocol against port from network inspection: TLS, HTTP, SSH or DNS identified on a port not its own, and other protocols on 443, 53 or 80."
+suspicious = "SSH or an unknown binary stream on a web or DNS port; TLS on an odd port with a self-signed or mismatched certificate."
+carry = "Protocol, certificate, port, endpoints."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Service port changes: RDP PortNumber under Control\\Terminal Server\\WinStations\\RDP-Tcp, new firewall allow rules, new listeners."
+suspicious = "A management service moved or a rule opened for an odd port, with no change record, then connections to it."
+carry = "Value, old and new port, who changed it."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Listening sockets and their processes against a baseline; outbound connections of daemons; SSH daemon configuration and logs for Port settings."
+suspicious = "A second SSH or shell server on a port like 53; a daemon dialling out on a high port; binary running from /tmp."
+carry = "Process, path, port, peers, config file."
+basis = "analytic:AN0634"
+
+[[steps]]
+platform = "macOS"
+look = "Outbound connections by app and port, and listeners owned by launch jobs."
+suspicious = "An unsigned app on an odd port, or a launchd service bound where none was before."
+carry = "Process, plist, port, peers."
+basis = "analytic:AN0635"
+
+[[steps]]
+platform = "ESXi"
+look = "Flows and protocol data for hypervisor management processes, compared with the ports the vendor documents."
+suspicious = "hostd or vpxa traffic on unexpected high ports or to external addresses; new listeners on the host."
+carry = "Host, port, peer, process."
+basis = "analytic:AN0636"
+
+[disposition]
+confirm = "An unexplained process communicates with an untrusted peer using a protocol on a port that does not fit it, or listens where it should not."
+refute = "The port is documented for that product or was set by an administrator, and the peer is expected."
+open = "The port is unusual but the protocol is unknown. Capture a sample, identify the peer's owner and follow the process."

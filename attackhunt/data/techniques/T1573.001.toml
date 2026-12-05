@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Command and control data is encrypted with a shared secret key (such as AES or RC4) inside a channel that would otherwise be readable."
+benign = "Compressed downloads, media and software updates are high-entropy too. Some licensing, telemetry and game clients use their own symmetric schemes with pre-shared keys. Nearly every program loads the system crypto libraries. Look for opaque bodies where the protocol should be readable, from a process with no such role, repeating to one rare peer."
+blind = "Inside TLS the extra layer is invisible without decryption. Statically linked or built-in ciphers load nothing recognisable. Small messages give weak entropy estimates, and encoding to text lowers them."
+next = ["T1573.002", "T1132.001", "T1071.001", "T1095", "T1001"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Plain HTTP, TCP or DNS payloads that are high-entropy or long encoded blobs (bodies, cookies, parameters), with no preceding TLS handshake."
+suspicious = "Opaque POST bodies or cookie values from a repeating client; same sizes or intervals; the first bytes never forming a known protocol."
+carry = "Samples, process, destination, interval."
+basis = "analytic:AN0400"
+
+[[steps]]
+platform = "Windows"
+look = "Processes that load crypto libraries and open outbound connections, rare for that program."
+suspicious = "Unsigned or newly written binary, or an injected-looking system process; load then connection to a rare address."
+carry = "Process, modules, hash, peer."
+basis = "analytic:AN0400"
+
+[[steps]]
+platform = "Windows"
+look = "Script text and binaries for symmetric routines with literal keys or passphrases (AES, RC4, byte XOR loops) next to socket or web request code."
+suspicious = "A hardcoded key or key derived from a fixed string by hashing, used to wrap what is sent and received."
+carry = "Key material, algorithm, script or hash: use it to decrypt captures."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Interpreters and unfamiliar binaries loading libcrypto or running openssl enc with a password, followed by outbound transfer."
+suspicious = "openssl enc piped into nc, curl or /dev/tcp; python or a daemon with no network role sending opaque data."
+carry = "Command, uid, key or password if shown, peer."
+basis = "analytic:AN0401"
+
+[[steps]]
+platform = "macOS"
+look = "Opaque payloads from launch jobs or user processes that are not TLS."
+suspicious = "A launch job exchanging random-looking data with one rare host on a timer."
+carry = "Process, plist, peer, samples."
+basis = "analytic:AN0402"
+
+[[steps]]
+platform = "ESXi"
+look = "Traffic content of connections from hypervisor processes to non-vendor peers."
+suspicious = "Non-TLS opaque payloads from hostd, vpxa or an unknown process on the host."
+carry = "Host, process, peer, samples."
+basis = "analytic:AN0403"
+
+[[steps]]
+platform = "Network Devices"
+look = "Flows and captures: opaque sessions without a recognisable handshake, often on odd ports, from device or transit addresses."
+suspicious = "Steady high-entropy exchange with no key exchange, to a peer no other system uses."
+carry = "Endpoints, ports, timing, byte counts."
+basis = "analytic:AN0404"
+
+[disposition]
+confirm = "An unexplained process sends symmetrically encrypted data to an untrusted peer, confirmed by a recovered key, routine or clearly opaque non-standard payloads."
+refute = "The scheme belongs to a known product and peer."
+open = "Payloads look random but could be compression. Decode headers, find the binary and look for the key."
