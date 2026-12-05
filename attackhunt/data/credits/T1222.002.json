@@ -1,0 +1,32 @@
+{
+ "technique": "T1222.002",
+ "references": [
+  {
+   "id": "hearth:H162",
+   "source": "THORCollective/HEARTH",
+   "name": "A compromised Linux web service (Confluence/Java, F5 management) is staging a payload in `/dev/shm` or `/tmp` by performing `chmod 777` on the directo [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H162.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:34979410-e4b5-4e5d-8cfb-389fdff05c12",
+   "source": "SigmaHQ/sigma",
+   "name": "Remove Immutable File Attribute",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/process_creation/proc_creation_lnx_chattr_immutable_removal.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:6419afd1-3742-47a5-a7e6-b50386cd15f8",
+   "source": "SigmaHQ/sigma",
+   "name": "Chmod Targeting Sensitive Directories",
+   "author": "Christopher Peacock @SecurePeacock, SCYTHE @scythe_io",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/process_creation/proc_creation_lnx_chmod_targeting_sensitive_directories.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Code on our systems checked for a particular condition before acting, so that it runs only on its intended target or only once, and stays quiet elsewhere."
+benign = "Licensed and node-locked software checks hardware and domain, inventory agents collect system facts, and almost every daemon takes a lock to avoid running twice. A check is only of interest when it sits in an unknown program or script that exits or changes behaviour on the result."
+blind = "Checks inside a program leave little telemetry, and a sample that declines to run may show only a short-lived process. Sandbox and virtual machine evasion and user-activity checks are separate techniques. Guardrails with no sub-technique (path, argument or password required) show only through sample analysis."
+next = ["T1497", "T1027.013", "T1140", "T1082", "T1204.002"]
+
+[[triage]]
+if = "the payload cannot be unpacked or run without a value from the target: hostname, domain, serial, SID, volume ID or network detail is collected, then used to derive a key or decrypt; it fails or exits on other machines. Carry: sample hash, values queried, command lines, encrypted blobs, the host it did run on"
+then = "T1480.001"
+
+[[triage]]
+if = "the program takes a named mutex, lock file, semaphore or similar marker and exits or changes path when it already exists, to avoid a second copy. Carry: marker name or path, creating process and hash, other hosts holding the same marker, running instance"
+then = "T1480.002"
+
+[disposition]
+confirm = "An unrecognised program is shown, by analysis or behaviour, to act only when a target value or marker condition holds, and what it then does is malicious."
+refute = "The check belongs to identified, signed software whose licensing, inventory or single-instance behaviour explains it."
+open = "A process exits early with no visible reason. Collect the sample and the host values it queried, and analyse it with them."

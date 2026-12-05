@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed Unix permissions, ownership, ACLs or file flags on Linux or macOS to make a payload runnable, open protected files, or keep their own files from being altered."
+benign = "Package scripts, configuration management, build jobs and deployment tools run chmod and chown all day, with the same arguments on many hosts and from known parents. Developers chmod +x their own scripts. Backup tools set and clear the immutable flag. Compare parent, path and account with the host's history."
+blind = "Process records miss shell built-in redirections and in-program calls unless syscalls are audited. Without a baseline the old mode is unknown. Files created with open modes through umask never need a change. Setuid abuse has its own hunt (T1548.001), as does removing macOS quarantine attributes (T1553.001)."
+next = ["T1548.001", "T1059.004", "T1105", "T1070.004", "T1098.004", "T1685"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "chmod making files executable or world-writable (+x, 755, 777, -R) in /tmp, /var/tmp, /dev/shm, web roots and home folders, followed by execution of that path."
+suspicious = "A web, database or service account doing it; download, chmod and run in quick succession; dot-prefixed names."
+carry = "Path, file hash, parent chain, account, execution that followed."
+basis = "ref:hearth:H162"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to system paths (/etc, /usr, /boot, service units, PAM and sudo files): chmod, chown, setfacl, excluding package script parents."
+suspicious = "Write access granted to an ordinary user or group, or ownership moved to a service account."
+carry = "Old and new mode or ACL, actor, later writes to the file."
+basis = "ref:sigma:6419afd1-3742-47a5-a7e6-b50386cd15f8"
+
+[[steps]]
+platform = "Linux"
+look = "chattr use: -i or -a removed before edits, +i added to files afterwards."
+suspicious = "Immutable set on a new binary, cron entry or authorized_keys, or cleared from log and account files by an interactive or web-spawned shell."
+carry = "Target, flag, command line, session."
+basis = "ref:sigma:34979410-e4b5-4e5d-8cfb-389fdff05c12"
+
+[[steps]]
+platform = "Linux"
+look = "Audited chmod, chown and extended attribute syscalls with no matching utility process, grouped by executable and login user."
+suspicious = "An unfamiliar binary or interpreter changing modes directly, especially across many files."
+carry = "Executable, syscall, paths, login user."
+basis = "analytic:AN0998"
+
+[[steps]]
+platform = "macOS"
+look = "chflags (uchg, schg, hidden and their removals), chmod and chown on LaunchAgents, LaunchDaemons, application bundles and user files; check the parent."
+suspicious = "Hidden or locked flags set on a new item, or permissions loosened by a script run from a download or temporary folder."
+carry = "Path, flag or mode, parent, signer of the item."
+basis = "analytic:AN0999"
+
+[[steps]]
+platform = "macOS"
+look = "Follow-on to each unexplained change: execution, replacement or reading of the same path."
+suspicious = "A made-executable file launched and connecting out, or a protected file read soon after access opened."
+carry = "Child processes, destinations, files read."
+basis = "writer"
+
+[disposition]
+confirm = "An unexplained permission, ownership or flag change enabled execution of an unknown file, access to protected data, or protection of attacker files."
+refute = "The change comes from a package, configuration management or build job with matching arguments elsewhere, and the target is its own."
+open = "The change is real but the actor is a shared or automation account. Recover the shell session and job definition, and examine the file."

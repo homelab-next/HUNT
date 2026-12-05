@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone deployed a payload that derives its decryption key from values specific to our environment, so it only unpacks on the machines or domain they meant to hit."
+benign = "Licensing agents derive keys from hardware and domain identifiers, password and secret stores bind data to a machine, and inventory or management tools query the same facts on a schedule. These are signed, installed on many hosts and run from fixed parents."
+blind = "Value queries made by API calls inside the process are rarely logged, and the derivation and decryption are not visible at all. Without the payload and the target value, keying cannot be proved. Plain conditional checks without cryptography look the same from outside."
+next = ["T1027.013", "T1140", "T1082", "T1016", "T1620", "T1055"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts that read environment values (computer name, user domain, volume serial, SID, address range) and also decrypt: hashing or AES classes in script block text beside those reads."
+suspicious = "A hash of a host or domain value used as a key, followed by in-memory execution of the result."
+carry = "Script text, values used, encrypted blob, source file."
+basis = "analytic:AN1305"
+
+[[steps]]
+platform = "Windows"
+look = "Unknown or rare programs that gather domain and hardware identity (child commands or WMI queries) and then exit quickly with no output, across more than one host."
+suspicious = "The same file quits on many hosts but goes on to load code, connect out or spawn processes on a few."
+carry = "Hash, hosts where it quit and where it continued, differing values."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Retrieve the sample and a successful host's values; analyse offline for constant encrypted data and no stored key."
+suspicious = "High-entropy section or blob decrypted only with queried values."
+carry = "Required values, which reveal intended targets; decrypted indicators."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Scripts or new binaries that read hostname, domain, /etc/machine-id, interface addresses or disk identifiers and pipe them into openssl or a hashing step."
+suspicious = "Decryption with a password built from command substitution of host facts, then execution."
+carry = "Command lines, input file, account, parent."
+basis = "analytic:AN1306"
+
+[[steps]]
+platform = "macOS"
+look = "ioreg, system_profiler, sw_vers, hostname or dscl queries by an unsigned program or script, followed by decryption tools and execution."
+suspicious = "Hardware serial or platform identifier fed into openssl, or a script that decodes its next stage with it."
+carry = "Script, queried identifier, output file, parent."
+basis = "analytic:AN1307"
+
+[disposition]
+confirm = "An unrecognised payload is shown to need a value from our environment to decrypt, or behaves that way across hosts and then does something malicious."
+refute = "The values feed an identified product's licensing, storage protection or inventory, confirmed by its owner."
+open = "Discovery followed by encrypted content but no derivation shown. Keep the sample, record host values and analyse before closing."

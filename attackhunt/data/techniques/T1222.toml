@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed file or directory ownership, permissions or attributes to get at, replace, run or lock files that access controls protected."
+benign = "Installers, package managers, deployment tools and support scripts change permissions constantly, identically across many hosts and mostly on their own folders. Judge the target path, the principal granted, the parent process and what happened to the file afterwards."
+blind = "Changes through APIs leave no command, and without object auditing or a baseline the earlier permission is unknown. ESXi datastore and VM permission changes have no sub-technique: check shell history and logs for chmod or chown on VMFS paths and role changes in central management. Directory service ACLs are a separate hunt."
+next = ["T1486", "T1485", "T1548.001", "T1685", "T1098"]
+
+[[triage]]
+if = "the object is on Windows: icacls, cacls, takeown, attrib or subinacl, Set-Acl and related calls, or permission change events (4670) on NTFS files and folders. Carry: command or event, target path, principal granted or denied, parent process, account and logon ID"
+then = "T1222.001"
+
+[[triage]]
+if = "the object is on Linux or macOS: chmod, chown, chgrp, chattr, setfacl, chflags or the matching system calls. Carry: command or syscall, target path, new mode, owner, flag or ACL, parent process, effective and login user"
+then = "T1222.002"
+
+[disposition]
+confirm = "Permissions or ownership on sensitive or protected paths changed without a task or installer to account for it, followed by access, tampering, execution or encryption."
+refute = "The change belongs to an installer, deployment or ticketed task, stayed within its own files and nothing abused it."
+open = "A change with no visible follow-on. Compare with a clean system, ask the account owner and watch the path."

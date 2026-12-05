@@ -1,0 +1,68 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware on our hosts holds a named mutex, lock file or similar marker so that only one copy runs, and a later copy exits when it finds it."
+benign = "Single-instance locking is ordinary programming: services, package managers, cron wrappers using flock and desktop applications all create mutexes and lock files. A marker matters when its owner is unknown, its name is random or imitates another product, or it matches threat reporting."
+blind = "Mutex creation is not logged by default operating system auditing, so names come mostly from memory, handle listings or sample analysis. File locks need syscall or interface tracing. A marker disappears when the process ends. Random-per-host names defeat searching by name."
+next = ["T1036.005", "T1055", "T1053.005", "T1053.003", "T1027"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-termination"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-termination"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Repeated starts of the same unknown file that end within seconds while an earlier instance keeps running (scheduled or autostart relaunch)."
+suspicious = "A persistence entry launching it often, with every launch after the first exiting at once."
+carry = "Hash, path, persistence entry, long-running instance."
+basis = "analytic:AN0372"
+
+[[steps]]
+platform = "Windows"
+look = "On a live host, list mutant handles of suspect processes, or search memory images; compare names across suspect hosts and threat reporting."
+suspicious = "A random or GUID-like name held by an unsigned process, a Global name imitating a vendor, or a name known from reporting."
+carry = "Mutex name, owning process, hashes; sweep other hosts."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "open with flock or fcntl on lock or PID files in /tmp, /var/tmp, /dev/shm or hidden folders, with the process that took it and early exits by later copies."
+suspicious = "A lock held by a binary run from a writable folder or deleted from disk; a dot-named lock file."
+carry = "Lock path, process, hash, parent."
+basis = "analytic:AN0373"
+
+[[steps]]
+platform = "macOS"
+look = "flock or NSDistributedLock style locking on files in /tmp or user folders by unsigned or newly seen processes, with quick exits of further launches."
+suspicious = "A lock file owned by a process started from a LaunchAgent that is not a known product."
+carry = "Lock path, process, launch item, signer."
+basis = "analytic:AN0374"
+
+[disposition]
+confirm = "The marker belongs to a process shown to be malicious, or matches a published family marker and the file confirms it."
+refute = "The lock belongs to installed, signed or package-owned software doing ordinary single-instance control."
+open = "An odd marker with an unidentified owner. Capture memory and the file before stopping it, and search the fleet for the name."
