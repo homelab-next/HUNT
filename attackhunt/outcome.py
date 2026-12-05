@@ -157,15 +157,28 @@ def _step_problems(steps, technique, platform, out):
 def check(library, path):
     """(what is wrong with the outcome in the file, what else to know about it). A path that is not a plain file raises
     ValueError."""
+    return examine(library, path)[:2]
+
+
+def _json_ready(record):
+    """A sound record as JSON holds it: TOML's own time becomes the text the form asks for."""
+    time = record["carry"].get("time")
+    if isinstance(time, datetime.datetime):
+        record = {**record, "carry": {**record["carry"], "time": time.strftime("%Y-%m-%dT%H:%M:%SZ")}}
+    return record
+
+
+def examine(library, path):
+    """check(), and the parsed file as JSON holds it; None for one with a problem."""
     raw = _read(path)
     if len(raw) > MAX_BYTES:
-        return [f"the outcome is over {MAX_BYTES} bytes"], []
+        return [f"the outcome is over {MAX_BYTES} bytes"], [], None
     try:
         # the lines as CLEAR's reader sees them
         lines = raw.decode("utf-8-sig").replace("\r", "").split("\n")
         found = tomllib.loads("\n".join(lines))
     except (ValueError, RecursionError) as error:
-        return [f"not readable TOML: {str(error)[:200]}"], []
+        return [f"not readable TOML: {str(error)[:200]}"], [], None
     out, notes = [], []
     _unknown(found, KEYS, "", out)
     # the reader knows the file by these very bytes
@@ -195,4 +208,4 @@ def check(library, path):
         _step_problems(found.get("steps", []), technique, platform, out)
     if len(out) > MAX_PROBLEMS:
         out = [*out[:MAX_PROBLEMS], f"and {len(out) - MAX_PROBLEMS} more"]
-    return out, notes
+    return out, notes, None if out else _json_ready(found)

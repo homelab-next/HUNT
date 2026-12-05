@@ -1,4 +1,308 @@
 {
+ "library-answer/1 gaps": {
+  "": [
+   "dict"
+  ],
+  "command": [
+   "str"
+  ],
+  "cut": [
+   "bool"
+  ],
+  "data": [
+   "dict"
+  ],
+  "data.items": [
+   "list"
+  ],
+  "data.items[]": [
+   "dict"
+  ],
+  "data.items[].gaps": [
+   "int"
+  ],
+  "data.items[].techniques": [
+   "int"
+  ],
+  "data.items[].title": [
+   "str"
+  ],
+  "data.items[].type": [
+   "str"
+  ],
+  "data.more": [
+   "int"
+  ],
+  "library": [
+   "str"
+  ],
+  "notes": [
+   "list"
+  ],
+  "ok": [
+   "bool"
+  ],
+  "private": [
+   "bool"
+  ],
+  "schema": [
+   "str"
+  ],
+  "trust": [
+   "NoneType"
+  ],
+  "version": [
+   "str"
+  ]
+ },
+ "library-answer/1 get": {
+  "": [
+   "dict"
+  ],
+  "command": [
+   "str"
+  ],
+  "cut": [
+   "bool"
+  ],
+  "data": [
+   "dict"
+  ],
+  "data.id": [
+   "str"
+  ],
+  "data.missing": [
+   "list"
+  ],
+  "data.platform": [
+   "NoneType"
+  ],
+  "data.section": [
+   "str"
+  ],
+  "data.text": [
+   "str"
+  ],
+  "data.title": [
+   "str"
+  ],
+  "library": [
+   "str"
+  ],
+  "notes": [
+   "list"
+  ],
+  "ok": [
+   "bool"
+  ],
+  "private": [
+   "bool"
+  ],
+  "schema": [
+   "str"
+  ],
+  "trust": [
+   "dict"
+  ],
+  "trust.line": [
+   "str"
+  ],
+  "trust.scope": [
+   "str"
+  ],
+  "trust.status": [
+   "dict"
+  ],
+  "trust.status.*": [
+   "str"
+  ],
+  "version": [
+   "str"
+  ]
+ },
+ "library-answer/1 hash": {
+  "": [
+   "dict"
+  ],
+  "command": [
+   "str"
+  ],
+  "cut": [
+   "bool"
+  ],
+  "data": [
+   "dict"
+  ],
+  "data.plan_sha256": [
+   "str"
+  ],
+  "library": [
+   "str"
+  ],
+  "notes": [
+   "list"
+  ],
+  "ok": [
+   "bool"
+  ],
+  "private": [
+   "bool"
+  ],
+  "schema": [
+   "str"
+  ],
+  "trust": [
+   "NoneType"
+  ],
+  "version": [
+   "str"
+  ]
+ },
+ "library-answer/1 list": {
+  "": [
+   "dict"
+  ],
+  "command": [
+   "str"
+  ],
+  "cut": [
+   "bool"
+  ],
+  "data": [
+   "dict"
+  ],
+  "data.items": [
+   "list"
+  ],
+  "data.items[]": [
+   "dict"
+  ],
+  "data.items[].id": [
+   "str"
+  ],
+  "data.items[].status": [
+   "dict"
+  ],
+  "data.items[].status.*": [
+   "str"
+  ],
+  "data.items[].title": [
+   "str"
+  ],
+  "data.more": [
+   "int"
+  ],
+  "data.total": [
+   "int"
+  ],
+  "library": [
+   "str"
+  ],
+  "notes": [
+   "list"
+  ],
+  "ok": [
+   "bool"
+  ],
+  "private": [
+   "bool"
+  ],
+  "schema": [
+   "str"
+  ],
+  "trust": [
+   "NoneType"
+  ],
+  "version": [
+   "str"
+  ]
+ },
+ "library-answer/1 outcome check": {
+  "": [
+   "dict"
+  ],
+  "command": [
+   "str"
+  ],
+  "cut": [
+   "bool"
+  ],
+  "data": [
+   "dict"
+  ],
+  "data.problems": [
+   "list"
+  ],
+  "data.record": [
+   "dict"
+  ],
+  "data.record.carry": [
+   "dict"
+  ],
+  "data.record.carry.host": [
+   "str"
+  ],
+  "data.record.carry.time": [
+   "str"
+  ],
+  "data.record.disposition": [
+   "str"
+  ],
+  "data.record.plan_sha256": [
+   "str"
+  ],
+  "data.record.platform": [
+   "str"
+  ],
+  "data.record.schema": [
+   "str"
+  ],
+  "data.record.steps": [
+   "list"
+  ],
+  "data.record.steps[]": [
+   "dict"
+  ],
+  "data.record.steps[].carried": [
+   "list"
+  ],
+  "data.record.steps[].evidence": [
+   "list"
+  ],
+  "data.record.steps[].evidence[]": [
+   "str"
+  ],
+  "data.record.steps[].note": [
+   "str"
+  ],
+  "data.record.steps[].step": [
+   "int"
+  ],
+  "data.record.technique": [
+   "str"
+  ],
+  "library": [
+   "str"
+  ],
+  "notes": [
+   "list"
+  ],
+  "ok": [
+   "bool"
+  ],
+  "private": [
+   "bool"
+  ],
+  "schema": [
+   "str"
+  ],
+  "trust": [
+   "NoneType"
+  ],
+  "version": [
+   "str"
+  ]
+ },
  "library-catalogue/1 catalogue": {
   "": [
    "dict"
@@ -80,6 +384,12 @@
   "commands[].name": [
    "str"
   ],
+  "commands[].unknown": [
+   "list"
+  ],
+  "commands[].unknown[]": [
+   "str"
+  ],
   "contract": [
    "int"
   ],
@@ -132,6 +442,21 @@
    "NoneType"
   ],
   "schemas.hunt-outcome/1.private": [
+   "bool"
+  ],
+  "schemas.library-answer/1": [
+   "dict"
+  ],
+  "schemas.library-answer/1.hash": [
+   "NoneType"
+  ],
+  "schemas.library-answer/1.maps": [
+   "list"
+  ],
+  "schemas.library-answer/1.maps[]": [
+   "str"
+  ],
+  "schemas.library-answer/1.private": [
    "bool"
   ],
   "schemas.library-catalogue/1": [

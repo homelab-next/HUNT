@@ -1,13 +1,16 @@
 """The hunt command: get one plan or one part of it, list techniques, list the evasion gaps, check the written files,
 print the hashes for a record, list the public tests a test case can name, write the catalogue another library reads,
-say what the library emits, write and check the record of a hunt's result.
+say what the library emits, write and check the record of a hunt's result. With --json a reading command prints one
+library-answer/1, for a program, and nothing else.
 
-Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
+Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know; with --json also 3 for an answer
+that leaves something out.
 """
 
 import argparse
 import os
 import sys
+import traceback
 
 from . import catalogue, checks, contract, describe, gaps as gap_types, outcome, status
 from .library import DATA, Library
@@ -42,7 +45,8 @@ def whole_plan(technique, platform=None, binding=None):
     return "\n\n".join(blocks)
 
 
-def get(library, args):
+def read(library, args):
+    """(the technique, the platform in lower case or None, the missing evidence, the text) of a get."""
     technique = library.technique(args.id)
     platform = technique.resolve_platform(args.platform)
     tables = args.tables or os.environ.get("HUNT_TABLES") or None
@@ -50,6 +54,11 @@ def get(library, args):
     body = technique.section(args.section, platform, binding) if args.section \
         else whole_plan(technique, platform, binding)
     missing = [] if binding is None else technique.missing(binding, platform)
+    return technique, platform, missing, body
+
+
+def get(library, args):
+    technique, platform, missing, body = read(library, args)
     if missing:
         # before everything else: this environment cannot run the hunt as written
         print(f"missing evidence here: {', '.join(missing)}")
@@ -58,30 +67,40 @@ def get(library, args):
     return 0
 
 
-def hashes(library, args):
-    """What whoever writes a record puts in it."""
-    technique = library.technique(args.id)
+def record_hashes(library, number, binding=None):
+    """(the hashes a record names, as hunt-hash data; why a test case has none)."""
+    technique = library.technique(number)
     technique.refuse_if_rejected()
     if technique.hunt is None:
         raise ValueError(f"no hunt plan for {technique.id}")
-    lines = [f'plan_sha256 = "{technique.hunt.sha256}"']
-    if args.binding is not None:
-        library.binding(args.binding)
-        lines.append(f'binding_sha256 = "{library.binding_hash(args.binding)}"')
-    broken = []
+    found = {"plan_sha256": technique.hunt.sha256}
+    if binding is not None:
+        library.binding(binding)
+        found["binding_sha256"] = library.binding_hash(binding)
+    cases, broken = {}, []
     for platform in technique.platforms:
         case = library.case(technique.id, platform)
         if case is None:
             continue
         _, sha256, problems = case
         if problems:
-            broken.append(f"hunt: the test case {technique.id}.{checks.slug(platform)} is rejected, run hunt check: "
+            broken.append(f"the test case {technique.id}.{checks.slug(platform)} is rejected, run hunt check: "
                           f"{'; '.join(problems[:3])[:600]}")
         else:
-            lines.append(f'case_sha256 = "{sha256}"  # {platform}')
+            cases[platform] = sha256
+    if cases:
+        found["case_sha256"] = cases
+    return found, broken
+
+
+def hashes(library, args):
+    """What whoever writes a record puts in it."""
+    found, broken = record_hashes(library, args.id, args.binding)
+    lines = [f'{key} = "{found[key]}"' for key in ("plan_sha256", "binding_sha256") if key in found]
+    lines += [f'case_sha256 = "{sha256}"  # {platform}' for platform, sha256 in found.get("case_sha256", {}).items()]
     print("\n".join(lines))
     for line in broken:
-        print(line, file=sys.stderr)
+        print(f"hunt: {line}", file=sys.stderr)
     return 1 if broken else 0
 
 
@@ -109,14 +128,18 @@ def gap_head(types, kind, entries):
             + (f"; {said['title']} (OCSF: {classes})" if said else ""))
 
 
+def check_gap_type(types, found, kind):
+    valid = sorted({*types, *found, gap_types.UNCLASSIFIED})
+    if kind not in valid:
+        raise ValueError(f"unknown gap type {kind!r}; valid: {', '.join(valid)}")
+
+
 def gaps(library, kind=None):
     """The types of missing data across the plans' gaps, the most wanted first; or one type's gaps."""
     types, _ = gap_types.load_taxonomy(library.data_dir)
     found, rejected = library.gaps()
     if kind is not None:
-        valid = sorted({*types, *found, gap_types.UNCLASSIFIED})
-        if kind not in valid:
-            raise ValueError(f"unknown gap type {kind!r}; valid: {', '.join(valid)}")
+        check_gap_type(types, found, kind)
         entries = found.get(kind, [])
         if entries:
             print(gap_head(types, kind, entries))
@@ -153,6 +176,134 @@ def outcomes(library, args):
     return 1 if problems else 0
 
 
+# --json: the same questions, each answered as one library-answer/1. The MCP server answers with these too.
+
+def words_of(technique, platform=None):
+    """{platform in lower case: status} of the technique's platforms, or of the one asked for; "rejected" for a plan
+    that fails its checks."""
+    names = technique.platforms if platform is None else [platform]
+    return {name.lower(): "rejected" if technique.rejected else status.of(technique, name) for name in names}
+
+
+def get_answer(technique, section, platform, text, missing, line, private=False, cut=False):
+    data = {"id": technique.id, "title": technique.name, "section": section, "platform": platform, "text": text,
+            "missing": missing}
+    return contract.answer("get", data, trust=contract.trust(words_of(technique, platform), "platform", line),
+                           private=private, cut=cut)
+
+
+def list_answer(library, found, load, platform=None, limit=None, private=False):
+    """found: the IDs that match. load(ID): its technique, or None when its files cannot be read."""
+    items = []
+    for number in found[:limit]:
+        technique = load(number)
+        said = {} if technique is None else words_of(technique)
+        items.append({"id": number, "title": library.name_of(number),
+                      "status": {p: word for p, word in said.items() if platform is None or p == platform.lower()}})
+    more = len(found) - len(items)
+    return contract.answer("list", {"total": len(found), "items": items, "more": more}, cut=more > 0, private=private)
+
+
+def gaps_answer(types, found, rejected, kind=None, limit=None, private=False):
+    if kind is None:
+        items = [{"type": name, "title": types.get(name, {}).get("title", ""), "gaps": len(entries),
+                  "techniques": len({entry[0] for entry in entries})} for name, entries in found.items()]
+    else:
+        items = [{"id": number, "step": which, "how": how, "needs": needs}
+                 for number, which, needs, how in found.get(kind, [])]
+    shown = items[:limit]
+    data = {"items": shown, "more": len(items) - len(shown)}
+    if kind is not None:
+        data["type"] = kind
+    notes = [f"rejected plans not counted, run hunt check: {', '.join(rejected)}"] if rejected else []
+    return contract.answer("gaps", data, notes=notes, cut=data["more"] > 0, private=private)
+
+
+def _get_json(library, args, private):
+    technique, platform, missing, body = read(library, args)
+    return get_answer(technique, args.section, platform, body, missing, status_line(technique, platform), private), 0
+
+
+def _list_json(library, args, private):
+    found = library.list(args.tactic, args.evidence, args.platform, args.status)
+    return list_answer(library, found, library.technique, args.platform, private=private), 0
+
+
+def _gaps_json(library, args, private):
+    types, _ = gap_types.load_taxonomy(library.data_dir)
+    found, rejected = library.gaps()
+    if args.type is not None:
+        check_gap_type(types, found, args.type)
+    return gaps_answer(types, found, rejected, args.type, private=private), 3 if rejected else 0
+
+
+def _hash_json(library, args, private):
+    found, broken = record_hashes(library, args.id, args.binding)
+    if "case_sha256" in found:
+        found["case_sha256"] = {p.lower(): sha256 for p, sha256 in found["case_sha256"].items()}
+    return contract.answer("hash", found, notes=broken, private=private), 3 if broken else 0
+
+
+def _outcome_json(library, args, private):
+    problems, notes, record = outcome.examine(library, args.file)
+    if problems:
+        said = contract.failure("outcome check", "rejected", "the outcome fails its checks", problems=problems,
+                                private=private)
+        return {**said, "notes": notes}, 1
+    return contract.answer("outcome check", {"problems": [], "record": record}, notes=notes, private=private), 0
+
+
+ANSWERS = {"get": _get_json, "list": _list_json, "gaps": _gaps_json, "hash": _hash_json, "outcome": _outcome_json}
+
+
+def emit(document):
+    """Written as UTF-8 whatever the locale says."""
+    text, binary = contract.dumps(document), getattr(sys.stdout, "buffer", None)
+    if binary is None:
+        sys.stdout.write(text)
+    else:
+        sys.stdout.flush()
+        binary.write(text.encode("utf-8"))
+        binary.flush()
+
+
+def answer_json(args, rules_dir):
+    """Print the answer to a reading command, or why there is none; the exit code."""
+    command = "outcome check" if args.command == "outcome" else args.command
+    # an answer is public only when everything in it can only be the package's own; an outcome never is
+    private = args.command == "outcome" or args.data is not None or rules_dir is not None \
+        or getattr(args, "tables", None) is not None or bool(os.environ.get("HUNT_RULES_DIR")) \
+        or bool(os.environ.get("HUNT_TABLES"))
+    library = None
+
+    def refuse(code, message, **more):
+        emit(contract.failure(command, code, message, private=private, **more))
+        return contract.ERRORS[code]
+
+    try:
+        if args.command == "get" and rules_dir is not None and not os.path.isdir(rules_dir):
+            return refuse("bad-input", "the rules folder given is not there")   # its path is not repeated
+        library = Library(args.data, rules_dir if args.command == "get" else None)
+        document, code = ANSWERS[args.command](library, args, private)
+        emit(document)
+        return code
+    except PlanRejected as error:
+        technique = library.technique(args.id) if getattr(args, "id", None) in library.skeletons else None
+        return refuse("rejected", str(error), problems=[] if technique is None else technique.rejected)
+    except UnknownTechnique as error:
+        near = library._nearest(args.id)
+        return refuse("unknown-id", str(error), nearest=[near] if near else [])
+    except UnknownSection as error:
+        return refuse("unknown-section", str(error))
+    except UnknownPlatform as error:
+        return refuse("unknown-platform", str(error))
+    except ValueError as error:
+        return refuse("bad-input", str(error))
+    except Exception:   # a program still gets an answer; the detail is not for it
+        traceback.print_exc()
+        return refuse("internal", "the files could not be read; standard error has the detail")
+
+
 def parser():
     top = argparse.ArgumentParser(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
     top.add_argument("--data", help="a data folder other than the package's")
@@ -186,13 +337,18 @@ def parser():
     blank = actions.add_parser("new", help="print a blank outcome of a technique and platform")
     blank.add_argument("id")
     blank.add_argument("--platform", required=True)
-    actions.add_parser("check", help="check a filled outcome").add_argument("file")
+    filled = actions.add_parser("check", help="check a filled outcome")
+    filled.add_argument("file")
+    for command in (one, many, missing, of, filled):
+        command.add_argument("--json", action="store_true", help="as library-answer/1, for a program")
     return top
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
     rules_dir = getattr(args, "rules_dir", None) or os.environ.get("HUNT_RULES_DIR") or None
+    if args.command in ANSWERS and getattr(args, "json", False):
+        return answer_json(args, rules_dir)
     try:
         if args.command == "check":
             if rules_dir is not None and not os.path.isdir(rules_dir):
@@ -202,7 +358,7 @@ def main(argv=None):
             return 1 if problems else 0
         if args.command == "describe":
             # before a library: it reads no data folder
-            sys.stdout.write(contract.dumps(describe.build()))
+            emit(describe.build())
             return 0
         # only get reads rules: a bad HUNT_RULES_DIR stops nothing else
         library = Library(args.data, rules_dir if args.command == "get" else None)

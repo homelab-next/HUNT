@@ -25,12 +25,25 @@ SCHEMAS = {
     "library-catalogue/1": {"private": False, "maps": ["items[].status"],
                             "hash": {"field": "content_sha256", "without": ["content_sha256", "taken"]}},
     contract.DESCRIBE: {"private": False, "hash": None},
+    # "private" here is of the schema; each answer says its own
+    contract.ANSWER: {"private": False, "hash": None,
+                      "maps": ["trust.status", "data.items[].status", "data.case_sha256"]},
     "hunt-outcome/1": {"private": True, "form": "toml", "hash": None},
 }
 
 COMMANDS = (
     {"name": "describe", "emits": contract.DESCRIBE, "arguments": [], "example": ["describe", "--json"]},
     {"name": "catalogue", "emits": "library-catalogue/1", "arguments": ["date"], "example": ["catalogue", "--json"]},
+    {"name": "get", "emits": contract.ANSWER, "arguments": ["id", "section", "platform", "binding"],
+     "example": ["get", "T1003.001", "--section", "summary", "--json"], "unknown": ["get", "T9999", "--json"]},
+    {"name": "list", "emits": contract.ANSWER, "arguments": ["tactic", "platform", "evidence", "status"],
+     "example": ["list", "--tactic", "persistence", "--json"]},
+    {"name": "gaps", "emits": contract.ANSWER, "arguments": ["type"], "example": ["gaps", "--json"]},
+    {"name": "hash", "emits": contract.ANSWER, "arguments": ["id", "binding"],
+     "example": ["hash", "T1003.001", "--json"], "unknown": ["hash", "T9999", "--json"]},
+    # the example is an invented record in the repository, from whose folder the examples are run
+    {"name": "outcome check", "emits": contract.ANSWER, "arguments": ["file"],
+     "example": ["outcome", "check", "tests/fixtures/outcome-example.toml", "--json"]},
 )
 
 

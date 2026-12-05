@@ -1,0 +1,20 @@
+# An invented example, for describe and the tests.
+# A hunt's result, on a host that does not exist. Fill in the empty values, one host to a file, then check it with: hunt outcome check
+# disposition: confirm, refute or open, as the plan's disposition section says. host is needed for all three.
+# time: UTC, as YYYY-MM-DDTHH:MM:SSZ, or left empty. Keep each key on its own line.
+# In a step, carried holds the values it told you to carry. Remove the steps you did not run.
+schema = "hunt-outcome/1"
+technique = "T1003.001"
+platform = "Windows"
+disposition = "open"
+plan_sha256 = "8a2f26ce7ed24ef41c728552c686901eb5ce88e4b4fa2c9bd7f5354e5b44d5f1"
+
+[carry]
+host = "ws-example-01"
+time = ""
+
+[[steps]]
+step = 1
+evidence = ["process-access"]
+carried = []
+note = ""
