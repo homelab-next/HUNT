@@ -78,7 +78,7 @@ basis = "ref:sigma:4cb57c2f-1f29-41f8-893d-8bed8e1c1d2f"
 [[steps]]
 platform = "Linux"
 look = "Writes to /proc/sysrq-trigger or /proc/sys/kernel/sysrq."
-suspicious = "Any scripted use: it reboots without clean shutdown or normal logging."
+suspicious = "A scripted write of b, o or c to sysrq-trigger (reboot, power off or crash with no clean shutdown), or sysrq being enabled by an unusual process."
 carry = "Process, user, preceding actions."
 basis = "ref:splunk:e1912b58-ed9c-422c-bbb0-2dbc70398345"
 

@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone installed a malicious or tampered installation bundle on an ESXi host so their files and startup tasks survive reboots."
 benign = "Patching and vendor drivers install bundles, usually through the lifecycle management service, signed, across a cluster in a maintenance window. Some third-party bundles need --force: match vendor, ticket and the same action on peer hosts."
-blind = "If shell and update logs are not forwarded, they are lost or rewritten on the host. A forged descriptor can make a bundle look partner-signed. Compromised management servers can push bundles that look routine."
+blind = "If shell and update logs are not forwarded, they are lost or rewritten on the host. A forged descriptor can make a bundle claim a partner acceptance level although it carries no valid signature, so check the signature and not only the listed level. Compromised management servers can push bundles that look routine."
 next = ["T1021.004", "T1078", "T1037.004", "T1686", "T1675"]
 
 [[evidence]]
@@ -68,7 +68,7 @@ open = "Listing shows an odd bundle but install logs are gone. Verify signatures
 
 [[evasion]]
 defeats = 1
-how = "The bundle is installed without either flag, for example one built or relabelled to pass the host's acceptance check, or pushed by management tooling."
+how = "The bundle is installed without either flag, for example a CommunitySupported bundle on a host already set to accept that level, or one pushed by management tooling."
 still_seen = "Where update logs are forwarded, the install itself with its time; the bundle is absent from peer hosts and from change records."
 module = "application-log-content"
 

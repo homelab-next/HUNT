@@ -31,7 +31,7 @@ platform = "Linux"
 
 [[steps]]
 platform = "Linux"
-look = "New or changed .service files and *.d drop-ins under /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system, /lib/systemd/system /usr/local/lib/systemd, the system-wide systemd/user directories and users' .config/systemd/user; symlinks into them."
+look = "New or changed .service files and *.d drop-ins under /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system, /lib/systemd/system, /usr/local/lib/systemd, the system-wide systemd/user directories and users' .config/systemd/user; symlinks into them."
 suspicious = "Written by a shell, editor from a remote session, web or database process; not owned by any package; present on one host."
 carry = "Unit path, writer, audit user id, time."
 basis = "analytic:AN0701"

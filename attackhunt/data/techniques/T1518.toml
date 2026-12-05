@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is listing installed software and versions to choose what to exploit, abuse or avoid."
 benign = "Inventory, patching, licensing, vulnerability scanners and installers enumerate software constantly: fixed parent, service account, schedule and many hosts alike. Administrators check one package while troubleshooting."
-blind = "API and in-process registry reads leave no command. A single package query looks routine. Cloud inventory read calls may not be logged. Lists focused on security or backup products are the sub-techniques."
+blind = "API and in-process registry reads leave no command. A single package query looks routine. Cloud inventory read calls may not be logged. Lists focused on security or backup products are the sub-techniques. A general listing of all software fits neither: hunt it under this plan on any platform (uninstall registry key reads, Win32_Product queries, dpkg -l, rpm -qa, system_profiler SPApplicationsDataType, esxcli software vib list, cloud software inventory calls such as ssm:ListInventoryEntries). The steps below cover ESXi only."
 next = ["T1082", "T1068", "T1072", "T1518.001", "T1518.002"]
 
 [[evidence]]
@@ -33,7 +33,7 @@ if = "the query singles out security tools: antivirus and monitoring processes, 
 then = "T1518.001"
 
 [[triage]]
-if = "the query singles out backup tools: backup agents, services, configuration, schedules, destinations. A general listing of all packages or applications fits neither pointer: hunt it here (uninstall registry keys, dpkg -l, rpm -qa, system_profiler SPApplicationsDataType, esxcli software vib list, cloud inventory APIs)"
+if = "the query singles out backup tools: backup agents, services, configuration, schedules, destinations"
 then = "T1518.002"
 
 [disposition]

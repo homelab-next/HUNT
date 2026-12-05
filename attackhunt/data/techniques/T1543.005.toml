@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A container runtime, node agent or cluster object was created or changed so that attacker containers keep running or reach the host."
 benign = "Restart policies of always or unless-stopped are normal for long-lived services, and logging, monitoring, network and storage plugins run as privileged DaemonSets. Legitimate ones use images from your registry, come from the deployment pipeline's identity, sit in known namespaces and are described in version-controlled manifests."
-blind = "Without cluster audit and runtime event records, creations are seen only by listing. Static pods and local runtime use bypass cluster admission records. A backdoored image under a trusted name looks normal. Activity inside the container needs its own telemetry."
+blind = "Without cluster audit and runtime event records, creations are seen only by listing. Admission control cannot stop a static pod, which shows in the cluster only as a mirror pod made by the node, if at all; local runtime use leaves no cluster record. A backdoored image under a trusted name looks normal. Activity inside the container needs its own telemetry."
 next = ["T1610", "T1611", "T1543.002", "T1053.007", "T1525", "T1552.007"]
 
 [[evidence]]
@@ -95,5 +95,5 @@ module = "container-creation"
 [[evasion]]
 defeats = 2
 how = "A static pod manifest is placed on a node, so the workload is not submitted through cluster admission."
-still_seen = "Where node file monitoring is in place, the new manifest in the static pod directory and its writer."
+still_seen = "Where node file monitoring is in place, the new manifest in the static pod directory and its writer; in the cluster, a mirror pod (annotation kubernetes.io/config.mirror) that no deployment explains."
 module = "file-creation"
