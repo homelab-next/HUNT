@@ -1,0 +1,41 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A file with two extensions was delivered or created so that the user sees a document name while the final extension executes."
+benign = "Names with versions or dots (setup.v1.2.exe), backups (file.txt.bak) and vendor files such as name.config.exe have several extensions without deceit. The sign is a document or media extension followed by an executable, script or shortcut one. Check origin and signer."
+blind = "Names inside unopened archives or disk images are not in file telemetry. Renaming after execution hides the name unless creation or process records survive. A single deceptive extension or icon is not covered."
+next = ["T1566.001", "T1204.002", "T1553.005", "T1036.008", "T1105"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "File creations matching a document or media extension (.pdf, .docx, .xlsx, .jpg, .txt) followed by .exe, .scr, .com, .bat, .vbs, .js, .hta or .lnk, also with spaces between them."
+suspicious = "Written by a browser, mail client, chat client or archive tool into user folders."
+carry = "Name, hash, writer, download origin, other recipients."
+basis = "ref:sigma:b4926b47-a9d7-434c-b3a0-adc3fa0bd13e"
+
+[[steps]]
+platform = "Windows"
+look = "Process creations whose image or script argument has that double extension, including via wscript.exe, cmd.exe, mshta.exe or powershell.exe."
+suspicious = "Any run, mostly with explorer.exe, a mail client or archive tool as parent."
+carry = "Command line, parent, user, children, connections."
+basis = "analytic:AN1033"
+
+[[steps]]
+platform = "Windows"
+look = ".lnk files named like document.pdf.lnk, and processes they or such parents start."
+suspicious = "The shortcut target is a shell, script host or download command."
+carry = "Shortcut target and arguments, resulting files."
+basis = "ref:sigma:5e6a80c8-2d45-4633-9ef4-fa2671a39c5c"
+
+[disposition]
+confirm = "A document-then-executable name arrived from mail, web, share or removable media and was run, with no legitimate publisher."
+refute = "A known, signed program or an internal naming habit explains the name and nothing unexpected followed."
+open = "It was created but no execution is seen. Remove or collect it and check recipients and other hosts."

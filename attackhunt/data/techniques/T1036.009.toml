@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process deliberately detached itself from its launcher so that its activity is not tied to how it was started."
+benign = "Daemons, service start scripts, nohup or setsid in admin scripts, build tools and login helpers all end up under PID 1. Most are packaged programs started the same way across hosts. Look at the file's package or signer and path before the parentage."
+blind = "If only the parent at one moment is recorded, a double fork can look like an ordinary service. Without syscall or fork records the original launcher may be unrecoverable. Short intermediate processes can be missed by sampled collection."
+next = ["T1059.004", "T1036.011", "T1036.005", "T1070", "T1071"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Fork or clone chains where an intermediate process exits within moments, and setsid calls, from audit records or process telemetry."
+suspicious = "A double fork by a program started from a shell, web service or temporary path, leaving a grandchild under init."
+carry = "All PIDs in the chain, original parent, executable, user."
+basis = "analytic:AN1223"
+
+[[steps]]
+platform = "Linux"
+look = "Running processes with parent PID 1 (or a user service manager) that belong to no unit and no package."
+suspicious = "Executable in /tmp, /dev/shm, a home or hidden folder, or already deleted; no controlling terminal but a user's UID and old session ID."
+carry = "Executable hash, cmdline, working directory, start time, sockets."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "nohup, setsid, disown or daemonising one-liners in shell or interpreter command lines."
+suspicious = "Used by a web, database or other service account, or to start a freshly written file."
+carry = "Command line, parent, file written before."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Processes under launchd (PID 1) that match no launch agent, daemon or application bundle, with the earlier fork or exec records."
+suspicious = "Unsigned binary or script, started from Terminal, a script or installer, whose parent exited at once."
+carry = "Original parent, path, signer, user, connections."
+basis = "analytic:AN1224"
+
+[disposition]
+confirm = "An unpackaged or unsigned program detached to PID 1 from an interactive, web or exploit-like origin, outside any service definition, then kept running or talking out."
+refute = "A service definition, package or admin script explains both the detach and the program."
+open = "The launcher cannot be recovered. Use start time, user, session and working directory to bracket it."

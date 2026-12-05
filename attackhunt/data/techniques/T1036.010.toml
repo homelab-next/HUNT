@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An account was created or renamed to look like a real administrator, service or vendor account so that nobody questions it."
+benign = "Teams do create svc, backup and admin2 style accounts, and installers add service accounts. Compare with the naming standard, the creator and the request record. A near-duplicate of an existing name with no ticket is the point of interest, not the word admin alone."
+blind = "Old accounts with plausible names predate retention: only a listing against an owner list shows them. Renames may not be logged on some platforms, and look-alike characters may be normalised by the tool that displays them."
+next = ["T1136", "T1098", "T1078", "T1531", "T1087"]
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Containers"
+
+[[steps]]
+platform = "Windows"
+look = "Creations (4720, computer 4741) and renames (4781). Compare each new name with existing and privileged names: one-character edits, swapped look-alikes (l and 1, O and 0), added suffixes."
+suspicious = "A near match to a real account, a built-in-like name on a non-built-in SID, or a trailing $ on a user account."
+carry = "Name, SID, creator, logon ID, groups."
+basis = "analytic:AN1077"
+
+[[steps]]
+platform = "Windows"
+look = "4781 on built-in accounts (RIDs 500 to 504), and delete (4726) followed by creation of the same name."
+suspicious = "Built-in renamed outside hardening work, or a familiar name now carrying a new SID."
+carry = "Old and new name, both SIDs, actor."
+basis = "ref:splunk:65e6e8b9-c68c-460f-beb8-48cfe91b4d21"
+
+[[steps]]
+platform = "Linux"
+look = "useradd, usermod -l, and passwd file changes; compare names with system, service and admin accounts."
+suspicious = "Names like a daemon account but with a login shell, password, UID 0 or sudo; look-alike spellings."
+carry = "Name, UID, shell, creator, time."
+basis = "analytic:AN1078"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Directory audit for user, guest, service principal or application creation and display-name or sign-in-name changes; compare with admin and integration names."
+suspicious = "A display name matching an existing admin or service on a different sign-in name or outside domain."
+carry = "Identity ID, actor, source address, roles granted."
+basis = "analytic:AN1079"
+
+[[steps]]
+platform = "Containers"
+look = "Account creation inside containers and orchestrator service account creation, from process or audit records."
+suspicious = "Names imitating cluster, system or backup components, created interactively and not by an image build or manifest in source control."
+carry = "Container or namespace, actor, bound roles."
+basis = "analytic:AN1080"
+
+[disposition]
+confirm = "A look-alike account has no requester or owner, and its creator or later use cannot be explained."
+refute = "Request, install or automation record covers the account, its creator and its rights."
+open = "Only a name resemblance is found. Check group membership and sign-ins, and ask the owner of the imitated name."

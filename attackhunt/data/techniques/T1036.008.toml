@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A payload was disguised as a harmless file type, by extension or forged header, and later run, loaded or served as what it really is."
+benign = "Installers and updaters write executables as .tmp or .dat then rename; some products keep DLLs or scripts under their own extensions; developers mislabel files. Tie to the writing program, signer or package, and to how often that name pattern occurs on the estate."
+blind = "Content type is needed for most of this; names alone miss header forgery and polyglot files. Payloads decoded only in memory, and web uploads on unmonitored servers, are not seen."
+next = ["T1105", "T1027", "T1140", "T1505.003", "T1218"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Newly written files whose header says executable (MZ) but whose extension is an image, text, document or data type."
+suspicious = "Written by a browser, script host, office application or network tool into user or temporary folders."
+carry = "Hash, writer, path, origin."
+basis = "ref:splunk:0470c8e7-dd8d-420f-8302-073e8a2b66f0"
+
+[[steps]]
+platform = "Windows"
+look = "Executions and loads naming such files: rundll32, regsvr32 or script hosts given a non-standard extension; renames to .dll, .exe or .ps1 just before use."
+suspicious = "A .jpg or .txt passed as code, or a harmless name turned executable and run within minutes."
+carry = "Command line, parent, rename source and target."
+basis = "analytic:AN0630"
+
+[[steps]]
+platform = "Linux"
+look = "Interpreter or shell runs whose script argument has an image or document extension (sh image.png), and direct execution of such files; scheduled jobs doing the same."
+suspicious = "ELF or script content behind the name, from /tmp, /dev/shm, upload or web folders."
+carry = "File type result, hash, user, parent, job."
+basis = "analytic:AN0631"
+
+[[steps]]
+platform = "Linux"
+look = "File type of uploads and staged files compared with extension (magic bytes against name)."
+suspicious = "A script tag or server-side code inside an image served by a web server, or an archive named as media."
+carry = "Path, uploader request, hash."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Processes whose image is a file with a media or text extension, or Terminal and interpreters taking one as input."
+suspicious = "Mach-O header or shebang behind the extension, soon after download or archive extraction."
+carry = "Path, quarantine origin, hash, children."
+basis = "analytic:AN0632"
+
+[disposition]
+confirm = "A file's real content is executable or script, its name or header claims otherwise, and something ran or loaded it with no product reason."
+refute = "A known installer or application produces and uses the file this way, with a verified signer or package."
+open = "The mismatch exists but nothing used it yet. Find what wrote it and watch for a rename, decode or load."
