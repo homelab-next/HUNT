@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A message, chat or call claiming to be a known person or organisation, but sent from an identity that is not theirs, led a user to pay, disclose, approve or run something."
+benign = "New vendors, auditors, recruiters and law firms contact many people from tenants never seen before. Marketing, ticketing and applicant systems set Reply-To away from From by design. Assistants send on behalf of executives through granted delegation. Check the relationship history, the delegation record and what was requested."
+blind = "Phone and video calls and private messengers are mostly unrecorded. A look-alike domain can pass all mail authentication. A genuinely hijacked partner mailbox is not impersonation by address and looks authentic. Message bodies may not be available to you."
+next = ["T1684.002", "T1566", "T1534", "T1114", "T1657", "T1078"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "Office Suite"
+look = "Inbound mail where the display name matches a staff member or supplier but the address does not, or Reply-To differs from From. Add domain similarity, domain age and first-contact history; weigh payment or account-change wording."
+suspicious = "A look-alike or new domain in Reply-To or From, an executive name on an outside address, a quoted thread no one internally sent, aimed at finance or help-desk staff."
+carry = "Message ID, all addresses, subject, recipients, replies sent."
+basis = "ref:hearth:M047"
+
+[[steps]]
+platform = "SaaS"
+look = "First contacts from external tenants by chat or call: count recipients per tenant in a short window, display names such as help desk or IT support, and newly registered or default onmicrosoft.com domains."
+suspicious = "An unseen tenant opening one-to-one chats with many unrelated staff, then screen sharing, remote-assistance use or sign-in prompts."
+carry = "Tenant, sender address, targets, times, who accepted."
+basis = "ref:hearth:M037"
+
+[[steps]]
+platform = "SaaS"
+look = "SendAs and SendOnBehalf records, and mailbox delegation or forwarding rules granted recently, for the accounts whose names were used."
+suspicious = "A sender with no business delegating, a grant made shortly before the messages, or rules that hide replies."
+carry = "Granting and sending identity, source address, rule text."
+basis = "analytic:AN0795"
+
+[[steps]]
+platform = "Windows"
+look = "After the contact: what the target did on the endpoint. Remote-assistance tools started, files opened from the chat or mail, new sign-ins by the account from another place."
+suspicious = "A support tool or script run minutes after a self-described help desk contacted the user, or a payment or MFA change requested right after."
+carry = "User, time of contact, processes, sign-ins, changes made."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Mail server logs: authenticated user against header From and envelope sender; bulk mail from scripts or the sendmail command."
+suspicious = "A service or user account submitting mail in another person's name, especially to internal recipients with payment wording."
+carry = "Authenticated account, client address, From, queue ID, recipients."
+basis = "analytic:AN0793"
+
+[[steps]]
+platform = "macOS"
+look = "Outgoing mail from third-party clients or scripts on Macs where the shown sender differs from the signed-in account; osascript driving Mail."
+suspicious = "Scripted sending under a colleague's or company name that the user did not start."
+carry = "Process, account, sender shown, recipients."
+basis = "analytic:AN0794"
+
+[disposition]
+confirm = "The claimed person denies the contact, or the identity behind it is unrelated to them, and a user acted or was asked to move money, credentials or access."
+refute = "The sender is confirmed through a contact already on file, or the address belongs to a documented delegate or supplier."
+open = "The claim cannot be verified yet. Stop the requested payment or change, keep the message and find every other recipient."

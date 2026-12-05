@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed a system's disks, volumes or cloud storage to choose what to steal, encrypt or reach next."
+benign = "Inventory, monitoring, backup and installer tools query disks constantly from service accounts, with the same command on a schedule. Administrators check free space during incidents and changes. Shell profiles and login banners run df. Separate by who ran it, from what parent, whether other discovery sits beside it and whether that identity has done it before."
+blind = "Volume queries through API calls such as GetDriveType leave no command line. File-manager browsing and reading cloud consoles may not be recorded. Common commands like df drown in noise, so this works only against a baseline."
+next = ["T1083", "T1082", "T1135", "T1006", "T1490", "T1486"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "cloud-storage-enumeration"
+need = "helpful"
+platform = "IaaS"
+why = "The provider records the disk and volume listing calls; MITRE gives no analytic for this platform."
+
+[[evidence]]
+id = "volume-modification"
+need = "helpful"
+platform = "IaaS"
+why = "Shows what was done with the volumes after they were listed."
+
+[[steps]]
+platform = "Windows"
+look = "wmic logicaldisk get, Get-PSDrive -PSProvider FileSystem, Get-Volume, Get-Disk, fsutil fsinfo drives, mountvol, diskpart with list. Stack by account and parent."
+suspicious = "A parent that is a script host, office program, web server or remote execution service; volume serial or free space asked beside other discovery commands."
+carry = "Command line, account, logon ID, parent chain, neighbouring commands."
+basis = "ref:atomic:T1680"
+
+[[steps]]
+platform = "Linux"
+look = "lsblk, fdisk -l, parted -l, blkid, lshw -class disk, df, reads of /proc/partitions or /etc/fstab, by user and parent."
+suspicious = "Run by a web or database service account, from a non-interactive shell with a network origin, or in a quick series with id, uname and mount."
+carry = "User, session source, parent, commands before and after."
+basis = "analytic:AN0537"
+
+[[steps]]
+platform = "macOS"
+look = "diskutil list or info, system_profiler SPStorageDataType, df, mount."
+suspicious = "Launched by an unknown app, an osascript chain or a launch agent in a user folder, together with other system profiling."
+carry = "Parent and its signer, user, other collected data, outbound connections."
+basis = "analytic:AN0538"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell commands: esxcli storage filesystem list, esxcli storage core device list, and vim-cmd vmsvc/getallvms beside them; the log-in that opened the shell."
+suspicious = "SSH or shell enabled shortly before, a log-in from a host that is not a management station, followed by power-off commands or work on .vmdk files."
+carry = "Account, source address, session times, all commands."
+basis = "analytic:AN0539"
+
+[[steps]]
+platform = "IaaS"
+look = "Disk, volume and snapshot listing calls (for example DescribeVolumes, az disk list, gcloud compute disks list) by identity, source address and region."
+suspicious = "An identity or key that never listed storage, from a new address, sweeping many regions or followed by snapshot, share or delete calls."
+carry = "Identity, key, address, user agent, later storage calls."
+basis = "writer"
+
+[disposition]
+confirm = "Disk listing by an account or process with no management role, in a burst of other discovery, and followed by access to volumes, shadow copy deletion, staging or encryption."
+refute = "The query comes from a known agent or an administrator doing a stated task, with their usual parent and nothing unusual after."
+open = "The listing is odd but nothing follows yet. Identify the session's origin and watch for volume access, share discovery or destructive commands."

@@ -1,0 +1,38 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone posing as a trusted party persuaded a person to do something for them: open or run content, approve access, reset credentials, share data or pay."
+benign = "Real vendors, recruiters, help desks and executives send urgent requests from new addresses. A request is not the finding: confirm it over a channel you already hold for that party, and check the history of the relationship and whether the action asked for fits the person's job."
+blind = "Voice calls, personal phones and private messaging leave nothing in your telemetry unless the target reports them. Messages from a really compromised partner pass authentication. Actions a persuaded user takes look like that user's normal work."
+next = ["T1566", "T1534", "T1598", "T1078", "T1657", "T1204"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[triage]]
+if = "the message's technical sender is genuine to itself but the person or organisation claimed is false: a free-mail or look-alike domain, an external chat or call tenant using a staff or help-desk name, a display name or Reply-To that points elsewhere, or a phone or video pretext. Carry: claimed identity, real address or tenant, channel, targets, what was asked, what was done"
+then = "T1684.001"
+
+[[triage]]
+if = "the header sender itself is forged: it shows your domain or a real organisation's exact domain, but SPF, DKIM or DMARC did not pass or align, or the envelope sender and sending server do not belong to it. Carry: From, Return-Path, sending server address, authentication results, message ID, recipients, and what the recipients did"
+then = "T1684.002"
+
+[disposition]
+confirm = "The sender or caller was not who they claimed and the target acted on it, or the claimed person denies the request."
+refute = "The claimed party confirms the request through a contact you already held, and the action matches an expected process."
+open = "The claimed party cannot be reached or the message is gone. Hold the requested change, keep the account and sender under watch and collect the original message."

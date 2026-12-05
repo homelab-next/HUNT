@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Code on a host deliberately waits, or checks that enough time or uptime has passed, before acting, so that analysis or event correlation misses what follows."
+benign = "Installers, health checks, retry loops, log-in scripts and deployment tools sleep or ping loopback all the time. They have a known parent, repeat on many hosts and are followed by the same routine command. Back-off in a network client is normal. Uptime reads are routine for monitoring and inventory agents: check the reading process's path and signer."
+blind = "Sleeps made inside a process by system calls or timers leave no command line, and few hosts trace those calls. Busy loops and long beacon intervals look like idleness. A delay on its own proves nothing: this hunt only finds waits tied to something else."
+next = ["T1497.003", "T1053.005", "T1059.001", "T1105", "T1071.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Command-line waits: ping -n with a large count to loopback or an unreachable address, timeout /t, waitfor with /t, Start-Sleep, chained before another command with & or ;. Take the whole chain and its parent."
+suspicious = "A script host or office child that waits and then runs a file from a user-writable folder, or a ping used as a timer in front of a self-delete."
+carry = "Full command line, delay length, parent chain, what ran next and when."
+basis = "analytic:AN1048"
+
+[[steps]]
+platform = "Windows"
+look = "Gaps in a process's life: time from start to its first file write, child or connection, stacked by file hash across hosts. Include one-time tasks set to start well after creation."
+suspicious = "A new or rare unsigned program that does nothing for minutes or hours and then becomes active, much longer than its peers in the local baseline."
+carry = "Hash, path, signer, start time, first action and the gap."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Environment-age checks before acting: reads of the System log for event 6013 (uptime) by processes that are not management tools, for example EventLogReader use in script block records."
+suspicious = "A downloaded program or script that reads several uptime records and only then starts timers or network traffic."
+carry = "Reading process, its origin, the query and following connections."
+basis = "ref:hearth:H372"
+
+[[steps]]
+platform = "Linux"
+look = "sleep, ping -c to loopback and loops around them in shells started by cron, services or web servers; at jobs queued for later. Stack the parent, the delay and the next command."
+suspicious = "A wait followed by a fetch, chmod and execute; random delays in a script under /tmp or /dev/shm; a web server's shell that sleeps."
+carry = "Script path and content, user, parent, delay, next command."
+basis = "analytic:AN1049"
+
+[[steps]]
+platform = "macOS"
+look = "sleep and ping chains, and osascript with delay, started by launchd jobs, installer scripts or applications. Read the plist's program arguments and any start interval."
+suspicious = "A recently added launch agent or an app from a download that waits and then runs a shell, fetches or asks for a password."
+carry = "Plist or script path, signer, parent, delay, follow-on commands."
+basis = "analytic:AN1050"
+
+[disposition]
+confirm = "An untrusted script or program waits for a long or random time, or tests uptime, and then downloads, executes, persists or connects, with no product or task that explains it."
+refute = "The wait belongs to a signed installer, a known script or a monitoring agent, and what follows it is that tool's usual work."
+open = "The wait is seen but nothing after it, or the code is gone. Keep watching the host past the delay's end and recover the file to see what it would run."

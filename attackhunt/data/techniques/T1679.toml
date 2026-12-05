@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A destructive or encrypting program on a Windows host deliberately skips chosen files, folders, extensions or services so the system stays usable and the damage goes unnoticed longer."
+benign = "Backup, sync, indexing and compression tools carry exclusion lists for system folders and .dll, .exe or .sys files. They are signed, configured by an administrator, run on a schedule and leave originals unchanged. Deployment scripts exclude folders when copying (robocopy /xd, /xf). The sign is exclusion together with rewriting or deleting everything else."
+blind = "Exclusion logic inside a compiled binary leaves no record before it acts: only its effect on files shows. Without file auditing on user data the pattern of what was spared cannot be rebuilt. Exclusions by themselves rarely stand out."
+next = ["T1486", "T1485", "T1490", "T1083", "T1685", "T1489"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Script block records (4104) for lists of extensions or folders used to filter out files: -exclude, -notmatch or -notin beside .dll, .exe, .sys, .lnk, Windows or Program Files, near rename, write or encryption calls."
+suspicious = "A filter list combined with a recursive walk over user drives and shares and a write or delete in the loop."
+carry = "Script text, the list, host, user, how the script arrived."
+basis = "analytic:AN2030"
+
+[[steps]]
+platform = "Windows"
+look = "Process command lines that pass skip or exclude options, or a configuration file naming folders and extensions to avoid, to a program with little local history."
+suspicious = "An unsigned or renamed binary from a writable folder given a path, a skip list or a mode switch."
+carry = "Command line, hash, parent chain, configuration file."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "File changes per process over a short window: many renames, writes or deletions under user and share paths. Tabulate which extensions and folders were touched against what exists there."
+suspicious = "Documents and databases changed in the same directories where .exe, .dll, .sys and .lnk files are left alone; whole folders such as Windows skipped."
+carry = "Process, count and rate, touched and spared types, new extension, note files."
+basis = "analytic:AN2030"
+
+[[steps]]
+platform = "Windows"
+look = "Search the same binary, script or list across other hosts and shares, including copies staged but not yet run."
+suspicious = "One file staged on many hosts or in a share used at log-on, with identical skip lists."
+carry = "Hashes, paths, hosts, staging account."
+basis = "writer"
+
+[disposition]
+confirm = "A process rewrites, renames or deletes many files while consistently sparing system and executable types or named folders, or carries such a list and is not a sanctioned tool."
+refute = "The exclusion list belongs to a signed backup, sync or deployment tool, set by a known administrator, and the files are left intact."
+open = "A list or script is found but nothing has been altered yet. Isolate the host, recover the code and look for the same file elsewhere."

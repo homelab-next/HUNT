@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Mail arrived with a forged sender in its headers, showing your domain or a trusted organisation's, and a recipient was led to act on it."
+benign = "Mailing lists and forwarders break SPF or DKIM. Marketing, ticketing, payroll and scan-to-mail services send as your domain without being in your records. People mail themselves notes. Tell them apart by a stable sending server, a known service owner and long history; fix the record rather than ignore the class."
+blind = "A look-alike domain or hijacked real mailbox passes authentication: that is not header forgery. Display-name tricks do not fail checks. Without full headers or gateway results you cannot judge. Mail delivered around your gateway may be unrecorded."
+next = ["T1684.001", "T1566.001", "T1566.002", "T1534", "T1078"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Office Suite"
+look = "Inbound mail from outside whose header From uses your own domain, or recipient and sender are the same address, with DMARC not passing. Include look-alike characters in subjects."
+suspicious = "A message to a user from that user, sent from an unrelated server, with a link or attachment and a prompt to sign in."
+carry = "Message ID, sending address, Return-Path, authentication results, links."
+basis = "ref:hearth:H303"
+
+[[steps]]
+platform = "Office Suite"
+look = "For partner and well-known domains: SPF, DKIM and DMARC results and header From against Return-Path. Note delivery despite failure because the policy is p=none or an allow rule."
+suspicious = "A sender with a long clean history suddenly failing from a new server, followed by replies about money or credentials."
+carry = "Domain, its published policy, allow rules hit, recipients."
+basis = "analytic:AN1205"
+
+[[steps]]
+platform = "Linux"
+look = "Mail transfer agent and filter logs: authentication results, envelope sender against header From, and sessions relaying with your domain from outside addresses."
+suspicious = "Unauthenticated outside connections using an internal sender domain, or a local process submitting mail with a forged From."
+carry = "Client address, HELO name, envelope and header addresses, queue ID."
+basis = "analytic:AN1203"
+
+[[steps]]
+platform = "Windows"
+look = "On Windows mail servers and clients, read the authentication results in headers of reported or sampled messages and message tracking for the sending address."
+suspicious = "Failures or no alignment on mail the client shows as internal or from a trusted contact."
+carry = "Headers, server path, who opened or replied."
+basis = "analytic:AN1202"
+
+[[steps]]
+platform = "macOS"
+look = "On Macs, take the raw headers of the suspect message from the mail client or server and compare From, Return-Path and authentication results; then check what was opened from it."
+suspicious = "A failed check on a trusted name followed by a download opened or a credential page visited."
+carry = "Headers, downloaded files, destinations, user."
+basis = "analytic:AN1204"
+
+[disposition]
+confirm = "A message claiming your domain or a partner's failed authentication or alignment, came from a server unrelated to that owner, and was not sent by them."
+refute = "The sending service is one the domain owner uses, confirmed by them, and the content is that service's routine mail."
+open = "Results are missing or the sender is a forwarder. Get the full headers, check the original hop and ask the domain owner."
