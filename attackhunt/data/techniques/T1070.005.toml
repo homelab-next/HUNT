@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone removed a share connection or a share after using it, to hide that the host had reached, or exposed, that data."
+benign = "Logon and logoff scripts run net use * /delete, backup jobs map and unmap drives, and administrators retire shares. They recur with the same account, parent and share names. Look at whether the connection was made moments earlier by the same session, to an administrative share, and what was copied while it existed."
+blind = "Connections made through APIs and idle sessions that time out leave no removal command. Share auditing is often off. The removal itself is weak evidence without the preceding use."
+next = ["T1021.002", "T1135", "T1039", "T1074.002", "T1070.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "net or net1 use with /delete; Remove-SmbMapping. Pair each with the earlier connection by the same logon session."
+suspicious = "Admin shares (C$, ADMIN$, IPC$) mapped and removed within minutes, from a script host or remote execution, by an account that does not manage the target."
+carry = "Command line, parent, user, remote host, times."
+basis = "analytic:AN0286"
+
+[[steps]]
+platform = "Windows"
+look = "Share removal on a host: net share <name> /delete, Remove-SmbShare, Remove-FileShare, and event 5144 where share auditing is on."
+suspicious = "A share created and removed in a short span, or one made over a staging folder."
+carry = "Share name and path, creator (5142), accessing accounts (5140)."
+basis = "ref:sigma:66a4d409-451b-4151-94f4-a55d559c49b0"
+
+[[steps]]
+platform = "Windows"
+look = "On the target: logon, share access and logoff for the source account around the removal."
+suspicious = "Files written or read and a service or task created during that window."
+carry = "Source, account, file names, logon ID."
+basis = "analytic:AN0286"
+
+[[steps]]
+platform = "Windows"
+look = "Administrative shares disabled: AutoShareWks or AutoShareServer set to 0 under LanmanServer\\Parameters, or repeated net share /delete of C$, ADMIN$, IPC$."
+suspicious = "A change with no hardening policy behind it, on one or a few hosts."
+carry = "Value, writing process, time."
+basis = "ref:sigma:c7dcacd0-cc59-4004-b0a4-1d6cdebe6f3e"
+
+[disposition]
+confirm = "A short-lived connection or share was used to move tools or data in unexplained activity and then removed."
+refute = "The mapping and removal belong to a script, job or administrator task with matching history."
+open = "Removal is seen without the use before it. Check logon records on the target and file activity between."

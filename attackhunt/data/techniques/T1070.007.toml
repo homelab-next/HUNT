@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone removed or reset records or settings of their network connections so the path they used would not be seen."
+benign = "Privacy scripts and profile cleanup remove RDP client history; administrators flush firewall rules or reload devices during changes; reimaging deletes known_hosts. Match against change records, and note whether only the entries for one target vanished and whether the same user had just made that connection."
+blind = "Deletion of one registry value or line may not be audited. Evidence on the far end and in network flows is separate and should be used. Device buffers cleared before forwarding are gone."
+next = ["T1021.001", "T1021.004", "T1070.003", "T1685.006", "T1572"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Deletions under HKCU\\Software\\Microsoft\\Terminal Server Client (Default, Servers), and of the hidden Default.rdp in Documents."
+suspicious = "Removal by reg.exe or script soon after an outbound RDP session."
+carry = "User, process, host, any remaining entries."
+basis = "analytic:AN0133"
+
+[[steps]]
+platform = "Windows"
+look = "Removal of settings added for access: firewall rules deleted, netsh interface portproxy delete or reset."
+suspicious = "A rule or port proxy that existed briefly and was removed by the account that made it."
+carry = "Rule or mapping, creator, times, connections meanwhile."
+basis = "analytic:AN0133"
+
+[[steps]]
+platform = "Linux"
+look = "Removal or editing of ~/.ssh/known_hosts entries (rm, sed, ssh-keygen -R) and of connection log lines or files."
+suspicious = "Done right after outbound SSH, by a service account or root shell, for specific hosts only."
+carry = "Command, user, removed host, session."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Firewall or proxy state flushed: iptables -F, nft flush ruleset, rules removed that had been added shortly before."
+suspicious = "Flush outside maintenance, restoring a state that hides a temporary opening."
+carry = "Command, rule set before, user."
+basis = "analytic:AN0134"
+
+[[steps]]
+platform = "macOS"
+look = "rm of connection logs or network configuration files and pfctl -F all."
+suspicious = "Run from a remote login or unexpected parent, with Remote Login or Screen Sharing used just before."
+carry = "Command, parent, user, session source."
+basis = "analytic:AN0135"
+
+[[steps]]
+platform = "Network Devices"
+look = "clear logging, erase startup-config, write erase, access list or NAT entries removed, connection or counter clears."
+suspicious = "Following a remote session from an odd source, outside change control."
+carry = "Account, source, commands, config difference."
+basis = "analytic:AN0136"
+
+[disposition]
+confirm = "Connection history or a temporary access setting was removed by the session that used it, with no administrative reason."
+refute = "The removal belongs to a cleanup policy, reimage or approved device change."
+open = "Records are absent with no deletion evidence. Rebuild connections from the destination, authentication and flow data."

@@ -1,0 +1,41 @@
+{
+ "technique": "T1070.006",
+ "references": [
+  {
+   "id": "hearth:H290",
+   "source": "THORCollective/HEARTH",
+   "name": "Replaced Linux system daemon timestomped to a reference binary, leaving mtime older than ctime on a package-verification failure",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H290.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:558eebe5-f2ba-4104-b339-36f7902bcc1a",
+   "source": "SigmaHQ/sigma",
+   "name": "File Creation Date Changed to Another Year",
+   "author": "frack113, Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/file/file_change/file_change_win_date_changed_to_another_year.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c6438007-e081-42ce-9483-b067fbef33c3",
+   "source": "SigmaHQ/sigma",
+   "name": "Powershell Timestomp",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_timestomp.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:faa031b5-21ed-4e02-8881-2591f98d82ed",
+   "source": "SigmaHQ/sigma",
+   "name": "Unauthorized System Time Modification",
+   "author": "@neu5ron",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_susp_time_modification.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

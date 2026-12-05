@@ -1,0 +1,41 @@
+{
+ "technique": "T1070.005",
+ "references": [
+  {
+   "id": "atomic:T1070.005",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Indicator Removal: Network Share Connection Removal",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1070.005/T1070.005.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:66a4d409-451b-4151-94f4-a55d559c49b0",
+   "source": "SigmaHQ/sigma",
+   "name": "PowerShell Deleted Mounted Share",
+   "author": "oscd.community, @redcanary, Zach Stanford @svch0st",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_susp_mounted_share_deletion.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c7dcacd0-cc59-4004-b0a4-1d6cdebe6f3e",
+   "source": "SigmaHQ/sigma",
+   "name": "Disable Administrative Share Creation at Startup",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_disable_administrative_share.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:cb7c4a03-2871-43c0-9bbb-18bbdb079896",
+   "source": "SigmaHQ/sigma",
+   "name": "Unmount Share Via Net.EXE",
+   "author": "oscd.community, @redcanary, Zach Stanford @svch0st",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_net_share_unmount.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

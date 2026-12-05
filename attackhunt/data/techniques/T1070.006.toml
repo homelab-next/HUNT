@@ -1,0 +1,106 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set false times on files so that planted or altered files blend with older ones."
+benign = "Installers, archive extraction, copy and sync tools, version control and package managers preserve or set old times on purpose; build systems use touch constantly. Check the writing process, whether the file belongs to a package whose hash verifies, and whether the same pattern covers many files from one installation."
+blind = "Careful tools alter all visible times, and moved or renamed files can carry forged values further. Linux change time resists touch but not clock changes or raw disk edits. Times are only compared if an earlier record or second source exists."
+next = ["T1036.005", "T1070.004", "T1105", "T1543", "T1685.006"]
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell setting .CreationTime, .LastWriteTime or .LastAccessTime, or the [IO.File] SetCreationTime family; known timestomp tools."
+suspicious = "Applied to executables, DLLs or scripts, or copying times from a system file."
+carry = "Script text, target files, user, parent."
+basis = "ref:sigma:c6438007-e081-42ce-9483-b067fbef33c3"
+
+[[steps]]
+platform = "Windows"
+look = "Records of a file creation time being changed: previous and new value and the changing process."
+suspicious = "New time years earlier than the write, by a process that is not an installer, archiver or sync client."
+carry = "File, hash, both times, process."
+basis = "ref:sigma:558eebe5-f2ba-4104-b339-36f7902bcc1a"
+
+[[steps]]
+platform = "Windows"
+look = "On disk forensics compare $STANDARD_INFORMATION with $FILE_NAME times in the MFT, and neighbours in the folder."
+suspicious = "$SI creation earlier than $FN, or exact copies of another file's times."
+carry = "File path, both sets, first seen elsewhere."
+basis = "analytic:AN1626"
+
+[[steps]]
+platform = "Linux"
+look = "touch with -t, -d, -r or -acmr; compare modification time with change time on binaries and unit files; verify package files."
+suspicious = "Reference file is a system binary; mtime far older than ctime on a file failing package verification."
+carry = "Command, file hash, times, user."
+basis = "ref:hearth:H290"
+
+[[steps]]
+platform = "Linux"
+look = "System clock moved: date -s, timedatectl set-time, or a large step in time records."
+suspicious = "A step back and forth around file writes, outside time service behaviour."
+carry = "Old and new time, user, files written meanwhile."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "touch -t or -r and SetFile -d or -m on files in Library, LaunchAgents, tmp or app bundles."
+suspicious = "Run from a script or unsigned parent right after the file was created."
+carry = "Command, file, signer, parent."
+basis = "analytic:AN1628"
+
+[[steps]]
+platform = "ESXi"
+look = "busybox touch in shell records; startup scripts, binaries and logs whose times do not fit the build or neighbouring entries."
+suspicious = "A file under /etc or /bin with a copied time and no package that owns it."
+carry = "File path, times, session."
+basis = "analytic:AN1629"
+
+[[steps]]
+platform = "Windows"
+look = "Clock changes: Security 4616 by a process other than the time service or VM tools."
+suspicious = "A user or tool setting the date back, followed by file writes and restoration."
+carry = "Old and new time, account, process."
+basis = "ref:sigma:faa031b5-21ed-4e02-8881-2591f98d82ed"
+
+[disposition]
+confirm = "A file's times contradict other records and it was set by a process with no reason to, especially for an unknown executable or script."
+refute = "Times come from an installer, archive or sync tool and the file verifies as genuine."
+open = "Only inconsistent times are seen. Examine file content, creation records and directory metadata before deciding."

@@ -1,0 +1,42 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone removed or altered traces of their activity (history, files, timestamps, connection records, mail or persistence) to slow or mislead an investigation."
+benign = "Log rotation, disk cleanup, uninstallers, deployment tools, mail retention rules and users tidying up all delete traces. They follow schedules and policies and act on whole sets, not on the few items tied to one session. Selective removal of exactly what a suspect session created is what to look for."
+blind = "What was removed may be unrecoverable without an off-host copy. Selective edits leave no gap that is easy to see."
+next = ["T1685.005", "T1685.006", "T1070.004", "T1685.001", "T1036.005"]
+
+[[triage]]
+if = "shell, interpreter or device command history was emptied, deleted, redirected or switched off"
+then = "T1070.003"
+
+[[triage]]
+if = "a single file, tool or output was deleted or wiped"
+then = "T1070.004"
+
+[[triage]]
+if = "a mapped drive or share connection, or a share itself, was removed after use"
+then = "T1070.005"
+
+[[triage]]
+if = "a file's created, modified or accessed time was set to something false, or the clock was moved"
+then = "T1070.006"
+
+[[triage]]
+if = "records of network or remote connections or their settings were removed: RDP client history, saved hosts, firewall or proxy entries, connection logs on devices"
+then = "T1070.007"
+
+[[triage]]
+if = "mail, mail files, export requests or message trace evidence were deleted or altered"
+then = "T1070.008"
+
+[[triage]]
+if = "a service, task, autostart entry, account or implant that had given persistence was removed"
+then = "T1070.009"
+
+[[triage]]
+if = "a payload was copied or moved to a new location, often removing the original"
+then = "T1070.010"
+
+[disposition]
+confirm = "Traces tied to unexplained activity were removed or rewritten by that actor."
+refute = "The removal matches a retention, cleanup or deployment process and covers more than the suspect items."
+open = "Something is missing but the remover is unknown. Compare with off-host copies and backups. Clearing system event logs is hunted under T1685.005 and .006."

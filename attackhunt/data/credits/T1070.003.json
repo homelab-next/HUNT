@@ -1,0 +1,50 @@
+{
+ "technique": "T1070.003",
+ "references": [
+  {
+   "id": "hearth:H268",
+   "source": "THORCollective/HEARTH",
+   "name": "PowerShell console history file deleted, truncated, or disabled via Set-PSReadLineOption on a server",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H268.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:c11aecef-9c37-45a6-9c07-bc0782f963fd",
+   "source": "SigmaHQ/sigma",
+   "name": "RunMRU Registry Key Deletion",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_reg_delete_runmru.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ceb407f6-8277-439b-951f-e4210e3ed956",
+   "source": "SigmaHQ/sigma",
+   "name": "Cisco Clear Logs",
+   "author": "Austin Clark",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/network/cisco/aaa/cisco_cli_clear_logs.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:fdc88d25-96fb-4b7c-9633-c0e417fdbd4e",
+   "source": "SigmaHQ/sigma",
+   "name": "Linux Command History Tampering",
+   "author": "Patrick Bareiss",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/builtin/lnx_shell_clear_cmd_history.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:a203040e-f8fd-49bb-8424-d2fabf277322",
+   "source": "splunk/security_content",
+   "name": "Windows ConsoleHost History File Deletion",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_consolehost_history_file_deletion.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

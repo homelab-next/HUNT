@@ -1,0 +1,111 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone cleared, redirected or disabled command history so the commands they typed would not be kept."
+benign = "Users clear history after typing a secret by mistake; hardened images and build containers set HISTSIZE=0 or point history at /dev/null on every host; account cleanup removes profile folders. Check whether the setting is in the standard image or configuration management, and whether it happened once for a whole fleet or only in one session after suspicious logon."
+blind = "Commands deliberately kept out of history (leading space, another shell, programs calling APIs) leave nothing to clear. In-memory clearing may not be logged. Without process or script auditing only the missing file shows."
+next = ["T1059.001", "T1059.004", "T1070.004", "T1078", "T1685.006"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "history -c, rm, truncate, shred or redirects to shell history files; ln -sf /dev/null; chattr +i; unset HISTFILE, HISTSIZE=0, set +o history, including lines added to profile files."
+suspicious = "Any of these in a remote or service-account session, or soon after logon or privilege gain."
+carry = "Command line, user, session source, time."
+basis = "ref:sigma:fdc88d25-96fb-4b7c-9633-c0e417fdbd4e"
+
+[[steps]]
+platform = "Linux"
+look = "State of history files on hosts: zero length, link to /dev/null, immutable, or modification gaps against logon records."
+suspicious = "An active shell user whose history is empty, or one account unlike its peers."
+carry = "Path, owner, times, related logons."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Changes to ~/.zsh_history, ~/.bash_history and ~/.zsh_sessions; history -c or -p, rm, and profile lines setting HISTFILE or HISTSIZE."
+suspicious = "History removed or disabled from a script, remote session or unsigned parent."
+carry = "Command, file, parent, user."
+basis = "analytic:AN0468"
+
+[[steps]]
+platform = "Windows"
+look = "ConsoleHost_history.txt under AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine deleted or truncated; Remove-Item on (Get-PSReadlineOption).HistorySavePath."
+suspicious = "Removal by a script, network logon or account that was just used for administration; servers especially."
+carry = "Script text, user, host, logon ID."
+basis = "ref:splunk:a203040e-f8fd-49bb-8424-d2fabf277322"
+
+[[steps]]
+platform = "Windows"
+look = "History switched off in session: Set-PSReadlineOption -HistorySaveStyle SaveNothing, Remove-Module psreadline, an AddToHistoryHandler returning false, Clear-History."
+suspicious = "Issued early in a session, before other commands, or added to a profile script."
+carry = "Script block text, profile file changes, what ran next."
+basis = "ref:hearth:H268"
+
+[[steps]]
+platform = "Windows"
+look = "Run dialog history: deletion of the Explorer\\RunMRU key or its values, by reg.exe or other processes."
+suspicious = "Deletion shortly after a user ran a pasted command, or by a script."
+carry = "Deleting process, prior values if recoverable, user."
+basis = "ref:sigma:c11aecef-9c37-45a6-9c07-bc0782f963fd"
+
+[[steps]]
+platform = "ESXi"
+look = "/var/log/shell.log deleted, truncated or edited; compare with the copy sent to a remote log host."
+suspicious = "Local log shorter than the forwarded copy, or changed just after an SSH logon."
+carry = "Missing lines, account, source."
+basis = "analytic:AN0470"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command accounting for clear logging, clear history, clear archive, or history size set to zero."
+suspicious = "Issued outside change windows, or after configuration changes by the same session."
+carry = "Account, source, preceding commands."
+basis = "ref:sigma:ceb407f6-8277-439b-951f-e4210e3ed956"
+
+[disposition]
+confirm = "History was removed or disabled by a session that also did unexplained work."
+refute = "The setting is standard configuration, or the user's action is explained and no other activity is suspicious."
+open = "History is empty or short but nothing records why. Compare with file times, backups and the session's process records."
