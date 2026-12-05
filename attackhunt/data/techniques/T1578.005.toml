@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed quotas, tenant or organisation policy, allowed regions or subscription membership so more or hidden compute could be run."
+benign = "Capacity planning raises quotas before launches and migrations; platform teams edit region and size policies and move subscriptions during reorganisation. Expect a named platform identity, a request or ticket, and use of the new capacity by known workloads. Provider-driven limit changes are not user calls."
+blind = "Some quota requests go through support cases that audit logs barely describe. Policy changes may be recorded only at organisation level, which accounts below do not see. Records show the request, not who benefits from a moved subscription."
+next = ["T1535", "T1496.001", "T1578.002", "T1098.003", "T1666"]
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-start"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "RequestServiceQuotaIncrease and equivalent limit requests. Stack requester, quota, region and size of the increase against history."
+suspicious = "Increases for accelerator or high-core families, in regions unused locally, or by an identity that never manages capacity."
+carry = "Quota, region, requested value, actor, address, request status."
+basis = "analytic:AN1356"
+
+[[steps]]
+platform = "IaaS"
+look = "Region and size guardrails: EnableRegion, changes to organisation or tenant policy that list allowed locations or machine sizes."
+suspicious = "A rarely used region switched on, or a restriction removed, widened or exempted for one scope."
+carry = "Policy before and after, scope affected, actor."
+basis = "analytic:AN1356"
+
+[[steps]]
+platform = "IaaS"
+look = "Membership: accounts or subscriptions moved, invited, accepted or leaving the organisation or tenant (LeaveOrganization, AcceptHandshake and equivalents)."
+suspicious = "A subscription transferred to another directory or an account leaving your guardrails without a plan."
+carry = "Account or subscription ID, destination, who approved."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Existing instances altered: ModifyInstanceAttribute on type or user data, usually with a stop and start."
+suspicious = "Instance type raised sharply, or user data changed on a stopped instance by the identity that stopped it."
+carry = "Instance, old and new value, new startup data, actor."
+basis = "ref:splunk:84578867-02bf-475e-9815-6e8e0d798253"
+
+[[steps]]
+platform = "IaaS"
+look = "What follows: instance creation in the affected region or family after the change."
+suspicious = "New compute soon after, by the same identity or key, with long outbound connections or unexpected cost."
+carry = "Instances, image, startup data, destinations; hunt resource hijacking."
+basis = "analytic:AN1356"
+
+[disposition]
+confirm = "An unrequested quota, region, policy or membership change by an unusual identity, especially followed by new compute."
+refute = "The platform team owns the change, a request exists and the capacity is used by known workloads."
+open = "The change is approved by nobody known but nothing has been built yet. Revert it and watch the region and identity."

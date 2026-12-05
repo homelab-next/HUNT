@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed a network device's address translation to reach across a boundary or to disguise which hosts are really talking."
+benign = "Publishing a new service, provider or address-plan changes, merging overlapping networks, failover to a standby device and VPN projects all add translations. Expect a ticket, a named administrator on the management network, and mappings to documented servers. Dynamic table churn is normal: judge rules, not entries."
+blind = "Translation tables are short-lived and rarely logged. A patched or tampered device can translate while showing no rule. Without flow records on both sides the two addresses cannot be tied together. Host drivers that rewrite packets are not seen in device configuration."
+next = ["T1599", "T1090", "T1601.001", "T1602.002", "T1048"]
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Network Devices"
+why = "shows who entered the rule"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Network Devices"
+why = "ties the change to a login"
+
+[[steps]]
+platform = "Network Devices"
+look = "Configuration changes adding, altering or removing translation rules (on IOS-like systems lines beginning ip nat; address pools, inside and outside interface roles). Diff running against the approved baseline and startup."
+suspicious = "A new static or port mapping, a changed interface role, or a rule in the running configuration that was never saved."
+carry = "Device, exact rule, inside and outside addresses and ports, time."
+basis = "analytic:AN0465"
+
+[[steps]]
+platform = "Network Devices"
+look = "The sessions and commands around each change: login account, source address, method."
+suspicious = "Login from outside the management network, an account unused for changes, a failed run before success, or logging altered in the same session."
+carry = "Account, source, all commands in the session."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Rule targets: which internal hosts and ports each static or port mapping exposes, and what it newly connects."
+suspicious = "An administrative or database port published outward, or two segments the policy separates now joined."
+carry = "Internal host, port, who can reach it; hunt that host for logons."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Flows on each side of the device. Match by time and byte counts and compare with the intended translation."
+suspicious = "A pre-translation source that should never leave its segment, or outside sessions arriving at hosts with no published service."
+carry = "Both address pairs, ports, volumes, first and last seen."
+basis = "analytic:AN0465"
+
+[[steps]]
+platform = "Network Devices"
+look = "Live translation table (for example show ip nat translations) compared with configured rules, collected more than once."
+suspicious = "Long-lived entries or mappings that match no configured rule or documented application."
+carry = "Entries, protocol, counters; preserve before any reload."
+basis = "writer"
+
+[disposition]
+confirm = "A translation rule or behaviour with no approved purpose exposes or links hosts the design keeps apart."
+refute = "Every rule maps to a documented service and change, and observed flows agree with it."
+open = "Flows suggest translation that no rule explains. Check the standby unit, other devices on the path and image integrity."

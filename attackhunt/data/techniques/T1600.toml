@@ -1,0 +1,34 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with control of a network device weakened its encryption so protected traffic can be read or altered more easily."
+benign = "Compatibility changes for an old peer, vendor-advised crypto changes, hardware replacement, licence expiry and upgrades alter cipher settings. Expect a ticket and a peer or fault that explains it. Old devices that were always weak are a hardening finding, not this: compare with their own history."
+blind = "A modified image can weaken keys while the configuration and show commands look normal. Without captures of negotiations the actual cipher is unknown. Weak random number use or key leaks cannot be seen from parameters."
+next = ["T1601", "T1557", "T1040", "T1602.002"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+why = "shows the crypto commands entered"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[triage]]
+if = "the algorithms or key sizes changed: shorter keys, older ciphers, hashes or key exchange groups in VPN, SSH or TLS settings, or weaker values seen in negotiations. Carry: device, old and new parameters, affected peers, who changed it"
+then = "T1600.001"
+
+[[triage]]
+if = "the dedicated crypto engine or accelerator was turned off or stopped being used: engine commands, module status going to disabled, software encryption and higher processor load with the same ciphers. Carry: device, module, time of the change, who made it"
+then = "T1600.002"
+
+[disposition]
+confirm = "A cipher, key or hardware setting became weaker with no approved reason, or negotiations are weaker than the configuration says."
+refute = "The setting is unchanged from the approved baseline, or a documented change explains it."
+open = "Traffic is weaker but the configuration is not. Verify the image and compare with an identical device."

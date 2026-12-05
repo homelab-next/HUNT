@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with cloud credentials listed instances, disks, snapshots, databases and storage to learn what the environment holds before acting on it."
+benign = "Consoles, infrastructure code, inventory, cost and security posture tools list everything, constantly, in all regions, from fixed roles and addresses with steady user agents. Engineers debugging list one service they own. Compare each identity with its own past; a new tool will look like discovery until its owner confirms it."
+blind = "Listing of objects inside storage is a data event often not collected. Failed or read calls may be filtered from logs. Instance metadata queried inside a machine is not a control record. A slow listing by an identity that already lists a lot blends in."
+next = ["T1526", "T1619", "T1078.004", "T1578.001", "T1530", "T1069.003"]
+
+[[evidence]]
+id = "instance-metadata"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-storage-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "helpful"
+platform = "IaaS"
+why = "shows the wider listing that usually accompanies it"
+
+[[steps]]
+platform = "IaaS"
+look = "DescribeInstances, DescribeDBInstances, DescribeSnapshots, DescribeVolumes, az vm list or gcloud compute instances list equivalents. Group per identity per hour and count distinct actions, services and regions."
+suspicious = "Breadth well above that identity's own baseline, or its first ever such calls, especially across regions it never uses."
+carry = "Identity, access key, address, user agent, actions, regions."
+basis = "analytic:AN0481"
+
+[[steps]]
+platform = "IaaS"
+look = "Storage: ListBuckets, then HeadBucket, GetPublicAccessBlock, bucket policy and ACL reads."
+suspicious = "Bucket listing by a long-term user key or person who never does it, followed by per-bucket permission checks."
+carry = "Caller, buckets probed, which succeeded."
+basis = "ref:sigma:f305fd62-beca-47da-ad95-7690a0620084"
+
+[[steps]]
+platform = "IaaS"
+look = "AccessDenied or unauthorised errors per identity over a window."
+suspicious = "Many denials across unrelated services, far above its norm: the caller does not know its own permissions."
+carry = "Denied actions, the ones allowed, identity, address."
+basis = "ref:splunk:3e1f1568-9633-11eb-a69c-acde48001122"
+
+[[steps]]
+platform = "IaaS"
+look = "Where the credential is used from: role session keys issued to a machine seen from addresses outside your egress, or one key from many networks."
+suspicious = "An instance role listing infrastructure from outside the cloud, or one key hopping between providers. Rule out multiple NAT paths first."
+carry = "Key ID, addresses, issuing instance or user; hunt how it was taken."
+basis = "ref:hearth:H536"
+
+[[steps]]
+platform = "IaaS"
+look = "What follows in the next hours by the same identity or key: snapshot, share, create, modify, secret reads, new keys."
+suspicious = "Listing that turns into changes or data access on the resources just listed."
+carry = "Resources acted on and full call timeline."
+basis = "analytic:AN0481"
+
+[disposition]
+confirm = "An identity or address with no inventory role enumerates several resource types or regions, and its owner does not recognise it."
+refute = "The calls match a known tool, deployment or the owner's task, from the usual source and role."
+open = "A shared role from an unexplained address. Trace who assumed it and watch for copy, create or share calls."

@@ -1,0 +1,32 @@
+{
+ "technique": "T1580",
+ "references": [
+  {
+   "id": "hearth:H536",
+   "source": "THORCollective/HEARTH",
+   "name": "One stolen AWS access key spread across residential, ISP, or Tor exits per request, moving from cross-service discovery to Secrets Manager or SSM secret reads or a new access key",
+   "author": "Joshua Strickland",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H536.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:f305fd62-beca-47da-ad95-7690a0620084",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Bucket Enumeration on AWS",
+   "author": "Christopher Peacock @securepeacock, SCYTHE @scythe_io",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/aws/cloudtrail/aws_enum_buckets.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:3e1f1568-9633-11eb-a69c-acde48001122",
+   "source": "splunk/security_content",
+   "name": "AWS IAM AccessDenied Discovery Events",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/aws_iam_accessdenied_discovery_events.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

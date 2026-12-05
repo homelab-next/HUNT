@@ -1,0 +1,30 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone controlling a router, firewall or other segmenting device changed it so that traffic now crosses a boundary that policy forbids."
+benign = "Approved rule and route changes, migrations, new vendor links, temporary troubleshooting openings and high-availability failover. They have a change record, come from management hosts under named accounts and match the saved design. A temporary rule that outlived its ticket still needs an owner."
+blind = "A compromised device can hide or falsify its own logs and shown configuration. Flow records need sensors on both sides of the boundary. Changes in memory or by a patched image may leave the configuration looking clean. Encrypted tunnels hide what crosses."
+next = ["T1599.001", "T1601.001", "T1090.003", "T1020.001", "T1602.002"]
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Network Devices"
+why = "configuration history shows what permitted the traffic"
+
+[[triage]]
+if = "the crossing is made by address or port translation: new or altered static, dynamic or port mappings, translation interface roles or pools, or flows whose addresses on one side do not match the other. Carry: device, rule, inside and outside addresses and ports, who changed it, when"
+then = "T1599.001"
+
+[disposition]
+confirm = "Traffic the policy forbids passes, and the permitting change has no approved record or was made from an unexpected account or source."
+refute = "The flow is allowed by a current approved design, or the change matches its ticket and author."
+open = "Forbidden traffic is seen but the configuration shows nothing. Verify the running image and configuration independently."
