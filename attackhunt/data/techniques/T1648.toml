@@ -80,3 +80,21 @@ basis = "analytic:AN1055"
 confirm = "A function, flow or script that nobody owns, or an unapproved change to one, runs with privileges or sends data somewhere unexpected."
 refute = "The change matches a deployment or a known user's automation, with expected code, role, trigger and destinations."
 open = "Code or run history cannot be retrieved. Export the definition, restrict its role or disable the trigger, and ask the owner."
+
+[[evasion]]
+defeats = 1
+how = "The change goes through the usual pipeline identity, for example by altering what it builds."
+still_seen = "Where deployed package hashes and build records are kept, a code update that matches no reviewed build."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 4
+how = "The function writes no run logs, or acts only on a particular input."
+still_seen = "Where the audit trail records the calls, actions by the execution role that the function's purpose does not need."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 5
+how = "A flow is created or altered, used, then removed or restored before anyone looks at the list."
+still_seen = "Where platform audit logs are retained, the create, edit and delete events and the account behind them."
+module = "cloud-service-modification"

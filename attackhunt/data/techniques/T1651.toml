@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "A command was sent to instances by an identity, source or time that does not fit, and its content is not an approved task."
 refute = "The invocation matches scheduled automation or a documented operator action, with the expected script."
 open = "The script content cannot be recovered. Check guest logs and artefacts, and question the identity's owner."
+
+[[evasion]]
+defeats = 1
+how = "An existing automation identity sends the command at its usual hour to its usual targets."
+still_seen = "Where guest process telemetry exists, agent child processes unlike anything the scheduled tasks run."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "A stored runbook or command document is altered so that ordinary scheduled runs carry the new content."
+still_seen = "Where control-plane logs are retained, the update to the runbook or document and who made it."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 4
+how = "The script works inside the management agent's shell and removes its files, leaving few child processes."
+still_seen = "The control-plane record of the command with principal and targets, and script logging in the guest where it is on."
+module = "command-execution"

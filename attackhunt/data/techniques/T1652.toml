@@ -74,3 +74,21 @@ basis = "analytic:AN1597"
 confirm = "A user or process with no support reason enumerated drivers as part of reconnaissance."
 refute = "The enumeration belongs to a known inventory or support tool or a person doing troubleshooting."
 open = "A lone listing with no clear parent. Watch for driver writes, driver service creation or tool tampering next."
+
+[[evasion]]
+defeats = 1
+how = "The intruder's own code asks the system or reads the registry, so no listing utility runs."
+gap = true
+needs = "API tracing, or registry read auditing on the Services key."
+
+[[evasion]]
+defeats = 4
+how = "The module list is read from /proc or /sys by shell built-ins or inside a program."
+gap = true
+needs = "File read auditing on those paths, or the script content."
+
+[[evasion]]
+defeats = 3
+how = "The driver write or load comes days later, apart from the listing session."
+still_seen = "Where driver loads are recorded, a driver new to the host or fleet, whenever it appears."
+module = "driver-load"

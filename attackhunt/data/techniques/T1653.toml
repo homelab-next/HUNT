@@ -93,3 +93,27 @@ basis = "analytic:AN1176"
 confirm = "Sleep, lock or restart was disabled by an unexplained process, on a host also showing other unexplained software or activity."
 refute = "The setting matches management policy, a user's own choice or a known application's need."
 open = "The setting is unusual but its author unknown. Look for long-running processes started around the change."
+
+[[evasion]]
+defeats = 1
+how = "A running program asks the system to stay awake, changing no power setting."
+gap = true
+needs = "The live list of active power requests, with the owning process."
+
+[[evasion]]
+defeats = 1
+how = "Power values are written directly or by script, without running powercfg."
+still_seen = "Where registry auditing covers the power keys, changed scheme or hibernation values and the writing process."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "The setting is put in a drop-in file, leaving the main configuration files unchanged."
+still_seen = "Where file monitoring covers /etc/systemd, new files in sleep.conf.d or logind.conf.d."
+module = "file-creation"
+
+[[evasion]]
+defeats = 6
+how = "The program holds its own power assertion instead of running caffeinate or changing pmset."
+gap = true
+needs = "The live list of power assertions with the owning process."

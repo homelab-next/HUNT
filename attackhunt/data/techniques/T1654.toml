@@ -102,3 +102,21 @@ basis = "analytic:AN0709"
 confirm = "An account or process with no operational reason searched or exported logs, especially authentication logs or many hosts' logs, and kept or moved the output."
 refute = "A known operator, collector or support task did it in its usual way."
 open = "Reading is seen without intent. Follow the output file and the account's next logons."
+
+[[evasion]]
+defeats = 1
+how = "Event logs are read through the logging API by custom code, with no log utility or file access."
+gap = true
+needs = "API tracing of event log calls in the reading process."
+
+[[evasion]]
+defeats = 3
+how = "An interpreter or renamed tool reads the logs, so the usual command names do not appear."
+still_seen = "Where file access auditing covers /var/log, reads by a process or account that does not normally open those files."
+module = "file-access"
+
+[[evasion]]
+defeats = 6
+how = "Logs are read from the storage they are exported to, not through the log service."
+still_seen = "Where storage data logging is on, reads of the log objects by an unusual principal."
+module = "cloud-storage-access"
