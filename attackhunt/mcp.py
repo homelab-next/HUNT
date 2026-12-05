@@ -47,6 +47,8 @@ UNSUPPORTED_VERSION = -32022
 
 ID_FORM = re.compile(r"T[0-9]{4}(\.[0-9]{3})?")
 BINDING_FORM = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
+# the folders of the data folder whose files a status or a gap is computed from
+SCANNED = ("techniques", "records", "evidence", "testcases", "bindings", "credits", "gaps")
 STATUS_MEANS = "only tested has a recorded run against real activity"
 # words that say nothing about which technique is meant
 STOPWORDS = frozenset("a an and are as at be by for from has have in into is it its of on or that the their them this "
@@ -72,6 +74,21 @@ def words(text):
     # a plural finds its singular
     return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
             for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOPWORDS]
+
+
+def signature(data_dir):
+    """Every file under SCANNED with its time and size: any change, an addition or a removal changes it."""
+    seen = []
+    for folder in SCANNED:
+        for root, _, names in os.walk(os.path.join(data_dir, folder)):
+            for name in names:
+                path = os.path.join(root, name)
+                try:
+                    found = os.stat(path)
+                except OSError:
+                    continue
+                seen.append((path, found.st_mtime_ns, found.st_size))
+    return tuple(sorted(seen))
 
 
 class ToolError(Exception):
@@ -118,6 +135,8 @@ class Tools:
             log("the folder named by HUNT_RULES_DIR is not there; the rules section is not served")
             self.library = Library(data_dir)
         self._words = None
+        # what reading every plan gives, kept while the files stay as they are: {"for": signature, "gaps", "status"}
+        self._scans = {"for": None}
 
     def technique(self, number):
         """(the technique, or None when its files cannot be read at all)."""
@@ -127,10 +146,28 @@ class Tools:
             log(traceback.format_exc())
             return None
 
-    def statuses(self, technique, platform=None):
-        """{platform: status}, "rejected" for a plan that fails its checks."""
-        names = [p for p in technique.platforms if platform is None or p.lower() == platform.lower()]
-        return {p: "rejected" if technique.rejected else status.of(technique, p) for p in names}
+    def scans(self):
+        """The kept results of scans, emptied when a file under the data folder has changed."""
+        now = signature(self.library.data_dir)
+        if self._scans["for"] != now:
+            self._scans = {"for": now, "gaps": None, "status": {}}
+        return self._scans
+
+    def gaps(self, scans):
+        if scans["gaps"] is None:
+            scans["gaps"] = self.library.gaps()
+        return scans["gaps"]
+
+    def said(self, scans, number, platform=None, tolerant=False):
+        """{platform: status}. tolerant: a technique whose files cannot be read says nothing, and is asked again."""
+        per = scans["status"].get(number)
+        if per is None:
+            technique = self.technique(number) if tolerant else self.library.technique(number)
+            if technique is None:
+                return {}
+            words = status.words_of(technique)
+            per = scans["status"][number] = {p: words[p.lower()] for p in technique.platforms}
+        return {p: word for p, word in per.items() if platform is None or p.lower() == platform.lower()}
 
     def summary(self, found):
         """The first line of an answer about several plans: their status, counted per platform."""
@@ -228,15 +265,19 @@ class Tools:
         tactic, platform, evidence, wanted = (text_argument(arguments, name)
                                               for name in ("tactic", "platform", "evidence", "status"))
         limit = limit_argument(arguments, 50, 200)
-        found = self.library.list(tactic, evidence, platform, wanted)
-        loaded = {number: self.technique(number) for number in found[:limit]}
-        shown = [(number, self.statuses(technique, platform) if technique else {})
-                 for number, technique in loaded.items()]
+        if wanted is not None:
+            self.library._check_filter("status", wanted, set(status.STATUSES))
+        found = self.library.list(tactic, evidence, platform)
+        scans = self.scans()
+        if wanted is not None:
+            found = [n for n in found if wanted in self.said(scans, n, platform).values()]
+        shown = [(number, self.said(scans, number, platform, tolerant=True)) for number in found[:limit]]
         lines = [self.summary(per for _, per in shown), f"{len(found)} techniques match"]
         lines += [self.line(number, per) for number, per in shown]
         if len(found) > limit:
             lines.append(f"and {len(found) - limit} more, not shown at limit {limit}")
-        return "\n".join(lines), list_answer(self.library, found, loaded.get, platform, limit, self.private)
+        words = {number: {p.lower(): word for p, word in per.items()} for number, per in shown}
+        return "\n".join(lines), list_answer(self.library, found, words.get, platform, limit, self.private)
 
     def index(self):
         """{ID: (words of its name, of its hypothesis, of its description)}, made once."""
@@ -270,7 +311,8 @@ class Tools:
         if not ranked:
             return ("status: none (no technique matched)\nkeyword match over names, hypotheses and descriptions",
                     self.found([], 0, matched))
-        shown = [(number, self.statuses(technique)) for number in ranked if (technique := self.technique(number))]
+        scans = self.scans()
+        shown = [(number, per) for number in ranked if (per := self.said(scans, number, tolerant=True))]
         lines = [self.summary(per for _, per in shown),
                  f"{len(scores)} techniques have a word of the query; the best {len(shown)}, by keyword score:"]
         lines += [f"{self.line(number, per)} | matched: {', '.join(matched[number])}" for number, per in shown]
@@ -289,14 +331,15 @@ class Tools:
         kind = text_argument(arguments, "type", 40)
         limit = limit_argument(arguments, 20, 100)
         types, _ = gap_types.load_taxonomy(self.library.data_dir)
-        found, rejected = self.library.gaps()
+        scans = self.scans()
+        found, rejected = self.gaps(scans)
         if kind is not None and kind not in {*types, *found, gap_types.UNCLASSIFIED}:
             raise ToolError(f"unknown gap type {kind!r}; valid: "
                             f"{', '.join(sorted({*types, *found, gap_types.UNCLASSIFIED}))}")
         entries = [e for es in found.values() for e in es] if kind is None else found.get(kind, [])
         per = {}
         for number in dict.fromkeys(e[0] for e in (entries if kind is None else entries[:limit])):
-            per[number] = self.statuses(self.library.technique(number))
+            per[number] = self.said(scans, number)
         lines = [self.summary(per.values())]
         if kind is None:
             ranked = list(found.items())

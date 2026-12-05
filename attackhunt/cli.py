@@ -191,12 +191,11 @@ def get_answer(technique, section, platform, text, missing, line, private=False,
                            private=private, cut=cut)
 
 
-def list_answer(library, found, load, platform=None, limit=None, private=False):
-    """found: the IDs that match. load(ID): its technique, or None when its files cannot be read."""
+def list_answer(library, found, words, platform=None, limit=None, private=False):
+    """found: the IDs that match. words(ID): its status.words_of, or None when its files cannot be read."""
     items = []
     for number in found[:limit]:
-        technique = load(number)
-        said = {} if technique is None else status.words_of(technique)
+        said = words(number) or {}
         items.append({"id": number, "title": library.name_of(number),
                       "status": {p: word for p, word in said.items() if platform is None or p == platform.lower()}})
     more = len(found) - len(items)
@@ -225,7 +224,10 @@ def _get_json(library, args, private):
 
 def _list_json(library, args, private):
     found = library.list(args.tactic, args.evidence, args.platform, args.status)
-    return list_answer(library, found, library.technique, args.platform, private=private), 0
+    def words(number):
+        return status.words_of(library.technique(number))
+
+    return list_answer(library, found, words, args.platform, private=private), 0
 
 
 def _gaps_json(library, args, private):

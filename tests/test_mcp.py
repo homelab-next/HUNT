@@ -7,12 +7,14 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import unittest
 from pathlib import Path
 
 from attackhunt import __version__, describe, gaps
-from attackhunt.library import DATA
+from attackhunt.library import DATA, Library
+from attackhunt.mcp import Tools
 from support import MODULE, PLAN, make_data
 
 REPO = Path(__file__).resolve().parent.parent
@@ -203,6 +205,32 @@ class OneLineTest(Server):
         error, text = self.tool("hunt_get", {"id": "T1059.001", "section": "hypothesis"})
         self.assertTrue(error)
         self.assertNotIn("tested (windows)", text)
+
+
+class ScansTest(unittest.TestCase):
+    def test_a_second_scan_of_the_shipped_data_is_quick(self):
+        tools = Tools(DATA)
+        for name, arguments in (("hunt_gaps", {}), ("hunt_list", {"status": "reviewed"})):
+            first = getattr(tools, name)(arguments)[0]
+            started = time.monotonic()
+            self.assertEqual(getattr(tools, name)(arguments)[0], first)
+            self.assertLess(time.monotonic() - started, 0.2, name)
+
+    def test_an_edited_record_changes_the_next_answer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = make_data(tmp, {"T1059.001": PLAN + GAP}, {"process-creation": MODULE})
+            tools = Tools(data)
+            matches = lambda word: tools.hunt_list({"status": word})[1]["data"]["total"]
+            self.assertEqual((matches("drafted"), matches("reviewed")), (1, 0))
+            self.assertIn("Windows drafted=1", tools.hunt_gaps({})[0])
+            sha = Library(data).technique("T1059.001").hunt.sha256
+            (data / "records" / "T1059.001.toml").write_text(
+                f'[[review]]\nplan_sha256 = "{sha}"\nreviewer = "other"\ndate = "2026-12-05"\nverdict = "pass"\n',
+                encoding="utf-8")
+            self.assertEqual((matches("drafted"), matches("reviewed")), (0, 1))
+            self.assertIn("Windows reviewed=1", tools.hunt_gaps({})[0])
+            (data / "techniques" / "T1059.001.toml").write_text(PLAN, encoding="utf-8")
+            self.assertIn("no gap is recorded", tools.hunt_gaps({})[0])
 
 
 class GetTest(Server):
