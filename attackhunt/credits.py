@@ -27,13 +27,20 @@ def _field(value):
     return defang(str(value or "").strip())[:checks.CREDIT_CAP]
 
 
+def names(value):
+    """Authors by name: an address is dropped, or, when it is all there is, only its part before the @ is kept."""
+    text = str(value or "")
+    text = re.sub(r"\s*[<(\[]\s*[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}\s*[>)\]]", "", text)
+    return re.sub(r"([\w.%+-]+)@[\w.-]+\.[A-Za-z]{2,}", r"\1", text).strip()
+
+
 def entry(reference, at):
     """One reference's credit. at: commits()."""
     source = reference["source"]
     url = reference.get("url", "")
     pinned = re.search(r"/blob/([0-9a-f]{40})/", url)
     values = {"id": reference["id"], "source": SOURCES[source]["repo"], "name": reference.get("title"),
-              "author": reference.get("author"), "licence": reference.get("licence"), "url": url,
+              "author": names(reference.get("author")), "licence": reference.get("licence"), "url": url,
               "commit": at.get(source) or (pinned[1] if pinned else "")}
     return {key: _field(values[key]) for key in checks.CREDIT_KEYS}
 

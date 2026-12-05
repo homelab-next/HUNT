@@ -22,7 +22,7 @@ import urllib.request
 import zlib
 from pathlib import Path
 
-from . import checks, yamlish
+from . import credits, checks, yamlish
 from .build import defang
 from .harvest import CACHE, DOWNLOAD_CAP, UNPACKED_CAP, _sha256
 from .library import DATA, Library
@@ -90,6 +90,7 @@ def sigma_rule(text):
         raise ValueError("not a Sigma rule with a title")
     author = found.get("author") or ""
     author = ", ".join(map(str, author)) if isinstance(author, list) else author
+    author = credits.names(author)
     return str(found.get("id") or ""), str(found["title"]), str(author), list(dict.fromkeys(numbers))
 
 
