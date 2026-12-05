@@ -38,8 +38,8 @@ basis = "analytic:AN1632"
 
 [[steps]]
 platform = "Windows"
-look = "Match that logon ID to the controller's 4624 to get the source address; compare with the list of controllers and approved replicators."
-suspicious = "A workstation or member server, or the sync account from any host but its server."
+look = "For every hit, controller accounts included, match that logon ID to the controller's 4624 to get the source address; compare with the list of controllers and approved replicators."
+suspicious = "A workstation or member server, the sync account from any host but its server, or a controller's computer account from an address not its own."
 carry = "Source host, authentication method."
 basis = "evidence:logon-session-creation"
 
@@ -75,3 +75,21 @@ basis = "writer"
 confirm = "Replication was performed by a principal or from a host that has no duty to replicate."
 refute = "The source is a verified domain controller or the documented sync or audit server using its own account in its normal pattern."
 open = "Replication rights were used but no source can be tied to it. Check each controller's logon records and the account's holders, and treat secrets as exposed."
+
+[[evasion]]
+defeats = 1
+how = "Replicate using a stolen domain controller computer account, which a subject filter treats as normal."
+still_seen = "Where logon records are kept on controllers, the matching logon comes from an address that is not that controller's."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "Replicate from the sanctioned synchronisation server with its own account, so source and account match."
+still_seen = "Where process starts are collected on that server, tools or sessions that are not part of the synchronisation product. Injection into the product may show nothing here."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "Run the replication from an unmanaged host, where no command line is collected."
+still_seen = "Where directory access auditing is on, 4662 on the controller and the source address of the matching logon."
+module = "active-directory-object-access"

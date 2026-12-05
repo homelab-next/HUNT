@@ -90,3 +90,21 @@ basis = "writer"
 confirm = "A process with no backup or support purpose saved, copied or read the SECURITY hive or secrets from memory, or exposed accounts were then used elsewhere."
 refute = "The access is by an identified backup, forensic or security product or a documented support task, and the output stayed in its protected location."
 open = "A privileged tool touched LSASS or hives but its output is unknown. Recover the files or tool; if in doubt rotate service account passwords stored on the host and its machine password."
+
+[[evasion]]
+defeats = 1
+how = "Read the secret keys through the registry interfaces, with no export command or saved hive."
+still_seen = "Where an audit rule is set on the Policy\\Secrets key, access to it by a process other than system components."
+module = "windows-registry-key-access"
+
+[[evasion]]
+defeats = 5
+how = "Take the SECURITY and SYSTEM hives from a disk image or backup, so the live keys are never opened."
+gap = true
+needs = "Access and restore records of the backup, hypervisor and storage systems that hold the host's disks"
+
+[[evasion]]
+defeats = 3
+how = "Collect on the target through another remote execution channel, without the remote registry route."
+still_seen = "The network logon on the target and the account and source address it records, followed by what that session started."
+module = "logon-session-creation"

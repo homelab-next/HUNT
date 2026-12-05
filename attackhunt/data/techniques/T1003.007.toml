@@ -63,3 +63,15 @@ basis = "writer"
 confirm = "A process that is not a sanctioned tool read the memory of credential-holding processes, or produced a dump or search output from them."
 refute = "The reader is a packaged debugger or agent, run by its usual account on its own targets with a stated reason."
 open = "Only the process start is seen and not what it opened. Preserve the script and output, and treat credentials held by likely targets as exposed."
+
+[[evasion]]
+defeats = 2
+how = "Do the search inside one program, with no visible pipeline of memory-reading commands."
+still_seen = "Where a sensor records opens of /proc/<pid>/mem, which program opened another process's memory."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "Read memory by process_vm_readv or by attaching to the process, not through /proc files."
+still_seen = "Where those system calls are audited, the calling program, its user and the target process."
+module = "process-access"

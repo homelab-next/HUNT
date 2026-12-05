@@ -78,3 +78,21 @@ basis = "analytic:AN1418"
 confirm = "The hive or cache database was exported, dumped or parsed by an account or tool with no approved reason."
 refute = "The access belongs to backup, forensic or troubleshooting work with a record and the copy is controlled or removed."
 open = "A hive export exists but its destination or use is unknown. Assume the cached users are exposed and watch their logons."
+
+[[evasion]]
+defeats = 2
+how = "Use renamed or in-memory code, so no tool, service or pipe name matches."
+still_seen = "Where an audit rule is set on HKLM\\SECURITY\\Cache, access by a program that is not a system component."
+module = "windows-registry-key-access"
+
+[[evasion]]
+defeats = 1
+how = "Read the hives from a disk image or backup instead of exporting them on the host."
+gap = true
+needs = "Access and restore records of the backup, hypervisor and storage systems that hold the host's disks"
+
+[[evasion]]
+defeats = 5
+how = "Read or copy the cache database with a general program, not the named database tools."
+still_seen = "Where reads under /var/lib/sss/db/ or the VAS cache are audited, any reader other than the identity service or approved jobs."
+module = "file-access"

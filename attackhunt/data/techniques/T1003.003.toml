@@ -85,3 +85,21 @@ basis = "writer"
 confirm = "The database or a copy of it was produced or read outside sanctioned backup or promotion work. Treat every domain credential as exposed."
 refute = "The activity is the backup product or a recorded maintenance task, run by its usual account, with output kept in controlled storage."
 open = "A shadow copy or ntdsutil run is unexplained and the file's fate unknown. Search for the output and transfers, and plan a staged credential reset if it cannot be ruled out."
+
+[[evasion]]
+defeats = "all"
+how = "Take the database from a controller's virtual disk, hypervisor snapshot or backup media."
+gap = true
+needs = "Hypervisor, storage and backup platform audit records of snapshot, clone, export and restore of controller disks"
+
+[[evasion]]
+defeats = 4
+how = "Send the copy straight off the controller, renamed or inside an archive, so no file called ntds.dit appears."
+still_seen = "Where volume shadow events are collected, a shadow copy made on the controller outside the backup schedule, if one was used."
+module = "volume-creation"
+
+[[evasion]]
+defeats = 3
+how = "Read the database by raw volume access in place of copy or backup commands."
+still_seen = "Where raw volume access is collected on controllers, an unfamiliar process opening the volume."
+module = "drive-access"
