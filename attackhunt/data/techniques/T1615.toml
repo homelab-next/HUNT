@@ -1,0 +1,71 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone enumerated Group Policy objects or applied settings to find weak controls or policies worth abusing."
+benign = "Administrators and helpdesk run gpresult to troubleshoot, mostly /r or /h on one host. Management, audit and backup tools run Get-GPO on schedules from management servers. Every domain computer and user reads policy objects and SYSVOL at start, logon and refresh: those reads are the baseline, not the finding."
+blind = "LDAP queries are rarely logged by default, and directory object access auditing needs specific audit entries. Normal policy refresh hides targeted SYSVOL reads. Offline analysis of a copied SYSVOL leaves nothing."
+next = ["T1484.001", "T1552.006", "T1069.002", "T1087.002", "T1482"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+why = "Detailed share auditing on domain controllers shows which SYSVOL files were read"
+
+[[steps]]
+platform = "Windows"
+look = "gpresult.exe, especially /z or /v, /s for another computer, or output redirected to a file."
+suspicious = "Run by a user who never has, from a script host or remote execution parent, or next to net, nltest or whoami commands."
+carry = "Command line, user, logon ID, parent, output path."
+basis = "ref:sigma:e56d3073-83ff-4021-90fe-c658e0709e72"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell script block logging (4104): Get-GPO, Get-GPOReport, Get-DomainGPO, Get-DomainGPOLocalGroup."
+suspicious = "Enumeration of all policies from a workstation, or functions from a script loaded from the network or a temporary folder."
+carry = "Script text, user, host, script source."
+basis = "ref:sigma:eb2fd349-ec67-4caa-9143-d79c7fb34441"
+
+[[steps]]
+platform = "Windows"
+look = "LDAP queries for objectClass groupPolicyContainer, or 4662 on policy containers where auditing is set."
+suspicious = "One session reading every policy object together with users, groups and ACLs, from a host that is not a management server."
+carry = "Account, source host, filter, object count."
+basis = "ref:hearth:M038"
+
+[[steps]]
+platform = "Windows"
+look = "SYSVOL access on domain controllers (5145): reads under Policies of Groups.xml, GptTmpl.inf, scripts and similar files across many policies."
+suspicious = "A user session walking all policy folders, unlike a client fetching only the policies that apply to it."
+carry = "Source address, account, files read, count."
+basis = "ref:hearth:H267"
+
+[[steps]]
+platform = "Windows"
+look = "Privilege escalation survey scripts that include policy checks: script blocks or command lines naming WinPEAS functions or similar tooling."
+suspicious = "Any run outside an agreed assessment."
+carry = "Script, account, host, findings written to disk."
+basis = "ref:splunk:5cb208df-e1aa-478d-ab2f-8270ff9999b9"
+
+[disposition]
+confirm = "A user or process with no policy administration role enumerated policies across the domain, or collected policy files, with no ticket or tool to account for it."
+refute = "A known administrator or scheduled tool did it from its usual host."
+open = "Only a single gpresult or one unattributed LDAP query exists. Check the same logon session for other directory discovery."

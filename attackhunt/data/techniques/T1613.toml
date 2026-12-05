@@ -1,0 +1,53 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone holding access to a container engine or cluster listed its workloads, nodes, images or own permissions to decide where to go next."
+benign = "Controllers, schedulers, kubelets, monitoring and deployment pipelines list resources continuously: stable service account, same verbs, same source pod. Developers run kubectl get in their own namespaces; dashboards fan out many list calls when one person opens a page. Compare each identity with its own history of resource kinds, namespaces and client."
+blind = "Without API audit logging, reads leave nothing. Direct kubelet or engine-socket access bypasses the API server's audit. Cached informer watches hide later reads. An intruder using a monitoring identity from its own pod looks routine."
+next = ["T1610", "T1609", "T1611", "T1552.007", "T1069", "T1046"]
+
+[[evidence]]
+id = "container-enumeration"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "pod-enumeration"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Cluster API audit: list, get and watch on pods, nodes, namespaces, deployments, services. Group by user, source address and user agent; compare resource kinds and namespaces per identity over a long window."
+suspicious = "A first-time lister, a workload service account listing cluster-wide, an unusual client string, or many resource kinds in a short burst."
+carry = "Identity, source address, user agent, resources, namespaces, times."
+basis = "analytic:AN1352"
+
+[[steps]]
+platform = "Containers"
+look = "SelfSubjectAccessReview and SelfSubjectRulesReview creations, and 403 responses, by identity."
+suspicious = "A service account asking what it may do when it never has, or a run of denials across resource kinds followed by successful lists."
+carry = "Identity, pod bound to it, denied and allowed requests."
+basis = "ref:hearth:M032"
+
+[[steps]]
+platform = "Containers"
+look = "Engine API and host command lines: GET /containers/json or /images/json, docker or podman ps, images, inspect, info; processes inside containers calling kubectl or the in-cluster API address."
+suspicious = "Enumeration from inside an application container, over a network-exposed engine port, or by a web server's child process."
+carry = "Container, image, process tree, remote address."
+basis = "analytic:AN1352"
+
+[[steps]]
+platform = "Containers"
+look = "Direct kubelet access: connections to port 10250 or 10255 from sources other than the control plane and monitoring."
+suspicious = "A workload pod or outside host requesting a node's pod list."
+carry = "Source pod or host, nodes touched."
+basis = "writer"
+
+[disposition]
+confirm = "An identity or source with no reason to inventory the environment listed many resource kinds or namespaces, or probed its own rights, and nobody owns the activity."
+refute = "The caller is a known controller, tool or operator behaving as it has before, from its usual source."
+open = "The identity is shared or the source is behind a proxy or NAT. Find which pod or person held the credential, and watch for exec, create or secret reads."

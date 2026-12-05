@@ -1,0 +1,54 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed the objects in cloud storage to learn what data is there, using an identity or access path that does not normally do so."
+benign = "Applications, sync jobs, backup, lifecycle and security posture tools list the same buckets or containers all the time from the same network. Consoles list when a person browses. Public buckets draw internet scanners. Compare principal, source, client and which containers, not raw call counts."
+blind = "Object listing is often a data-level log that is off by default. Listing through a public or pre-signed URL may carry no identity. Provider inventory reports obtained once expose names without further list calls."
+next = ["T1580", "T1530", "T1537", "T1567.002", "T1078.004", "T1485"]
+
+[[evidence]]
+id = "cloud-storage-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "IaaS"
+why = "Ties the listing credential to how and from where it was obtained"
+
+[[steps]]
+platform = "IaaS"
+look = "Account-level discovery: ListBuckets, listing of storage accounts or blob containers, by principal, source address and user agent."
+suspicious = "A first-time caller, a long-lived user key from a new network, a command-line client where only an application is expected, or denials followed by success."
+carry = "Principal, key ID, source, agent, time."
+basis = "ref:sigma:f305fd62-beca-47da-ad95-7690a0620084"
+
+[[steps]]
+platform = "IaaS"
+look = "Object listing in data logs: S3 ListObjects or ListObjectVersions, Azure ListBlobs, Google storage.objects.list. Count distinct containers and calls per principal against its baseline."
+suspicious = "One principal walking many containers it has never touched, or paging through an entire large store."
+carry = "Containers listed, call count, start and end."
+basis = "analytic:AN1594"
+
+[[steps]]
+platform = "IaaS"
+look = "Anonymous or SAS/pre-signed listing requests in storage access logs."
+suspicious = "Successful unauthenticated listing from outside: the container is exposed, whoever asked."
+carry = "Container, source, objects returned if known."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "What the same credential did after listing: object reads, cross-account copies, policy changes, deletes, writes."
+suspicious = "Reads or overwrites of the listed objects, particularly of backups, secrets, state files or published content."
+carry = "Objects touched, bytes, destinations."
+basis = "ref:hearth:H462"
+
+[disposition]
+confirm = "A principal or source with no history of it enumerated storage contents, especially across several containers or followed by reads, copies or deletes."
+refute = "The principal, source and containers match a known application, job or person doing its usual work."
+open = "Data-level logging was off or the identity is shared. Enable it, and check management events for the same credential."

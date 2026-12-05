@@ -1,0 +1,59 @@
+{
+ "technique": "T1615",
+ "references": [
+  {
+   "id": "atomic:T1615",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Group Policy Discovery",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1615/T1615.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H267",
+   "source": "THORCollective/HEARTH",
+   "name": "Domain-wide SYSVOL sweep for Group Policy Preferences cpassword and LDAP description-field secrets",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H267.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:M038",
+   "source": "THORCollective/HEARTH",
+   "name": "Scoring LDAP sessions on object-class breadth and visited-to-returned ratio to surface EDR-evading directory collectors",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M038.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:e56d3073-83ff-4021-90fe-c658e0709e72",
+   "source": "SigmaHQ/sigma",
+   "name": "Gpresult Display Group Policy Information",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_gpresult_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:eb2fd349-ec67-4caa-9143-d79c7fb34441",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious GPO Discovery With Get-GPO",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_susp_get_gpo.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:5cb208df-e1aa-478d-ab2f-8270ff9999b9",
+   "source": "splunk/security_content",
+   "name": "Windows WinPEAS PowerShell Script Execution",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_winpeas_powershell_script_execution.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

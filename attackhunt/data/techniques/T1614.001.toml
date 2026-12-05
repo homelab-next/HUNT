@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program checked the host's language or keyboard layout to infer where it is and decide whether to act."
+benign = "Installers, localised applications, inventory agents, login scripts and shells read locale settings constantly; the APIs are called by almost any user interface program. Some tools run chcp to set console encoding. Judge by who asks: an unsigned or newly seen binary, and what it does or stops doing next."
+blind = "API calls and direct registry reads are usually not logged, and reading an environment variable such as LANG is invisible. A sample that exits on a match leaves very little. This cannot show the intent behind a legitimate-looking query."
+next = ["T1614", "T1082", "T1012", "T1497", "T1059.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "reg query of HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\Language or of the user's Keyboard Layout\\Preload; chcp; dism /online /Get-Intl."
+suspicious = "Run by a script host, document application or binary in a writable folder, particularly among other discovery commands."
+carry = "Command line, parent chain, user, host."
+basis = "ref:sigma:c43a5405-e8e1-4221-9ac9-dbe3fa14e886"
+
+[[steps]]
+platform = "Windows"
+look = "chcp started by cmd.exe /c from an unusual parent."
+suspicious = "A parent that has no console purpose, spawning a shell only to read the code page."
+carry = "Parent image and command line."
+basis = "ref:sigma:7090adee-82e2-4269-bd59-80691e7c6338"
+
+[[steps]]
+platform = "Windows"
+look = "Where API tracing or sandbox output exists: GetUserDefaultUILanguage, GetSystemDefaultUILanguage, GetKeyboardLayoutList by rare binaries, and how soon the process ends."
+suspicious = "Language query followed within moments by process exit or self-deletion, or by activity only on some hosts."
+carry = "Hash, signer, calls, exit time."
+basis = "analytic:AN1561"
+
+[[steps]]
+platform = "Linux"
+look = "locale, localectl status, reads of /etc/default/locale or /etc/locale.conf, printing LANG."
+suspicious = "Issued by a service account, a web or database process's shell, or a freshly dropped script alongside other host checks."
+carry = "Command, user, parent chain, script path."
+basis = "analytic:AN1562"
+
+[[steps]]
+platform = "macOS"
+look = "defaults read -g AppleLanguages or AppleLocale."
+suspicious = "Called by an unsigned application, a downloaded script or osascript shortly after first launch."
+carry = "Command, parent, application path and signing."
+basis = "analytic:AN1563"
+
+[disposition]
+confirm = "A process with no localisation purpose queried language or layout and then either exited, changed behaviour or continued into other discovery or payload activity."
+refute = "The query belongs to a signed installer, inventory or user-interface process, or a known script, with no follow-on of concern."
+open = "Only the query is visible. Examine the binary in isolation for language comparisons and exit paths, and review what the parent did next."
