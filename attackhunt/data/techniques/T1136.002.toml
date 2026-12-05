@@ -97,3 +97,21 @@ basis = "analytic:AN0008"
 confirm = "A domain account nobody requested was created by an unexplained identity or source, more so if given privilege, hidden by its name or already used."
 refute = "The creator is the provisioning system or an administrator with a matching request, and naming, OU, groups and use fit."
 open = "No request found and no use yet. Disable it pending an owner, review everything the creator did, and watch for attempts to log on."
+
+[[evasion]]
+defeats = 1
+how = "The provisioning identity is used and its naming rules copied, so creator and name look normal."
+still_seen = "Where DC logon records are kept, the creator's logon session still shows its source host, which may not be the provisioning server."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "The account is added over the directory protocols from the attacker's own tool, so no command line is seen on managed hosts."
+still_seen = "The 4720 on the domain controller still records the creating account and logon ID."
+module = "user-account-creation"
+
+[[evasion]]
+defeats = 5
+how = "The account is left unused for months, past the review after creation."
+still_seen = "Where creation records are retained or accounts are inventoried, the first logon of a long-dormant account can still be seen."
+module = "user-account-authentication"

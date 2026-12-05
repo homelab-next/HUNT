@@ -112,3 +112,21 @@ basis = "writer"
 confirm = "A user, host or process with no inventory role lists shares on many hosts or runs share-finding tools, particularly followed by file access or movement."
 refute = "The source is a known scanner, inventory or admin job and its account, targets and timing match its history."
 open = "Only flows to port 445 are seen with no process or share events. Identify the source process on that host."
+
+[[evasion]]
+defeats = 2
+how = "Hosts are queried a few at a time over days, so no short window crosses the threshold."
+still_seen = "Where connection records are retained, the count of distinct file-sharing destinations per process over weeks still grows."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Listing is done through the API by the attacker's own program, with no net command or script text."
+still_seen = "Where connection logging is on, that process still connects to port 445 on the hosts queried."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A known scanner or administrator host and account is used, listing only the few servers of interest inside normal hours."
+gap = true
+needs = "session-level attribution showing who drove the scanner or admin host and which job each query belonged to"

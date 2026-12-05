@@ -69,7 +69,7 @@ basis = "analytic:AN1436"
 
 [[steps]]
 platform = "Office Suite"
-look = "Tenant and policy audit: changes to trusted locations, macro policy and shared template locations (for example Set-TrustedLocation or policy changes)."
+look = "Tenant and policy audit: changes to trusted locations, macro policy and shared template locations."
 suspicious = "A new trusted location or relaxed macro setting made by an unexpected administrator, then templates appearing there."
 carry = "Setting, actor, address, affected users."
 basis = "analytic:AN1437"
@@ -78,3 +78,21 @@ basis = "analytic:AN1437"
 confirm = "A startup template contains macro code the user and deployment cannot explain, or Office spawns tools or connects out from it."
 refute = "The template matches the deployed master, or the user wrote the macro and it does only that task."
 open = "The template changed but cannot be collected or read. Obtain it before closing."
+
+[[evasion]]
+defeats = 1
+how = "The macro is added from inside Word or Excel, so the template's writer is the Office program itself."
+still_seen = "Office processes that then start shells or other programs at launch are still recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Another startup or template location is used, such as an alternate startup folder setting, so the usual paths stay unchanged."
+still_seen = "Where those Office registry keys are collected, the setting that names the new location is recorded."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "The macro waits for a trigger or works inside Office only, so launch shows no child process or connection."
+gap = true
+needs = "the extracted macro source of the template, or in-application macro execution telemetry"

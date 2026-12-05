@@ -112,3 +112,27 @@ basis = "analytic:AN1240"
 confirm = "A new account that no owner, ticket or tool accounts for exists or existed, especially if privileged, hidden or already used to sign in."
 refute = "The creator, name and group membership match provisioning, a package install or a recorded request, and sign-ins fit that purpose."
 open = "The account is listed but its creation is outside retention or the creator is a shared administrator. Disable pending an owner, and trace its sign-ins and the creator's session."
+
+[[evasion]]
+defeats = "all"
+how = "No account is created: a disabled, built-in or service account is re-enabled, given a password or shell, and used."
+still_seen = "Where account change auditing is on, the enable, password reset or attribute change is still recorded."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 1
+how = "The account is named like those provisioning makes and added through the API, so there is no net command."
+still_seen = "The 4720 still records the creating account and logon session, which can be checked against provisioning identities."
+module = "user-account-creation"
+
+[[evasion]]
+defeats = 3
+how = "The account database files are edited directly, so no useradd or ADD_USER record appears."
+still_seen = "Where file watches cover them, writes to the passwd and shadow files by a process other than account tools are recorded."
+module = "file-modification"
+
+[[evasion]]
+defeats = 6
+how = "The account is made in a container that is later replaced, taking the evidence with it."
+gap = true
+needs = "runtime command and file telemetry shipped off the container as it happens"

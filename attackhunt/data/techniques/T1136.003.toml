@@ -102,3 +102,21 @@ basis = "ref:splunk:32880707-f512-414e-bd7f-204c0c85b758"
 confirm = "An account nobody requested was created by a compromised or unexplained actor, particularly with privilege, credentials or sign-ins from outside the organisation's sources."
 refute = "The creator is the provisioning system, pipeline or a named administrator with a matching request, and the account's access and use fit its purpose."
 open = "The request cannot be traced and the account has not been used. Ask the creator and resource owner, disable it if no owner appears, and review what the creator did."
+
+[[evasion]]
+defeats = 1
+how = "Creation is made through the existing provisioning identity or deployment pipeline, so the actor looks normal."
+still_seen = "Where the audit log records client and source address, a call from an unusual place or client for that identity remains."
+module = "user-account-creation"
+
+[[evasion]]
+defeats = 2
+how = "Roles, credentials and first sign-in are held back for weeks after creation."
+still_seen = "The later grant or credential addition is still recorded as an account change where that audit is retained."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 5
+how = "The account is made directly inside a product whose audit feed is not collected."
+gap = true
+needs = "that product's user audit log, or a periodic export of its account list"
