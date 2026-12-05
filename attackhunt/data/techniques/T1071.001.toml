@@ -1,0 +1,117 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware or an implant is taking commands from its operator, and returning results, over HTTP, HTTPS or WebSocket from a host in the environment."
+benign = "Updaters, telemetry, health checks, certificate checks, chat and sync clients and monitoring agents beacon regularly to the same places, often with odd user agents and POSTs. Developers and scripts use curl and web libraries; remote development tunnels may be sanctioned. Tell apart by process and signer, how many hosts share the destination, its age and owner, request and response shape, and whether behaviour changes with user activity."
+blind = "Without decryption, paths, headers and bodies are hidden, leaving destination, size and timing. C2 over popular cloud services, through the browser, domain fronting or injection into a trusted process blends in. Very slow beacons fall outside short windows. QUIC may bypass inspection. DNS C2 is T1071.004; tunnels and proxies have their own techniques."
+next = ["T1071.004", "T1573", "T1102", "T1090", "T1571", "T1572", "T1041", "T1105", "T1219"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+why = "Gives the parent and command line of the process that connects"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Per process, the web destinations it reaches. Stack process path and destination across hosts against 30 days or more; start with scripting hosts, rundll32, dllhost, and binaries in user-writable folders."
+suspicious = "A process with no reason to use the web, or one rare binary, reaching a destination few hosts ever visit, or a bare address."
+carry = "Process, hash, parent, destination, first seen, bytes."
+basis = "analytic:AN0075"
+
+[[steps]]
+platform = "Windows"
+look = "Timing and volume per host and destination: intervals, jitter, request and response sizes, long-lived connections. Include windows long enough for daily beacons."
+suspicious = "Machine-like regularity that continues when no one is logged on interacting, small polls with occasional large transfers, or a sudden change of interval."
+carry = "Interval spread, sizes, hours active, owning process."
+basis = "ref:hearth:M066"
+
+[[steps]]
+platform = "Windows"
+look = "Request details where visible: user agent, method, path, headers, POST bodies, TLS server name and certificate."
+suspicious = "Empty, scripting or encoded user agents, a browser agent from a non-browser, long encoded values in paths or cookies, encoded POSTs to a rare host."
+carry = "Sample requests, certificate, server address."
+basis = "ref:sigma:894a8613-cf12-48b3-8e57-9085f54aa0c3"
+
+[[steps]]
+platform = "Windows"
+look = "Legitimate platforms as channels: code hosting, chat, paste, storage and tunnel services reached by processes other than their client or a browser."
+suspicious = "An unusual process polling and posting to such a service, or a developer tunnel started on a host with no development use."
+carry = "Account or repository in the request if seen, process, schedule."
+basis = "ref:hearth:M036"
+
+[[steps]]
+platform = "Linux"
+look = "curl, wget, interpreters and custom binaries making repeated web requests; parent cron, systemd or a web service; changed user agents; non-standard ports."
+suspicious = "Regular polling from /tmp or a hidden binary, POSTs carrying command output, or a daemon account reaching outside."
+carry = "Process tree, command line, destination, persistence that starts it."
+basis = "analytic:AN0076"
+
+[[steps]]
+platform = "macOS"
+look = "Web connections by script interpreters, Automator, launch agents and daemons and unsigned apps."
+suspicious = "A launch item whose program polls a rare domain, or encoded data in URIs or cookies."
+carry = "Plist, binary signer, destination, interval."
+basis = "analytic:AN0077"
+
+[[steps]]
+platform = "ESXi"
+look = "Outbound HTTP or HTTPS from the hypervisor: curl or wget in shell history and startup scripts, and flows to public addresses."
+suspicious = "Any connection to an unknown public host; a hypervisor should reach only a short list of management and update endpoints."
+carry = "Script, destination, account, shell sessions."
+basis = "analytic:AN0078"
+
+[[steps]]
+platform = "Network Devices"
+look = "Web traffic originating from device management addresses, and in mirrored traffic WebSocket upgrades and TLS handshakes with unusual traits."
+suspicious = "A device initiating sessions to the internet, long WebSocket sessions it has no feature for, or certificates unrelated to the name asked for."
+carry = "Device, peer, handshake details, duration."
+basis = "analytic:AN0079"
+
+[disposition]
+confirm = "A process or device with no legitimate reason keeps exchanging data with an unexplained destination, particularly with command execution, file drops or persistence on that host."
+refute = "The destination and process belong to a known product, vendor or sanctioned tool, seen the same way across its install base."
+open = "Only flow data shows an odd destination. Identify the owning process on the host, capture traffic if possible and check what else the host did at each change in rhythm."

@@ -1,0 +1,77 @@
+{
+ "technique": "T1218.005",
+ "references": [
+  {
+   "id": "sigma:03cc0c25-389f-4bf8-b48d-11878079f1ca",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious MSHTA Child Process",
+   "author": "Michael Haag",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mshta_susp_child_processes.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:67f113fa-e23d-4271-befa-30113b3e08b1",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious JavaScript Execution Via Mshta.EXE",
+   "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mshta_javascript.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b98d0db6-511d-45de-ad02-e82a98729620",
+   "source": "SigmaHQ/sigma",
+   "name": "Remotely Hosted HTA File Executed Via Mshta.EXE",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mshta_http.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:cc7abbd0-762b-41e3-8a26-57ad50d2eea3",
+   "source": "SigmaHQ/sigma",
+   "name": "MSHTA Execution with Suspicious File Extensions",
+   "author": "Diego Perez (@darkquassar), Markus Neis, Swisscom (Improve Rule), Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mshta_susp_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ed5d72a6-f8f4-479d-ba79-02f6a80d7471",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential LethalHTA Technique Execution",
+   "author": "Markus Neis",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mshta_lethalhta_technique.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:4aa5d062-e893-11eb-9eb2-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Mshta spawning Rundll32 OR Regsvr32 Process",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/mshta_spawning_rundll32_or_regsvr32_process.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:91c79f14-5b41-11eb-ae93-0242ac130002",
+   "source": "splunk/security_content",
+   "name": "Detect Rundll32 Inline HTA Execution",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/detect_rundll32_inline_hta_execution.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:e13ceade-b673-4d34-adc4-4d9c01729753",
+   "source": "splunk/security_content",
+   "name": "Windows Mshta Execution In Registry",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_mshta_execution_in_registry.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

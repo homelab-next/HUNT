@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used mshta.exe to run a local, remote or inline HTML application or script, executing code through a signed Windows binary."
+benign = "Some line-of-business front ends, printer and hardware vendor installers, and old administrative tools ship HTA files and run them from program folders or a share, sometimes spawning cmd. The same path and children recur on hosts with that software. Tell apart by where the content comes from, whether it is inline or remote, the parent, and what the HTA starts or writes."
+blind = "Script content run from a remote or deleted HTA may not be recoverable. mshta reached through COM or a file association may show no useful command line. A renamed copy evades name filters without original file name data. Plain .js or .vbs run by wscript is T1059.007 or T1059.005, and other proxy binaries are separate sub-techniques."
+next = ["T1059.005", "T1059.007", "T1059.001", "T1204.002", "T1105", "T1547.001", "T1053.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+why = "Shows autorun values that call mshta"
+
+[[steps]]
+platform = "Windows"
+look = "mshta.exe command lines with http, https or other URLs, including hosts given as bare addresses."
+suspicious = "Any remote content from a host not belonging to a known application, especially after a link click, pasted command or document."
+carry = "URL, parent, user, response if captured."
+basis = "ref:sigma:b98d0db6-511d-45de-ad02-e82a98729620"
+
+[[steps]]
+platform = "Windows"
+look = "Inline script on the command line (javascript:, vbscript:), and rundll32 invoking the HTML application entry point in mshtml."
+suspicious = "Inline code is rarely used by software; look for object creation, encoded strings, or fetching a scriptlet."
+carry = "Whole command line, decoded content, parent."
+basis = "ref:splunk:91c79f14-5b41-11eb-ae93-0242ac130002"
+
+[[steps]]
+platform = "Windows"
+look = "HTA execution from Temp, Downloads, AppData, Public, archives, or files with other extensions passed to mshta."
+suspicious = "A recently downloaded or written file, a double extension, or content hidden inside another file type."
+carry = "File, hash, origin, writer."
+basis = "ref:sigma:cc7abbd0-762b-41e3-8a26-57ad50d2eea3"
+
+[[steps]]
+platform = "Windows"
+look = "Children of mshta.exe, and unusual parents such as office programs or svchost.exe."
+suspicious = "mshta starting PowerShell, cmd, script hosts, rundll32, regsvr32 or download tools; started by svchost, which can mean remote COM activation."
+carry = "Process tree, command lines, source of any remote logon."
+basis = "ref:sigma:03cc0c25-389f-4bf8-b48d-11878079f1ca"
+
+[[steps]]
+platform = "Windows"
+look = "Effects: outbound connections by mshta.exe and files it writes, particularly executables or scripts."
+suspicious = "Connections to rare destinations or payloads written to world-writable folders."
+carry = "Destinations, file paths and hashes, later execution."
+basis = "analytic:AN1397"
+
+[[steps]]
+platform = "Windows"
+look = "Persistence: Run values, scheduled tasks, services or startup items whose data calls mshta or holds javascript: or vbscript:."
+suspicious = "Any autostart invoking mshta with a URL or inline script."
+carry = "Value or task, creator, time, referenced content."
+basis = "ref:splunk:e13ceade-b673-4d34-adc4-4d9c01729753"
+
+[disposition]
+confirm = "mshta ran remote, inline or unexplained content that spawned programs, downloaded files or set up persistence."
+refute = "The HTA is a known application's file with unchanged hash, run from its install location with its usual children."
+open = "Content is unavailable and effects are unclear. Retrieve it from cache, disk or proxy records and follow the host's activity after the run."

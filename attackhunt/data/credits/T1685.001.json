@@ -1,0 +1,86 @@
+{
+ "technique": "T1685.001",
+ "references": [
+  {
+   "id": "atomic:T1685.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Disable or Modify Tools: Disable or Modify Windows Event Log",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.001/T1685.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:0a13e132-651d-11eb-ae93-0242ac130002",
+   "source": "SigmaHQ/sigma",
+   "name": "Audit Policy Tampering Via Auditpol",
+   "author": "Janantha Marasinghe (https://github.com/blueteam0ps)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_auditpol_susp_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:0cb8d736-995d-4ce7-a31e-1e8d452a1459",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential EventLog File Location Tampering",
+   "author": "D3F7A5105",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_evtx_file_key_tamper.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:2f78da12-f7c7-430b-8b19-a28f269b77a3",
+   "source": "SigmaHQ/sigma",
+   "name": "Disable Windows Event Logging Via Registry",
+   "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_disable_winevt_logging.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:69aeb277-f15f-4d2d-b32a-55e883609563",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Event Auditing Disabled",
+   "author": "@neu5ron, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_disable_event_auditing.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:7d9263bd-dc47-4a58-bc92-5474abab390c",
+   "source": "SigmaHQ/sigma",
+   "name": "Change Winevt Channel Access Permission Via Registry",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_change_winevt_channelaccess.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8839e550-52d7-4958-9f2f-e13c1e736838",
+   "source": "SigmaHQ/sigma",
+   "name": "Security Event Logging Disabled via MiniNt Registry Key - Registry Set",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_create_minint_key.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d7b81144-b866-48a4-9bcc-275dc69d870e",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows EventLog Autologger Session Registry Modification Via CommandLine",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_autologger_session_registry_modification.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:f067f7cf-f41b-4a60-985e-c23e268a13cb",
+   "source": "splunk/security_content",
+   "name": "Windows Audit Policy Cleared via Auditpol",
+   "author": "Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_audit_policy_cleared_via_auditpol.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

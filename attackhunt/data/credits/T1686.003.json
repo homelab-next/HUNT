@@ -1,0 +1,77 @@
+{
+ "technique": "T1686.003",
+ "references": [
+  {
+   "id": "sigma:00bb5bd5-1379-4fcf-a965-a5b6f7478064",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Firewall Settings Have Been Changed",
+   "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/firewall_as/win_firewall_as_setting_change.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:04b60639-39c0-412a-9fbe-e82499c881a3",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Defender Firewall Has Been Reset To Its Default Configuration",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/firewall_as/win_firewall_as_reset_config.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:6648f900-4a7d-47e3-bad6-952b313a1c0e",
+   "source": "SigmaHQ/sigma",
+   "name": "Add Authorized Applications to Microsoft Defender Firewall via Registry",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_defender_firewall_add_exception.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:79609c82-a488-426e-abcf-9f341a39365d",
+   "source": "SigmaHQ/sigma",
+   "name": "All Rules Have Been Deleted From The Windows Firewall Configuration",
+   "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/firewall_as/win_firewall_as_delete_all_rules.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:974515da-6cc5-4c95-ae65-f97f9150ec7f",
+   "source": "SigmaHQ/sigma",
+   "name": "Disable Microsoft Defender Firewall via Registry",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_disable_defender_firewall.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c69fc6a2-607d-4530-b7d1-75823af1bde4",
+   "source": "SigmaHQ/sigma",
+   "name": "Allow Exceptions in Microsoft Defender Firewall via Registry",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_allow_defender_firewall_exceptions.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:cde0a575-7d3d-4a49-9817-b8004a7bf105",
+   "source": "SigmaHQ/sigma",
+   "name": "Uncommon New Firewall Rule Added In Windows Firewall Exception List",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/firewall_as/win_firewall_as_add_rule.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:eca81e8d-09e1-4d04-8614-c91f44fd0519",
+   "source": "SigmaHQ/sigma",
+   "name": "New Firewall Rule Added In Windows Firewall Exception List Via WmiPrvSE.EXE",
+   "author": "frack113, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/firewall_as/win_firewall_as_add_rule_wmiprvse.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

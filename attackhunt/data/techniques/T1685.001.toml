@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone disabled, narrowed or redirected Windows event logging or audit policy so that later activity is not recorded."
+benign = "Group Policy reapplies audit settings, software installers register and disable their own channels, administrators resize logs or tune noisy subcategories, and image builds change settings once. These come from SYSTEM policy processing, installers or a known team, identically across a group. Tell apart by which category or channel lost coverage, who did it, whether peers changed too and what ran straight after."
+blind = "Once logging is off, later events are missing, so rely on the change itself, forwarded copies and gaps. In-memory tampering with the event service or tracing providers leaves no configuration change. Offline registry edits are not logged. Clearing logs is T1685.005 and stopping security agents is another sub-technique of T1685."
+next = ["T1685.005", "T1685", "T1112", "T1569.002", "T1059.001", "T1003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Audit policy changes: 4719, and auditpol with /set disable or exclude, /clear, /remove, /restore or /sd."
+suspicious = "Success or failure auditing removed for logon, process, account or policy subcategories on one or few hosts, by a user session and not policy refresh."
+carry = "Subcategory, old and new setting, account, logon ID."
+basis = "ref:splunk:f067f7cf-f41b-4a60-985e-c23e268a13cb"
+
+[[steps]]
+platform = "Windows"
+look = "EventLog service control: sc, Set-Service or Stop-Service naming eventlog; Services\\EventLog Start value; service state events."
+suspicious = "Start type set to disabled, or the service stopping other than at shutdown."
+carry = "Command, account, times the service was down."
+basis = "analytic:AN0535"
+
+[[steps]]
+platform = "Windows"
+look = "Registry: Control\\WMI\\Autologger\\EventLog-Security, -System or -Application Start or provider Enabled values; creation of Control\\MiniNt."
+suspicious = "Any such change outside a build process. These often take effect at the next restart, so check for a reboot soon after."
+carry = "Value, writer process, user, next boot time."
+basis = "ref:sigma:d7b81144-b866-48a4-9bcc-275dc69d870e"
+
+[[steps]]
+platform = "Windows"
+look = "Channel settings: WINEVT\\Channels Enabled set to 0 or ChannelAccess changed; log file path moved under Services\\EventLog; wevtutil sl."
+suspicious = "PowerShell, task scheduler or remote management channels disabled, access narrowed so collectors cannot read, a tiny size limit, or logs moved."
+carry = "Channel, setting before and after, writer."
+basis = "ref:sigma:2f78da12-f7c7-430b-8b19-a28f269b77a3"
+
+[[steps]]
+platform = "Windows"
+look = "Web server logging turned off: IIS HTTP logging settings changed with appcmd or PowerShell."
+suspicious = "Logging disabled for a site with no change record, particularly with new files or modules on that server."
+carry = "Site, command, account, other changes."
+basis = "ref:atomic:T1685.001"
+
+[[steps]]
+platform = "Windows"
+look = "Silent tampering: gaps or sharp drops in a host's event volume against its own pattern while it is evidently up; unusual modules or handles into the event service process."
+suspicious = "A running host that stops producing one channel or everything, with no restart, outage or policy change to explain it."
+carry = "Gap start and end, last events before, processes active."
+basis = "writer"
+
+[disposition]
+confirm = "Coverage was reduced by an account or process with no mandate, especially close to credential access, lateral movement or other suspicious activity."
+refute = "The change comes from policy, an installer or a documented administrator action applied consistently, and logging of security events remained."
+open = "A gap or setting change without an identifiable author. Restore logging, collect forwarded records and other host traces around the start of the gap."

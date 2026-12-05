@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone disabled the Windows host firewall or added, changed or removed rules to let their tools or remote access through, or to cut a host off from something."
+benign = "Installers add allow rules for their own programs, Group Policy and management tools rewrite rules, VPN and virtualisation software changes profiles, and administrators open ports for a change. These come from known processes and recur across hosts with that software. Tell apart by direction, port, program path, profile, who made the change and what connected afterwards."
+blind = "Rule changes are logged only with the firewall log or policy change auditing. Filtering done by other drivers or direct use of the filtering platform bypasses these rules. Listing current rules shows no history. Cloud security groups are T1686.001 and network device rules are outside this sub-technique."
+next = ["T1021.001", "T1021.002", "T1090", "T1572", "T1112", "T1569.002", "T1685"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "firewall-disable"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Firewall turned off: netsh advfirewall set ... state off, Set-NetFirewallProfile -Enabled False, EnableFirewall set to 0 under SharedAccess\\Parameters\\FirewallPolicy."
+suspicious = "Any profile disabled outside an approved tool, especially on servers, or a policy value written by a script."
+carry = "Profile, writer, account, whether re-enabled."
+basis = "ref:sigma:974515da-6cc5-4c95-ae65-f97f9150ec7f"
+
+[[steps]]
+platform = "Windows"
+look = "New or changed rules: firewall operational log (2004, 2005; newer builds use further IDs), Security 4946 and 4947, netsh add rule, New-NetFirewallRule. Stack across hosts."
+suspicious = "Inbound allow for a program in a writable folder, for any address, or for remote access ports; names imitating Windows components."
+carry = "Rule name, direction, port, program, modifying process."
+basis = "ref:sigma:cde0a575-7d3d-4a49-9817-b8004a7bf105"
+
+[[steps]]
+platform = "Windows"
+look = "Who made rule changes: modifying application and parent, including changes through WmiPrvSE.exe or remote sessions."
+suspicious = "A shell, script host or unknown binary as modifier, or a remote change from a source that does not manage the host."
+carry = "Process chain, source logon, rule."
+basis = "ref:sigma:eca81e8d-09e1-4d04-8614-c91f44fd0519"
+
+[[steps]]
+platform = "Windows"
+look = "Bulk changes: firewall reset (2032), all rules deleted (2033), rule deletions (2006, 4948), the firewall service stopping."
+suspicious = "Reset, mass deletion or service stop by a user session; removal of block rules that protected against a specific path."
+carry = "What was removed, account, time."
+basis = "ref:sigma:79609c82-a488-426e-abcf-9f341a39365d"
+
+[[steps]]
+platform = "Windows"
+look = "Registry-written rules and exceptions: AuthorizedApplications lists, rule values and DoNotAllowExceptions under FirewallPolicy, set without netsh or cmdlets."
+suspicious = "Direct writes by non-system processes."
+carry = "Value data, writer, program allowed."
+basis = "ref:sigma:6648f900-4a7d-47e3-bad6-952b313a1c0e"
+
+[[steps]]
+platform = "Windows"
+look = "Outbound block rules aimed at security, logging or management programs or their servers."
+suspicious = "A rule that stops a monitoring or update program from communicating, followed by that host going quiet."
+carry = "Rule, blocked program or address, last telemetry."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "After the change: connections newly permitted (5156) or blocked (5157), where recorded."
+suspicious = "First inbound use of the opened port from an unexpected source, or a listener that appeared with the rule."
+carry = "Source, port, listening process."
+basis = "analytic:AN2043"
+
+[disposition]
+confirm = "A firewall change nobody owns that exposes a service or silences defences, followed by connections or activity that depend on it."
+refute = "The change matches policy, an installer for the named program or a ticket, and traffic after it is expected."
+open = "A rule exists with no creation record. Examine the allowed program and port, check for listeners and connections, and ask the host owner before removing it."

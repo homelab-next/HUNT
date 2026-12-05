@@ -1,0 +1,84 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran commands through a Windows utility that launches other programs (not a command shell asked for directly), to hide the real parent or get around restrictions on shells and scripts."
+benign = "Batch maintenance uses forfiles; the compatibility assistant starts old applications; ssh users configure ProxyCommand for jump hosts; developers use WSL to call Windows tools; software virtualisation uses scriptrunner. These repeat with the same arguments on known hosts. Tell apart by what is launched, from where, the grandparent, and whether the indirection serves any purpose the user or software has."
+blind = "Many programs can start others; this covers the common ones only. Commands run entirely inside a Linux subsystem may not appear as Windows processes. A renamed utility escapes name matches unless original file names or hashes are recorded. Utilities that proxy execution of code files (mshta, rundll32) are T1218 and its sub-techniques."
+next = ["T1059.001", "T1059.003", "T1218", "T1204.002", "T1036.003", "T1105", "T1021.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "forfiles.exe with /c and its children, including chains of forfiles starting forfiles."
+suspicious = "A search mask matching one harmless system file used only to launch something, or a child shell, script host or file in a writable folder."
+carry = "Both command lines, grandparent, child hash."
+basis = "ref:splunk:1fdf31c9-ff4d-4c48-b799-0e8666e08787"
+
+[[steps]]
+platform = "Windows"
+look = "pcalua.exe with -a and what it starts; scriptrunner.exe with -appvscript."
+suspicious = "A target in Temp, Downloads, AppData or on a share, or these run by a script, office program or browser on hosts that never use them."
+carry = "Command line, parent, target file, user."
+basis = "ref:splunk:3428ac18-a410-4823-816c-ce697d26f7a8"
+
+[[steps]]
+platform = "Windows"
+look = "conhost.exe used as a parent: command lines handing it a program to run, and its children."
+suspicious = "conhost starting shells or script hosts, especially headless or from a shortcut, scheduled task or Run value."
+carry = "Full command, what invoked conhost, children."
+basis = "ref:sigma:dfa03a09-8b92-4d83-8e74-f72839b1c407"
+
+[[steps]]
+platform = "Windows"
+look = "wsl.exe and bash.exe with -e, --exec or inline commands; Windows programs started under wsl.exe or wslhost.exe."
+suspicious = "WSL on a host or user with no development need, root execution, or Windows shells launched back from Linux."
+carry = "Inner command, distribution, children, connections."
+basis = "ref:sigma:dec44ca7-61ad-493c-bfd7-8819c5faa09b"
+
+[[steps]]
+platform = "Windows"
+look = "ssh.exe or sftp.exe with ProxyCommand or LocalCommand on the command line, and writes to %USERPROFILE%\\.ssh\\config adding them."
+suspicious = "The command given is a shell, downloader or script, not a connection helper; the config written by a non-editor process; outbound SSH to an unknown host."
+carry = "Command or config lines, destination, writer."
+basis = "analytic:AN0576"
+
+[[steps]]
+platform = "Windows"
+look = "Other launchers: ftp.exe with a -s script file, msdt.exe with answer or cabinet files, sdiagnhost.exe children, and similar utilities with unexpected children."
+suspicious = "A utility spawning a shell or writing autorun values it has no part in."
+carry = "Input file, children, registry changes."
+basis = "ref:sigma:06b401f4-107c-4ff9-947f-9ec1e7649f1e"
+
+[[steps]]
+platform = "Windows"
+look = "Origin of the invocation: shortcuts, downloaded files, the Run dialog history (RunMRU), tasks and autoruns containing these utilities."
+suspicious = "A user-pasted or downloaded one-liner using an indirection tool, then network or file activity."
+carry = "Source artefact, user, time, payload."
+basis = "ref:splunk:a15aa1ab-2b79-467f-8201-65e0f32d5b1a"
+
+[disposition]
+confirm = "An indirection utility launched a command with no administrative or application purpose, leading to download, script execution, persistence or other follow-on activity."
+refute = "The same invocation belongs to a known script or product, recurs on its hosts and starts only its own programs."
+open = "The launched program has gone or its purpose is unclear. Retrieve the input script or config and the target, and trace the first parent."

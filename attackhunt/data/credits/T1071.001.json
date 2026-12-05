@@ -1,0 +1,77 @@
+{
+ "technique": "T1071.001",
+ "references": [
+  {
+   "id": "hearth:M036",
+   "source": "THORCollective/HEARTH",
+   "name": "Scoring endpoint traffic to legitimate SaaS platforms for bidirectional C2 — process rarity, interval regularity, and flow asymmetry",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M036.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:M066",
+   "source": "THORCollective/HEARTH",
+   "name": "A beacon once a day: scoring destinations whose inter-arrival time is longer than the hunting window, and the regime switch from 28 hours to 6 minutes that means the implant has been tasked",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M066.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:21e44d78-95e7-421b-a464-ffd8395659c4",
+   "source": "SigmaHQ/sigma",
+   "name": "HTTP Request With Empty User Agent",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/web/proxy_generic/proxy_ua_empty.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:894a8613-cf12-48b3-8e57-9085f54aa0c3",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Base64 Encoded User-Agent",
+   "author": "Florian Roth (Nextron Systems), Brian Ingram (update)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/web/proxy_generic/proxy_ua_susp_base64.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:90d6bd71-dffb-4989-8d86-a827fedd6624",
+   "source": "SigmaHQ/sigma",
+   "name": "Visual Studio Code Tunnel Execution",
+   "author": "Nasreddine Bencherchali (Nextron Systems), citron_ninja",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_vscode_tunnel_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b86d356d-6093-443d-971c-9b07db583c68",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Curl Change User Agents - Linux",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/process_creation/proc_creation_lnx_susp_curl_useragent.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c8557060-9221-4448-8794-96320e6f3e74",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows PowerShell User Agent",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/web/proxy_generic/proxy_ua_powershell.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:0590881d-7b81-48dd-9674-1f23f7db5d40",
+   "source": "splunk/security_content",
+   "name": "HTTP POST Request with Encoded Payload",
+   "author": "Raven Tait, Nasreddine Bencherchali, Onur Mustafa Erdogan, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/network/http_post_request_with_encoded_payload.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

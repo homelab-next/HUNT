@@ -1,0 +1,95 @@
+{
+ "technique": "T1202",
+ "references": [
+  {
+   "id": "atomic:T1202",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Indirect Command Execution",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1202/T1202.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H354",
+   "source": "THORCollective/HEARTH",
+   "name": "PowerShell run through the Windows Scripted Diagnostics engine, so sdiagnhost.exe owns the Run-key write instead of the implant",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H354.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:06b401f4-107c-4ff9-947f-9ec1e7649f1e",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Arbitrary Command Execution Via FTP.EXE",
+   "author": "Victor Sergeev, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_ftp_arbitrary_command_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:762bb580-79b4-40f4-8b9e-9349ce1710f4",
+   "source": "SigmaHQ/sigma",
+   "name": "Indirect Command Execution via SFTP ProxyCommand",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_sftp_proxy_command_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:dec44ca7-61ad-493c-bfd7-8819c5faa09b",
+   "source": "SigmaHQ/sigma",
+   "name": "Arbitrary Command Execution Using WSL",
+   "author": "oscd.community, Zach Stanford @svch0st, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/process_creation/proc_creation_win_wsl_arbitrary_command_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:dfa03a09-8b92-4d83-8e74-f72839b1c407",
+   "source": "SigmaHQ/sigma",
+   "name": "Potentially Suspicious Child Processes Spawned by ConHost",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_conhost_susp_winshell_child_process.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:1fdf31c9-ff4d-4c48-b799-0e8666e08787",
+   "source": "splunk/security_content",
+   "name": "Windows Indirect Command Execution Via forfiles",
+   "author": "Eric McGinnis, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_indirect_command_execution_via_forfiles.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:3428ac18-a410-4823-816c-ce697d26f7a8",
+   "source": "splunk/security_content",
+   "name": "Windows Indirect Command Execution Via pcalua",
+   "author": "Eric McGinnis, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_indirect_command_execution_via_pcalua.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:a15aa1ab-2b79-467f-8201-65e0f32d5b1a",
+   "source": "splunk/security_content",
+   "name": "Windows RunMRU Command Execution",
+   "author": "Nasreddine Bencherchali, Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_runmru_command_execution.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:bfdaabe7-3db8-48c5-80c1-220f9b8f22be",
+   "source": "splunk/security_content",
+   "name": "Windows Indirect Command Execution Via Series Of Forfiles",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_indirect_command_execution_via_series_of_forfiles.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
