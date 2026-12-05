@@ -88,3 +88,21 @@ basis = "analytic:AN1463"
 confirm = "A name uses U+202E to hide an executable or script type and it arrived from outside or was run."
 refute = "The character belongs to right-to-left language text, the type shown is the true type, and the origin is known."
 open = "The name is seen only in escaped or partial form, or the file was not recovered. Get the raw bytes and the delivery source."
+
+[[evasion]]
+defeats = 1
+how = "The name travels inside an archive or disk image, so no file with that name exists until it is opened, and perhaps only in a temporary folder."
+still_seen = "Where process telemetry is collected, the start of a file whose path holds the character, with an archive tool or file manager as parent."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Once started, the file drops its real payload under an ordinary name and removes the deceptive one."
+still_seen = "Where file and process records are retained, the first creation and start of the deceptive name, and the files and children that followed."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The collection or display path strips or replaces the character, so stored records show a different name."
+gap = true
+needs = "Records or file collection that keep the raw name bytes or code points."

@@ -56,3 +56,21 @@ basis = "analytic:AN0813"
 confirm = "A file ending in a space is really executable or a script, imitates another type, and was run, referenced for persistence or delivered from outside."
 refute = "The content matches the apparent type and is not executable, or a known application creates it."
 open = "The log may have trimmed or added the space. Confirm the name bytes on disk."
+
+[[evasion]]
+defeats = 2
+how = "The file is renamed or deleted after it has run, or kept outside the folders searched."
+still_seen = "Where exec arguments are recorded without trimming, the original path with its trailing space."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The file arrives inside an archive and gets its trailing space only when unpacked on the target."
+still_seen = "Where file creation is recorded with exact names, the unpacking program writing a name that ends in a space."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Logging or collection trims the name, so records show an ordinary document name."
+gap = true
+needs = "Exec and file records, or file collection, that keep the exact name bytes including trailing whitespace."

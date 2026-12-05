@@ -132,3 +132,27 @@ basis = "ref:splunk:a51bfe1a-94f0-48cc-b4e4-16a110145893"
 confirm = "The file or workload carries a trusted name or place but its origin, signer or hash proves it is not that component, and it ran or was set to run."
 refute = "It is verified by signature, package or vendor hash, or is a known product's own copy installed in its documented way."
 open = "Unsigned and rare but no behaviour seen. Collect the file, analyse it, find who wrote it and watch for execution."
+
+[[evasion]]
+defeats = 1
+how = "Code runs inside the genuine program, by injection or a loaded library, so name, path, signer and parent are all correct."
+still_seen = "Where connections, children or module loads are recorded, behaviour the program never shows or an unsigned or rare module inside it."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "The imitation uses a new, believable vendor or product name that resembles nothing on the comparison list."
+still_seen = "Where new executables are recorded with hash and signer, a rare unsigned or unexpectedly signed file set to persist or making connections."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The genuine file is replaced in place under its own name and path."
+still_seen = "Package or signature verification against vendor data fails, or the hash differs from peers on the same build."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 5
+how = "A workload takes the exact name, namespace and labels of a real deployment, differing only in what it runs."
+still_seen = "Where image references and digests are recorded, a digest or registry that the deployment's source does not define."
+module = "image-metadata"

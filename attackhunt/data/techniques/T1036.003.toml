@@ -105,3 +105,27 @@ basis = "analytic:AN0013"
 confirm = "A renamed or relocated legitimate tool was run to do something its user had no reason to, or by a process that placed it there to avoid notice."
 refute = "The copy belongs to an identified product or build, present across hosts, with expected signer, path and behaviour."
 open = "The mismatch is real but its activity is unclear. Collect the file, its creator and command history, and compare with the vendor's release."
+
+[[evasion]]
+defeats = 1
+how = "The version resource of the copy is edited or removed, so the original file name no longer gives it away."
+still_seen = "Where signature results are collected, a failing or missing signature on an executable that behaves like a known tool; its switches can still appear on the command line."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 2
+how = "A few bytes of the binary are changed, so its hash matches no known tool."
+still_seen = "Where file creation is recorded, a new executable in a user-writable or temporary folder that no package or installer accounts for, followed by its execution."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The tool is brought in from outside or copied by a program's own file calls, so no copy command is logged."
+still_seen = "Where file creation is recorded, the new executable and its writing process, then its first run."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "Arguments are supplied through a configuration or response file, standard input or an interactive prompt, so the telling switches are not on the command line."
+still_seen = "The process still runs from its odd path, and where connections and children are recorded they show what it did."
+module = "process-creation"

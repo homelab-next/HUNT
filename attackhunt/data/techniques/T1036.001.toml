@@ -73,3 +73,33 @@ basis = "analytic:AN0090"
 confirm = "A file claims a known publisher, fails validation, differs from that publisher's release and was run or set to persist with no explanation."
 refute = "The failure is explained (known patch, corrupt download, internal certificate not trusted on this host) and the hash is accounted for."
 open = "The file is gone or the signature cannot be checked. Hunt the hash and path elsewhere and collect a copy."
+
+[[evasion]]
+defeats = 1
+how = "The copied signature and certificate data are left off, so the file is plainly unsigned and only its version resource claims the vendor."
+still_seen = "Where version metadata and signature results are collected, a major vendor's name on an unsigned file with a hash or path unlike that vendor's other copies."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 1
+how = "Content is added to a signed file in a way the signature does not cover, so verification still reports it as valid."
+still_seen = "Where file hashes are collected, the hash differs from the publisher's release of the same product and version."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 3
+how = "The failing file is a library or driver loaded by an ordinary signed program, so no process is created from it."
+still_seen = "Where module or driver loads are recorded with signature status, an invalid or unsigned image claiming a known publisher."
+module = "module-load"
+
+[[evasion]]
+defeats = 4
+how = "The macOS binary is re-signed ad hoc, so verification passes although the named developer did not sign it."
+still_seen = "Signature details showing an ad hoc signature and no team identifier on software that names a known developer."
+module = "file-metadata"
+
+[[evasion]]
+defeats = "all"
+how = "The file is removed soon after it runs, before its signature has been checked."
+gap = true
+needs = "Signature status and hash recorded at execution time, or automatic collection of new executables."
