@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran a malicious Control Panel item (.cpl, a DLL) through control.exe or the shell, or registered one to load."
+benign = "Users open applets all day; audio, display and driver vendors ship signed .cpl files in System32 or Program Files and register them at install. Compare path, signer, install time and how many hosts have it."
+blind = "Opening an applet from the interface looks the same as an attacker's call. A trojaned applet in a system folder needs hash or signature checks. Other rundll32 abuse is T1218.011."
+next = ["T1218.011", "T1204.002", "T1566.001", "T1547", "T1053.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "control.exe, or rundll32 with shell32.dll Control_RunDLL (or Control_RunDLLAsUser), naming a .cpl; stack the paths."
+suspicious = "A .cpl outside System32 and program folders, in a user-writable folder, or on a share."
+carry = "Path, hash, parent, user."
+basis = "ref:splunk:10423ac4-10c9-11ec-8dc4-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "New or renamed .cpl files, including ones that arrived by mail, download or archive."
+suspicious = "A freshly written, unsigned .cpl run soon after."
+carry = "Writer process, origin, hash."
+basis = "analytic:AN0558"
+
+[[steps]]
+platform = "Windows"
+look = "Values added under CurrentVersion\\Control Panel\\CPLs in HKLM or HKCU, including via reg.exe."
+suspicious = "A value pointing to a user-writable or unusual file, added outside an install."
+carry = "Value, data, who set it."
+basis = "ref:sigma:0ba863e6-def5-4e50-9cea-4dd8c7dc46a4"
+
+[[steps]]
+platform = "Windows"
+look = "Scheduled tasks or other autostarts calling Control_RunDLL, especially against a WebDAV or UNC path."
+suspicious = "A recurring launch of a remote applet under a diagnostic-sounding name."
+carry = "Entry, remote address, creator."
+basis = "ref:hearth:H362"
+
+[[steps]]
+platform = "Windows"
+look = "Module loads, children and connections of the process hosting the applet."
+suspicious = "Shells, script hosts or outside connections from an applet."
+carry = "Command lines, destinations."
+basis = "analytic:AN0558"
+
+[disposition]
+confirm = "An unapproved or user-staged applet ran and did more than present settings."
+refute = "The applet is a signed vendor component opened by a user or installer."
+open = "The file is unsigned but quiet. Analyse it and check where else it exists."

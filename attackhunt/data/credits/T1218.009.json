@@ -1,0 +1,41 @@
+{
+ "technique": "T1218.009",
+ "references": [
+  {
+   "id": "sigma:0531e43a-d77d-47c2-b89f-5fe50321c805",
+   "source": "SigmaHQ/sigma",
+   "name": "RegAsm.EXE Initiating Network Connection To Public IP",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/network_connection/net_connection_win_regasm_network_activity.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:cc368ed0-2411-45dc-a222-510ace303cb2",
+   "source": "SigmaHQ/sigma",
+   "name": "Potentially Suspicious Execution Of Regasm/Regsvcs From Uncommon Location",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_regasm_regsvcs_uncommon_location_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:72170ec5-f7d2-42f5-aefb-2b8be6aad15f",
+   "source": "splunk/security_content",
+   "name": "Detect Regasm Spawning a Process",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/detect_regasm_spawning_a_process.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:c3bc1430-04e7-4178-835f-047d8e6e97df",
+   "source": "splunk/security_content",
+   "name": "Detect Regasm with no Command Line Arguments",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/detect_regasm_with_no_command_line_arguments.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

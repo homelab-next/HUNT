@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran code from a .NET assembly through Regsvcs.exe or Regasm.exe registration or unregistration."
+benign = "Developers and installers register COM interop and component services assemblies: signed or in-house DLLs in program or build folders, from an installer or build tool parent, at install time. Some products call the tool with only a help switch to check it exists."
+blind = "The registration attribute code runs even when registration fails, so no registry change is needed. In-process activity without children may be invisible. InstallUtil is a separate technique."
+next = ["T1218.004", "T1546.015", "T1127.001", "T1055", "T1027.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "regsvcs.exe and regasm.exe command lines: assembly path, extension, /U."
+suspicious = "Assembly in Temp, AppData, Public or similar, or without a .dll or .exe extension; /U on something never registered."
+carry = "Command, assembly, hash, parent, user."
+basis = "ref:sigma:cc368ed0-2411-45dc-a222-510ace303cb2"
+
+[[steps]]
+platform = "Windows"
+look = "Runs with no arguments at all, followed by activity from that process."
+suspicious = "A bare launch that then connects or is accessed by another process: a likely injection host."
+carry = "Parent, process access, connections."
+basis = "ref:splunk:c3bc1430-04e7-4178-835f-047d8e6e97df"
+
+[[steps]]
+platform = "Windows"
+look = "Connections by either tool."
+suspicious = "Any public destination."
+carry = "Address, volume, timing."
+basis = "ref:sigma:0531e43a-d77d-47c2-b89f-5fe50321c805"
+
+[[steps]]
+platform = "Windows"
+look = "Children of either tool."
+suspicious = "Shells, script hosts or other programs."
+carry = "Child command lines."
+basis = "ref:splunk:72170ec5-f7d2-42f5-aefb-2b8be6aad15f"
+
+[[steps]]
+platform = "Windows"
+look = "Assemblies written or compiled just before, and loads by the tool."
+suspicious = "A freshly compiled library loaded from a user path."
+carry = "Compiler, source, hashes."
+basis = "analytic:AN1028"
+
+[[steps]]
+platform = "Windows"
+look = "COM class entries created by the run."
+suspicious = "CLSIDs whose assembly path is user-writable, which also leaves a later load point."
+carry = "CLSID, path, user."
+basis = "analytic:AN1028"
+
+[disposition]
+confirm = "Either tool processed an unexplained assembly, or ran bare and then behaved like another program."
+refute = "A known product or developer build accounts for the assembly and parent."
+open = "The assembly is gone and no effect shows. Check file and compiler history and other hosts."

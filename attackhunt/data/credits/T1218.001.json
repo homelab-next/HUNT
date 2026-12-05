@@ -1,0 +1,41 @@
+{
+ "technique": "T1218.001",
+ "references": [
+  {
+   "id": "sigma:52cad028-0ff0-4854-8f67-d25dfcbc78b4",
+   "source": "SigmaHQ/sigma",
+   "name": "HTML Help HH.EXE Suspicious Child Process",
+   "author": "Maxim Pavlunin, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hh_html_help_susp_child_process.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e8a95b5e-c891-46e2-b33a-93937d3abc31",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious HH.EXE Execution",
+   "author": "Maxim Pavlunin",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hh_susp_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f57c58b3-ee69-4ef5-9041-455bf39aaa89",
+   "source": "SigmaHQ/sigma",
+   "name": "Remote CHM File Download/Execution Via HH.EXE",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hh_chm_remote_download_or_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:0b2eefa5-5508-450d-b970-3dd2fb761aec",
+   "source": "splunk/security_content",
+   "name": "Detect HTML Help Using InfoTech Storage Handlers",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/detect_html_help_using_infotech_storage_handlers.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

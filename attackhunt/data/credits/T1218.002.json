@@ -1,0 +1,32 @@
+{
+ "technique": "T1218.002",
+ "references": [
+  {
+   "id": "hearth:H362",
+   "source": "THORCollective/HEARTH",
+   "name": "Scheduled tasks named after network diagnostics, running control.exe Control_RunDLL against a Control Panel applet on a WebDAV share",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H362.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:0ba863e6-def5-4e50-9cea-4dd8c7dc46a4",
+   "source": "SigmaHQ/sigma",
+   "name": "Control Panel Items",
+   "author": "Kyaw Min Thein, Furkan Caliskan (@caliskanfurkan_)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_control_panel_item.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:10423ac4-10c9-11ec-8dc4-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Control Loading from World Writable Directory",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/control_loading_from_world_writable_directory.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

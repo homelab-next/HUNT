@@ -1,0 +1,50 @@
+{
+ "technique": "T1218.003",
+ "references": [
+  {
+   "id": "sigma:4b60e6f2-bf39-47b4-b4ea-398e33cfe253",
+   "source": "SigmaHQ/sigma",
+   "name": "CMSTP UAC Bypass via COM Object Access",
+   "author": "Nik Seetharaman, Christian Burkard (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_uac_bypass_cmstp_com_object_access.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:7d4cdc5a-0076-40ca-aac8-f7e714570e47",
+   "source": "SigmaHQ/sigma",
+   "name": "CMSTP Execution Process Creation",
+   "author": "Nik Seetharaman",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_cmstp_execution_by_creation.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b6d235fc-1d38-4b12-adbe-325f06728f37",
+   "source": "SigmaHQ/sigma",
+   "name": "CMSTP App Paths Registry Key Modification",
+   "author": "Nik Seetharaman",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_event/registry_event_cmstp_execution_by_registry.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e66779cc-383e-4224-a3a4-267eeb585c40",
+   "source": "SigmaHQ/sigma",
+   "name": "Bypass UAC via CMSTP",
+   "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_uac_bypass_cmstp.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:efafe0bf-4238-479e-af8f-797bd3490d2d",
+   "source": "SigmaHQ/sigma",
+   "name": "Outbound Network Connection Initiated By Cmstp.EXE",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/network_connection/net_connection_win_cmstp_initiated_connection.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

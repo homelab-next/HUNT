@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used cmstp.exe with a crafted INF file to run a scriptlet or DLL, or to elevate without a prompt."
+benign = "Connection Manager profiles are still installed by some remote access deployments, from a software distribution parent with a named, versioned INF. In most estates cmstp.exe is rare, so list every run and check each against that deployment."
+blind = "The INF is often deleted after use. Elevation through the related COM objects can happen with no cmstp.exe process. A renamed copy needs original file name data."
+next = ["T1548.002", "T1218.010", "T1105", "T1204.002", "T1059.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "All cmstp.exe runs with switches such as /s, /au, /ni, /ns and the INF named."
+suspicious = "Silent install of an INF from a temporary or user folder, or a URL."
+carry = "Command, INF path and content, parent, user."
+basis = "ref:sigma:e66779cc-383e-4224-a3a4-267eeb585c40"
+
+[[steps]]
+platform = "Windows"
+look = "Children of cmstp.exe and libraries it loads."
+suspicious = "Any shell or script host child; DLLs from ProgramData, Users or Temp."
+carry = "Child commands, DLL hashes."
+basis = "ref:sigma:7d4cdc5a-0076-40ca-aac8-f7e714570e47"
+
+[[steps]]
+platform = "Windows"
+look = "Outbound connections by cmstp.exe."
+suspicious = "Any destination outside the organisation, which suggests a remote scriptlet."
+carry = "Address, fetched file."
+basis = "ref:sigma:efafe0bf-4238-479e-af8f-797bd3490d2d"
+
+[[steps]]
+platform = "Windows"
+look = "DllHost.exe with /Processid:{3E5FC7F9-9A51-4367-9063-A120244FBEC7} (CMSTPLUA) spawning programs."
+suspicious = "An elevated child of this surrogate when no network profile is being installed."
+carry = "Child, the process that activated it, user."
+basis = "ref:sigma:4b60e6f2-bf39-47b4-b4ea-398e33cfe253"
+
+[[steps]]
+platform = "Windows"
+look = "Registry changes under App Paths\\cmmgr32.exe and profile registration."
+suspicious = "A path pointing somewhere other than the system or a deployed profile."
+carry = "Key, data, writer."
+basis = "ref:sigma:b6d235fc-1d38-4b12-adbe-325f06728f37"
+
+[[steps]]
+platform = "Windows"
+look = "INF, SCT and DLL files created just before the run."
+suspicious = "An INF with RunPreSetupCommands or unregister sections naming scripts or commands."
+carry = "Files, creator, hashes."
+basis = "analytic:AN0932"
+
+[disposition]
+confirm = "cmstp ran an unsanctioned INF that executed code, reached out or elevated."
+refute = "The INF is the organisation's own connection profile from its deployment tool."
+open = "The INF is gone. Check children, DLL loads and file history, and search other hosts for the name."

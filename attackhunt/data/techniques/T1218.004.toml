@@ -1,0 +1,78 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran code from a .NET assembly by passing it to InstallUtil.exe."
+benign = "Developers, build servers and some product installers register .NET services with InstallUtil: assembly in a program or build folder, signed or built by that team, with an installer or deployment parent. Uninstalls during upgrades use /U legitimately."
+blind = "Code run in the installer class needs no child and may leave only the process and its module loads. Assemblies deleted after use are lost. A copied InstallUtil under another name evades name filters."
+next = ["T1218.009", "T1127.001", "T1027.004", "T1105", "T1543.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+why = "Remote fetches by the utility"
+
+[[steps]]
+platform = "Windows"
+look = "InstallUtil.exe command lines; stack assembly path and switches across hosts. Note /logfile= empty and /LogToConsole=false."
+suspicious = "Assemblies in Temp, AppData, Public or ProgramData, odd extensions, or logging switched off."
+carry = "Assembly path, switches, parent, user."
+basis = "analytic:AN0388"
+
+[[steps]]
+platform = "Windows"
+look = "The /U switch (uninstall path), which also runs the class code."
+suspicious = "/U against an assembly never installed on this host, especially from a temporary folder."
+carry = "Assembly, hash, parent."
+basis = "ref:hearth:H125"
+
+[[steps]]
+platform = "Windows"
+look = "Assemblies compiled or written shortly before the run, including by csc.exe."
+suspicious = "Source or DLL dropped then compiled on the host and immediately passed in."
+carry = "Compiler command, source, output hash."
+basis = "ref:atomic:T1218.004"
+
+[[steps]]
+platform = "Windows"
+look = "InstallUtil.exe running from outside the .NET framework folders, or renamed."
+suspicious = "A copy in a user-writable directory."
+carry = "Path, original file name, writer."
+basis = "ref:splunk:dcf74b22-7933-11ec-857c-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Connections by InstallUtil.exe or a URL in its arguments."
+suspicious = "Any outside destination; it seldom needs the network."
+carry = "Destination, downloaded files."
+basis = "ref:splunk:4fbf9270-43da-11ec-9486-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Libraries loaded and children started by InstallUtil.exe, such as vaultcli.dll or samlib.dll."
+suspicious = "Credential-related libraries, shells or script hosts."
+carry = "Modules, child commands."
+basis = "ref:splunk:ccfeddec-43ec-11ec-b494-acde48001122"
+
+[disposition]
+confirm = "InstallUtil ran an assembly nobody built or deployed, or one that spawned, connected or read credentials."
+refute = "The assembly belongs to a known product or the team's build, run by its installer or pipeline."
+open = "The assembly is missing. Search by name and hash, and review compiler and file records."
