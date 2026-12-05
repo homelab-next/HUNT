@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone caused a user or computer to authenticate automatically to a system they control or relay through, using a lure file, a remote link or a remote call, to capture or relay its NTLM response."
+benign = "Mapped drives, roaming profiles, DFS, intranet WebDAV libraries and printer servers authenticate all day to known internal names. Shortcuts pointing at file servers are normal. Vulnerability scanners and some management tools call the same RPC interfaces: check the source against the approved list. A user opening a partner's document may touch an outside host once: find out who owns it."
+blind = "If the capture host is reached through an allowed web path and request content is not seen, only a connection shows. Cracking and offline use of the response are invisible. Relays to other services show at the target, not here. Lure files on removable media or unmonitored shares are missed. Responses to name poisoning are a related technique."
+next = ["T1557.001", "T1221", "T1566.001", "T1110.002", "T1080", "T1649"]
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Outbound connections to ports 445 and 139 leaving the organisation, or from workstations to hosts that are not file servers. NTLM operational 8001 names outgoing targets if auditing is on."
+suspicious = "Any SMB to the internet; an internal destination that is a workstation or unknown device, reached by several users or by a privileged account."
+carry = "Source, account, destination, process, time."
+basis = "analytic:AN0065"
+
+[[steps]]
+platform = "Windows"
+look = "WebDAV fallback: the WebClient service starting, rundll32.exe with davclnt.dll,DavSetCookie, and PROPFIND or OPTIONS requests with NTLM authorisation."
+suspicious = "WebDAV to an outside or never-seen host, or to a name with a port such as @80 in a path, soon after a file is opened."
+carry = "URL, process command line, user."
+basis = "analytic:AN0065"
+
+[[steps]]
+platform = "Windows"
+look = "New or changed .lnk, .scf, .url, .library-ms, .theme and desktop.ini files on shares, desktops, downloads and extracted archives. Read their icon and target fields."
+suspicious = "A reference to an external or odd host; a file named to sort first in a shared folder; writer is not the folder's usual user."
+carry = "File, referenced host, writer, who browsed the folder."
+basis = "analytic:AN0065"
+
+[[steps]]
+platform = "Windows"
+look = "Coercion over RPC: 5145 access to IPC$ pipes such as lsarpc, efsrpc or spoolss, from anonymous or unexpected accounts, on domain controllers and servers."
+suspicious = "Such a call followed within seconds by the target computer account connecting to the caller."
+carry = "Caller address, pipe, account, target."
+basis = "ref:splunk:95b8061a-0a67-11ec-85ec-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "The other end of a relay: 4624 type 3 NTLM logons by the victim account or computer account where the source address is not that machine's own."
+suspicious = "A computer account logging on from another address, certificate enrolment or directory changes right after the forced connection."
+carry = "Account, source address, target service, actions taken."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Kerberos coercion variant: DNS queries or new DNS records with names containing UWhRCA and BAAAA, the encoded target information."
+suspicious = "Any such name created or resolved in the domain."
+carry = "Record, creator, querying host, time."
+basis = "ref:sigma:e7a21b5f-d8c4-4ae5-b8d9-93c5d3f28e1c"
+
+[disposition]
+confirm = "A host or account was made to authenticate to a destination that is attacker-controlled or has no reason to receive it, tied to a lure file or coercion call, or followed by a relayed logon."
+refute = "The destination is a known file, print or WebDAV service, or the caller an approved scanner, with the file or call explained."
+open = "An outbound attempt was blocked or its destination is unknown with no lure found. Block the destination, search for the referencing file and reset the account if the response may have left."

@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a stolen or illicitly granted application access token to call cloud, SaaS or cluster APIs as the user or service, without signing in with its credentials."
+benign = "Tokens are meant to be reused: refresh and background sync run without a user present, mobile clients change addresses, and cloud role assumption is constant. Backup, discovery and integration apps read whole mailboxes by design. Pipelines get federated credentials from changing runner addresses. Compare with the app's owner, consent record, usual networks, client string and API calls."
+blind = "Providers log token issue better than token use, and some API reads need extra logging or licences. A token used from the victim's own device or the app's usual network looks normal. Log retention is often shorter than refresh token life. Stolen browser cookies are a different technique; how the token was stolen may not appear in these records."
+next = ["T1528", "T1550.004", "T1078.004", "T1098.001", "T1114.002", "T1530"]
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Temporary credential requests: AssumeRole, GetSessionToken, GetFederationToken and equivalents. Baseline principal, role, source network, region and client over 30 days or more."
+suspicious = "A principal assuming a role it never used, from a new network or region, role chaining, or keys issued to a workload then used outside the provider."
+carry = "Principal, role, session name, key ID, source, subsequent calls."
+basis = "analytic:AN0526"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Interactive and non-interactive sign-in and token records per session: client, application, address, device and the MFA claim."
+suspicious = "One refresh token or session used from two distant networks or clients; token activity with no recent interactive sign-in from that place; a device or client type new to the user."
+carry = "User, application, session and token identifiers, addresses, times."
+basis = "analytic:AN0527"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail and file API access by application: which app, delegated or app-only, from where, how much."
+suspicious = "Bulk mail or file reads by an app newly consented or rarely used, from unfamiliar addresses, with no matching sign-in by the user."
+carry = "App ID, scopes, user, items accessed, source."
+basis = "analytic:AN0529"
+
+[[steps]]
+platform = "SaaS"
+look = "Connected-app token grants and API requests, with scopes, per application and user."
+suspicious = "Broad or offline scopes granted to an unknown app; an integration's token suddenly enumerating or exporting far more than its history, or from a new address."
+carry = "App, grant time, granting user, calls, source."
+basis = "analytic:AN0528"
+
+[[steps]]
+platform = "Containers"
+look = "Cluster API audit records for service account identities, and federated web identity role requests."
+suspicious = "A service account token used from an address outside the cluster, by kubectl or curl-like clients, reading secrets or doing things its workload never does."
+carry = "Service account, namespace, source, verbs, resources."
+basis = "analytic:AN0530"
+
+[[steps]]
+platform = "IaaS"
+look = "Work forward from each suspect session: calls made with it, especially identity changes, new keys and data reads."
+suspicious = "Enumeration followed by persistence (new access keys, trust changes, app secrets) or large storage downloads."
+carry = "New credentials to revoke, resources touched."
+basis = "writer"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Directory audit around the sessions: new app consents, app secrets or certificates, and device registrations."
+suspicious = "A consent or device added just before or after the unexplained token use, giving longer access."
+carry = "Object created, actor, source, time."
+basis = "ref:hearth:H164"
+
+[disposition]
+confirm = "A token was used from a source, client or purpose its owner and application cannot explain, or an app holding it was granted by deception, and data or settings were accessed."
+refute = "The use matches a known application, its published networks or the user's own devices, with consent and change records."
+open = "Odd source with little activity, or a provider that does not show which token was used. Revoke sessions if the data is sensitive, confirm with the owner and widen logging."

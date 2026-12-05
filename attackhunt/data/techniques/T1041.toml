@@ -1,0 +1,150 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An implant or remote session already talking to its controller used that same channel to send our data out."
+benign = "Backup, sync, telemetry, crash upload, video meetings and software that posts logs all send more than they receive: known signed program, vendor destinations, similar across many hosts, regular with office activity. Developers push code and images. Monitoring agents beacon at fixed intervals. Check the program, who else talks to the destination, how long it has been known, and whether the volume follows a user task."
+blind = "Small thefts (keys, passwords, a few documents) disappear in normal beacon traffic. Data sent slowly, compressed or inside a popular service looks routine. Without payload or process attribution, encrypted traffic shows only size and timing. Transfers over a separate protocol or to a storage service not used for control belong to other techniques. Hosts outside network monitoring are unseen."
+next = ["T1071.001", "T1573", "T1560", "T1005", "T1048", "T1567"]
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+why = "Byte counts in each direction are what show more leaving than the control traffic needs."
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Per process and external destination, bytes out and in over 30 days or more. Start with destinations already suspected as command and control (rare, young, regular beacons)."
+suspicious = "A beaconing session whose outbound volume jumps far above its own history, or sends much more than it receives; large uploads by a program that rarely used the network."
+carry = "Process, destination, start and end, bytes each way."
+basis = "analytic:AN0988"
+
+[[steps]]
+platform = "Windows"
+look = "File reads, archive creation and staging by that process or its children in the hours before the jump."
+suspicious = "Many documents, databases or credential stores read or packed (rar, 7z, tar), then an upload of comparable size on the existing channel."
+carry = "File list, archive path and size, account."
+basis = "analytic:AN0988"
+
+[[steps]]
+platform = "Windows"
+look = "Script and command records for upload calls: Invoke-RestMethod or Invoke-WebRequest with POST and a file body, WebClient UploadString or UploadFile, curl with data or file options."
+suspicious = "A file sent to the same host the script fetches instructions from."
+carry = "Script text, file, destination, parent process."
+basis = "ref:splunk:06ade821-f6fa-40d0-80af-15bc1d45b3ba"
+
+[[steps]]
+platform = "Linux"
+look = "Processes that read sensitive files, then their sockets: long-lived connections and bytes sent versus received, compared with that program's normal."
+suspicious = "A shell, interpreter or binary from a temporary folder reading data and pushing it down an already open session, or scp-free uploads by curl to the control host."
+carry = "Process tree, files read, destination, volume."
+basis = "analytic:AN0989"
+
+[[steps]]
+platform = "macOS"
+look = "Applications and scripts opening user data (keychains, browser stores, documents), then encrypted sessions to rare destinations and their byte ratio."
+suspicious = "An unsigned or newly installed program, or osascript or python, with upload-heavy bursts to a host few others contact."
+carry = "Binary, signer, files, destination, bytes."
+basis = "analytic:AN0990"
+
+[[steps]]
+platform = "ESXi"
+look = "Flows leaving the host's management addresses, against the short list of expected peers, and shell records of files read or packed beforehand."
+suspicious = "The hypervisor talking to an external address at all, or moving large volumes, such as guest disk or configuration files, over a session it opened earlier."
+carry = "Destination, volume, files, logged-on account."
+basis = "analytic:AN0991"
+
+[[steps]]
+platform = "Windows"
+look = "Packet content or proxy records where available: request sizes within the beacon sequence, and encoded blocks in URLs, headers or DNS labels."
+suspicious = "A run of unusually large or chunked requests inside otherwise uniform check-ins; high-entropy fields growing during that run."
+carry = "Sample requests, total size, time window; search other hosts for the same pattern."
+basis = "writer"
+
+[disposition]
+confirm = "A channel identified as attacker-controlled carried outbound data beyond its control traffic, ideally matched to files read or archived on the host just before."
+refute = "The destination and program are a known service and the upload matches a user action or scheduled job with the expected files."
+open = "Upload-heavy traffic to an unexplained destination with no file evidence, or a confirmed implant with no measurable jump. Record the volume as an upper bound on loss and keep investigating the host."

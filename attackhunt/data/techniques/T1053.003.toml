@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or changed a cron entry on a Unix-like system so their command runs again later, to persist or to run with another account's rights."
+benign = "Packages drop files in /etc/cron.d and the periodic folders during installation; configuration management rewrites crontabs on every run; backup, certificate renewal and monitoring jobs run often. Such entries belong to a package or repository, are the same across a host group and call stable paths. Developers add personal jobs: ask them and read the script."
+blind = "File watches miss changes made before retention; only current listings show those. A legitimate job whose script was altered leaves the crontab unchanged. Other schedulers (at, systemd timers, launchd) are separate techniques. Containers and appliances may keep no cron logs, and an attacker with root can remove entries after they run."
+next = ["T1059.004", "T1053.002", "T1053.006", "T1543.002", "T1098.004", "T1070.004"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "Writes under /var/spool/cron, /etc/crontab, /etc/cron.d, /etc/cron.{hourly,daily,weekly,monthly} and anacrontab, with the writing process and user."
+suspicious = "Written by a web or database service user, a shell, curl or an editor in an odd session rather than a package manager or config tool; hidden or random file names."
+carry = "File, content, writer, parent chain, time."
+basis = "analytic:AN0805"
+
+[[steps]]
+platform = "Linux"
+look = "crontab invocations: -e, -r, a file or standard input as the new table, -u for another user; cron's own REPLACE log lines."
+suspicious = "Table loaded from /tmp or /dev/shm, piped from echo or a download, or replaced wholesale so earlier entries vanish."
+carry = "Command line, user, target user, source session."
+basis = "ref:atomic:T1053.003"
+
+[[steps]]
+platform = "Linux"
+look = "Read every current entry and the scripts it calls; compare across similar hosts."
+suspicious = "@reboot or every-minute schedules; base64 decoding, curl or wget piped to a shell, network redirects; paths in temporary or hidden folders; a script writable by a lower-privileged user."
+carry = "Entry, script hash, owner, permissions."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started by cron (parent cron or crond, then sh -c) over the window, stacked by command."
+suspicious = "A command new for the host that runs on a fixed interval, followed by outbound connections or restoring files that were removed."
+carry = "Command, interval, first run, destinations."
+basis = "analytic:AN0805"
+
+[[steps]]
+platform = "macOS"
+look = "Changes under /usr/lib/cron/tabs/, crontab use in unified logs and the processes cron starts."
+suspicious = "Any new cron job on a managed Mac (launchd is the usual scheduler), particularly one calling a hidden file or script in a user folder or /tmp."
+carry = "User, entry, script, creator process."
+basis = "analytic:AN0806"
+
+[[steps]]
+platform = "ESXi"
+look = "/var/spool/cron/crontabs/root and /etc/rc.local.d/local.sh compared with a clean host of the same build; cron execution records."
+suspicious = "Any added line, especially one re-creating files, restarting a binary from a datastore or /tmp, or re-adding itself at boot from local.sh."
+carry = "Added lines, referenced files, change time, who was logged on."
+basis = "analytic:AN0807"
+
+[disposition]
+confirm = "A cron entry or the script it calls does something nobody owns, was written by a compromised account or process, or restores attacker files."
+refute = "The entry matches a package, configuration repository or documented job, and the script it runs is unchanged from its source."
+open = "The entry looks odd but its script is missing or its writer unknown. Preserve the table, search for the script and watch for the next scheduled run."

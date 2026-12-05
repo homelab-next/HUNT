@@ -1,0 +1,50 @@
+{
+ "technique": "T1550.001",
+ "references": [
+  {
+   "id": "hearth:B043",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline of Entra ID service principals holding mail and chat application permissions — who owns them, what they read, and from where",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B043.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:B074",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline of app-only authentication and sanctioned SaaS API egress: which hosts may ask for a client-credentials token, which processes may talk to a cloud API, and whose tenant is on the other end",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B074.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H164",
+   "source": "THORCollective/HEARTH",
+   "name": "An adversary with stolen Entra ID credentials is registering an attacker-controlled device in the tenant using ROADtools `roadtx` — visible in audit l [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H164.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:905d389b-b853-46d0-9d3d-dea0d3a3cd49",
+   "source": "SigmaHQ/sigma",
+   "name": "AWS STS AssumeRole Misuse",
+   "author": "Austin Songer @austinsonger",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/aws/cloudtrail/aws_sts_assumerole_misuse.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b45ab1d2-712f-4f01-a751-df3826969807",
+   "source": "SigmaHQ/sigma",
+   "name": "AWS STS GetSessionToken Misuse",
+   "author": "Austin Songer @austinsonger",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/aws/cloudtrail/aws_sts_getsessiontoken_misuse.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

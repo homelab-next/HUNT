@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with a valid password or key logged on over SSH from one machine to another to move through the network and run commands there."
+benign = "Administrators, configuration management, deployment pipelines, backups and monitoring use SSH constantly: the same source, account and key to the same target group, on a schedule, running fixed commands. Developers forward ports and copy files. A new jump host or rebuilt automation server creates first-seen pairs: confirm with the change record. Internet-facing hosts get endless failed logons that never succeed."
+blind = "Commands typed inside a session are unseen without process or shell auditing, and history files can be disabled or edited. A stolen key used from its owner's usual host looks routine. Hijacked agent sockets or shared connections make no new authentication. Ephemeral hosts may lose logs. Windows SSH servers and clients are not covered by this plan's steps."
+next = ["T1098.004", "T1552.004", "T1563.001", "T1110", "T1572", "T1070.003"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "sshd accepted logons: account, source, method and key fingerprint. Build the set of source, account, target and key seen over 30 days or more."
+suspicious = "First-seen combination; password where keys are normal; root directly; a service account with an interactive session; success after a burst of failures."
+carry = "Source, account, key fingerprint, target, session start and end."
+basis = "analytic:AN1638"
+
+[[steps]]
+platform = "Linux"
+look = "Processes under each unusual session, following the sshd child and audit session ID."
+suspicious = "Discovery commands, sudo or su soon after logon, downloads into /tmp or /dev/shm, history disabled, reading of private keys or known_hosts."
+carry = "Commands, files, privilege changes."
+basis = "analytic:AN1638"
+
+[[steps]]
+platform = "Linux"
+look = "Flows on port 22 (and any other SSH port) between internal hosts, and ssh, scp, sftp client processes on sources."
+suspicious = "A server that never initiated SSH now doing so; one source reaching many hosts in a short time; chains host to host; -L, -R or -D forwarding."
+carry = "Path of hosts, client command lines, user on each hop."
+basis = "analytic:AN1638"
+
+[[steps]]
+platform = "macOS"
+look = "Unified log entries from sshd, and whether Remote Login was recently enabled; then processes in those sessions."
+suspicious = "SSH to a workstation that is not remotely administered, a new source or account, followed by osascript, security, curl or launch item changes."
+carry = "Source, account, time, commands."
+basis = "analytic:AN1639"
+
+[[steps]]
+platform = "macOS"
+look = "Outbound use of ssh and scp from this Mac: command lines and destinations compared with the user's history."
+suspicious = "A non-technical user's machine opening SSH to servers, loops over host lists, or keys read from other users' folders."
+carry = "Targets, key files used, parent process."
+basis = "analytic:AN1639"
+
+[[steps]]
+platform = "ESXi"
+look = "Host authentication and shell logs: SSH service enabled (including vim-cmd hostsvc/enable_ssh or from central management), accepted logons and commands typed."
+suspicious = "SSH turned on outside maintenance, root from a non-management address, followed by stopping virtual machines, changing esxcli settings or writing executables to datastores."
+carry = "Source, account, enable time, command list."
+basis = "analytic:AN1640"
+
+[[steps]]
+platform = "ESXi"
+look = "Port 22 flows to hypervisor management addresses from anything outside the administration subnet."
+suspicious = "A user workstation, appliance or guest connecting, or the same source visiting several hypervisors in turn."
+carry = "Source host, all targets, times; hunt the source."
+basis = "analytic:AN1640"
+
+[disposition]
+confirm = "A session the account owner or automation owner cannot explain, from a new source or key, especially when followed by privilege escalation, tool transfer or further SSH."
+refute = "The source, account and key belong to a documented administrator or job, and the commands run match it."
+open = "Logon is new but nothing is recorded inside the session, or the source is a shared jump host or NAT address. Trace the source's own records and verify the key's owner."
