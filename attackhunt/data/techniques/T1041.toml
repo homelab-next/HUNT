@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "An implant or remote session already talking to its controller used that same channel to send our data out."
-benign = "Backup, sync, telemetry, crash upload, video meetings and software that posts logs all send more than they receive: known signed program, vendor destinations, similar across many hosts, regular with office activity. Developers push code and images. Monitoring agents beacon at fixed intervals. Check the program, who else talks to the destination, how long it has been known, and whether the volume follows a user task."
+benign = "Backup, sync, telemetry, crash upload, video meetings and software that posts logs all send more than they receive: known signed program, vendor destinations, similar across many hosts, regular with office activity. Developers push code and images. Monitoring agents beacon at fixed intervals. Check the program, who else talks to the destination, how long it has been known, and whether the volume follows a user task. Admins use the same tools to copy files or serve a test folder: named user, known peer, harmless paths, short life."
 blind = "Small thefts (keys, passwords, a few documents) disappear in normal beacon traffic. Data sent slowly, compressed or inside a popular service looks routine. Without payload or process attribution, encrypted traffic shows only size and timing. Transfers over a separate protocol or to a storage service not used for control belong to other techniques. Hosts outside network monitoring are unseen."
 next = ["T1071.001", "T1573", "T1560", "T1005", "T1048", "T1567"]
 
@@ -122,6 +122,27 @@ look = "Processes that read sensitive files, then their sockets: long-lived conn
 suspicious = "A shell, interpreter or binary from a temporary folder reading data and pushing it down an already open session, or scp-free uploads by curl to the control host."
 carry = "Process tree, files read, destination, volume."
 basis = "analytic:AN0989"
+
+[[steps]]
+platform = "Linux"
+look = "Built-in clients fed a file: curl or wget posting a file, openssl s_client, socat, nc or a shell's /dev/tcp with input redirected from data, and scp, sftp, ftp, tftp, smbclient, tar with a remote target, restic or an sshfs mount."
+suspicious = "Sensitive or archived files going to the host that already controls the session, run by a shell descending from an implant, web service or interpreter."
+carry = "Command line, redirections, parent chain, destination, bytes."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Interpreters and shells (python, perl, ruby, php, node, lua, zsh) with inline code that opens a file and a socket, and small queries carrying data in their arguments: whois or finger to a named server, cancel or lp to a remote print server, rlogin with an odd user name, hping3 with a data file."
+suspicious = "Encoded or long values where a name belongs, a server nobody runs, repeated calls that walk through a file."
+carry = "Inline code, arguments, destination, files read."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Programs turned into a file server for the controller to pull from: web servers built into python, php, ruby or busybox, nginx with a temporary configuration, nc listening with a file as input, kubectl proxy serving a folder, tailscale serve, code tunnel."
+suspicious = "A new listener or outbound tunnel started from a user shell or temporary folder, serving data folders, followed by large outbound volume."
+carry = "Listening port or tunnel, served path, peers, bytes, parent."
+basis = "writer"
 
 [[steps]]
 platform = "macOS"

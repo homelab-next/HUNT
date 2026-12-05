@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone copied or read the domain database ntds.dit, from a live domain controller or a backup of one, to take every account's password hashes."
-benign = "Domain controller backups, system state jobs and hypervisor snapshots create shadow copies constantly, by named products under service accounts in set windows. Administrators run ntdsutil for maintenance and build install-from-media sets before promoting a controller, with a change record. Check the schedule, the account, the output location and whether the file stayed in protected backup storage."
+benign = "Domain controller backups, system state jobs and hypervisor snapshots create shadow copies constantly, by named products under service accounts in set windows. Administrators run ntdsutil for maintenance and build install-from-media sets before promoting a controller, with a change record. Check the schedule, the account, the output location and whether the file stayed in protected backup storage. A scheduled backup uses the same wbadmin or diskshadow script from a protected folder every time; a one-off script or a backup limited to the database and the SYSTEM hive is not normal backup work."
 blind = "Copies taken from virtual disks, hypervisor snapshots or backup media leave nothing on the controller. Raw volume reads avoid file auditing. Hash retrieval through directory replication (DCSync) never touches the file and is a different technique. Offline extraction cannot be seen."
 next = ["T1003.006", "T1003.002", "T1003.004", "T1560.001", "T1021.002", "T1550.002"]
 
@@ -41,21 +41,21 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "On controllers: ntdsutil with ifm, create full, snapshot or mount; activate instance ntds (also abbreviated ac i ntds); PowerShell Get-ADDBAccount."
+look = "On controllers: ntdsutil or dsdbutil with ifm, create full, snapshot or mount; activate instance ntds (also abbreviated ac i ntds); PowerShell Get-ADDBAccount. Match renamed copies by original file name, and read the arguments even when the program name is unfamiliar."
 suspicious = "Any run outside a planned promotion or maintenance, output in Temp, PerfLogs, ProgramData or a share."
 carry = "Command, account, output folder, session source."
 basis = "ref:sigma:a58353df-af43-4753-bad0-cd83ef35eef5"
 
 [[steps]]
 platform = "Windows"
-look = "Shadow copy creation: vssadmin create shadow, wmic shadowcopy, diskshadow, PowerShell, and volume shadow records with no matching command."
+look = "Shadow copy creation: vssadmin create shadow, wmic shadowcopy, diskshadow (collect the script file given with /s; it can create, expose and run programs), PowerShell, and volume shadow records with no matching command."
 suspicious = "A copy on a controller outside the backup schedule, by an interactive or remote account, deleted soon after."
 carry = "Time, creator, shadow volume path."
 basis = "analytic:AN1611"
 
 [[steps]]
 platform = "Windows"
-look = "Taking the files: copy or esentutl /y /vss from a shadow volume or symbolic link to it; reg save HKLM\\SYSTEM; wbadmin backing up or recovering NTDS."
+look = "Taking the files: copy or esentutl /y /vss from a shadow volume or symbolic link to it; reg save HKLM\\SYSTEM; wbadmin starting a backup that includes only the NTDS or registry files, or recovering them as files to a chosen folder."
 suspicious = "ntds.dit and the SYSTEM hive handled together by a shell or script."
 carry = "Command lines, destinations, account."
 basis = "ref:atomic:T1003.003"

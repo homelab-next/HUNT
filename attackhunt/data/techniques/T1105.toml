@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone brought a tool or payload into the environment from outside, using the command channel, a built-in downloader, a transfer client or a sync service."
-benign = "Browsers, updaters, package managers, deployment agents, build jobs and administrators download executables all day. These use known signed processes, a short list of vendor or internal hosts, steady paths and the same file hash across many machines. A user fetching an installer leaves a browser history and a ticket or install. What stands out is the pairing of a rare process, a rare source and a file that then runs."
+benign = "Browsers, updaters, package managers, deployment agents, build jobs and administrators download executables all day. These use known signed processes, a short list of vendor or internal hosts, steady paths and the same file hash across many machines. A user fetching an installer leaves a browser history and a ticket or install. What stands out is the pairing of a rare process, a rare source and a file that then runs. Office, database and developer tools fetch too: known sources, accounts and paths recur."
 blind = "A tool pushed inside an existing encrypted command channel or typed in as text shows only as a new file. Content over TLS is unreadable. Files written to memory only leave no creation record. Copies between internal hosts belong to lateral tool transfer. Appliances and hypervisors often log little of what is written."
 next = ["T1570", "T1059.001", "T1197", "T1140", "T1204.002", "T1567.002", "T1219"]
 
@@ -106,11 +106,39 @@ carry = "Writer, hash, origin mark, first run time."
 basis = "evidence:file-creation"
 
 [[steps]]
+platform = "Windows"
+look = "Signed programs with no download role given a web address or share path as argument: Office applications and their helpers, HTML or XML editors, certreq, certoc, ConfigSecurityPolicy, xsd, presentationhost, InstallUtil, a headless browser dumping a page. Also read the browser cache folder they write to."
+suspicious = "A URL ending in a program, script or archive, passed by a shell or script with no user at the application; a new executable in the cache written by one of these."
+carry = "Program, URL, cached or output file and hash, parent, user."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "File utilities reading from a share or remote path and writing locally: expand, extrac32, makecab, diantz, replace, print with /D, findstr with redirected output, esentutl /y, PrintBrm, tar, type. Match renamed copies by original file name."
+suspicious = "A source on an external or unfamiliar host, output that is executable or placed in Public, ProgramData or Temp, from a utility normally unused on that host."
+carry = "Source path, destination, hash, parent chain, remote host."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Product tools that fetch as a side effect: desktopimgdownldr with a changed system root, cmdl32 with a crafted profile, bcp queryout of a binary column, ldifde import, winget with a local manifest, wsl reading a /dev/tcp socket, devtunnel hosting a port."
+suspicious = "Use on a host without that product role, an output that is a program or script, or the tool copied out of its install folder."
+carry = "Command line, input file, output, destination."
+basis = "writer"
+
+[[steps]]
 platform = "Linux"
 look = "curl, wget, scp, sftp, tftp, rsync, finger and package installs from URLs; files they create, especially in /tmp, /var/tmp and /dev/shm, and later chmod +x."
 suspicious = "Run by a web or database user, cron or a fresh session; output piped to a shell; source not a known repository; file run or hidden soon after."
 carry = "Command, uid, source, hash, what ran."
 basis = "analytic:AN0166"
+
+[[steps]]
+platform = "Linux"
+look = "Programs that are not downloaders opening a connection and writing a file: shell /dev/tcp, openssl s_client, socat, nc (also listening), interpreters with inline fetch code, aria2c, lwp-download, whois or finger output redirected, sshfs or smbclient copies, a tunnel from code."
+suspicious = "Output redirected to an executable or temporary path, inline code naming a remote address, a listener receiving a file, then chmod or execution."
+carry = "Command, redirection, peer, file, hash, parent."
+basis = "writer"
 
 [[steps]]
 platform = "macOS"

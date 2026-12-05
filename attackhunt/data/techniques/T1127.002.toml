@@ -26,8 +26,8 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "rundll32.exe invoking dfshim.dll with ShOpenVerbApplication, with the URL or path given."
-suspicious = "A URL on an unfamiliar or newly seen host, an address instead of a name, or launch from a script or document."
+look = "rundll32.exe invoking dfshim.dll with ShOpenVerbApplication, and Applaunch.exe with /activate, with the URL or path given; match renamed copies by original file name."
+suspicious = "A URL on an unfamiliar or newly seen host, an address instead of a name, or launch from a script or document; Applaunch activation on a host with no application that uses it."
 carry = "URL, parent chain, user."
 basis = "analytic:AN0550"
 

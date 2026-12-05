@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone stored a payload, configuration or log encrypted or encoded on a host and decoded it only when it was used."
-benign = "Password managers, backup and database software, game assets and licence files are high-entropy by design. Deployment scripts carry base64 blobs such as certificates. Check which program writes and reads the file and what follows decoding."
+benign = "Password managers, backup and database software, game assets and licence files are high-entropy by design. Deployment scripts carry base64 blobs such as certificates. Check which program writes and reads the file and what follows decoding. Administrators use certutil to encode or decode certificates and requests: the input is certificate material, not a program, and it happens during certificate work."
 blind = "An unread encrypted file shows nothing. Decryption inside a process has no event. Keys held only by the attacker leave content unreadable."
 next = ["T1140", "T1620", "T1055", "T1027.015", "T1574.001"]
 
@@ -76,6 +76,13 @@ look = "After a process reads such a file: injection, new modules or memory-only
 suspicious = "Access to another process or unbacked execution soon after the read."
 carry = "Process chain, targets, destinations."
 basis = "analytic:AN0237"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in encoding of files: certutil with -encode or -encodehex (and the matching -decode), also from renamed copies matched by original file name, and the script or shell that called it."
+suspicious = "An executable, script or archive turned into a text file, or such a text file decoded back into one, in a user-writable folder, then run or sent elsewhere."
+carry = "Input and output paths, hashes, parent chain, user."
+basis = "writer"
 
 [[steps]]
 platform = "Linux"
