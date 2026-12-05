@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered data while it moved between systems, processes or devices, so the receiver got something other than what was sent."
+benign = "Gateways, translators, compression, line-ending conversion, TLS inspection proxies and middleware legitimately transform data. They are documented, consistent and apply to all traffic of a type, not to selected values."
+blind = "Changes inside memory before encryption look legitimate on the wire. Without records at both ends there is nothing to compare. Interception that only reads data is a different technique."
+next = ["T1557", "T1056", "T1055", "T1565.001"]
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Compare hashes, totals, counts or signed fields of the same transfer at origin and destination."
+suspicious = "Selected fields such as account numbers or amounts differ while size and format stay plausible."
+carry = "Message ID, both versions, path, times."
+basis = "analytic:AN0702"
+
+[[steps]]
+platform = "Windows"
+look = "Connections from the sending or receiving application: an unexpected local proxy, listener or new next hop."
+suspicious = "Traffic now passes through an unknown process or host."
+carry = "Process, addresses, ports, first seen."
+basis = "analytic:AN0702"
+
+[[steps]]
+platform = "Windows"
+look = "Injection, hooking or new libraries in the processes that build or send the data; new proxy, hosts file or route settings."
+suspicious = "An unsigned module in a transfer or payment application; redirection added outside change control."
+carry = "Module hash, setting, writer."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Processes tracing or preloading into middleware and transfer services (ptrace, LD_PRELOAD, ld.so.preload)."
+suspicious = "An interposer on send, recv, read or write that no product accounts for."
+carry = "Library or tracer, target, account."
+basis = "analytic:AN0703"
+
+[[steps]]
+platform = "macOS"
+look = "Libraries injected into clients that send data, new system proxies or trusted certificates, and TLS downgrades."
+suspicious = "Certificate or proxy added just before data disagreements."
+carry = "Certificate, proxy, writer, affected app."
+basis = "analytic:AN0704"
+
+[disposition]
+confirm = "Endpoint records prove content changed in transit and an unexplained component sits on the path."
+refute = "A documented transformation accounts for the difference."
+open = "Records differ but no interposer is found. Capture at several points on the next transfer."

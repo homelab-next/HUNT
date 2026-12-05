@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered an application, library or setting so that data is shown or processed wrongly while the stored data stays intact."
+benign = "Updates and patches replace application binaries; accessibility tools, plug-ins and monitoring agents hook programs; users change file associations. Vendor signatures, update timing and the same change across hosts support this."
+blind = "Hooks placed only in memory leave no file change. Subtle altered logic in an in-house program without a known-good build cannot be seen. Users may be the only ones to notice wrong output."
+next = ["T1554", "T1546.001", "T1574", "T1036"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Verify signatures and hashes of the programs and libraries that display or compute the data, against a clean host."
+suspicious = "Modified, unsigned or newly added files in the application folder outside an update."
+carry = "File, hashes, writer, time."
+basis = "analytic:AN1097"
+
+[[steps]]
+platform = "Windows"
+look = "Registry changes redirecting what opens the data: file associations, add-in registrations, debugger or load settings for the application."
+suspicious = "A viewer or add-in replaced by an unknown program."
+carry = "Key, old and new value, writer."
+basis = "analytic:AN1097"
+
+[[steps]]
+platform = "Windows"
+look = "Show the same record through a second, independent tool or host and compare with what the user sees."
+suspicious = "Raw stored values differ from the displayed ones on one host only."
+carry = "Record, both views, host."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to the application's binaries and shared libraries; LD_PRELOAD, LD_LIBRARY_PATH and ld.so.preload changes."
+suspicious = "A preloaded library affecting a reporting or business process, not from a package."
+carry = "Path, package verify result, writer."
+basis = "analytic:AN1098"
+
+[[steps]]
+platform = "macOS"
+look = "App bundle changes that break the signature (codesign --verify), and DYLD insertion settings."
+suspicious = "A re-signed or ad hoc signed business app, or a library injected at launch."
+carry = "Bundle, signer, changed files."
+basis = "analytic:AN1099"
+
+[disposition]
+confirm = "An unauthorised component changes what is shown or computed."
+refute = "The change is a vendor update, plug-in or intended setting."
+open = "Output is wrong with no altered file found. Capture the process memory and compare with a clean host."

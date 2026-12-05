@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed, added or removed stored business data or records directly, to deceive or to hide activity."
+benign = "Database maintenance, imports, log rotation, document editing, mail cleanup and restores all rewrite data. Check for the usual service process, schedule and change record. Administrators run direct corrections, normally with a ticket."
+blind = "Edits made through the application with valid credentials look normal here. Row-level changes need database auditing. Without a trusted earlier copy you cannot prove what changed. Destruction and encryption for impact are other techniques."
+next = ["T1078", "T1070", "T1485", "T1005"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writers to database files, financial or business documents and archives: compare each with the owning application's service process."
+suspicious = "An editor, script, copy tool or interactive session writing files only the service normally writes."
+carry = "Process, user, file, time."
+basis = "analytic:AN0555"
+
+[[steps]]
+platform = "Windows"
+look = "Direct database clients or query tools running UPDATE, DELETE or INSERT, and database audit records."
+suspicious = "Changes to balances, payees, orders or audit tables from an unusual host or account, out of hours."
+carry = "Statement, account, source, rows."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Metadata that disagrees: modification times earlier than creation or unchanged though content hash differs from backup."
+suspicious = "Timestamps restored after a write."
+carry = "Both hashes, times, backup date."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Shell commands (editors, sed -i, redirects, truncate) against database directories, mail spools and logs."
+suspicious = "Data files edited while the service is stopped, or log lines removed selectively."
+carry = "Command, user, session source, file."
+basis = "analytic:AN0556"
+
+[[steps]]
+platform = "macOS"
+look = "Unexpected writes or deletions in plist-based stores, mail archives and office files."
+suspicious = "A process other than the owning app altering records, outside sync or update times."
+carry = "Process, signer, file, old copy."
+basis = "analytic:AN0557"
+
+[[steps]]
+platform = "Linux"
+look = "Reconcile key records against an independent source: backups, replicas, counterparties, sequence numbers."
+suspicious = "Gaps or values that differ with no transaction behind them."
+carry = "Record IDs, values, window in which it changed."
+basis = "writer"
+
+[disposition]
+confirm = "Data differs from trusted sources and was written by an unauthorised process or account."
+refute = "The owner confirms a correction, import or maintenance task."
+open = "A difference without a writer. Preserve the current and backup copies and narrow the time window."

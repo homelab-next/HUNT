@@ -1,0 +1,71 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent users a deceptive message or call to get them to run something, give up credentials or grant access."
+benign = "Marketing, invoices, shared-file notices, real helpdesk contact and security awareness exercises look alike. Verify the sender through a known channel and check whether the exercise or supplier is expected."
+blind = "Messages to personal accounts and phones leave no organisation record. Some campaigns arrive by calendar invite or other routes without a sub-technique; treat them by what they carry."
+next = ["T1204", "T1078", "T1539", "T1528"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Identity Provider"
+
+[[triage]]
+if = "the message carries a file: an attachment in mail that the recipient saves or opens. Carry: file hash, sender, recipients, what ran"
+then = "T1566.001"
+
+[[triage]]
+if = "the message carries a link to click, including links to credential or consent pages, or a QR code. Carry: full URL, who clicked, later sign-ins or downloads"
+then = "T1566.002"
+
+[[triage]]
+if = "the message came through a third-party service outside company mail: social media, personal webmail, chat or collaboration platforms with outside senders. Carry: service, sender account, files or links, host that received them"
+then = "T1566.003"
+
+[[triage]]
+if = "the persuasion happened by voice: a call, or a message asking the user to call, followed by remote support tools, installs or account changes made at the caller's direction. Carry: numbers, call time, actions after"
+then = "T1566.004"
+
+[disposition]
+confirm = "A recipient acted on a deceptive contact: code ran, credentials were used elsewhere or access was granted."
+refute = "The sender and content are genuine, or nobody interacted and nothing followed."
+open = "Delivery is known but the recipient's actions are not. Check their host and sign-ins and ask them."
