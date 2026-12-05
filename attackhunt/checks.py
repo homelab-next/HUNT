@@ -59,6 +59,15 @@ def components(skeletons):
     return {e["component_id"] for s in skeletons.values() for a in s["detection"]["analytics"] for e in a["evidence"]}
 
 
+def own_platforms(number, skeletons):
+    """The platforms a parent may have steps for: it lists them, one of its analytics names them and none of its
+    sub-techniques lists them. Triage has nowhere to send those."""
+    skeleton = skeletons[number]
+    analysed = {p.lower() for a in skeleton["detection"]["analytics"] for p in a["platforms"]}
+    below = {p.lower() for s in skeleton["subtechniques"] for p in skeletons.get(s, {}).get("platforms", [])}
+    return [p for p in skeleton["platforms"] if p.lower() in analysed - below]
+
+
 def _strings(value):
     if isinstance(value, str):
         yield value
@@ -232,10 +241,14 @@ def plan_problems(number, data, skeletons, modules, references=None, credited=()
 
     steps, triage = _tables(data, "steps", out), _tables(data, "triage", out)
     if skeleton["subtechniques"]:
-        if "steps" in data:
-            out.append("a parent technique has triage, not steps")
+        own = {p.lower() for p in own_platforms(number, skeletons)}
+        others = dict.fromkeys(str(s.get("platform", "")) for s in steps)
+        out += [f"a parent technique has triage, not steps, for {p!r}: steps are only for a platform it lists, has an "
+                "analytic for and none of its sub-techniques lists" for p in others if p.lower() not in own]
         if not triage:
             out.append("missing triage")
+        if steps and not entries:
+            out.append("missing evidence")
     else:
         if "triage" in data:
             out.append("triage is only for a technique with sub-techniques")

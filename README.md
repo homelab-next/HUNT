@@ -53,9 +53,11 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
 - `techniques/<ID>.toml`: `author`, `hypothesis`, `benign`, `blind`, `next`, `[disposition]` (`confirm`, `refute`,
   `open`), `[[evidence]]` (`id`, `need`, `platform`, `why`) and `[[steps]]` (`platform`, `look`, `suspicious`,
   `carry`, `basis`). `basis` is what the step rests on: `analytic:<AN id>` (an analytic of this technique),
-  `evidence:<module>`, `ref:<source>:<id>` (a harvested reference, below) or `writer`. A technique with sub-techniques has `[[triage]]` (`if`, `then`) and no steps. A reconnaissance
+  `evidence:<module>`, `ref:<source>:<id>` (a harvested reference, below) or `writer`. A technique with sub-techniques has `[[triage]]` (`if`, `then`), and may have
+  steps only for a platform it lists, has a MITRE analytic for and none of its sub-techniques lists (triage has nowhere
+  to send those; such steps need `[[evidence]]`). A reconnaissance
   or resource-development technique has `author` and `external` only.
-- A plan with steps may also have `[[evasion]]` (at most 12): `defeats` (a step's number in the file, from 1, or
+- The plan of a technique without sub-techniques may also have `[[evasion]]` (at most 12): `defeats` (a step's number in the file, from 1, or
   `"all"`), `how` (what an adversary does differently, at the level a defender needs: no instructions, no commands),
   and exactly one of `still_seen` with `module` (what would still show it, in which evidence module) or `gap = true`
   with `needs` (the data it would take). `get ID --section evasion` shows it, a plan that has it shows it in `get`,

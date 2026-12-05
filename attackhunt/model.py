@@ -356,10 +356,9 @@ class Technique:
         return "\n".join(lines)
 
     def _steps(self, platform, binding):
-        if self.hunt.triage:
-            return "\n".join(f"- if {t['if']}: hunt {t['then']} {self.library.name_of(t['then'])}"
-                             for t in self.triage_for(platform))
-        lines = []
+        # a parent has triage, and steps for the platforms no sub-technique lists
+        lines = [f"- if {t['if']}: hunt {t['then']} {self.library.name_of(t['then'])}"
+                 for t in self.triage_for(platform)]
         for number, step in enumerate(self.steps_for(platform), 1):
             lines += self.step_lines(number, step)
             if binding is not None:
