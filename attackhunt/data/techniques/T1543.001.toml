@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or altered a macOS launch agent property list so that their program runs at user login or on a trigger."
+benign = "Updaters, sync clients, password and device management tools, developer package managers and some editors install agents. These are signed, point inside an application bundle or vendor folder, appear on many Macs and arrive with an install. Developers write their own agents for local services: confirm with the owner and read the program it runs. A vendor-looking label proves nothing; check the target's signer."
+blind = "Without file and process telemetry only the current plists can be reviewed; removed agents leave little. An agent that runs a signed interpreter with a hidden script, or a legitimate agent whose target binary was swapped, looks normal. Daemons, login items, cron and shell profiles are separate hunts."
+next = ["T1543.004", "T1547.015", "T1059.004", "T1059.002", "T1036.005", "T1555.001"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "New .plist files in ~/Library/LaunchAgents and /Library/LaunchAgents, with the writing process. /System/Library/LaunchAgents should change only with system updates."
+suspicious = "Written by a shell, osascript, curl, an unsigned or ad hoc signed app, an installer script, or a program running from Downloads, /tmp or a mounted image."
+carry = "Plist path, writer lineage, user, time."
+basis = "analytic:AN1208"
+
+[[steps]]
+platform = "macOS"
+look = "Plist content: Label, Program or ProgramArguments, RunAtLoad, KeepAlive, StartInterval, WatchPaths. Stack label and target path across all Macs."
+suspicious = "Target in a hidden, temporary or shared folder; shell with inline or encoded commands or a download; a com.apple label on a non-Apple target; label rare in the fleet."
+carry = "Full arguments, target hash and signer."
+basis = "ref:hearth:H204"
+
+[[steps]]
+platform = "macOS"
+look = "Edits to existing agents: changed ProgramArguments or environment variables, including through PlistBuddy, defaults or plutil."
+suspicious = "A vendor agent repointed to another path, or modification outside that product's update."
+carry = "Old and new values, editing process."
+basis = "ref:splunk:c3194009-e0eb-4f84-87a9-4070f8688f00"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl load, bootstrap, enable, kickstart or submit, with the path or label."
+suspicious = "Loading right after the write, from a script or temporary location, or a submitted job with no plist on disk."
+carry = "Command, parent, user, label."
+basis = "ref:sigma:ae9d710f-dcd1-4f75-a0a5-93a73b5dda0e"
+
+[[steps]]
+platform = "macOS"
+look = "What launchd starts for these agents at login and on schedule, and the target's later children and connections."
+suspicious = "Shells or unsigned binaries run repeatedly by launchd that then contact outside hosts or read credential stores."
+carry = "Executions, destinations, files accessed."
+basis = "analytic:AN1208"
+
+[[steps]]
+platform = "macOS"
+look = "Inventory sweep: every agent plist with its target; check the target exists, who owns it, when it changed and whether the plist is newer than the app."
+suspicious = "A target replaced after the plist was installed, a missing target, or a hidden plist name."
+carry = "Hosts sharing the same indicators."
+basis = "writer"
+
+[disposition]
+confirm = "An agent nobody installed runs an unexplained program or command, or a legitimate agent or its target was altered without an update."
+refute = "Plist and target match a signed product or the user's own known script, consistent with install records and other Macs."
+open = "The target is missing or is an interpreter whose script is gone. Recover files from backups, and check how the plist first arrived."

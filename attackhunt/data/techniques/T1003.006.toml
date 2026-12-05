@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with replication rights asked a domain controller to replicate account secrets to a machine that is not a domain controller."
+benign = "Domain controllers replicate with each other constantly. Directory synchronisation to cloud identity, some identity governance and password audit products hold replication rights and run from a fixed server under one service account. Newly promoted controllers appear as new replicators: confirm with the change record. Allow by account together with source host, never by account name alone."
+blind = "4662 appears only with directory access auditing and a matching audit rule on the domain object, on every controller. An attacker on the sanctioned sync server or on a controller looks legitimate. Copying the database file, LSASS dumping on a controller and rogue controller registration are separate hunts."
+next = ["T1558.001", "T1550.002", "T1078.002", "T1098", "T1003.003", "T1207"]
+
+[[evidence]]
+id = "active-directory-object-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On every controller, 4662 with control access whose properties include replication rights 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2, 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2 or 89e95b76-444d-4c62-991a-0facbeda640c."
+suspicious = "Subject is not a domain controller computer account nor the known synchronisation account, especially a user or newly privileged account."
+carry = "Account, logon ID, controller, time."
+basis = "analytic:AN1632"
+
+[[steps]]
+platform = "Windows"
+look = "Match that logon ID to the controller's 4624 to get the source address; compare with the list of controllers and approved replicators."
+suspicious = "A workstation or member server, or the sync account from any host but its server."
+carry = "Source host, authentication method."
+basis = "evidence:logon-session-creation"
+
+[[steps]]
+platform = "Windows"
+look = "Network: directory replication RPC calls (DsGetNCChanges) to controllers from addresses that are not controllers."
+suspicious = "Any such call from an unlisted source."
+carry = "Source, target controller, volume, time."
+basis = "ref:splunk:c6e24183-a5f4-4b2a-ad01-2eb456d09b67"
+
+[[steps]]
+platform = "Windows"
+look = "Rights grants: 5136 changes to the security descriptor of the domain head, and additions to groups that carry replication rights."
+suspicious = "Replication rights given to a user or ordinary computer, or granted and then removed."
+carry = "Who granted, to whom, when."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On the source host: lsadump::dcsync, Get-ADReplAccount, secretsdump-style command lines, and dump output files."
+suspicious = "Tooling under a recently elevated session."
+carry = "Which accounts were requested (krbtgt, administrators), output paths."
+basis = "ref:sigma:060c3ef1-fd0a-4091-bf46-e7d625f60b73"
+
+[[steps]]
+platform = "Windows"
+look = "Afterwards: logons or ticket requests by the targeted accounts, and abnormal ticket use."
+suspicious = "Administrator or service accounts used from the replicating source or with hashes only (NTLM) where Kerberos is normal."
+carry = "Accounts to reset; krbtgt exposure."
+basis = "writer"
+
+[disposition]
+confirm = "Replication was performed by a principal or from a host that has no duty to replicate."
+refute = "The source is a verified domain controller or the documented sync or audit server using its own account in its normal pattern."
+open = "Replication rights were used but no source can be tied to it. Check each controller's logon records and the account's holders, and treat secrets as exposed."

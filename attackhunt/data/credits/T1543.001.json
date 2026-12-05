@@ -1,0 +1,77 @@
+{
+ "technique": "T1543.001",
+ "references": [
+  {
+   "id": "atomic:T1543.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Create or Modify System Process: Launch Agent",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1543.001/T1543.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:B067",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline of user LaunchAgents and local SSH authorization on developer Macs — who writes them, which hosts accept inbound SSH, and what belongs there",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B067.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H133",
+   "source": "THORCollective/HEARTH",
+   "name": "An adversary has established persistence on macOS by creating or modifying a Launch Agent plist in ~/Library/LaunchAgents/ that executes a hidden or u [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H133.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H204",
+   "source": "THORCollective/HEARTH",
+   "name": "A LaunchAgent plist impersonating an Apple `com.apple.*` label points its `ProgramArguments` at an ad-hoc-signed, non-notarized Rust Mach-O, indicatin [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H204.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H487",
+   "source": "THORCollective/HEARTH",
+   "name": "A LaunchAgent carrying an Apple-style reverse-domain label in a user Library directory, run-at-load and keep-alive, beaconing on a fixed five-second interval with no jitter",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H487.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:65d506d3-fcfe-4071-b4b2-bcefe721bbbb",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via PlistBuddy",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_persistence_via_plistbuddy.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ae9d710f-dcd1-4f75-a0a5-93a73b5dda0e",
+   "source": "SigmaHQ/sigma",
+   "name": "Launch Agent/Daemon Execution Via Launchctl",
+   "author": "Pratinav Chandra",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_launchctl_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:c3194009-e0eb-4f84-87a9-4070f8688f00",
+   "source": "splunk/security_content",
+   "name": "Suspicious PlistBuddy Usage",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/suspicious_plistbuddy_usage.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

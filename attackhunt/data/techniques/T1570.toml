@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone copied tools or other files from one internal host to another to support lateral movement."
+benign = "Software deployment, patching, backup, logon scripts, developers using scp or rsync and users sharing files all copy between hosts. Deployment comes from fixed servers and service accounts to many targets with signed packages and a schedule. Judge the direction (workstation to workstation is rarer), the file type, destination folder, how common the hash is, and whether it is then executed."
+blind = "Encrypted channels hide names and content. Copies inside an interactive remote desktop or C2 session may show only a file appearing. Files renamed or encrypted in transit evade type checks. Downloads from outside the network are ingress transfer (T1105), a separate hunt."
+next = ["T1021.002", "T1569.002", "T1105", "T1021.004", "T1047", "T1021.001", "T1072"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Incoming share writes: 5140 and 5145 for ADMIN$, C$ and other shares with write access, and new executable, script or archive files written by the System process."
+suspicious = "Executables or scripts from a source and account pair not seen in the baseline, into Windows, ProgramData, Temp or public folders; the same file to many hosts."
+carry = "Source address, account, file name and hash, targets."
+basis = "analytic:AN0516"
+
+[[steps]]
+platform = "Windows"
+look = "On sources: copy, xcopy or robocopy to \\\\host paths, PowerShell copies over a remote session, certutil, bitsadmin or curl pointed at internal hosts, and copies from \\\\tsclient."
+suspicious = "A transfer by a shell under remote execution, or by a user who never administers the target."
+carry = "Command, file, all destinations."
+basis = "analytic:AN0516"
+
+[[steps]]
+platform = "Windows"
+look = "Execution of the arrived file: process, service or task that runs a path written over the network minutes to days earlier."
+suspicious = "Network write followed by execution on the target."
+carry = "Execution method, account, children."
+basis = "ref:car:CAR-2013-05-005"
+
+[[steps]]
+platform = "Linux"
+look = "scp, sftp, rsync, curl, wget, ftp or nc moving files to internal addresses, and new files in /tmp, /dev/shm or system binary folders owned by a remote-login user."
+suspicious = "A service account initiating transfers, or a file made executable and run soon after arrival."
+carry = "Both ends, user, file hash."
+basis = "analytic:AN0517"
+
+[[steps]]
+platform = "macOS"
+look = "scp, rsync, curl or sync applications bringing executables into user or launch folders, then executed."
+suspicious = "A new unsigned binary from an internal peer, or a plist arriving by transfer."
+carry = "Peer, file, signer, later execution."
+basis = "analytic:AN0518"
+
+[[steps]]
+platform = "ESXi"
+look = "scp or ssh sessions between hypervisors and datastore uploads of scripts, binaries or disk images; then execution or VM changes."
+suspicious = "Uploads by an unusual account or address, or an executable on a datastore."
+carry = "Account, source, datastore path."
+basis = "analytic:AN0519"
+
+[[steps]]
+platform = "Windows"
+look = "Staging on shared locations: files added to SYSVOL or common shares outside policy or deployment work, and who later reads them."
+suspicious = "A new binary or script that many hosts then fetch."
+carry = "Writer, readers."
+basis = "ref:hearth:H301"
+
+[disposition]
+confirm = "A tool or unexplained file moved between internal hosts under an account or path with no business reason, especially if then executed."
+refute = "The transfer is deployment, backup or a known user action: expected source, account, signed content and ticket or schedule."
+open = "A transfer is seen but the file is gone or content unknown. Recover it, search hosts for its name and size, and review the source host."

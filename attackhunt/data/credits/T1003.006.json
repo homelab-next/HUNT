@@ -1,0 +1,68 @@
+{
+ "technique": "T1003.006",
+ "references": [
+  {
+   "id": "atomic:T1003.006",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: OS Credential Dumping: DCSync",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1003.006/T1003.006.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:060c3ef1-fd0a-4091-bf46-e7d625f60b73",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Get-ADReplAccount",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_get_adreplaccount.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:17d619c1-e020-4347-957e-1d1207455c93",
+   "source": "SigmaHQ/sigma",
+   "name": "Active Directory Replication from Non Machine Account - DcSync Indicator",
+   "author": "Roberto Rodriguez @Cyb3rWard0g",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_ad_replication_non_machine_account.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:611eab06-a145-4dfa-a295-3ccc5c20f59a",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Machine Account Replication - DcSync Indicator",
+   "author": "Benjamin Delpy, Florian Roth (Nextron Systems), Scott Dermett, Sorina Ionescu",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_ad_replication_machine_account.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:50998483-bb15-457b-a870-965080d9e3d3",
+   "source": "splunk/security_content",
+   "name": "Windows AD Replication Request Initiated from Unsanctioned Location",
+   "author": "Dean Luxton",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_ad_replication_request_initiated_from_unsanctioned_location.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:51307514-1236-49f6-8686-d46d93cc2821",
+   "source": "splunk/security_content",
+   "name": "Windows AD Replication Request Initiated by User Account",
+   "author": "Dean Luxton",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_ad_replication_request_initiated_by_user_account.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:c6e24183-a5f4-4b2a-ad01-2eb456d09b67",
+   "source": "splunk/security_content",
+   "name": "Windows AD Replication Service Traffic",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/network/windows_ad_replication_service_traffic.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

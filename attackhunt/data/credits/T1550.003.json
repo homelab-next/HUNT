@@ -1,0 +1,59 @@
+{
+ "technique": "T1550.003",
+ "references": [
+  {
+   "id": "atomic:T1550.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Use Alternate Authentication Material: Pass the Ticket",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1550.003/T1550.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:7ec2c172-dceb-4c10-92c9-87c1881b7e18",
+   "source": "SigmaHQ/sigma",
+   "name": "HackTool - Rubeus Execution",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hktl_rubeus.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b2e4a719-3c8f-4d1b-a507-f83c2d56e901",
+   "source": "SigmaHQ/sigma",
+   "name": "DC Machine Account Network Logon from Non-DC Source IP",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-placeholder/windows/builtin/security/win_security_dc_machine_account_logon_non_dc_ip.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e3f7c841-2a9d-4b5e-c018-d94b3e67f012",
+   "source": "SigmaHQ/sigma",
+   "name": "DC Machine Account TGS Request from Non-DC Source IP",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-placeholder/windows/builtin/security/win_security_dc_machine_account_tgs_non_dc_ip.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:13bbd574-83ac-11ec-99d4-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Mimikatz PassTheTicket CommandLine Parameters",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/mimikatz_passtheticket_commandline_parameters.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:5ed8c50a-8869-11ec-876f-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Rubeus Kerberos Ticket Exports Through Winlogon Access",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/rubeus_kerberos_ticket_exports_through_winlogon_access.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

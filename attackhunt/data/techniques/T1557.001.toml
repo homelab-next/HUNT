@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A host on the local network answered others' name lookups falsely to capture their authentication or relay it to another server."
+benign = "Printers, media devices and developer machines answer mDNS for their own names; a host answering its own NetBIOS name is normal. Vulnerability scanners and deception tools may send or answer probes from a known address. NTLM logons from NAT, clusters or load balancers show name and address mismatches. The tell is one host answering for many names it does not own."
+blind = "Poisoning is link-local: without a sensor or host records on that segment it is unseen. Captured hashes cracked offline leave nothing. Relay to services that log no source loses the chain. ARP spoofing, DHCP spoofing and forced authentication through planted files are separate hunts."
+next = ["T1187", "T1110.002", "T1021.002", "T1649", "T1078.002", "T1557.002"]
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Responses on UDP 5355 (LLMNR), 137 (NBT-NS) and 5353 (mDNS): per responder, count distinct names answered. Send a lookup for a made-up name on each segment and record who replies."
+suspicious = "One host answering many unrelated names, mistyped names or the made-up one, particularly a workstation."
+carry = "Responder address and MAC, names, victims, times."
+basis = "analytic:AN1274"
+
+[[steps]]
+platform = "Windows"
+look = "SMB, HTTP, LDAP or RPC authentication connections from victims to that responder right after its answers."
+suspicious = "Hosts authenticating to a peer that is not a file or web server."
+carry = "Accounts exposed, victim hosts."
+basis = "analytic:AN1274"
+
+[[steps]]
+platform = "Windows"
+look = "On servers, 4624 type 3 using NTLM: compare the workstation name with the source address against inventory and the account's usual origin."
+suspicious = "The address belongs to another machine than the named one, one address presents many workstation names, or a machine account arrives from a non-owner address."
+carry = "Relay address, accounts, targets, logon IDs."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What relayed sessions did: services installed (4697), administrative share writes, directory changes or certificate enrolment in those sessions."
+suspicious = "Changes by a computer account or user immediately after a mismatched logon."
+carry = "Service name and binary, objects changed."
+basis = "analytic:AN1274"
+
+[[steps]]
+platform = "Windows"
+look = "On the suspected host: Responder, Inveigh, ntlmrelayx or similar command lines, listeners on 445, 80, 389 or the name ports, packet drivers newly loaded."
+suspicious = "A script interpreter or unknown binary listening on name resolution and authentication ports."
+carry = "Process, user, output files with hashes."
+basis = "ref:sigma:5589ab4f-a767-433c-961d-c91f3f704db1"
+
+[[steps]]
+platform = "Windows"
+look = "Policy tampering: EnableMulticast under HKLM\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient, NetBIOS settings and SMB signing requirements."
+suspicious = "Multicast resolution re-enabled or signing relaxed outside policy."
+carry = "Hosts changed and actor."
+basis = "analytic:AN1274"
+
+[[steps]]
+platform = "Windows"
+look = "Related coercion: DNS names or new records carrying an encoded credential target blob (strings with 1UWhRC and BAAAA), and short-lived DNS records."
+suspicious = "Such a name queried or created, followed by a machine account authenticating elsewhere."
+carry = "Record, creator, querying host."
+basis = "ref:splunk:9029b575-6f6b-4ab1-b660-67b24b7e9c3d"
+
+[disposition]
+confirm = "A host answered for names it does not own and received authentication, or a relayed logon led to actions on a server."
+refute = "The responder owns the names or is an approved scanner or decoy, and no logon or change follows from it."
+open = "Name traffic is odd but the device is unidentified. Locate it by switch port, capture on the segment and reset exposed credentials if unresolved."

@@ -1,0 +1,59 @@
+{
+ "technique": "T1557.001",
+ "references": [
+  {
+   "id": "atomic:T1557.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1557.001/T1557.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:4627c6ae-6899-46e2-aa0c-6ebcb1becd19",
+   "source": "SigmaHQ/sigma",
+   "name": "HackTool - Impacket Tools Execution",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hktl_impacket_tools.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:5589ab4f-a767-433c-961d-c91f3f704db1",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential SMB Relay Attack Tool Execution",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hktl_relay_attacks_tools.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:679085d5-f427-4484-9f58-1dc30a7c426d",
+   "source": "SigmaHQ/sigma",
+   "name": "WinDivert Driver Load",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/driver_load/driver_load_win_windivert.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:9029b575-6f6b-4ab1-b660-67b24b7e9c3d",
+   "source": "splunk/security_content",
+   "name": "Windows Kerberos Coercion via DNS",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_kerberos_coercion_via_dns.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d585e253-1859-4170-977d-09376c731f74",
+   "source": "splunk/security_content",
+   "name": "Windows Short Lived DNS Record",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_short_lived_dns_record.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

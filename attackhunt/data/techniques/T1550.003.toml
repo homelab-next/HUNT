@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone took a Kerberos ticket belonging to another principal, injected it into their own session and used it to access resources."
+benign = "Tickets are renewed and reused for hours, so a service ticket request without a recent TGT request is common. Hosts change addresses, NAT and VPNs merge or move them, delegation and application servers request tickets for users, and clusters present shared names. Require a second signal: an identity that does not belong on that host, plus injection tooling, odd encryption or unusual targets."
+blind = "A reused ticket is valid to the domain controller, and domain records do not say where it came from. Without endpoint records injection is invisible. Short log retention hides the original issue. Forged golden or silver tickets, pass the hash and roasting are separate hunts."
+next = ["T1003.001", "T1558.001", "T1021.002", "T1550.002", "T1078.002", "T1558.003"]
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On domain controllers, 4769 and 4770 per account and client address, set against 4768 for that account from the same address within the ticket lifetime (check all controllers)."
+suspicious = "An account using tickets from an address where it never obtained a TGT and has never worked."
+carry = "Account, address, services, encryption type, times."
+basis = "analytic:AN1000"
+
+[[steps]]
+platform = "Windows"
+look = "On each host, which identities' tickets are used from it, from 4769 addresses and target 4624 Kerberos logons, against who is logged on there."
+suspicious = "A privileged or computer account active from a workstation where it has no session; one address using several identities."
+carry = "Source host, borrowed identity, targets."
+basis = "analytic:AN1000"
+
+[[steps]]
+platform = "Windows"
+look = "A domain controller's computer account requesting tickets or logging on from an address that is not that controller."
+suspicious = "Any such use not explained by multiple interfaces or NAT."
+carry = "Account, address, what it accessed."
+basis = "ref:sigma:e3f7c841-2a9d-4b5e-c018-d94b3e67f012"
+
+[[steps]]
+platform = "Windows"
+look = "Ticket theft and injection tools: kerberos::ptt, sekurlsa::tickets /export, Rubeus ptt, dump, asktgt or monitor arguments, .kirbi files."
+suspicious = "These, or base64 ticket blobs in command lines or script logs."
+carry = "Which ticket, user running it, logon ID."
+basis = "ref:splunk:13bbd574-83ac-11ec-99d4-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Processes opening LSASS, or duplicating winlogon handles, and unfamiliar libraries loaded for ticket handling."
+suspicious = "A non-security, non-system program reading LSASS before the odd ticket use."
+carry = "Process, hash, access mask."
+basis = "ref:splunk:5ed8c50a-8869-11ec-876f-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Live check on a suspect host: list cached tickets per logon session."
+suspicious = "A session holding tickets whose client name is a different user than the session's."
+carry = "Session, ticket client, issue and expiry times."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Where the borrowed identity went: network logons (4624, with 4672) on servers during the ticket lifetime."
+suspicious = "First-time access to administrative shares or servers."
+carry = "Hosts reached; where the ticket was stolen."
+basis = "analytic:AN1000"
+
+[disposition]
+confirm = "A principal's ticket was used from a host or session it does not belong to, backed by injection tooling, LSASS access or the owner's denial."
+refute = "Address change, delegation, proxying or the user's real session explains the use."
+open = "Only the domain controller anomaly exists. Collect tickets and memory from the source host and watch the account; purge tickets and reset if unresolved."
