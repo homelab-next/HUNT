@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used VNC or screen sharing with valid credentials to take control of another machine's desktop."
+benign = "Helpdesk, lab, kiosk and industrial systems use VNC by design, from known technician hosts to known targets, often with the user's knowledge. Confirm the approved product, port and source list. A server newly installed or started on a host that never had one, or reached from an odd source, stands out."
+blind = "VNC's own password may name no user, and many servers log little. Actions are clicks, leaving few processes. Tunnels over SSH or reverse connections hide the origin. Renamed servers and other ports evade name and port filters."
+next = ["T1021.001", "T1219", "T1078", "T1110", "T1543.003", "T1572"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "VNC server processes and services (for example tvnserver, winvnc or vncserver) starting or being installed. Stack by host."
+suspicious = "New on this host, run from a user or temp folder, renamed binary, or installed by a remote session."
+carry = "Binary, hash, service, installer account."
+basis = "analytic:AN0504"
+
+[[steps]]
+platform = "Windows"
+look = "Connections to 5900 and nearby ports, and viewers with reverse or auto-connect arguments (-connect, -autoreconnect)."
+suspicious = "Unapproved source, a server connecting outward to a viewer, outside destination."
+carry = "Source, destination, duration, command line."
+basis = "ref:sigma:871b9555-69ca-4993-99d3-35a59f9f3599"
+
+[[steps]]
+platform = "Windows"
+look = "What happened during the session: logons, and programs started from the desktop's shell."
+suspicious = "Shells, security changes or tools launched while a remote VNC connection was open and the user absent."
+carry = "Commands, user, session times."
+basis = "analytic:AN0504"
+
+[[steps]]
+platform = "Linux"
+look = "x11vnc, Xvnc or vncserver starts, listeners on 590x, and authentication messages."
+suspicious = "Started by hand with no password options, on a server, or exposed beyond localhost; failures then success."
+carry = "Process, user, listener, client address."
+basis = "analytic:AN0505"
+
+[[steps]]
+platform = "macOS"
+look = "screensharingd entries in unified logs and connections to 5900, with other remote logins."
+suspicious = "A new client address or account, or a session while the user is away."
+carry = "Account, client, times."
+basis = "analytic:AN0506"
+
+[[steps]]
+platform = "macOS"
+look = "Remote Management or Screen Sharing being switched on, for example by the ARDAgent kickstart command."
+suspicious = "Enablement with all users and all privileges outside device management."
+carry = "Command, account, parent."
+basis = "ref:atomic:T1021.005"
+
+[disposition]
+confirm = "A VNC session or server with no approved purpose, owner or source, particularly with later activity on the desktop."
+refute = "The product, source and target match support records and the user or owner confirms."
+open = "A listener exists with no observed session. Find who installed it, restrict it and watch for connections."

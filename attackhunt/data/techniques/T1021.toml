@@ -1,0 +1,42 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a valid account on a remote access service to log on to another system and act there."
+benign = "Administrators, automation, support and deployment tools log on remotely all day. Compare source, account, target and hour with history; expected paths run from admin hosts or bastions with a ticket. Then use the sub-technique plan for the protocol. Other remote services (telnet, ARD, hypervisor APIs) are judged here."
+blind = "Unmonitored targets, tunnels and shared jump hosts hide the true origin. A stolen account on its usual path looks routine. Appliances and consoles may log little."
+next = ["T1078", "T1021.001", "T1021.002", "T1021.004", "T1563", "T1110"]
+
+[[triage]]
+if = "Windows Remote Desktop: port 3389, 4624 type 10, TerminalServices logs"
+then = "T1021.001"
+
+[[triage]]
+if = "SMB administrative shares (C$, ADMIN$, IPC$): type 3 logon with share access (5140, 5145), file copy or remote service"
+then = "T1021.002"
+
+[[triage]]
+if = "DCOM: remote activation over RPC, processes spawned under COM hosts such as mmc.exe or dllhost.exe"
+then = "T1021.003"
+
+[[triage]]
+if = "SSH: sshd authentication, port 22, interactive or scripted shell"
+then = "T1021.004"
+
+[[triage]]
+if = "VNC or screen sharing using the RFB protocol: ports from 5900, VNC server processes, screensharingd"
+then = "T1021.005"
+
+[[triage]]
+if = "Windows Remote Management: ports 5985 or 5986, wsmprovhost.exe, PowerShell remoting, winrs"
+then = "T1021.006"
+
+[[triage]]
+if = "sign-in to a cloud provider's command line or console with synchronised or cloud accounts to control cloud resources"
+then = "T1021.007"
+
+[[triage]]
+if = "direct connection to a cloud virtual machine through the provider's serial console, connect or session feature"
+then = "T1021.008"
+
+[disposition]
+confirm = "A remote logon by an account its owner denies, or from a source with no administrative purpose, followed by discovery or further movement."
+refute = "The owner or automation record explains source, account, target and actions."
+open = "A new path with a silent session. Check the source host and the account's other logons."

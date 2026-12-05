@@ -1,0 +1,14 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A scheduled or background process is repeatedly sending collected files outward without a person driving each transfer."
+benign = "Backup, cloud sync, log shipping, telemetry, reporting jobs and integrations send data on schedule. They are installed products or documented jobs with owned destinations. Confirm the job's owner, what files it takes and where they go; a new job under a user or temp path is the exception to chase."
+blind = "Encrypted channels hide content. Slow, small or irregular transfers can sit inside baselines. Transfers to a sanctioned service look legitimate. Without per-process network records the sender is unknown."
+next = ["T1041", "T1048", "T1567", "T1029", "T1053", "T1119", "T1560"]
+
+[[triage]]
+if = "data is copied by making network equipment or a cloud network mirror traffic to another destination (SPAN or ERSPAN sessions, traffic mirroring configuration). Otherwise stay here: find the scheduled task, cron entry or launch item, the script, the files it picks up, its destination and the byte counts per run"
+then = "T1020.001"
+
+[disposition]
+confirm = "An unowned task or script gathers and sends data to a destination nobody approves."
+refute = "The job, files and destination are documented and the volume matches its history."
+open = "A periodic upload exists but its content is unknown. Recover the script and inputs and capture a transfer."

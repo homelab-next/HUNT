@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is building a list of other systems on the network, by name or address, to choose where to move next."
+benign = "Scanners, inventory, monitoring and domain management tools enumerate hosts on schedule from fixed servers; administrators ping and look up one machine at a time. Judge breadth, sequence and source: a user workstation listing all domain computers or sweeping a subnet is unusual."
+blind = "Reading local caches and files (arp, hosts, known_hosts) contacts nothing. Directory queries by API or from unmanaged hosts show only on domain controllers, if at all. Passive observation is invisible."
+next = ["T1046", "T1135", "T1087.002", "T1482", "T1016", "T1021"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "net view, net group \"Domain Computers\" /domain, nltest /dclist, arp -a, ping loops, nslookup. Group by parent and session."
+suspicious = "Several in short succession from one parent, on a host or account that does not administer."
+carry = "Commands, order, parent, output file."
+basis = "analytic:AN1583"
+
+[[steps]]
+platform = "Windows"
+look = "Directory computer enumeration: Get-ADComputer, DirectorySearcher code, AdFind with computer or subnet filters, adidnsdump."
+suspicious = "Broad filters, output to file, tool outside admin hosts."
+carry = "Query, account, source host, output."
+basis = "ref:sigma:36bed6b2-e9a0-4fff-beeb-413a92b86138"
+
+[[steps]]
+platform = "Windows"
+look = "One process connecting to many internal addresses or ICMP across a range, compared with that host's usual fan-out."
+suspicious = "A sweep followed by connections on 445, 3389 or 5985 to responders."
+carry = "Process, targets, ports, times."
+basis = "analytic:AN1583"
+
+[[steps]]
+platform = "Linux"
+look = "Shell loops of ping, arp or ip neigh, traceroute, and reads of /etc/hosts or SSH known_hosts."
+suspicious = "Sweeps from a web or service account or a new SSH session."
+carry = "Script, user, source address, targets."
+basis = "analytic:AN1584"
+
+[[steps]]
+platform = "macOS"
+look = "arp -a, netstat, ping and reads of /etc/hosts, from shell or AppleScript."
+suspicious = "An application or launch agent doing several together."
+carry = "Parent, commands, user."
+basis = "analytic:AN1585"
+
+[[steps]]
+platform = "ESXi"
+look = "esxcli network diag ping and neighbour or route listings in shell history and logs."
+suspicious = "Any host discovery after an unusual login to the hypervisor."
+carry = "Account, source, targets."
+basis = "analytic:AN1586"
+
+[[steps]]
+platform = "Network Devices"
+look = "show cdp neighbors, show lldp neighbors, show arp, show route in command accounting."
+suspicious = "An unusual account or source walking neighbours device by device."
+carry = "Device, account, source address, next devices."
+basis = "analytic:AN1587"
+
+[disposition]
+confirm = "An unexplained process or account enumerated many systems, particularly followed by logons or connections to them."
+refute = "The source is a management or scanning system, or an administrator working on a known task."
+open = "A few discovery commands with no movement yet. Watch that host and account for remote logons."

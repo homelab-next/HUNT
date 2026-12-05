@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone configured a network device or cloud network to copy traffic to a destination they control."
+benign = "Network and security teams mirror traffic to analysers, intrusion sensors and capture hosts, often temporarily while troubleshooting. Approved sessions have a change record, a known collector and an end. An unrecorded session, an outside or tunnelled destination or a source of authentication-heavy traffic needs explanation."
+blind = "Device firmware implants or taps mirror without configuration events. Devices without central command logging show nothing until configurations are compared. Content copied is not recorded. Cloud flow records may omit mirrored packets."
+next = ["T1040", "T1599", "T1556.004", "T1578", "T1098.001", "T1041"]
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Network Devices"
+why = "configuration commands show who created the session"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "IaaS"
+why = "the mirror is created by a management call"
+
+[[steps]]
+platform = "Network Devices"
+look = "Configuration commands and logs creating mirroring or capture: monitor session, ERSPAN source, port mirroring or analyzer settings, session-up messages."
+suspicious = "Unknown user, source or hour; a remote or tunnelled destination."
+carry = "Device, user, source address, session, source and destination."
+basis = "ref:splunk:42b3b753-5925-49c5-9742-36fa40a73990"
+
+[[steps]]
+platform = "Network Devices"
+look = "Compare running configurations of all devices with approved copies, for mirror, SPAN and tunnel entries."
+suspicious = "An extra session, or tunnel interface feeding one."
+carry = "Device, differences, when last matched."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Flow records from devices: outbound streams whose volume tracks a monitored interface."
+suspicious = "A copy-sized flow to an address that is not a collector."
+carry = "Destination, volume, start time."
+basis = "analytic:AN1132"
+
+[[steps]]
+platform = "IaaS"
+look = "Management calls creating or changing mirror sessions, targets, filters or virtual network taps."
+suspicious = "A caller that does not manage networking, a new credential or address, a target in another account or on an unknown instance."
+carry = "Caller, source address, session, target, sources."
+basis = "analytic:AN1131"
+
+[[steps]]
+platform = "IaaS"
+look = "Flow records at the target: who receives mirrored packets and what it sends onward."
+suspicious = "A target instance forwarding large volumes outside."
+carry = "Target, its owner, destinations."
+basis = "analytic:AN1131"
+
+[disposition]
+confirm = "A mirror session or policy exists that no owner or change explains, or it sends to an unapproved destination."
+refute = "The session maps to a monitoring tool or ticket, with the expected collector and scope."
+open = "A session of unknown age and owner. Preserve the configuration, identify the collector, then remove under change control."
