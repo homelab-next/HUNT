@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran an archiving or encryption utility over collected files to stage them for removal."
+benign = "Backup and rotation scripts, build pipelines, installers and users sending files run these tools daily: same account, schedule, source folder and destination. Passwords on archives are common for sharing sensitive documents. Compare inputs and output location with that history."
+blind = "Command lines may use list files or wildcards that hide content. Renamed or statically built tools evade name matches. Archives made on a share by an unmonitored host, or already deleted, may be unrecoverable. Library-based archiving is a sibling hunt."
+next = ["T1074.001", "T1039", "T1048", "T1567.002", "T1070.004", "T1560.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Archiver runs: rar, 7z, WinRAR, tar -c, makecab, diantz, matched also by original file name or description. Look for a/-c, -hp or -p, -mhe, -v volume sizes, -r."
+suspicious = "Password or header encryption, volumes, inputs from shares or other profiles, a renamed binary or one in a temporary or public folder."
+carry = "Command line, user, parent, output path."
+basis = "ref:sigma:9fbf5927-5261-4284-a71d-f681029ea574"
+
+[[steps]]
+platform = "Windows"
+look = "Inputs that signal theft: memory dumps, registry hives, directory database, mail or document trees."
+suspicious = "These being packed at all, outside a support case."
+carry = "Input paths; treat credentials as exposed."
+basis = "ref:sigma:1ac14d38-3dfc-4635-92c7-e3fd1c5f5bfc"
+
+[[steps]]
+platform = "Windows"
+look = "Archive files newly created in Temp, ProgramData, Public, recycle or web folders, or written to remote shares."
+suspicious = "Large or numbered parts, odd extensions with archive headers, creator that is a shell or server process."
+carry = "Hash, size, writer, later reads and deletion."
+basis = "analytic:AN0831"
+
+[[steps]]
+platform = "Linux"
+look = "Runs of tar, gzip, bzip2, xz, zstd, zip, gpg -c or openssl enc, with their inputs and outputs."
+suspicious = "Run by a web or service account, encryption with a key on the command line, inputs under home, mail or database folders."
+carry = "Command, user, session source, output."
+basis = "analytic:AN0832"
+
+[[steps]]
+platform = "Linux"
+look = "New archives in /tmp, /var/tmp, /dev/shm or web roots, then transfer or removal."
+suspicious = "A fetch or copy off host soon after creation."
+carry = "File, size, destination."
+basis = "analytic:AN0832"
+
+[[steps]]
+platform = "macOS"
+look = "Runs of ditto -c -k, zip -e or -P, hdiutil create with encryption, tar, openssl enc."
+suspicious = "Started by an office app, browser or background item; user document, keychain or browser folders as input."
+carry = "Command, parent, inputs."
+basis = "analytic:AN0833"
+
+[[steps]]
+platform = "macOS"
+look = "New .zip, .dmg or .tar.gz in temporary or hidden folders."
+suspicious = "Created by a script, then uploaded and deleted."
+carry = "Path, hash, creator, connections."
+basis = "analytic:AN0833"
+
+[disposition]
+confirm = "An unusual account or process packed sensitive data, often with a password or split volumes, into a staging location."
+refute = "The command belongs to a known job or user task with expected inputs and destination."
+open = "The archive or its inputs are gone. Reconstruct from file access records and check outbound volume from the host."

@@ -1,0 +1,63 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent crafted or unauthorised requests to a macOS XPC service, such as a root privileged helper, to run code with its rights."
+benign = "Applications install helpers for updates, networking and disk work, and those helpers run commands as root when their own signed app asks. Compare client signer with the helper's vendor, and the command with the product's normal behaviour across hosts."
+blind = "XPC message content and client identity are rarely logged; usually only what the helper did shows. A flaw used inside a legitimate client looks like that client. In-memory effects leave little beyond crash reports."
+next = ["T1068", "T1543.004", "T1548.004", "T1055", "T1059.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "named-pipe-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Children and commands of root XPC services and helpers in /Library/PrivilegedHelperTools."
+suspicious = "A helper starting a shell or interpreter, or running a file from a user-writable folder."
+carry = "Helper, child command line, time, logged-in user."
+basis = "analytic:AN0948"
+
+[[steps]]
+platform = "macOS"
+look = "Unified log entries for the service's connections around that time, naming the client process."
+suspicious = "An unsigned, ad hoc signed or unrelated binary connecting, or repeated rejected messages."
+carry = "Client path, signer, process ID."
+basis = "analytic:AN0948"
+
+[[steps]]
+platform = "macOS"
+look = "Inventory helpers and their launchd plists in /Library/LaunchDaemons (MachServices); check signatures and whether the owning app is still installed."
+suspicious = "Orphaned or outdated helpers, or a plist pointing at a replaced or unsigned program."
+carry = "Service name, binary hash, version."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Crash reports for XPC services and helpers."
+suspicious = "Repeated crashes followed by new root processes or files."
+carry = "Report, client, file changes by root afterwards."
+basis = "writer"
+
+[disposition]
+confirm = "A helper or service performed privileged actions for a client it should not serve."
+refute = "The activity follows the product's own signed application during use or update."
+open = "A helper behaves oddly with no visible client. Preserve its binary, launch plist and crash reports and check for a known flaw."

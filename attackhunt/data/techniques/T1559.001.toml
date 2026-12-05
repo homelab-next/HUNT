@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a COM object on Windows to run code through another process, hiding the real launcher or loading their own component."
+benign = "COM underlies Windows: office add-ins, management scripts, installers and shell extensions activate objects all day, and dllhost.exe surrogates are routine. Look for a stable pairing across hosts: same caller, class and signed server. Browsers and the Start menu legitimately make explorer.exe a parent."
+blind = "Activation itself is rarely logged, and in-process objects leave only a module load. Work done inside an existing server breaks the process tree. Remote activation over DCOM and hijacking of COM registrations are separate hunts."
+next = ["T1021.003", "T1546.015", "T1218.010", "T1548.002", "T1559.002", "T1059.005"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Children of COM server hosts (dllhost.exe with /Processid, office servers, mmc.exe, explorer.exe via ShellWindows) and the activity of scripts just before."
+suspicious = "A shell or script host started by a server that normally starts none, or by explorer.exe seconds after a script ran."
+carry = "CLSID, server, child command line, suspected caller."
+basis = "ref:hearth:H377"
+
+[[steps]]
+platform = "Windows"
+look = "Script and PowerShell text creating objects by ProgID or CLSID: CreateObject, GetObject, GetTypeFromCLSID, New-Object -ComObject."
+suspicious = "Shell, scheduler, HTTP or office automation objects in obfuscated or downloaded scripts."
+carry = "Script, user, parent, classes."
+basis = "analytic:AN0628"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs loaded into script hosts, office programs and dllhost.exe through COM activation."
+suspicious = "An unsigned or user-writable DLL, a scriptlet engine fetching a .sct, or dynwrapx.dll appearing."
+carry = "DLL path, hash, loader, registry entry."
+basis = "ref:splunk:b0a078e4-2601-11ec-9aec-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Network connections from dllhost.exe and regsvr32.exe."
+suspicious = "Connections to outside addresses, regular beaconing, or a surrogate with no matching registered class."
+carry = "Destination, CLSID, module list."
+basis = "ref:sigma:cfed2f44-16df-4bf3-833a-79405198b277"
+
+[[steps]]
+platform = "Windows"
+look = "Registry reads and listing of CLSID and AppID keys by interactive tools, ahead of unusual activations."
+suspicious = "Bulk enumeration by a script or unknown binary."
+carry = "Process, user, classes later activated."
+basis = "analytic:AN0628"
+
+[disposition]
+confirm = "An untrusted script or binary activated a COM object that ran commands or loaded code with no business purpose."
+refute = "Caller, class and server belong to installed software with matching signatures and prevalence."
+open = "A server process behaves oddly but its client is unknown. Capture the CLSID, loaded modules and recent logon activity."

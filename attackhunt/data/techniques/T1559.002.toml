@@ -1,0 +1,63 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A document, spreadsheet or message used Dynamic Data Exchange to make an office application run a command."
+benign = "Some finance and trading workbooks use DDE links to feed live data from a known local application, without starting interpreters. Office programs also launch helpers, printers and add-ins. Check the link target, the template's owner and whether the same file is used across the team."
+blind = "DDE that fetches data or is declined at the prompt may leave no process. Documents opened outside managed hosts are unseen. Child processes can be hidden by calling COM or WMI next. Macros are a different technique."
+next = ["T1566.001", "T1204.002", "T1059.001", "T1559.001", "T1221"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Children of winword.exe, excel.exe and outlook.exe."
+suspicious = "cmd.exe, powershell.exe, mshta.exe or an unfamiliar program, especially with paths using ..\\ to reach System32."
+carry = "Command line, document, user, parent."
+basis = "analytic:AN1393"
+
+[[steps]]
+platform = "Windows"
+look = "Extract field codes and links from the opened files and mail: DDE or DDEAUTO fields; spreadsheet or CSV cells like =cmd|'...'!A1; external link parts."
+suspicious = "A link whose application is a command interpreter, or field text split to evade reading."
+carry = "File hash, sender, link target, recipients."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to Office DDE settings under HKCU\\Software\\Microsoft\\Office: Word Security AllowDDE, Excel Security DisableDDEServerLaunch or DisableDDEServerLookup."
+suspicious = "DDE re-enabled by a script or non-administrative process."
+carry = "Writer process, values, user."
+basis = "ref:sigma:63647769-326d-4dde-a419-b925cc0caf42"
+
+[[steps]]
+platform = "Windows"
+look = "After the open: files written and connections by the office process and its children."
+suspicious = "A download or new executable within moments of opening."
+carry = "URL, file hashes, other hosts with them."
+basis = "writer"
+
+[disposition]
+confirm = "An office file with a DDE command was opened and led to an interpreter or download."
+refute = "The link points at a known data feed, and nothing else ran."
+open = "A file with DDE content exists but execution is unseen. Check user prompts, other recipients and later network activity."

@@ -1,0 +1,110 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone's script or program packed or encrypted collected data through a compression library or built-in API, without calling an archiving utility."
+benign = "Applications, log shippers, build tools and office software use the same libraries constantly; administrators use Compress-Archive for support bundles. The library load alone means little: require an unusual program, unusual input files or an odd output location."
+blind = "Statically linked libraries show no load. Data compressed in memory and sent directly creates no file. Interpreter one-liners may not be recorded if command or script logging is off. External utilities and hand-written algorithms are sibling hunts."
+next = ["T1560.001", "T1560.003", "T1059.006", "T1074.001", "T1041"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Script blocks and command lines using Compress-Archive, System.IO.Compression (ZipFile, GZipStream) or Python archive modules."
+suspicious = "Input from document, share or profile folders and output in Temp or Public, run by a remote session or server process."
+carry = "Script, user, input and output paths."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Unsigned or rare binaries loading compression libraries and then creating archive files."
+suspicious = "A program with no archiving role reading many user files first."
+carry = "Hash, libraries, files read, output."
+basis = "analytic:AN0747"
+
+[[steps]]
+platform = "Linux"
+look = "python or perl invocations importing gzip, bz2, lzma, zipfile or tarfile, including inline -c code; compiled binaries loading libz, libzip or libbz2."
+suspicious = "Run by a web or service account, or from a temporary folder."
+carry = "Code text, user, parent."
+basis = "ref:atomic:T1560.002"
+
+[[steps]]
+platform = "Linux"
+look = "Compressed files newly written in /tmp, /var/tmp or home folders, tied to their writer and what it read."
+suspicious = "Bulk reads followed by one growing output."
+carry = "File, writer, sources, transfers."
+basis = "analytic:AN0748"
+
+[[steps]]
+platform = "macOS"
+look = "Scripts or non-standard apps loading libz or libarchive and writing .zip, .gz or .dmg files."
+suspicious = "An unsigned app reading user data then producing an archive in a hidden or temporary path."
+carry = "Binary, signer, inputs, output, connections."
+basis = "analytic:AN0749"
+
+[disposition]
+confirm = "An unexplained script or binary read many collected files and produced an archive through library calls."
+refute = "The program is a known application or job and its inputs and outputs fit that role."
+open = "An archive's creator is known but its purpose is not. Retrieve the script or binary and list the archive."

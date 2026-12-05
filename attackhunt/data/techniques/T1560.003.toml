@@ -1,0 +1,103 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone encoded, compressed or encrypted collected data with their own routine so that the output is not recognisable as an archive."
+benign = "Media, databases, application caches, game data and encrypted application stores are high entropy or have private formats. Check the writing program's identity and history, and whether the same files appear on other hosts with that software."
+blind = "Weak schemes such as XOR may not raise entropy. Without file content you rely on names and writers. In-memory encoding straight onto the network leaves no staged file. The routine itself usually shows only on reverse engineering."
+next = ["T1560.001", "T1560.002", "T1027", "T1074.001", "T1041"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Files in staging folders whose content does not match the extension, or have no known header and high entropy."
+suspicious = "Images, scripts or logs that are not what they claim, growing after bulk file reads."
+carry = "File, hash, first bytes, writer."
+basis = "ref:hearth:H370"
+
+[[steps]]
+platform = "Windows"
+look = "The writer: scripts with XOR or stream cipher loops, or unsigned binaries reading many documents and writing one blob."
+suspicious = "No product identity, run from a writable folder, with encoded keys in the script."
+carry = "Code, key material, inputs."
+basis = "analytic:AN1213"
+
+[[steps]]
+platform = "Linux"
+look = "Interpreter commands and scripts that transform file bytes and write to temporary or user folders."
+suspicious = "Inline code with byte-wise XOR or rolling keys, run by a service account."
+carry = "Command, user, input and output."
+basis = "analytic:AN1214"
+
+[[steps]]
+platform = "macOS"
+look = "Scripts or unsigned apps writing unrecognised high-entropy files after reading user data."
+suspicious = "Output in hidden or temporary paths, then network activity."
+carry = "Binary, signer, files, destinations."
+basis = "analytic:AN1215"
+
+[disposition]
+confirm = "A file shown to contain collected data was produced by an unexplained routine, or its writer's code performs the transformation."
+refute = "The format and writer are traced to legitimate software, or the file holds no collected data."
+open = "The file cannot be decoded. Preserve it with the writing program and watch for its transfer."

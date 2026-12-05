@@ -1,0 +1,62 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone compressed or encrypted gathered data to prepare it for removal."
+benign = "Backups, log rotation, installers, support bundles and users sharing files create archives constantly. Judge by what was packed, by whom, where the output went and what followed."
+blind = "Archiving in memory, inside a running application or on another host may leave no file or process record. Without file contents you cannot know what an archive holds."
+next = ["T1074", "T1005", "T1039", "T1041", "T1048", "T1567"]
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "an archiving or encryption program runs (rar, 7z, tar, zip, makecab, openssl, hdiutil and similar), even renamed"
+then = "T1560.001"
+
+[[triage]]
+if = "a script or binary packs data through a library or built-in API (Python archive modules, .NET compression, Compress-Archive, libz) with no archiver process"
+then = "T1560.002"
+
+[[triage]]
+if = "output has no recognised archive format or a false one, produced by hand-written compression or encryption such as XOR"
+then = "T1560.003"
+
+[disposition]
+confirm = "Data the actor had no reason to collect was packed and staged or sent."
+refute = "The archive matches a known job or user task, with expected content and destination."
+open = "An unexplained archive exists but its content or fate is unknown. Preserve it and check outbound transfers."
