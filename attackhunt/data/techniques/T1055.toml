@@ -1,0 +1,88 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran their code inside another live process to hide it or borrow that process's rights."
+benign = "Security tools, accessibility and input software, debuggers, profilers, screen overlays, application compatibility layers and some installers write into or start threads in other processes. They are signed, long-standing, and act the same way on many hosts. Check the source image, its signer and its history with that target."
+blind = "Injection through direct system calls or kernel code may bypass user-level interface records. Without process access or memory telemetry only the aftermath shows: the target behaving unlike itself. Injected memory is lost when the process exits or the host reboots."
+next = ["T1003.001", "T1106", "T1620", "T1574.001", "T1134"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "macOS"
+
+[[triage]]
+if = "A DLL is loaded into another running process: path written into it, then a new thread at LoadLibrary, mavinject /INJECTRUNNING, or a mapped DLL with no file. Carry: source, target, DLL path and hash."
+then = "T1055.001"
+
+[[triage]]
+if = "A whole executable image or shellcode is written into another process and started with a new remote thread beginning in memory backed by no file. No DLL load, no suspended new child."
+then = "T1055.002"
+
+[[triage]]
+if = "An existing thread of a running process is suspended, its context changed and resumed (OpenThread, SuspendThread, SetThreadContext, ResumeThread). No new thread."
+then = "T1055.003"
+
+[[triage]]
+if = "Code is queued to a thread as an asynchronous procedure call (QueueUserAPC, NtQueueApcThread), often into a process just created suspended, before its entry point."
+then = "T1055.004"
+
+[[triage]]
+if = "The target image's thread local storage directory or callback pointers are altered, so code runs before the entry point."
+then = "T1055.005"
+
+[[triage]]
+if = "Linux: one process uses ptrace (attach, poke, set registers) on another it does not normally debug."
+then = "T1055.008"
+
+[[triage]]
+if = "Linux: memory of another process is changed by reading /proc/<pid>/maps and writing /proc/<pid>/mem, without ptrace pokes."
+then = "T1055.009"
+
+[[triage]]
+if = "A window's extra memory is overwritten (SetWindowLong, often on the taskbar window) and a window message triggers the code."
+then = "T1055.011"
+
+[[triage]]
+if = "A new process is created suspended, its original image is unmapped or overwritten, then resumed with other code. The disk image does not match memory."
+then = "T1055.012"
+
+[[triage]]
+if = "A file is altered inside an NTFS transaction, made into an image section, the transaction rolled back and a process created from the section."
+then = "T1055.013"
+
+[[triage]]
+if = "Linux: vDSO code or library address tables in a process are patched to load a shared object, with no ordinary library load."
+then = "T1055.014"
+
+[[triage]]
+if = "Code is run through a list-view control (SysListView32) by window messages such as LVM_SORTITEMS with a pointer used as the callback."
+then = "T1055.015"
+
+[disposition]
+confirm = "A process with no reason to do so changed another process's memory or threads, and the target then did things its program does not do."
+refute = "The source is a known signed tool with the same behaviour across the fleet, and the target's later activity is normal."
+open = "Only the target's odd behaviour is seen, with no access record. Capture its memory before it exits and compare loaded code with files on disk."

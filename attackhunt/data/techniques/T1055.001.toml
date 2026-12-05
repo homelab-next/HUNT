@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone forced another running Windows process to load or map their DLL so that it runs under that process."
+benign = "Security, accessibility, input method, overlay, virtualisation and application streaming software load their DLLs into other processes, including through mavinject launched by the streaming client. These are signed, installed in protected folders, and appear on many hosts and into many targets from boot. An unsigned DLL alone is common in older business software: check source, age and spread."
+blind = "Reflective and manually mapped DLLs raise no ordinary module-load record. Injection by direct system calls or from kernel code may leave no interface record. Loads by search-order hijacking or registry load points are other techniques. A signed vulnerable or abused DLL looks trusted."
+next = ["T1055.002", "T1574.001", "T1218", "T1003.001", "T1055"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "named-pipe-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+why = "Remote write and thread calls show the injection when no module load is recorded"
+
+[[steps]]
+platform = "Windows"
+look = "Remote thread creation records where the start address is LoadLibraryA or LoadLibraryW in kernel32.dll."
+suspicious = "A source outside the known injecting software, or a target such as a browser, explorer.exe or a system service that this source never touched."
+carry = "Source and target processes, user, time, thread start."
+basis = "ref:car:CAR-2013-10-002"
+
+[[steps]]
+platform = "Windows"
+look = "Handle opens with write, memory operation and create thread rights, then VirtualAllocEx and WriteProcessMemory against the same target."
+suspicious = "The full sequence from a script host, office program or binary in a user-writable folder; a lower-trust tool reaching a more privileged process."
+carry = "Source image, hash, granted rights, target."
+basis = "analytic:AN1095"
+
+[[steps]]
+platform = "Windows"
+look = "Module loads in the target just after the access: DLLs unsigned or rare across hosts, or from AppData, Temp, ProgramData or a share."
+suspicious = "A DLL no other host loads in that program, recently written to disk, or with a name copying a system DLL outside System32."
+carry = "DLL path, hash, signer, who wrote the file."
+basis = "analytic:AN1095"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in injectors: mavinject with /INJECTRUNNING, including renamed copies (original file name mavinject32.exe or mavinject64.exe)."
+suspicious = "Any parent other than AppVClient.exe, a renamed copy, or a DLL in a writable folder."
+carry = "Command line, target PID, DLL, parent chain."
+basis = "ref:sigma:4f73421b-5a0b-4bbf-a892-5a7fb99bea66"
+
+[[steps]]
+platform = "Windows"
+look = "Script code declaring native imports in PowerShell script block records (event 4104): Add-Type with VirtualAllocEx, WriteProcessMemory, CreateRemoteThread."
+suspicious = "Injection calls in an interactive or encoded script rather than a signed product module."
+carry = "Script text, user, host process."
+basis = "ref:splunk:3f1a2b4c-d5e6-7890-abcd-ef1234567890"
+
+[[steps]]
+platform = "Windows"
+look = "Memory of the suspected target: executable private regions containing a PE header, or modules missing from the loader's list."
+suspicious = "An executable image with no file behind it in a program that does not generate code (reflective load)."
+carry = "Region addresses, dumped image hash, strings."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The target afterwards: new connections, child processes, named pipes, credential or file access unusual for that program."
+suspicious = "Behaviour that starts only after the load and does not belong to the program."
+carry = "Destinations, pipe names, children."
+basis = "analytic:AN1095"
+
+[disposition]
+confirm = "A DLL nobody accounts for was loaded into a process by another with no reason to inject, or mapped without a file, and the target acted on it."
+refute = "Source and DLL are signed products with matching history and spread, and the target behaves as usual."
+open = "A suspicious load or thread is seen but the DLL is gone or the source unknown. Dump the target and search other hosts for the DLL name and hash."

@@ -1,0 +1,78 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone copied an executable image or shellcode into another running process and started it there with a new thread."
+benign = "Debuggers, security products, hooking and overlay tools, and some management agents write memory and create remote threads. The operating system also creates a first thread in new processes. Expect a signed source with stable targets across many hosts. Runtimes that compile code create unbacked executable memory in their own process, not by a remote writer."
+blind = "Direct system calls and kernel injection may avoid interface records. Without memory inspection an injected image that sleeps is invisible. Writes through shared sections need not call WriteProcessMemory. If only the thread record exists, the content written is unknown."
+next = ["T1055.001", "T1055.003", "T1055.012", "T1620", "T1071.001"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+why = "The allocate, write and thread calls are what separate this from other injection"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Handle opens with write, memory operation and thread creation rights into commonly abused hosts (notepad.exe, dllhost.exe, backgroundtaskhost.exe, regsvr32.exe and similar)."
+suspicious = "A source from a writable folder, a script host or office program; a source-target pair never seen on peer hosts."
+carry = "Source, hash, rights, target, call stack if recorded."
+basis = "ref:splunk:1e1dedc6-f6f3-41a0-9dd7-a1245904fe75"
+
+[[steps]]
+platform = "Windows"
+look = "VirtualAllocEx then WriteProcessMemory into another process, with executable protection or a later change to it; written data beginning MZ."
+suspicious = "A PE header or a large executable region written remotely."
+carry = "Region size, protection, source, target."
+basis = "analytic:AN0297"
+
+[[steps]]
+platform = "Windows"
+look = "Remote threads (CreateRemoteThread, NtCreateThreadEx) whose start address lies in no loaded module."
+suspicious = "Unbacked start address, not LoadLibrary (that points to DLL injection), in a program that never receives remote threads."
+carry = "Thread start, source, target, time."
+basis = "ref:splunk:8a618ade-ca8f-4d04-b972-2d526ba59924"
+
+[[steps]]
+platform = "Windows"
+look = "Memory of the target: private executable regions with PE headers or shellcode, threads running from them."
+suspicious = "Executable code backed by no file, with import strings or configuration inside."
+carry = "Dumped region, hash, strings, addresses."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The target afterwards: network connections, children, file and credential access foreign to the program, such as a text editor with no document talking outbound."
+suspicious = "Activity beginning seconds after the remote thread."
+carry = "Destinations, children, accounts used."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "How the source arrived: its parent chain, file creation, and whether it also created the target."
+suspicious = "Recently dropped, unsigned source; if it created the target suspended and replaced its image, hunt hollowing instead."
+carry = "Source file path, writer, parent chain."
+basis = "analytic:AN0297"
+
+[disposition]
+confirm = "A process with no legitimate reason wrote executable code into another and started it, or unbacked code is running and acting there."
+refute = "The source is a signed debugger or product doing the same everywhere, and memory regions match its documented behaviour."
+open = "Access or thread record without memory content. Dump the target while it lives and check the source on other hosts."

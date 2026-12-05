@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or changed a scheduled or self-restarting workload in a container cluster (such as a Kubernetes CronJob) to run their code repeatedly."
+benign = "Backups, certificate renewal, cleanup, report and sync jobs are common: created by the deployment pipeline's identity or a chart release, images from the organisation's registry, in the owning team's namespace, matching source control. The cluster's CronJob controller creates a Job for every run, so follow ownerReferences to the CronJob and judge that. Operators create Jobs on their own too: check the controller that owns them."
+blind = "Without API audit records at request-body level the pod specification at creation is lost. Finished Jobs and pods are garbage collected, and history limits can be set to zero. Direct changes to the datastore or static pod files on a node bypass the audit trail. Behaviour inside the container needs runtime process records."
+next = ["T1610", "T1613", "T1552.007", "T1611", "T1496.001", "T1078"]
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "container-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "pod-creation"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Cluster audit records: create, update or patch on cronjobs and jobs. Note user, groups, source address, user agent, namespace and result."
+suspicious = "A first-seen identity or address; a service account token of an application creating jobs; manual client use where a pipeline normally deploys; creation in kube-system; many denied attempts first."
+carry = "Object name, namespace, actor, address, time."
+basis = "ref:splunk:5984dbe8-572f-47d7-9251-3dff6c3f0c0d"
+
+[[steps]]
+platform = "Containers"
+look = "The job template: schedule, image and registry, command and args, env, mounted secrets, serviceAccountName, privileged, hostPath, hostPID, hostNetwork."
+suspicious = "An unknown or public image, a shell one-liner or encoded text, host mounts or privilege the namespace never uses, a powerful service account, a name imitating system components."
+carry = "Full specification, image digest, service account."
+basis = "analytic:AN0582"
+
+[[steps]]
+platform = "Containers"
+look = "Changes to existing CronJobs: compare new image, command, schedule, account and suspend flag with source control or the earlier version."
+suspicious = "A trusted job whose image or command differs from the repository, a much shorter schedule, or a suspended job switched on."
+carry = "Old and new values, who patched, when."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "List all CronJobs and Jobs now, with their owners, and compare with what deployment manifests declare. Include jobs with history limits of zero or very short time-to-live."
+suspicious = "Objects declared nowhere, Jobs with no owning CronJob or pipeline, settings that remove finished runs at once."
+carry = "Undeclared objects and creation times."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "What the runs did: pod and container creation on each schedule, outbound connections, API calls made with the pod's service account, node placement."
+suspicious = "Connections to unfamiliar outside hosts, sustained CPU use, reads of secrets or creation of further workloads from the pod."
+carry = "Destinations, API calls, nodes touched."
+basis = "analytic:AN0582"
+
+[disposition]
+confirm = "A scheduled workload no team or pipeline claims, running an unrecognised image or command, or using privileges or secrets it has no need for."
+refute = "The object matches source control and a release by the usual pipeline identity, and its image digest and behaviour fit its stated task."
+open = "The object is deleted and audit records lack the request body, or the image cannot be retrieved. Preserve node and registry artefacts and watch the creating identity."

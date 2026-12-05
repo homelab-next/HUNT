@@ -1,0 +1,50 @@
+{
+ "technique": "T1055.001",
+ "references": [
+  {
+   "id": "car:CAR-2013-10-002",
+   "source": "mitre-attack/car",
+   "name": "DLL Injection via Load Library",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2013-10-002.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:052ec6f6-1adc-41e6-907a-f1c813478bee",
+   "source": "SigmaHQ/sigma",
+   "name": "CreateRemoteThread API and LoadLibrary",
+   "author": "Roberto Rodriguez @Cyb3rWard0g",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/create_remote_thread/create_remote_thread_win_loadlibrary.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:4f73421b-5a0b-4bbf-a892-5a7fb99bea66",
+   "source": "SigmaHQ/sigma",
+   "name": "Mavinject Inject DLL Into Running Process",
+   "author": "frack113, Florian Roth",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_lolbin_mavinject_process_injection.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e6474a1b-5390-49cd-ab41-8d88655f7394",
+   "source": "SigmaHQ/sigma",
+   "name": "Renamed Mavinject.EXE Execution",
+   "author": "frack113, Florian Roth",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_renamed_mavinject.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:3f1a2b4c-d5e6-7890-abcd-ef1234567890",
+   "source": "splunk/security_content",
+   "name": "PowerShell PInvoke Process Injection API Chain",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/powershell_pinvoke_process_injection_api_chain.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or changed a systemd timer (or a transient one) so that their code runs on a Linux host at boot or on a schedule."
+benign = "Packages ship timers for log rotation, index rebuilds, certificate renewal, cleanup and update checks: unit under the vendor directory, owned by a package, unchanged content, same on peer hosts. Configuration management drops timers for backups and agents, from its own process, across a fleet, with a matching commit. Users run user timers for sync or reminders. Verify the file against its package and read the command the paired service runs."
+blind = "Transient timers vanish at stop or reboot and leave only journal or process records. Without file watches or journal retention the creation time and author are lost. A legitimate timer whose script or binary was replaced shows no unit change. Container or chroot units may be invisible. Cron and at are different techniques."
+next = ["T1543.002", "T1053.003", "T1059.004", "T1021.004", "T1036.004", "T1070.004"]
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "New or changed .timer and .service files in /etc/systemd/system, /run/systemd/system, /usr/local/lib/systemd/system, /usr/lib/systemd/system and users' ~/.config/systemd/user, including drop-in .d folders and *.wants links."
+suspicious = "A unit owned by no package, written by a shell, interpreter, web or transfer process; a name imitating a system unit; a drop-in that replaces the command of a trusted unit."
+carry = "Unit paths, contents, owner, writing process, time."
+basis = "analytic:AN0645"
+
+[[steps]]
+platform = "Linux"
+look = "Read each timer and the service it starts (same name, or the one in Unit=): OnCalendar, OnBootSec, OnUnitActiveSec, Persistent; ExecStart, ExecStartPre, User."
+suspicious = "ExecStart in /tmp, /dev/shm, /var/tmp or a hidden folder; inline shell with a download or decoding; very short repeat intervals; root service running a file a normal user can write."
+carry = "Command, run-as user, schedule, hashes of the target files."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Compare systemctl list-timers --all and list-unit-files (system and each user manager) across peer hosts."
+suspicious = "A timer present on one host or few, with no package or deployment behind it, or enabled with its next run set but no creation record."
+carry = "Timer names, hosts, last and next run."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Commands that activate: systemctl daemon-reload, enable, start (also --user and -H or --host for remote), systemd-run with --on-calendar, --on-active or --on-boot, loginctl enable-linger."
+suspicious = "systemd-run with a timer option from a non-administrative session; enable-linger for a service or newly used account; activation soon after the unit was written from the same session."
+carry = "Command lines, user, parent chain, source address of the session."
+basis = "ref:splunk:e0428212-61b7-11ec-88a3-acde48001122"
+
+[[steps]]
+platform = "Linux"
+look = "Runs: journal entries for the timer and service, and children of systemd (PID 1 or a user manager) that match ExecStart."
+suspicious = "A run spawning shells, interpreters or network clients, outside connections, or activity recurring exactly on the timer's interval."
+carry = "Run times, child commands, destinations."
+basis = "analytic:AN0645"
+
+[disposition]
+confirm = "A timer or its service runs a file or command nobody owns, written or enabled by an account or process with no administrative reason."
+refute = "Unit and target match an installed package or a managed configuration, with unchanged content and expected spread."
+open = "The unit is gone or transient and only run records remain, or its target script was deleted. Recover from journal, disk or backups and keep the host under watch."
