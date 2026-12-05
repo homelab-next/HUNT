@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone stopped, reconfigured, blinded or imitated a security or logging tool so that later activity would not be seen or blocked."
 benign = "Upgrades, uninstalls, tuning and troubleshooting stop services, add exclusions and reload logging. Rebuilt hosts and expired cloud resources go silent. Match each change to a ticket, the product's own updater, the same change across the fleet and the account that normally makes it."
-blind = "Plain tampering has no sub-technique: killing or unloading a protection tool, deleting its service key, adding exclusions, blocking its updates or patching tracing in memory. Hunt it here: process and service stops, tool settings, drivers loaded just before, and hosts gone quiet. A silent agent cannot report its own end."
+blind = "Plain tampering has no sub-technique: killing or unloading a protection tool, deleting its service key, adding exclusions, blocking its updates or patching tracing in memory. Hunt it here: process and service stops, tool settings, drivers loaded just before, and hosts gone quiet. A silent agent cannot report its own end. No sub-technique lists Containers, ESXi or Network Devices: check runtime security settings, esxcli changes to logging or lockdown, and device configuration changes to authentication or logging."
 next = ["T1686", "T1687", "T1688", "T1689", "T1690", "T1112"]
 
 [[evidence]]

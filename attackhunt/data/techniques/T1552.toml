@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone collected a password, key or token that was left readable on a host, in a service or in messages, and intends to use it."
 benign = "Owning applications read their own secrets constantly. Backup, indexing, vulnerability and secret-scanning jobs read very widely, from known identities on a schedule. Administrators and developers open their own keys, histories and configuration files. Compare reader, source and breadth with that identity's past before the content."
-blind = "Reading is often unrecorded unless auditing was set up beforehand. Copies, images and backups are searched off the monitored system. A user who simply opens one document with a password in it looks like normal work. Later use of the secret may be the first visible sign."
+blind = "Reading is often unrecorded unless auditing was set up beforehand. Copies, images and backups are searched off the monitored system. A user who simply opens one document with a password in it looks like normal work. Later use of the secret may be the first visible sign. No sub-technique lists Identity Provider, so Identity Provider is not hunted here: check its audit records for unusual credential resets or retrieval, key downloads and sign-on setting changes."
 next = ["T1078", "T1555", "T1021.004", "T1550.001", "T1087"]
 
 [[evidence]]

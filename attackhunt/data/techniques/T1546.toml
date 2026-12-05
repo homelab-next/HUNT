@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A handler that runs on an event (a login, file open, process start, install, device or cloud event) was planted or altered to run attacker code repeatedly or with higher rights."
 benign = "Installers, management agents, developer tools, shell customisation and cloud automation register event handlers all the time. They come from a known product or pipeline, are signed or version controlled, and are alike on many hosts."
-blind = "Handlers set before monitoring began never show as changes, and some triggers fire rarely. A legitimate handler whose target file was replaced shows no registration change."
+blind = "Handlers set before monitoring began never show as changes, and some triggers fire rarely. A legitimate handler whose target file was replaced shows no registration change. No sub-technique lists IaaS, SaaS or Office Suite, so they are not hunted here: check audit records for new event-triggered functions or workflows, and documents for macros that run on open or close."
 next = ["T1547", "T1053", "T1543", "T1574"]
 
 [[triage]]

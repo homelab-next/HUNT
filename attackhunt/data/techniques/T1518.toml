@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is listing installed software and versions to choose what to exploit, abuse or avoid."
 benign = "Inventory, patching, licensing, vulnerability scanners and installers enumerate software constantly: fixed parent, service account, schedule and many hosts alike. Administrators check one package while troubleshooting."
-blind = "API and in-process registry reads leave no command. A single package query looks routine. Cloud inventory read calls may not be logged. Lists focused on security or backup products are the sub-techniques."
+blind = "API and in-process registry reads leave no command. A single package query looks routine. Cloud inventory read calls may not be logged. Lists focused on security or backup products are the sub-techniques. No sub-technique lists ESXi, so ESXi is not hunted here: check shell records for esxcli software vib list by an unusual account or session."
 next = ["T1082", "T1068", "T1072", "T1518.001", "T1518.002"]
 
 [[triage]]

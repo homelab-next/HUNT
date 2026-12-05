@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone ran their code inside another live process to hide it or borrow that process's rights."
 benign = "Security tools, accessibility and input software, debuggers, profilers, screen overlays, application compatibility layers and some installers write into or start threads in other processes. They are signed, long-standing, and act the same way on many hosts. Check the source image, its signer and its history with that target."
-blind = "Injection through direct system calls or kernel code may bypass user-level interface records. Without process access or memory telemetry only the aftermath shows: the target behaving unlike itself. Injected memory is lost when the process exits or the host reboots."
+blind = "Injection through direct system calls or kernel code may bypass user-level interface records. Without process access or memory telemetry only the aftermath shows: the target behaving unlike itself. Injected memory is lost when the process exits or the host reboots. No sub-technique lists macOS, so macOS is not hunted here: check process records for task port access, writes into another process's memory and libraries injected through DYLD_INSERT_LIBRARIES."
 next = ["T1003.001", "T1106", "T1620", "T1574.001", "T1134"]
 
 [[evidence]]

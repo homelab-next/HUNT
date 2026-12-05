@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone disabled a firewall or changed its rules to open a path that should be closed or to cut a defence off from its server."
 benign = "Software installers add their own allow rules; policy pushes, VPN clients, container runtimes and host firewall managers rewrite rules constantly. Network teams change devices in windows with tickets. Match the writer, the rule's program and ports, and the fleet-wide pattern."
-blind = "Rules edited by API or direct writes may log nothing without firewall or registry auditing. A permitted path abused without any change is out of scope. Traffic blocking aimed at one agent can look like a network fault."
+blind = "Rules edited by API or direct writes may log nothing without firewall or registry auditing. A permitted path abused without any change is out of scope. Traffic blocking aimed at one agent can look like a network fault. No sub-technique lists Linux, macOS or ESXi, so they are not hunted here: check command records for iptables, nftables, firewalld, pfctl, socketfilterfw or esxcli network firewall changes."
 next = ["T1021.001", "T1090", "T1685", "T1046"]
 
 [[evidence]]

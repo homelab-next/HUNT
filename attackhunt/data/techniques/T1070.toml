@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone removed or altered traces of their activity (history, files, timestamps, connection records, mail or persistence) to slow or mislead an investigation."
 benign = "Log rotation, disk cleanup, uninstallers, deployment tools, mail retention rules and users tidying up all delete traces. They follow schedules and policies and act on whole sets, not on the few items tied to one session. Selective removal of exactly what a suspect session created is what to look for."
-blind = "What was removed may be unrecoverable without an off-host copy. Selective edits leave no gap that is easy to see."
+blind = "What was removed may be unrecoverable without an off-host copy. Selective edits leave no gap that is easy to see. No sub-technique lists Containers, so Containers are not hunted here: check runtime and host file records for changes to logs or mounted log volumes."
 next = ["T1685.005", "T1685.006", "T1070.004", "T1685.001", "T1036.005"]
 
 [[triage]]

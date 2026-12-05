@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone used an inter-process communication channel to make another process run their code or commands."
 benign = "Almost every system uses pipes, sockets, COM, Mach messages and XPC constantly, and automation drives applications through them. Judge by who initiates, what runs as a result and whether that pairing is seen elsewhere."
-blind = "Most messages are not logged; usually only the resulting process or module shows. Named pipes used for command and control or between injected processes may belong to other techniques."
+blind = "Most messages are not logged; usually only the resulting process or module shows. Named pipes used for command and control or between injected processes may belong to other techniques. No sub-technique lists Linux, so Linux is not hunted here: check process, socket and pipe records for unexpected binaries creating or using sockets, pipes or queues."
 next = ["T1055", "T1021.003", "T1071", "T1546.015", "T1059"]
 
 [[evidence]]

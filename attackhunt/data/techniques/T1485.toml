@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone destroyed or overwrote data or cloud resources so that it could not be recovered, to disrupt us."
 benign = "Cleanup jobs, retention policies, decommissioning, test environment teardown and storage reclamation delete large amounts of data. They have an owner, a schedule or ticket and a bounded scope, and backups are left alone."
-blind = "Direct destruction has no sub-technique: hunt it here from deletion and overwrite records (rm -rf, shred, dd, sdelete, cipher /w, bulk delete or terminate API calls, VM disk removal). Without file or object-level logging only the loss is seen. Disk structure wiping and encryption are separate hunts."
+blind = "Direct destruction has no sub-technique: hunt it here from deletion and overwrite records (rm -rf, shred, dd, sdelete, cipher /w, bulk delete or terminate API calls, VM disk removal). Without file or object-level logging only the loss is seen. Disk structure wiping and encryption are separate hunts. No sub-technique lists Windows, Linux, macOS, ESXi or Containers, so this plan has no steps for them."
 next = ["T1490", "T1489", "T1486", "T1561", "T1078", "T1070.004"]
 
 [[triage]]

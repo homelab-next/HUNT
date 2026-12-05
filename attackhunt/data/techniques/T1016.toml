@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is reading a system's or device's network settings (addresses, interfaces, routes, firewall, Wi-Fi, internet reach) to plan next moves."
 benign = "Helpdesk, monitoring, inventory, VPN clients and login scripts run these commands routinely, and engineers check devices when troubleshooting. Repetition on many hosts under one parent marks them. Baseline per host role and account, and weigh bursts with other discovery from an unusual parent. Address, route, ARP and interface listing that fits neither sub-technique is judged here."
-blind = "API calls and file reads may create no process record. A single command is weak evidence. Network devices need command accounting. Which results mattered to the actor is not known."
+blind = "API calls and file reads may create no process record. A single command is weak evidence. Network devices need command accounting. Which results mattered to the actor is not known. No sub-technique lists Network Devices, so Network Devices is not hunted here: check command accounting for interface, address table and route listings by unusual accounts or sources."
 next = ["T1049", "T1018", "T1082", "T1135", "T1046", "T1090"]
 
 [[triage]]

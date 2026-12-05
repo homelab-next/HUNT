@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is making a service or host unavailable by using up its own resources or crashing it, without filling the network link."
 benign = "Traffic peaks, batch jobs, backups, memory leaks, bad deployments and failing hardware cause the same symptoms. Check change records and versions, and whether the load comes from the usual users doing usual things."
-blind = "A host too loaded to log leaves gaps. Requests inside encrypted or unlogged applications cannot be inspected. A defect triggered by ordinary use looks like an attack and the reverse. Link saturation is T1498."
+blind = "A host too loaded to log leaves gaps. Requests inside encrypted or unlogged applications cannot be inspected. A defect triggered by ordinary use looks like an attack and the reverse. Link saturation is T1498. No sub-technique lists Containers, so Containers are not hunted here: check orchestrator records for crash loops, repeated resource exhaustion and the process using it."
 next = ["T1498", "T1190", "T1489", "T1496", "T1657"]
 
 [[evidence]]

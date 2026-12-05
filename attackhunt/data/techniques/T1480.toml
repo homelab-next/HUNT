@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Code on our systems checked for a particular condition before acting, so that it runs only on its intended target or only once, and stays quiet elsewhere."
 benign = "Licensed and node-locked software checks hardware and domain, inventory agents collect system facts, and almost every daemon takes a lock to avoid running twice. A check is only of interest when it sits in an unknown program or script that exits or changes behaviour on the result."
-blind = "Checks inside a program leave little telemetry, and a sample that declines to run may show only a short-lived process. Sandbox and virtual machine evasion and user-activity checks are separate techniques. Guardrails with no sub-technique (path, argument or password required) show only through sample analysis."
+blind = "Checks inside a program leave little telemetry, and a sample that declines to run may show only a short-lived process. Sandbox and virtual machine evasion and user-activity checks are separate techniques. Guardrails with no sub-technique (path, argument or password required) show only through sample analysis. No sub-technique lists ESXi, so ESXi is not hunted here: check shell records for host, VM, datastore and cluster listing just before a program runs or quietly exits."
 next = ["T1497", "T1027.013", "T1140", "T1082", "T1204.002"]
 
 [[triage]]

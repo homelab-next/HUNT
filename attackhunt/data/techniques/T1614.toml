@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Software or an operator tried to learn where a system is, by locale, time zone, language, cloud region or public address lookup, to shape what to do next."
 benign = "Cloud agents and SDKs read instance metadata for region constantly. VPN and remote access clients, browsers and installers look up their public address; inventory tools record time zone and locale. Judge the caller: an expected product doing it as before, or a new or unsigned process."
-blind = "Locale and time zone APIs and environment reads are mostly unlogged. Encrypted traffic may show only the lookup service's name. Location inferred server-side from the connecting address needs nothing on the host."
+blind = "Locale and time zone APIs and environment reads are mostly unlogged. Encrypted traffic may show only the lookup service's name. Location inferred server-side from the connecting address needs nothing on the host. No sub-technique lists IaaS, so IaaS is not hunted here: check for metadata service requests for region or zone by processes or workloads that do not normally make them."
 next = ["T1082", "T1016", "T1497", "T1552.005", "T1124"]
 
 [[evidence]]
