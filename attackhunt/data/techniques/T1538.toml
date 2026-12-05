@@ -98,3 +98,21 @@ basis = "analytic:AN0811"
 confirm = "Console access the account owner denies, from an unfamiliar source, reading security, user or resource pages outside their role."
 refute = "The owner confirms the session, device and source are theirs and the pages fit their job."
 open = "Only the sign-in is recorded. Judge the sign-in itself and watch the account for later API calls, new credentials or changes."
+
+[[evasion]]
+defeats = 1
+how = "A stolen console session is reused, so no new sign-in appears."
+still_seen = "Where console events carry a session identifier, one session from a second network or client."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "Only a few pages are read, or pages whose views are not logged."
+gap = true
+needs = "Console page view records from the provider, where it offers them at all."
+
+[[evasion]]
+defeats = 1
+how = "The sign-in comes from an ordinary-looking address in the user's own country with a common browser."
+still_seen = "The sign-in is still recorded; ask the owner, and compare device identifiers and working hours where kept."
+module = "logon-session-creation"

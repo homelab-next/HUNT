@@ -74,7 +74,7 @@ basis = "analytic:AN1402"
 
 [[steps]]
 platform = "Windows"
-look = "Browser starts with --remote-debugging-port, --headless or a --user-data-dir pointing at a real profile, and who launched them."
+look = "Browser starts with --remote-debugging-port, --headless or a --user-data-dir pointing at a real or copied profile, and who launched them."
 suspicious = "Launched by a script, document or unknown program while the user's profile is used, then a local connection to the debug port."
 carry = "Parent, command line, user, time."
 basis = "ref:splunk:68f714ef-94b8-492f-ac06-c86e69971a11"
@@ -125,3 +125,27 @@ basis = "ref:hearth:H411"
 confirm = "An unapproved process obtained cookie data or browser memory, or a session was used from a second origin the user does not recognise."
 refute = "The reader is a known browser, backup or security component, or both origins belong to the user's own devices and network path."
 open = "A copy or odd session with no proof of replay or theft. Revoke the user's sessions if sensitive, collect the process and its output, and watch sign-ins."
+
+[[evasion]]
+defeats = 1
+how = "Cookies are taken from the browser's memory or by code running inside it, so no other program opens the files."
+still_seen = "Where process access is recorded, another process reading or injecting into the browser."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "A browser extension collects the session from inside the browser."
+still_seen = "A newly installed or sideloaded extension in the profile with broad site and cookie permissions."
+module = "file-creation"
+
+[[evasion]]
+defeats = 7
+how = "The session is replayed through the victim's own machine or a matching network and client."
+gap = true
+needs = "Endpoint records of what drove the browser or relayed the traffic, and the user's confirmation of the actions."
+
+[[evasion]]
+defeats = "all"
+how = "The cookie is captured by a relaying phishing page, with nothing run on the endpoint, and used where the service logs no session identifier."
+gap = true
+needs = "Service logs tying each request to a session, and proxy or mail records of the lure."

@@ -91,3 +91,27 @@ basis = "analytic:AN0276"
 confirm = "A flash dump or boot-time component differs from the vendor image, or a flash operation has no owner and unexplained boot behaviour follows."
 refute = "Firmware matches the vendor release for the model, and any flashing matches a recorded update."
 open = "Version looks right but no dump or reference exists. Take a flash image offline and compare with an identical clean unit."
+
+[[evasion]]
+defeats = 3
+how = "The altered firmware reports the same version, vendor and date as before."
+gap = true
+needs = "A flash image read by a trusted method and a known good vendor image to compare."
+
+[[evasion]]
+defeats = 1
+how = "Firmware is written from other boot media, a management controller or a physical programmer, with no tool run in the operating system."
+gap = true
+needs = "Management controller audit logs, physical access records and a flash read."
+
+[[evasion]]
+defeats = 5
+how = "The image is moved by a method or from a host that looks like normal management."
+still_seen = "Where command accounting is retained, the copy and upgrade commands outside any change record."
+module = "command-execution"
+
+[[evasion]]
+defeats = 6
+how = "The altered system reports the expected path, version and hash itself."
+gap = true
+needs = "The image or memory read by a method that does not rely on the running system."

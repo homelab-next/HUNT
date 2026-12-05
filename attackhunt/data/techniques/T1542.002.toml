@@ -97,3 +97,21 @@ basis = "analytic:AN0916"
 confirm = "An unapproved firmware write to a device, or a device whose firmware fails vendor verification."
 refute = "The write is the vendor's signed update under change control, and versions match the release."
 open = "A flashing tool ran but the device cannot be verified. Isolate the hardware and consider replacing it and sending it to the vendor."
+
+[[evasion]]
+defeats = 1
+how = "The write goes through drivers the system already uses, so no new driver loads."
+gap = true
+needs = "Records of firmware commands sent to devices, which the operating system seldom keeps."
+
+[[evasion]]
+defeats = 3
+how = "A custom program sends the firmware commands, so no known flashing tool appears."
+gap = true
+needs = "Audit of raw device commands per process; process records alone show only an unknown program."
+
+[[evasion]]
+defeats = 6
+how = "The altered firmware reports the vendor's current revision."
+gap = true
+needs = "Vendor-supported attestation or read-back of the device, or examination of the hardware."

@@ -110,3 +110,21 @@ basis = "analytic:AN1582"
 confirm = "Data or a copy of it became reachable by an account or domain outside the organisation, by an actor or for a recipient that no owner or agreement covers."
 refute = "The recipient is our own or a contracted account, the data owner or a change record covers the share, and scope and expiry match the need."
 open = "The recipient cannot be identified. Remove the share or link, preserve its records, and ask the data owner what the items hold and whether they were read."
+
+[[evasion]]
+defeats = 2
+how = "No policy or sharing setting changes: our own credentials copy data straight into storage in another account."
+still_seen = "Where object-level logging covers calls to any bucket, not only our own, writes or copies whose destination we do not own."
+module = "cloud-storage-access"
+
+[[evasion]]
+defeats = 1
+how = "Sharing is granted briefly and removed once the copy is made, so a listing of current permissions shows nothing."
+still_seen = "Where management events are retained, both the grant and its removal with the recipient account."
+module = "snapshot-modification"
+
+[[evasion]]
+defeats = "all"
+how = "An access link or share that already existed legitimately is used to take the data."
+gap = true
+needs = "Per-object access records naming the link and source, and an owner's list of who should be using it."
