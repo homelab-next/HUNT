@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is trying many candidate passwords against particular accounts, with no prior knowledge of them, until one works."
 benign = "Services, mapped drives, phones and saved sessions holding an old password fail over and over, usually after a password change: same account, same source, steady interval, one password. Users mistype a few times. Vulnerability scanners try default credentials from a known host on schedule. Exposed services receive constant Internet noise that never succeeds. Shared gateways and proxies merge many users into one source. A success after failures from the user's own device is usually the user."
-blind = "Attempts slow enough to sit inside normal failure rates, or spread over many sources, evade per-source counting. Simple directory binds and some application protocols may leave no logon event. Attempted passwords are not recorded, so repeated guesses cannot be told from one stale password except by pattern. Cracking of captured hashes offline leaves nothing."
+blind = "Attempts slow enough to sit inside normal failure rates, or spread over many sources, evade per-source counting. Simple directory binds and some application protocols may leave no logon event. Attempted passwords are not recorded, so repeated guesses cannot be told from one stale password except by pattern. Cracking of captured hashes offline leaves nothing. ESXi, IaaS, Containers and Office Suite have no steps here."
 next = ["T1110.003", "T1110.004", "T1078", "T1133", "T1021.001", "T1021.004"]
 
 [[evidence]]
@@ -109,3 +109,27 @@ basis = "analytic:AN1525"
 confirm = "Failures well outside the account's pattern from a source with no right to use it, above all followed by a successful logon."
 refute = "Failures trace to a stale credential, a known scanner or the user, from expected sources, and stop when fixed; no unexplained success."
 open = "Guessing is clear but no success is seen, or the source cannot be resolved behind a gateway. Check other logging points, block or restrict, and watch the targeted accounts."
+
+[[evasion]]
+defeats = 1
+how = "Guesses are slow enough to stay within the account's usual failure rate."
+still_seen = "Failures are still recorded: count per account and source over weeks, where logs are retained."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 1
+how = "Guesses for one account come from many sources in turn."
+still_seen = "Count failures per target account across all sources against its own baseline."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 2
+how = "The recovered password is used later from a different source than the guessing one."
+still_seen = "A success from a source new to a recently targeted account, where sign-in history is retained."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = "all"
+how = "Guessing goes through an application or protocol that records no failed attempts."
+gap = true
+needs = "Authentication logging from that service, or network records of its login requests."

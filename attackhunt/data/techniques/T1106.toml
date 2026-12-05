@@ -102,3 +102,27 @@ basis = "writer"
 confirm = "A rare or injected process performed execution or memory operations with no software reason, tied to hostile follow-on activity or malicious content on analysis."
 refute = "The behaviour belongs to signed, expected software with a known need, present identically on peers."
 open = "Odd loads or calls with no effects seen. Capture memory and the binary for analysis; absence of call tracing means no negative conclusion."
+
+[[evasion]]
+defeats = 1
+how = "The calls are made from a compiled program, or names are built at run time, so no function names appear in command lines."
+still_seen = "The unfamiliar binary or host process, its path, loads and children, where process and load records exist."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "System calls are made so that user-mode monitoring is bypassed and call stacks look normal."
+still_seen = "Where process access auditing is on, handles with write or thread rights opened on another process."
+module = "process-access"
+
+[[evasion]]
+defeats = "all"
+how = "Execution stays inside a signed or just-in-time host process and acts only on itself."
+gap = true
+needs = "System-call or memory-allocation tracing of that process, or a memory capture."
+
+[[evasion]]
+defeats = 5
+how = "Code is mapped into memory without a file-backed library."
+gap = true
+needs = "Live memory maps or memory capture showing executable anonymous regions."

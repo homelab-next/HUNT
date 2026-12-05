@@ -90,3 +90,27 @@ basis = "ref:hearth:M031"
 confirm = "A first program's traffic leads to a second program or injected process talking to unrelated infrastructure, and neither has a legitimate explanation."
 refute = "Both stages and destinations belong to a known installer or agent with the same behaviour elsewhere."
 open = "The second destination cannot be tied to the first process. Collect both binaries and memory and search other hosts for either destination."
+
+[[evasion]]
+defeats = 1
+how = "The second stage starts days later and is not a child of the first, so no process hand-off is visible."
+still_seen = "Where connection history is retained, new destinations appearing on the hosts that reached the first one."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 1
+how = "The second stage runs inside an existing process that already uses the network."
+still_seen = "Where process access auditing is configured, the first program opening that process with write or thread rights."
+module = "process-access"
+
+[[evasion]]
+defeats = "all"
+how = "Both stages sit behind the same widely used service or shared front, so no second unrelated destination exists."
+gap = true
+needs = "Decrypted request detail with account identity, and memory capture to separate the two implants."
+
+[[evasion]]
+defeats = 6
+how = "The second channel uses common ports, names and ordinary-looking certificates."
+still_seen = "The second process and destination are still new for that host and rare across the fleet."
+module = "network-connection-creation"

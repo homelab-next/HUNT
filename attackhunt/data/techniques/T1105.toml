@@ -165,3 +165,27 @@ basis = "analytic:AN0169"
 confirm = "A file fetched by an unexpected process or from an unknown source is malicious or an attack tool, or was run by someone with no reason to have it."
 refute = "Source, process and file match an update, deployment or known user task, with a valid signature or matching vendor hash, seen widely."
 open = "The connection or file is seen but not both, or the file is gone. Retrieve it, check proxy records for size and URL, and see what ran afterwards."
+
+[[evasion]]
+defeats = 1
+how = "A browser, sync client or approved transfer tool fetches the file, so no listed downloader runs."
+still_seen = "Where file creation records exist, a first-seen executable or script written by that program and later run."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The content arrives disguised or encoded as harmless data and is turned into a program afterwards."
+still_seen = "The later write of a new executable or script and its first run, where file and process records exist."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The tool is sent inside an existing command channel, so no separate download connection is made."
+still_seen = "A first-seen file written by the controlled process, where file creation is recorded."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The payload is loaded straight into memory and never written to disk."
+gap = true
+needs = "Decrypted network content, or memory capture and module or memory-allocation tracing on the receiving process."
