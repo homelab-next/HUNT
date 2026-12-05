@@ -68,3 +68,21 @@ basis = "writer"
 confirm = "Documents were read, downloaded or shared at unusual scope by an identity or client with no explanation."
 refute = "A documented sync, migration or discovery activity matches identity, client and scope."
 open = "Counts are high but within sites the user belongs to. Ask the user and site owner and check what happened to the copies."
+
+[[evasion]]
+defeats = 1
+how = "Downloads are spread thinly over time or kept to sites the user already belongs to."
+still_seen = "Access to folders or documents that user never opened before, over a long window, where audit retention covers it."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "A common sync client or browser identity is presented in place of a script or new application."
+still_seen = "The device and source address of those reads compared with the user's managed devices."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 5
+how = "Already synced files are copied by ordinary file tools on a host without file access auditing."
+gap = true
+needs = "File access auditing or endpoint records for the synced folders."

@@ -117,3 +117,21 @@ basis = "analytic:AN0496"
 confirm = "Crafted or anomalous authentication traffic or a service fault leads to access or credentials the actor could not otherwise have."
 refute = "Errors and crashes trace to a known misconfiguration, defect or authorised test, with no gained access."
 open = "Anomaly with no visible outcome. Check patch state, capture traffic if it recurs and watch the accounts involved."
+
+[[evasion]]
+defeats = 1
+how = "The exploit produces well-formed authentication traffic that fails no integrity or replay check."
+gap = true
+needs = "Packet capture of authentication exchanges and patch state of the servers."
+
+[[evasion]]
+defeats = 3
+how = "The service does not crash or raise a CVE event."
+still_seen = "Logons or privileges for the account that do not fit its normal rights or lack the expected earlier authentication step."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 6
+how = "A stolen or forged token is used with a familiar client name and lifetime, from a network the user is seen on."
+still_seen = "Token use with no matching sign-in record for that user and session, where both are retained."
+module = "web-credential-usage"

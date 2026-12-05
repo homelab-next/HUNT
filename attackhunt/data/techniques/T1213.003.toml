@@ -71,3 +71,21 @@ basis = "ref:hearth:H442"
 confirm = "Private code was copied or searched by an identity or source its owner cannot account for."
 refute = "A known automation, onboarding or migration explains identity, source and repository set."
 open = "Reads are by a shared or automation token from a shifting source. Rotate it and watch for further use."
+
+[[evasion]]
+defeats = 1
+how = "Repositories are cloned a few at a time, or only the archive of the ones that matter is taken."
+still_seen = "Where read events are retained, first-time access by that identity to repositories outside its past set."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "A token or key already used by a person or build system is used from a nearby or familiar network."
+still_seen = "Reads at times or by a client agent the credential's owner or pipeline never used, if those are logged."
+module = "web-credential-usage"
+
+[[evasion]]
+defeats = "all"
+how = "An existing local clone on a developer or build machine is copied, with no request to the server."
+gap = true
+needs = "Endpoint file access and outbound transfer records for hosts that hold clones."

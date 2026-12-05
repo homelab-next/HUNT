@@ -59,3 +59,21 @@ basis = "writer"
 confirm = "Customer data left through a user or application with no approved business purpose."
 refute = "The integration, report or user task is approved and its volume matches history."
 open = "Counts exist but the content or destination does not. Ask the data owner and the application's vendor, and suspend unverified grants."
+
+[[evasion]]
+defeats = 1
+how = "Records are exported in small reports over many days, within each day's normal volume."
+still_seen = "Cumulative records or objects read per user over a long window, against the same role's history."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "An already approved integration's token is taken and used, so no new application or grant appears."
+still_seen = "That application's queries coming from new source addresses or touching objects it never read."
+module = "web-credential-usage"
+
+[[evasion]]
+defeats = 4
+how = "Records are viewed page by page in the normal interface and copied from the screen."
+gap = true
+needs = "Record-view monitoring on the CRM, where the product offers it."

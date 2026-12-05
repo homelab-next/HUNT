@@ -64,3 +64,21 @@ basis = "analytic:AN1019"
 confirm = "Mass or targeted reading or export from an unexplained source, tool or account with no work reason."
 refute = "A known integration, migration or assigned task explains the account, tool and scope."
 open = "Only sign-ins are logged, not page access. Confirm with the owner and enable access logging while watching the account."
+
+[[evasion]]
+defeats = 1
+how = "Reading is spread over many days or confined to a few high-value pages, staying near the account's usual volume."
+still_seen = "Where page views are logged, first-time access to spaces outside the account's team, and its searches for secrets."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "A normal browser session is driven instead of the API, so agent and endpoints look like a person."
+still_seen = "Sign-in source and device that are new for the account, and a reading order or pace unlike browsing."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Content is read anonymously or by a legitimate integration's token, within what it already reads."
+gap = true
+needs = "Access logs with source address for each page request, including anonymous and integration traffic."
