@@ -1,0 +1,86 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is making a service or host unavailable by using up its own resources or crashing it, without filling the network link."
+benign = "Traffic peaks, batch jobs, backups, memory leaks, bad deployments and failing hardware cause the same symptoms. Check change records and versions, and whether the load comes from the usual users doing usual things."
+blind = "A host too loaded to log leaves gaps. Requests inside encrypted or unlogged applications cannot be inspected. A defect triggered by ordinary use looks like an attack and the reverse. Link saturation is T1498."
+next = ["T1498", "T1190", "T1489", "T1496", "T1657"]
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Containers"
+
+[[triage]]
+if = "the operating system's own limits are exhausted: half-open or stray TCP packets filling the connection table or kernel, before any application sees a request. Carry: connection states, sources, kernel messages"
+then = "T1499.001"
+
+[[triage]]
+if = "a network service is swamped by sheer volume of protocol requests or handshakes (HTTP requests, TLS negotiation, held-open connections), whatever they ask for. Carry: request rate, sources, worker or connection limit hit"
+then = "T1499.002"
+
+[[triage]]
+if = "a modest number of requests hit one expensive function (search, export, report, login hashing, parsing) and drive CPU, memory or database load. Carry: the function, parameters, accounts, cost per request"
+then = "T1499.003"
+
+[[triage]]
+if = "a particular input or exploit makes the process or system crash or restart, repeatably, whatever the volume. Carry: crashing component and version, the input just before, dump, CVE if known"
+then = "T1499.004"
+
+[disposition]
+confirm = "Service loss tied to requests, inputs or processes that someone drove and no business reason explains."
+refute = "A deployment, defect, capacity shortfall or genuine demand explains it."
+open = "Resource graphs only. Keep access logs, crash dumps and captures and review at the next occurrence."

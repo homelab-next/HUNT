@@ -1,0 +1,108 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Third-party servers are being made to send large replies to a victim: against our services, by our hosts sending forged requests, or through our own servers as reflectors."
+benign = "Resolvers, time servers and monitoring exchange much DNS, NTP and SNMP with known clients, both directions, with queries preceding replies. Large DNSSEC answers are normal for a resolver that asked. Scanners send single probes, not sustained streams."
+blind = "Spoofed requests can only be seen where they leave or arrive; many networks and cloud platforms drop them first. The victim cannot learn the real attacker from reply sources. Application protocols over TCP do not amplify this way."
+next = ["T1498.001", "T1499", "T1583.005", "T1584.004", "T1046"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+why = "reply to request ratio needs flow records"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Linux"
+look = "Inbound at the victim: UDP from source ports 53, 123, 161, 389, 1900, 11211 with no earlier outbound request, by source count and size."
+suspicious = "Many distinct servers sending large or fragmented replies to one address that never asked."
+carry = "Protocol, reflector list, rate, timeline for upstream filtering."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Our servers as reflectors: query logs and flows for DNS ANY or large record queries, NTP monlist, memcached or SSDP requests from outside."
+suspicious = "A high count of ANY queries or the same request repeated, one claimed source, replies far larger than requests."
+carry = "Claimed source (the victim), service exposed, volume."
+basis = "ref:splunk:8fa891f7-a533-4b3c-af85-5aa2e7c1f1eb"
+
+[[steps]]
+platform = "Linux"
+look = "Our host as sender: outbound UDP to reflector ports where the source address is not the host's own, and the raw-socket tool or script behind it."
+suspicious = "Forged sources, many external servers, little or nothing coming back to this host; hping3 --spoof style options."
+carry = "Process, user, victim address, reflectors."
+basis = "analytic:AN1141"
+
+[[steps]]
+platform = "Windows"
+look = "Processes sending UDP to DNS, NTP or memcached ports on many external addresses, outside the configured resolvers and time sources."
+suspicious = "An unknown binary or script talking to hundreds of servers, high send volume, few replies."
+carry = "Process, hash, destinations, start time."
+basis = "analytic:AN1140"
+
+[[steps]]
+platform = "macOS"
+look = "Script or binary launched from a shell or launch item producing UDP bursts to those ports."
+suspicious = "Bursts to many outside servers with no user activity."
+carry = "Program, persistence, destinations."
+basis = "analytic:AN1142"
+
+[[steps]]
+platform = "IaaS"
+look = "Flow records: instance or container egress UDP to reflector ports, outbound far above inbound, and security group changes opening egress or the service port."
+suspicious = "A sudden asymmetric UDP stream, or an amplifiable service newly exposed to the internet."
+carry = "Instance, rule change and actor, destinations."
+basis = "analytic:AN1143"
+
+[disposition]
+confirm = "Unsolicited replies from many reflectors overwhelm a target, or our host sends or answers requests carrying a victim's address."
+refute = "Each reply matches a request from a real local client, at normal rates."
+open = "Replies are seen without matching request records. Capture both directions at the edge and check for asymmetric routing."

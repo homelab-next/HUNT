@@ -1,0 +1,91 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A flood sent straight at a target is saturating its link, either arriving at our services or leaving from our hosts or cloud instances."
+benign = "Load and capacity tests, backups, replication, media streaming, update distribution and peer sync send much traffic: known source and peer, two-way sessions, a schedule or ticket. A popular event brings many real clients who complete requests, unlike one-way packets of uniform size."
+blind = "If the upstream link saturates first, only the provider sees the full volume. Sampled flows hide small senders in a large botnet. Spoofed sources defeat attribution. A host contributing little to a distributed flood stays under local thresholds."
+next = ["T1498.002", "T1499.001", "T1583.005", "T1584.005", "T1496.002"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+why = "volume and packet counts come from flow records"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Hosts whose outbound packets or bytes exceed their own baseline, toward one destination or port, and the process holding those connections."
+suspicious = "PowerShell, cmd, curl.exe or an unknown binary opening very many connections or datagrams to one target; mostly no replies."
+carry = "Process, hash, parent, target, start and stop."
+basis = "analytic:AN0969"
+
+[[steps]]
+platform = "Linux"
+look = "Flows: UDP, ICMP or SYN rate per source host, packet size spread, reply ratio. Processes: hping3, nping or scripts with flood or random-source options."
+suspicious = "Sustained one-way traffic of uniform packets; hping3 --flood or --rand-source; a service account running a network tool."
+carry = "Process, user, command line, target."
+basis = "analytic:AN0970"
+
+[[steps]]
+platform = "Linux"
+look = "Inbound at our services: flows by protocol, destination port and source count during the degradation, compared with the same hours before."
+suspicious = "A jump in UDP, ICMP or unfinished TCP from many sources to one address, with link at capacity."
+carry = "Target, protocol, top sources, sizes, timeline for filtering."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "ping, curl or script loops and their flows, especially with no user session activity."
+suspicious = "Large or rapid sends to one external target from a background process or launch item."
+carry = "Process, launch mechanism, target."
+basis = "analytic:AN0971"
+
+[[steps]]
+platform = "IaaS"
+look = "Instance network-out and packets against its history, flow records by destination, and CPU or network metrics."
+suspicious = "Egress at instance limit toward one outside address or service, mainly stateless protocols; several instances doing it together."
+carry = "Instance IDs, destination, who started or changed them."
+basis = "analytic:AN0972"
+
+[disposition]
+confirm = "One-way high-rate traffic to one target well above baseline, with no business purpose, from an identified process or arriving with loss of service."
+refute = "A planned test or transfer accounts for source, target, time and volume."
+open = "Volume is seen but not the sending process, or inbound sources are spoofed. Capture on the next burst and involve the provider."

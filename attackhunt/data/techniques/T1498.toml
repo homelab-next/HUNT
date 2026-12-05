@@ -1,0 +1,68 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Traffic volume aimed at filling a network link is hitting our services, or our hosts are producing it against someone else."
+benign = "Product launches, news events and sales bring real surges: users complete sessions and the mix of pages and sources fits the audience. Backups, replication, software distribution and load tests move large volumes between known peers on a schedule or ticket."
+blind = "Floods that fill the upstream link may be seen only by the provider; local sensors then show less traffic, not more. Sampled flow records miss detail. Source addresses may be spoofed. Host saturation without link saturation is T1499."
+next = ["T1499", "T1583.005", "T1584.005", "T1059", "T1657"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+why = "flood volume shows in flow records"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+why = "names the sending program"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+why = "flood volume shows in flow records"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "IaaS"
+why = "shows loss of service"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Containers"
+why = "orchestrated workloads show floods in flow records"
+
+[[triage]]
+if = "the packets come to the target straight from the senders (UDP, ICMP, TCP from botnet or own hosts), whether or not addresses are spoofed, and our outbound shows a host sending the same to one victim. Carry: protocol, ports, packet sizes, sources, sending process"
+then = "T1498.001"
+
+[[triage]]
+if = "the target receives replies it never asked for from many third-party servers (source ports such as 53, 123, 389, 1900, 11211), or our hosts send small requests with a source address that is not theirs, or our own servers answer them. Carry: reflector service, request and reply sizes, victim address"
+then = "T1498.002"
+
+[disposition]
+confirm = "Link or egress volume far above baseline, from or to peers with no business reason, with service degraded."
+refute = "The volume matches a planned transfer, test or genuine audience and the owner agrees."
+open = "Only a provider notice or a graph, without flows. Ask the provider for samples and capture during the next burst."
