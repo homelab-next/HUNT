@@ -1,0 +1,32 @@
+{
+ "technique": "T1037.001",
+ "references": [
+  {
+   "id": "sigma:0a98a10c-685d-4ab0-bddc-b6bdd1d48458",
+   "source": "SigmaHQ/sigma",
+   "name": "Uncommon Userinit Child Process",
+   "author": "Tom Ueltschi (@c_APT_ure), Tim Shelton",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_userinit_uncommon_child_processes.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:21d856f9-9281-4ded-9377-51a1a6e2a432",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via Logon Scripts - CommandLine",
+   "author": "Tom Ueltschi (@c_APT_ure)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_registry_logon_script.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9ace0707-b560-49b8-b6ca-5148b42f39fb",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via Logon Scripts - Registry",
+   "author": "Tom Ueltschi (@c_APT_ure)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_persistence_logon_scripts_userinitmprlogonscript.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

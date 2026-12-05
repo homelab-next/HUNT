@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A boot-time RC or equivalent startup script was created or changed so that code runs as root at each start."
+benign = "Appliances, older distributions and administrators use rc.local for tuning and service starts; packages place init scripts and rc links. Check package ownership, configuration management and whether peers of the same build have the same content."
+blind = "On systems that no longer run these files, a change may have no effect yet. Edits to images, firmware or configuration templates used to rebuild the file are easy to miss. Some devices expose no file-level record."
+next = ["T1543.002", "T1053.003", "T1547.006", "T1505", "T1601"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Linux"
+look = "Creation and changes of /etc/rc.local, /etc/rc.d, /etc/init.d and rc runlevel links; check package ownership and executable bit."
+suspicious = "Unpackaged or modified scripts, a newly executable rc.local, commands running from /tmp, /dev/shm or hidden paths."
+carry = "File content, writer, time, referenced binaries."
+basis = "ref:splunk:97d9cfb2-61ad-11ec-bb2d-acde48001122"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started from these scripts after boot."
+suspicious = "Downloads, listeners, interpreters with inline code, or a program that no other host starts at boot."
+carry = "Process tree, hashes, connections."
+basis = "analytic:AN0658"
+
+[[steps]]
+platform = "macOS"
+look = "Creation or edits of /etc/rc.common and /etc/rc.local, and what runs from them at boot."
+suspicious = "Any added command on a current system, where these are not normally used."
+carry = "Content, writer, commands."
+basis = "ref:atomic:T1037.004"
+
+[[steps]]
+platform = "ESXi"
+look = "Content and changes of /etc/rc.local.d/local.sh, and shell commands that edit it."
+suspicious = "Lines beyond the default comments and exit that start binaries, copy files or add keys; edited over SSH outside maintenance."
+carry = "File content, session source, referenced datastore files."
+basis = "analytic:AN0660"
+
+[[steps]]
+platform = "Network Devices"
+look = "Boot and startup configuration compared with the approved baseline, with the command records of whoever saved it."
+suspicious = "Added startup scripts or commands that persist across reload, from an unexpected account or address."
+carry = "Config difference, account, source, save time."
+basis = "analytic:AN0661"
+
+[[steps]]
+platform = "Linux"
+look = "Vendor startup template or generator files on appliances from which the live scripts are rebuilt."
+suspicious = "A template carrying commands that the running file then repeats after each restart."
+carry = "Template and live copies, modification times."
+basis = "ref:hearth:H388"
+
+[disposition]
+confirm = "The startup script holds commands no package, build or administrator accounts for."
+refute = "Package contents or configuration management reproduce the file exactly."
+open = "The change is old or its author unknown. Compare with a clean image and check what the commands launch."

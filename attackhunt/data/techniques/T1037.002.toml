@@ -1,0 +1,48 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A macOS login or logout hook was configured so that a script runs as root when a user signs in or out."
+benign = "Older device management and lab setups still use LoginHook for mounting or cleanup scripts. They are the same across the fleet and owned by the management tool. Hooks are deprecated, so any recent one deserves a look."
+blind = "Plist edits made while the system is offline, or in a format not parsed, may be missed without listing. Launch agents and daemons are separate techniques. A change inside an existing hook script leaves the plist untouched."
+next = ["T1543.001", "T1543.004", "T1547.015", "T1059.004", "T1222.002"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Read LoginHook and LogoutHook in /Library/Preferences/com.apple.loginwindow.plist and root's copy under /var/root/Library/Preferences."
+suspicious = "Any hook on a fleet that does not use them, or a path in a temporary, shared or hidden folder."
+carry = "Plist content, script path and hash, modification time."
+basis = "analytic:AN0682"
+
+[[steps]]
+platform = "macOS"
+look = "Process creations of defaults write against com.apple.loginwindow with LoginHook or LogoutHook, and PlistBuddy or plutil on the same file."
+suspicious = "Run from an installer script, shell or unfamiliar app, through sudo, outside management activity."
+carry = "Command, parent, user who elevated."
+basis = "ref:splunk:a04832e7-9d1d-49b1-a684-e31bcd775c77"
+
+[[steps]]
+platform = "macOS"
+look = "File modifications to those plists and to the script a hook names."
+suspicious = "A write by a process other than management tooling, or an added line in a long-standing hook script."
+carry = "Writing process, before and after content."
+basis = "analytic:AN0682"
+
+[[steps]]
+platform = "macOS"
+look = "At sign-in, processes run as root that descend from the login window and execute the hook path."
+suspicious = "Network tools, new files, new accounts or further persistence launched by the hook."
+carry = "Process tree, connections, files written."
+basis = "writer"
+
+[disposition]
+confirm = "A hook points to a script nobody deployed, or an existing one was altered, and it runs as root at sign-in."
+refute = "Device management owns the key and the script matches its published version."
+open = "The script is gone or the writer unknown. Preserve the plist and check other Macs."

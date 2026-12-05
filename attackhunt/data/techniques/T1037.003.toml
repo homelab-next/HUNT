@@ -1,0 +1,63 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A domain logon script was assigned or altered through a user attribute or Group Policy so that code runs on accounts' next sign-in."
+benign = "Drive and printer mapping, inventory and agent install scripts change with ordinary administration. Check change records, that the editor is a policy administrator on their usual workstation, and read the difference between versions."
+blind = "Without directory object and share auditing, edits to attributes and SYSVOL are invisible; compare listings and file hashes instead. Scripts that call content from other servers move the change out of view."
+next = ["T1484.001", "T1037.001", "T1078.002", "T1021.002", "T1098"]
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On domain controllers, changes to users' logon script attribute: 4738 (Script Path field) or 5136 on scriptPath."
+suspicious = "A script path set on privileged or many accounts at once, or pointing outside NETLOGON."
+carry = "Actor, target accounts, new value, logon ID."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Group Policy script assignments: 5136 on policy objects and writes to scripts.ini or psscripts.ini and Scripts folders under SYSVOL."
+suspicious = "A policy gaining a logon script, edits outside change windows, or by an account that does not manage policy."
+carry = "Policy GUID, file, actor, linked units."
+basis = "analytic:AN1034"
+
+[[steps]]
+platform = "Windows"
+look = "Write access to SYSVOL and NETLOGON script files (5145 where detailed share auditing is on) and their content hashes."
+suspicious = "An existing trusted script modified, or a new file added, from a workstation."
+carry = "Source address, account, file, hash before and after."
+basis = "analytic:AN1034"
+
+[[steps]]
+platform = "Windows"
+look = "On clients, script and process execution from \\\\domain\\SYSVOL or NETLOGON paths at logon, stacked by script and command."
+suspicious = "Commands new since the change: downloads, encoded PowerShell, account or autorun creation."
+carry = "Hosts and users that ran it, child processes."
+basis = "analytic:AN1034"
+
+[disposition]
+confirm = "A script assignment or its content was changed by an unexplained account and executed under users' logons."
+refute = "A change record and its author account for the assignment and every added command."
+open = "A change is seen but the earlier content is unknown. Restore a prior copy from backup and compare."

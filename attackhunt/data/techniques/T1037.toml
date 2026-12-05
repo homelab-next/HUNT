@@ -1,0 +1,30 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A script that the system runs at boot or logon was added or changed so that someone's code comes back on every start or sign-in."
+benign = "Management tools and administrators use logon and startup scripts for drive maps, inventory and service starts; packages install init scripts. Match the change to a deployment, package or ticket, and read what the script runs."
+blind = "A script changed before collection began and never altered again shows only by listing and comparing. Content fetched at run time by an unchanged script is not seen in the script."
+next = ["T1547", "T1053", "T1543", "T1546", "T1484.001"]
+
+[[triage]]
+if = "Windows: the HKCU\\Environment value UserInitMprLogonScript on a user's hive, or a script it names running after userinit.exe at that user's logon"
+then = "T1037.001"
+
+[[triage]]
+if = "macOS: a LoginHook or LogoutHook key in a com.apple.loginwindow plist"
+then = "T1037.002"
+
+[[triage]]
+if = "Windows domain: a script assigned by a user object's logon script attribute or by Group Policy, served from SYSVOL or NETLOGON"
+then = "T1037.003"
+
+[[triage]]
+if = "Unix-like, ESXi or network device: rc.local, rc.common, init and rc directories, local.sh or a device's boot script changed"
+then = "T1037.004"
+
+[[triage]]
+if = "macOS: a directory with an executable and StartupParameters.plist under /Library/StartupItems"
+then = "T1037.005"
+
+[disposition]
+confirm = "The script or its registration was changed without an owner and runs something unaccounted for."
+refute = "A deployment, package or policy change explains the script and everything it calls."
+open = "The script or what it calls cannot be read. Collect both and compare with peer hosts."

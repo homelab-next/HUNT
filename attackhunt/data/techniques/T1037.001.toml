@@ -1,0 +1,64 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set a per-user Windows logon script in the registry so that their command runs each time that user signs in."
+benign = "Some old management and software products set UserInitMprLogonScript for drive maps or environment setup, usually the same value on many hosts from a deployment account. Read the target script and check who wrote the value."
+blind = "Hives of users who are not logged on and changes made offline may not be recorded: list the value on every profile. Domain-assigned scripts are T1037.003. A script replaced at an unchanged path shows only as a file change."
+next = ["T1547.001", "T1037.003", "T1059.003", "T1546", "T1078"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+why = "the technique is a registry value; the analytic's script and process records only show it running"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Registry sets of the value UserInitMprLogonScript under any user's Environment key, and a listing of it across loaded and offline hives."
+suspicious = "Any value that is new to the estate, points into Temp, AppData, ProgramData or a share, or holds an inline command."
+carry = "User SID, value data, writing process, time."
+basis = "ref:sigma:9ace0707-b560-49b8-b6ca-5148b42f39fb"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines that name UserInitMprLogonScript, such as reg add or a PowerShell property write."
+suspicious = "Set by a script host, document application child or remote session instead of a management agent."
+carry = "Command line, parent, logon ID, source of the session."
+basis = "ref:sigma:21d856f9-9281-4ded-9377-51a1a6e2a432"
+
+[[steps]]
+platform = "Windows"
+look = "Children of userinit.exe other than the shell, across logons."
+suspicious = "A script or program started there that is not in the estate's usual logon set, matching the registry value."
+carry = "Command line, hash, user, descendants and connections."
+basis = "ref:sigma:0a98a10c-685d-4ab0-bddc-b6bdd1d48458"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to the referenced script file after the value was set, and executions it causes at each later logon."
+suspicious = "Content changed by a non-administrative process; downloads or further persistence started."
+carry = "Script hash and versions, writer, what it launched."
+basis = "analytic:AN0199"
+
+[disposition]
+confirm = "The value points to a script or command nobody deployed, and it ran at logon."
+refute = "A known product or administrator deployed the value and the script content matches that purpose."
+open = "The value exists but the target is missing or unreadable. Recover it and check other profiles and hosts."
