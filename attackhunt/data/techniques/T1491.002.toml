@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with access to our public web content or its host replaced or injected pages so that visitors see their message."
+benign = "Releases, CMS editors, marketing tags, hotfixes and automated builds change public files often. The deployment identity writes many files at known times from the pipeline. Compare against the released version, not just the change."
+blind = "Changes in CMS databases, content delivery networks, DNS redirection or third-party scripts do not touch our files. Request bodies are rarely logged. Visitor-targeted content may not show to us."
+next = ["T1190", "T1505.003", "T1078", "T1098", "T1189", "T1584"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to public web roots (index and default pages, scripts, stylesheets) by any process other than the deployment agent."
+suspicious = "The web server worker or a shell writing front pages, or one new image plus rewritten pages."
+carry = "Files, hashes, process, account, time."
+basis = "analytic:AN1622"
+
+[[steps]]
+platform = "Windows"
+look = "Web requests just before each write: POST or PUT to upload, admin or plugin paths, and first-seen source addresses."
+suspicious = "An upload followed by requests to a new script file, then page changes."
+carry = "Request, source address, uploaded file."
+basis = "analytic:AN1622"
+
+[[steps]]
+platform = "Linux"
+look = "Changes under web document roots, with the writing process and any SSH or sudo session."
+suspicious = "Login from an unknown address or the web service account modifying published pages."
+carry = "Source address, account, files, web requests."
+basis = "analytic:AN1623"
+
+[[steps]]
+platform = "macOS"
+look = "Edits under /Library/WebServer/Documents or local web stack folders, and the terminal or editor process and login that made them."
+suspicious = "Remote login followed by page replacement."
+carry = "Account, source, files."
+basis = "analytic:AN1624"
+
+[[steps]]
+platform = "IaaS"
+look = "Object writes to site buckets or containers, bucket listing before them, and the identity, key and address used."
+suspicious = "A person or new key writing where only the pipeline writes; index objects replaced."
+carry = "Identity, objects, versions, address."
+basis = "analytic:AN1625"
+
+[[steps]]
+platform = "IaaS"
+look = "Compare served content with the released build or previous object version."
+suspicious = "Injected scripts, replaced images or text not in source control."
+carry = "Differences, first altered time, restore version."
+basis = "writer"
+
+[disposition]
+confirm = "Published content differs from any release and was written by an unexpected identity, process or exploit request."
+refute = "The content is in source control or the CMS record under a named editor who confirms it."
+open = "Visitors report defacement but files match. Check database content, delivery network, DNS and third-party scripts."

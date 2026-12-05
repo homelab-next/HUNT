@@ -1,0 +1,48 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is automating our public forms or APIs to send many text messages to numbers they profit from, running up our messaging cost."
+benign = "Sign-up surges after a launch or campaign, an outage that makes users retry, and load tests raise message volume. Genuine users mostly enter the code they receive and numbers fit our customer countries. Check marketing calendars and completion rates."
+blind = "Distributed sources and aged accounts keep each caller under limits. Without per-message records of destination and completion only the bill shows it. Carrier-side revenue sharing is invisible. Volume below the daily noise can run for weeks."
+next = ["T1078.004", "T1136.003", "T1190", "T1499"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "SaaS"
+look = "Messages sent per day and hour by destination country, prefix and endpoint, against the same weekdays before."
+suspicious = "A new country or number range, sequential numbers, or a steady excess with no business cause."
+carry = "Prefixes, endpoint, count, cost, start time."
+basis = "analytic:AN0443"
+
+[[steps]]
+platform = "SaaS"
+look = "Completion ratio: codes entered or verifications finished for each prefix and source."
+suspicious = "Many codes requested and almost none entered."
+carry = "Prefixes and sources with low completion."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Requests to the sending endpoints grouped by source address, network owner, user agent and session; account creations that precede them."
+suspicious = "Many numbers per source, hosting or proxy networks, scripted user agents, skipped page loads, throwaway accounts."
+carry = "Sources, agents, accounts, tokens."
+basis = "analytic:AN0443"
+
+[[steps]]
+platform = "SaaS"
+look = "Whether anything other than the form is sending: messaging API keys used, their source addresses, and changes to sender or spending limit settings."
+suspicious = "A key used from a first-seen address or limits raised; this points to account abuse rather than form pumping."
+carry = "Key ID, address, settings changed."
+basis = "writer"
+
+[disposition]
+confirm = "Automated requests drive messages to numbers that never complete, with no business explanation. Rate limit, restrict countries and block."
+refute = "Volume matches a campaign or release, with normal completion and expected destinations."
+open = "An excess with mixed completion. Add per-destination limits and challenge, then watch whether it moves to other prefixes."

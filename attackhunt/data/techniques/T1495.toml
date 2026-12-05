@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone overwrote or damaged device firmware or boot code so that systems would not start or would lose hardware function."
+benign = "Vendor updates through management tools, operating system capsule updates and planned network image upgrades flash firmware and reboot. They use vendor-signed images, come in waves with a change record and the device returns. Failed updates and failing hardware also brick devices."
+blind = "A bricked device stops reporting. Firmware writes below the operating system are not logged by it, and few places verify firmware contents. Management controller and peripheral firmware may have no telemetry. Stealthy firmware implants are persistence (pre-OS boot), not this."
+next = ["T1542", "T1601", "T1561", "T1490", "T1529"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "firmware-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "firmware-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Flash utilities and low-level hardware access drivers: new driver loads and vendor tools run outside the update system; elevated parent and account."
+suspicious = "A flasher or raw hardware driver on hosts with no hardware maintenance, started by a script or remote session."
+carry = "Tool, driver hash, image file, account, host list."
+basis = "analytic:AN0474"
+
+[[steps]]
+platform = "Linux"
+look = "flashrom, fwupd or vendor flashers; writes to /dev/mem or /sys/firmware/efi/efivars; processes removing EFI variables."
+suspicious = "Run outside patch jobs, with a local image from a temporary folder, then reboot."
+carry = "Command, image hash, user, session origin."
+basis = "analytic:AN0475"
+
+[[steps]]
+platform = "macOS"
+look = "Firmware updater processes and NVRAM changes outside operating system update windows."
+suspicious = "Update activity with no matching system update, started by an unfamiliar parent."
+carry = "Process, signer, time, preceding commands."
+basis = "analytic:AN0476"
+
+[[steps]]
+platform = "Network Devices"
+look = "Image or boot loader uploads and boot settings: copy to flash over TFTP or SCP, boot system changes, config-register set to unusual values, then reload."
+suspicious = "From an unexpected user or source, unverified image, or many devices in sequence."
+carry = "User, source address, image name and hash, devices."
+basis = "analytic:AN0477"
+
+[[steps]]
+platform = "Network Devices"
+look = "Devices that went silent after an administrative session or upload; compare image hashes on peers with vendor values."
+suspicious = "Several devices not returning from reload, with a mismatched image."
+carry = "Last commands, addresses, spread."
+basis = "writer"
+
+[disposition]
+confirm = "Firmware or boot code was written by an unapproved actor or with an image that fails vendor verification, and devices are damaged or fail to start."
+refute = "A vendor-signed update from the approved process, or a hardware fault confirmed by the vendor."
+open = "A device is dead with no logs. Preserve it, have storage and firmware read out, and watch peers for the same access."

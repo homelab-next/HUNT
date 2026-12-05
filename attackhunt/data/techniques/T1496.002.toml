@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is selling or using our network bandwidth, through proxy-sharing agents, relays, torrents or mass scanning, run on our hosts or cloud resources."
+benign = "Backups, sync, software update seeding, content delivery, video calls, approved vulnerability scanners and media devices move a lot of data or talk to many peers. They have an owner, known software and stable destinations. Compare with the same host's history."
+blind = "A slow steady relay hides in normal volume, TLS hides what is carried, and flow records may not name the process. Devices without agents show only as network traffic. Exfiltration looks similar; check what the data is."
+next = ["T1496.001", "T1090", "T1046", "T1053.005", "T1204.002", "T1048"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-start"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Processes with many sessions to unrelated destinations or large steady uploads; installed proxy-sharing agents and the tasks or services that keep them running."
+suspicious = "An agent arriving with a free-software installer, with several SYSTEM tasks including a watchdog."
+carry = "Product, installer, tasks, account ID, peers, bytes."
+basis = "ref:hearth:H456"
+
+[[steps]]
+platform = "Linux"
+look = "Proxyware ELF files run with enrolment flags (-email, -password, -accept-tos), clients such as pawns, packetstream or peer2profit, and scanners like masscan."
+suspicious = "Launched from /tmp or by a web service account after chmod."
+carry = "Path, arguments (account), parent, persistence."
+basis = "ref:hearth:H226"
+
+[[steps]]
+platform = "macOS"
+look = "Unsigned or unexpected background processes holding many connections or high upload, and their launch items."
+suspicious = "A proxy or torrent client the user did not knowingly install."
+carry = "Process, signer, launch item, peers."
+basis = "analytic:AN0082"
+
+[[steps]]
+platform = "Containers"
+look = "Containers whose transmit bytes jump above their history, their images and commands."
+suspicious = "A sidecar or new container running a sharing client in a workload that should be quiet."
+carry = "Image, creator, command, peers, bytes."
+basis = "analytic:AN0083"
+
+[[steps]]
+platform = "IaaS"
+look = "Egress by instance against its baseline and cost reports; recent starts, role use and scripts installing clients."
+suspicious = "Sustained egress to many residential, VPN or Tor addresses from an idle server."
+carry = "Instance, identity that started it, destinations."
+basis = "analytic:AN0084"
+
+[disposition]
+confirm = "A sharing, relay or scanning workload with no owner is using our bandwidth for an outside party."
+refute = "Traffic maps to a known service, scanner or backup run by its owner."
+open = "Volume is abnormal but no process is identified. Capture flows and process list on the host before blocking."

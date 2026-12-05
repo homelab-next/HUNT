@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is running unauthorised compute work, usually cryptocurrency mining, on our hosts, containers or cloud accounts at our cost."
+benign = "Builds, rendering, simulation, model training, video transcoding and indexing use processors and GPUs for hours, with a named owner, scheduler entry and known binary. Autoscaling adds instances from the usual pipeline. Some sanctioned research mines or benchmarks; confirm it."
+blind = "Throttled mining can sit inside normal load, rootkits hide processes, and replaced GPU libraries can report false utilisation. Pools reached on 443 or through proxies defeat port checks. Unused cloud regions without logging are not seen."
+next = ["T1190", "T1078.004", "T1053.003", "T1053.005", "T1610", "T1578.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "container-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "instance-start"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "host-status"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Long-running processes with high load and miner arguments (-o, stratum+tcp, --donate-level, wallet strings), including renamed system names; their scheduled tasks and WMI triggers."
+suspicious = "Run from user or temporary folders, pausing when monitoring tools open, or connecting to pools."
+carry = "Hash, command line, pool, wallet, persistence."
+basis = "analytic:AN1489"
+
+[[steps]]
+platform = "Linux"
+look = "Top consumers against host baseline, cron and systemd entries launching them, and outbound sessions (ports such as 3333, 4444, 5555)."
+suspicious = "A deleted or /tmp binary run by a web or service account, killing rival miners."
+carry = "Path, hash, user, parent service, destinations."
+basis = "analytic:AN1490"
+
+[[steps]]
+platform = "Linux"
+look = "On GPU hosts, compare reported utilisation with power or scheduler data and verify driver management libraries against the package."
+suspicious = "Power high while utilisation reads idle, or a replaced library with a hidden backup beside it."
+carry = "Library hash, change time, processes."
+basis = "ref:hearth:H464"
+
+[[steps]]
+platform = "macOS"
+look = "launchd or cron jobs starting high-CPU processes and their steady outbound connections."
+suspicious = "A new LaunchAgent or Daemon running xmrig-like or unsigned binaries."
+carry = "Plist, binary, destination."
+basis = "analytic:AN1491"
+
+[[steps]]
+platform = "Containers"
+look = "New containers or pods from unfamiliar public images, with load soon after start; processes executed inside existing ones."
+suspicious = "Created through an exposed API or socket, privileged or without resource limits."
+carry = "Image, creator, node, command, destinations."
+basis = "analytic:AN1492"
+
+[[steps]]
+platform = "IaaS"
+look = "Instance starts in unused regions or large GPU types, quota requests, and CPU load jumps on existing instances."
+suspicious = "A burst by one key or identity not used for provisioning."
+carry = "Identity, address, regions, instance IDs, cost."
+basis = "analytic:AN1493"
+
+[disposition]
+confirm = "A workload with no owner is mining or computing for an outside party; then treat the entry route as an intrusion."
+refute = "The load belongs to a known job started by its expected identity."
+open = "Load is high but the process or image cannot be identified. Capture it and its connections before stopping."
