@@ -15,6 +15,11 @@ need = "helpful"
 platform = "Windows"
 
 [[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
 id = "process-creation"
 need = "required"
 platform = "Linux"
@@ -45,7 +50,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "Environment-age checks before acting: reads of the System log for event 6013 (uptime) by processes that are not management tools, for example EventLogReader use in script block records."
+look = "Environment-age checks before acting: reads of the System log for event 6013 (uptime). The read itself is not logged: look for user-path or unsigned programs loading wevtapi.dll and then connecting out, and for scripts that query 6013."
 suspicious = "A downloaded program or script that reads several uptime records and only then starts timers or network traffic."
 carry = "Reading process, its origin, the query and following connections."
 basis = "ref:hearth:H372"

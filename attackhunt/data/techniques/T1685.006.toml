@@ -52,7 +52,7 @@ basis = "writer"
 
 [[steps]]
 platform = "macOS"
-look = "log erase (for example with --all), and rm, truncate or redirects on /var/log, /private/var/log, /var/audit users' Library/Logs and the unified log store under /private/var/db/diagnostics."
+look = "log erase (for example with --all), and rm, truncate or redirects on /var/log, /private/var/log, /var/audit, users' Library/Logs and the unified log store under /private/var/db/diagnostics."
 suspicious = "The unified log or audit trail erased by a non-administrative flow, a script from a temporary folder or an unknown app's child."
 carry = "Command line, user, parent, remaining log span."
 basis = "writer"

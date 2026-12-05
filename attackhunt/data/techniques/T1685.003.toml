@@ -48,7 +48,7 @@ basis = "analytic:AN0868"
 
 [[steps]]
 platform = "Windows"
-look = "Registry writes that silence warnings: notification settings under the Notifications and Security Center keys (for example DisableNotifications, UINotification), tray icon settings under TrayNotify and Explorer."
+look = "Registry writes that silence warnings: the built-in antivirus policy values DisableNotifications and Notification_Suppress, NoToastApplicationNotification under PushNotifications, and tray icon data under TrayNotify."
 suspicious = "Security notices turned off by a script or reg.exe on one or a few hosts, close to other tampering."
 carry = "Key, old and new value, writing process, user."
 basis = "ref:atomic:T1685.003"

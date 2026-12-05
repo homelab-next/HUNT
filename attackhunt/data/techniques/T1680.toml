@@ -35,10 +35,10 @@ need = "required"
 platform = "ESXi"
 
 [[evidence]]
-id = "cloud-storage-enumeration"
+id = "cloud-service-enumeration"
 need = "helpful"
 platform = "IaaS"
-why = "The provider records the disk and volume listing calls; MITRE gives no analytic for this platform."
+why = "Where the provider records read calls, the disk and volume listing shows here; MITRE gives no analytic for this platform."
 
 [[evidence]]
 id = "volume-modification"
@@ -76,7 +76,7 @@ basis = "analytic:AN0539"
 
 [[steps]]
 platform = "IaaS"
-look = "Disk, volume and snapshot listing calls (for example DescribeVolumes, az disk list, gcloud compute disks list) by identity, source address and region."
+look = "Disk, volume and snapshot listing calls (for example DescribeVolumes, az disk list, gcloud compute disks list) by identity, source address and region. CloudTrail records Describe calls; the Azure activity log omits reads, and Google Cloud needs Data Access audit logs turned on."
 suspicious = "An identity or key that never listed storage, from a new address, sweeping many regions or followed by snapshot, share or delete calls."
 carry = "Identity, key, address, user agent, later storage calls."
 basis = "writer"
@@ -108,4 +108,4 @@ module = "logon-session-creation"
 defeats = 5
 how = "Lists a few regions or resources at a time over days with an identity that already reads storage."
 still_seen = "Where the provider records read calls and they are retained, each listing still names identity, address and time; compare over weeks, not hours."
-module = "cloud-storage-enumeration"
+module = "cloud-service-enumeration"
