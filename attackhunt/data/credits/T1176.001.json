@@ -1,0 +1,32 @@
+{
+ "technique": "T1176.001",
+ "references": [
+  {
+   "id": "sigma:88d6e60c-759d-4ac1-a447-c0f1466c2d21",
+   "source": "SigmaHQ/sigma",
+   "name": "Chromium Browser Instance Executed With Custom Extension",
+   "author": "Aedan Russell, frack113, X__Junior (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_browsers_chromium_load_extension.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:26354905-bc7a-402f-ab61-cee72d865edf",
+   "source": "splunk/security_content",
+   "name": "Windows Native Messaging Host Registered By User Writable Binary",
+   "author": "Onur Mustafa Erdogan, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_native_messaging_host_registered_by_user_writable_binary.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:8a42c414-eea0-419c-85b4-23ed03bb260d",
+   "source": "splunk/security_content",
+   "name": "Windows Native Messaging Host Spawns User Writable Process",
+   "author": "Onur Mustafa Erdogan, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_native_messaging_host_spawns_user_writable_process.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

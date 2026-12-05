@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone got a malicious or hijacked extension into a browser so that it persists there and reads or changes what the user does on the web."
+benign = "Users add popular extensions from the store, and management pushes some by policy with the same ID on many hosts. Developers load unpacked extensions from a project folder. Automated test tools start browsers with extension flags. Check ID, publisher, permissions, install route and prevalence."
+blind = "Extension actions happen inside the browser, with no process of their own. Account sync can bring one in without a local installer. An update can turn a trusted extension hostile under the same ID. Encrypted traffic hides what is sent."
+next = ["T1539", "T1185", "T1555.003", "T1217", "T1056.004"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory profile Extensions folders and Firefox extensions: ID, manifest permissions, version, install time. Stack IDs across hosts."
+suspicious = "An ID seen on few hosts, all-sites access with cookies, webRequest, debugger or nativeMessaging, or a name imitating a browser or known product."
+carry = "ID, manifest, hosts, users, install time."
+basis = "analytic:AN0123"
+
+[[steps]]
+platform = "Windows"
+look = "Policy and external-install keys: ExtensionInstallForcelist, Software\\Google\\Chrome\\Extensions (and Edge equivalents); browsers started with --load-extension."
+suspicious = "Set by something other than management tooling; a script or shell starting the browser with an extension from AppData or Temp."
+carry = "Key or command line, writer process, extension path."
+basis = "ref:sigma:88d6e60c-759d-4ac1-a447-c0f1466c2d21"
+
+[[steps]]
+platform = "Windows"
+look = "NativeMessagingHosts registry keys for Chrome and Edge, the manifest they name and the program it launches."
+suspicious = "Registered by or pointing to a binary or script in a user-writable folder; cmd.exe from the browser starting an interpreter there."
+carry = "Manifest, allowed extension IDs, program hash, children."
+basis = "ref:splunk:26354905-bc7a-402f-ab61-cee72d865edf"
+
+[[steps]]
+platform = "macOS"
+look = "Configuration profiles and managed preference plists that force extensions; new folders in browser profiles; profiles command use."
+suspicious = "A profile installed by a downloaded app or script, or on a device not managed that way."
+carry = "Profile ID, plist, extension ID, installer."
+basis = "analytic:AN0124"
+
+[[steps]]
+platform = "Linux"
+look = "Extension folders in browser profiles and managed policy files under /etc (for Chrome, Chromium, Edge, Firefox); who wrote them."
+suspicious = "A script or package unrelated to the browser writing policy or unpacked extensions."
+carry = "Files, writer process, ID."
+basis = "analytic:AN0125"
+
+[[steps]]
+platform = "Linux"
+look = "Browser launches with --load-extension or a changed desktop launcher."
+suspicious = "A launcher or cron job adding an extension path."
+carry = "Command line, parent, path."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Browser traffic after install: new domains, steady beacons, long-lived WebSockets."
+suspicious = "Destinations first seen with the install, shared only by hosts that have the extension."
+carry = "Domains, first times, volumes, affected accounts to reset."
+basis = "analytic:AN0123"
+
+[disposition]
+confirm = "An extension that is unapproved or side-loaded, with broad permissions, that contacts unexplained hosts or was installed by another program."
+refute = "Approved or user-chosen store extension whose publisher, version and traffic match its purpose."
+open = "Only an ID is known and the package cannot be obtained. Collect the profile folder before removal."

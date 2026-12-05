@@ -1,0 +1,22 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A product, component or delivery channel was tampered with before it reached us, and what we installed or received carries the attacker's code or access."
+benign = "Vendors change signing certificates, install paths and update servers, and dependencies update often. Confirm against the vendor's release notes and a clean reference before judging."
+blind = "A trojaned release signed by the real vendor can look entirely normal until it behaves badly. Tampering inside a supplier's own systems is not visible here."
+next = ["T1199", "T1553.002", "T1072"]
+
+[[triage]]
+if = "the poisoned item is a library, package, build tool, CI action or other thing used to develop software: changes arrive through package managers, repositories or pipelines"
+then = "T1195.001"
+
+[[triage]]
+if = "the poisoned item is a finished application, installer or update delivered to users or servers by its distributor"
+then = "T1195.002"
+
+[[triage]]
+if = "the tampering is in a physical device, component or its firmware: unexpected hardware, firmware versions or boot integrity failures on equipment as received"
+then = "T1195.003"
+
+[disposition]
+confirm = "The delivered item differs from the supplier's genuine release, or the supplier confirms compromise and our copy matches it."
+refute = "Hashes and behaviour match a clean, supplier-confirmed release."
+open = "Behaviour is odd but no reference copy or supplier statement exists. Contain the item and keep the package."

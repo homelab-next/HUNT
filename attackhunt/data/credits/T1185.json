@@ -1,0 +1,50 @@
+{
+ "technique": "T1185",
+ "references": [
+  {
+   "id": "hearth:H144",
+   "source": "THORCollective/HEARTH",
+   "name": "Threat actors are abusing the Windows UI Automation framework to read the foreground browser's address bar from a non-AT host process and trigger bank [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H144.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H470",
+   "source": "THORCollective/HEARTH",
+   "name": "Requests leaving a workstation carry the user's own session cookies because an operator is driving the browser as a proxy, and downloads the user starts are cancelled and re-issued from an operator URL while keeping the original filename",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H470.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:3e8207c5-fcd2-4ea6-9418-15d45b4890e4",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Data Stealing Via Chromium Headless Debugging",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_browsers_chromium_headless_debugging.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b3d34dc5-2efd-4ae3-845f-8ec14921f449",
+   "source": "SigmaHQ/sigma",
+   "name": "Browser Started with Remote Debugging",
+   "author": "pH-T (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_browsers_remote_debugging.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:841e2abc-0442-4e7f-b445-b22680632a08",
+   "source": "splunk/security_content",
+   "name": "Windows Browser Process Launched with Unusual Flags",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_browser_process_launched_with_unusual_flags.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

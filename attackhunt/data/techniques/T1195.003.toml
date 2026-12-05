@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Hardware or firmware was altered before delivery, giving a backdoor that sits beneath the operating system."
+benign = "Vendors ship mixed firmware versions and swap component suppliers within one model; firmware updates and BIOS setting changes by IT alter boot measurements. Developers disable secure boot on test machines. Compare with the same model and batch, and with change records."
+blind = "The operating system sees only what firmware reports, and an implant can report normally. Added chips and altered management controllers usually need physical inspection. Without a clean baseline from receipt, drift cannot be shown."
+next = ["T1542.001", "T1542.003", "T1200", "T1014"]
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory per model: firmware version and date, secure boot state, device list, boot measurements; compare across the batch and with receipt records."
+suspicious = "One unit with a different version, secure boot off, or a device its siblings lack."
+carry = "Serial, model, versions, supplier, delivery batch."
+basis = "analytic:AN1035"
+
+[[steps]]
+platform = "Windows"
+look = "Code integrity events and drivers loading at boot, especially on newly delivered machines."
+suspicious = "Unsigned or invalid-hash boot drivers, or software that reappears after a clean reinstall."
+carry = "Driver hash, signer, first boot it appeared."
+basis = "analytic:AN1035"
+
+[[steps]]
+platform = "Linux"
+look = "Firmware update logs (fwupd), secure boot state, kernel messages and PCI and USB device listings, compared with identical hosts."
+suspicious = "Firmware from an unlisted source, verification failures, an unexplained network or storage device."
+carry = "Device IDs, versions, host serial."
+basis = "analytic:AN1036"
+
+[[steps]]
+platform = "macOS"
+look = "Secure boot and system integrity settings, firmware version and hardware report against Apple's current values and fleet peers."
+suspicious = "Reduced boot security or unlisted hardware on a machine as delivered."
+carry = "Serial, settings, versions, extensions loaded."
+basis = "analytic:AN1037"
+
+[[steps]]
+platform = "Windows"
+look = "Network traffic from the device and its management controller seen from outside the host."
+suspicious = "Connections the operating system does not report, or traffic while it is powered down."
+carry = "Addresses, destinations, times."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Same outside view for servers: management interface and host traffic from network records."
+suspicious = "A management controller contacting outside addresses or unexpected hosts."
+carry = "Interface, peers, affected batch."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Outside view of traffic from newly delivered Macs and attached accessories."
+suspicious = "Destinations no process on the host accounts for."
+carry = "Destinations, device, supply route."
+basis = "writer"
+
+[disposition]
+confirm = "A firmware image or component differs from the vendor's published one for that model, with no authorised change to explain it."
+refute = "Firmware hashes and parts match vendor references and drift traces to a documented update."
+open = "Anomalies persist but firmware cannot be read reliably. Isolate the unit and send it for hardware examination."

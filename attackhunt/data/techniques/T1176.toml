@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone installed or altered an extension or plugin in a browser, IDE or similar application so that their code runs whenever the host application does."
+benign = "Users and developers install extensions constantly, and management policy pushes approved ones. Compare the extension ID, publisher and install method with the approved list and with other hosts."
+blind = "Extensions installed through account sync or inside the application may show little more than new files. What an extension does inside its host often leaves no process record."
+next = ["T1204.002", "T1539", "T1555.003", "T1195.001"]
+
+[[triage]]
+if = "the host is a web browser: new extension folder or package in a browser profile, forced-install or external-extension policy, native messaging host, browser started with an extension loaded from disk"
+then = "T1176.001"
+
+[[triage]]
+if = "the host is a development environment: new files under an editor or IDE extension or plugin directory, command-line extension install, remote tunnel started from the editor"
+then = "T1176.002"
+
+[disposition]
+confirm = "An extension nobody approved or chose, installed outside the normal path, that reads data or contacts hosts unrelated to its purpose."
+refute = "The extension is approved or user-chosen, from the expected publisher, with matching behaviour."
+open = "The extension is removed from the marketplace or the files are gone. Recover them from another host or backup."

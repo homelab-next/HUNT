@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone installed or abused an editor or IDE extension to keep running code or to hold a remote tunnel into the machine."
+benign = "Developers add extensions daily, and remote-development extensions and tunnels are normal for some teams. Judge by publisher, install route, whether the host is a developer machine, and what the extension host process then runs."
+blind = "Extensions run inside the editor's own interpreter, so reading files or sending data may show no new process. Marketplace and tunnel traffic is encrypted and looks like normal editor use. A trusted extension's malicious update keeps the same name."
+next = ["T1195.001", "T1219", "T1552.001", "T1528", "T1059.007"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "New directories under .vscode\\extensions and JetBrains or Eclipse plugin folders; editor launches with --install-extension or a .vsix path."
+suspicious = "Installs by a script or another program, from a .vsix in Downloads or Temp, on a server or non-developer host, or a name close to a popular one."
+carry = "Extension ID, publisher, version, installer command, hash."
+basis = "analytic:AN1548"
+
+[[steps]]
+platform = "Windows"
+look = "Children of the editor and its extension host, and tunnel use (code tunnel, remote SSH)."
+suspicious = "PowerShell, curl or ssh starting right at editor launch with no user action; a tunnel on a machine that has no need."
+carry = "Command lines, destinations, tunnel account."
+basis = "analytic:AN1548"
+
+[[steps]]
+platform = "Linux"
+look = "Writes under ~/.vscode/extensions, ~/.vscode-server/extensions and JetBrains plugin directories; code or IDE command-line installs."
+suspicious = "Written by another user or process, on a production server, or just after an unfamiliar SSH login."
+carry = "Paths, writer, user, source of the session."
+basis = "analytic:AN1549"
+
+[[steps]]
+platform = "Linux"
+look = "Processes and flows from the editor server: tunnels, outbound SSH, new destinations."
+suspicious = "A persistent tunnel or connections beyond the marketplace and the team's repositories."
+carry = "Destinations, process tree."
+basis = "analytic:AN1549"
+
+[[steps]]
+platform = "macOS"
+look = "Extension and plugin folders under the user's home and Application Support; install commands."
+suspicious = "An extension dropped by an installer or script for an unrelated product."
+carry = "Extension, writer process, time."
+basis = "analytic:AN1550"
+
+[[steps]]
+platform = "macOS"
+look = "Editor child processes and network connections after the install."
+suspicious = "osascript, shells, keychain queries or unfamiliar destinations from the editor."
+carry = "Commands, destinations, data touched."
+basis = "analytic:AN1550"
+
+[[steps]]
+platform = "Windows"
+look = "Read the extension's manifest and code: activation on startup, obfuscation, access to environment files or tokens; check git hooks and other extensions it altered."
+suspicious = "Startup activation plus code that fetches and runs remote content or rewrites hooks."
+carry = "Indicators, affected repositories, tokens to revoke."
+basis = "ref:hearth:H326"
+
+[disposition]
+confirm = "An unapproved or look-alike extension, or an unexpected tunnel, followed by shells, credential file access or outside connections from the editor."
+refute = "A developer chose it, the publisher is right and activity fits its function."
+open = "The extension directory was changed or removed. Recover the package version and compare its code."
