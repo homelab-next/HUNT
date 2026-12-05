@@ -93,3 +93,21 @@ basis = "ref:hearth:H470"
 confirm = "A foreign process injected into or debugged a browser, followed by activity in web applications that the user did not perform."
 refute = "The accessing process is a known signed product or a developer's own test run."
 open = "Odd web activity but no host trace, or the reverse. Compare application logs with the times the user was away."
+
+[[evasion]]
+defeats = 3
+how = "A copy of the user's profile is debugged from another folder, so the real profile path does not appear."
+still_seen = "Where command lines are collected, the debugging switch and the unusual profile folder are still shown."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The browser is reached from a signed, commonly present process that has had code placed in it."
+still_seen = "Where process access is audited, the handle with write or thread rights on the browser is still recorded."
+module = "process-access"
+
+[[evasion]]
+defeats = 4
+how = "Control is relayed over the implant's existing channel, so the browser gets no new listener or odd connection."
+gap = true
+needs = "web application logs with per-request detail able to separate the user's actions from injected ones"

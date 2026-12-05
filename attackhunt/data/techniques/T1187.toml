@@ -92,3 +92,27 @@ basis = "ref:sigma:e7a21b5f-d8c4-4ae5-b8d9-93c5d3f28e1c"
 confirm = "A host or account was made to authenticate to a destination that is attacker-controlled or has no reason to receive it, tied to a lure file or coercion call, or followed by a relayed logon."
 refute = "The destination is a known file, print or WebDAV service, or the caller an approved scanner, with the file or call explained."
 open = "An outbound attempt was blocked or its destination is unknown with no lure found. Block the destination, search for the referencing file and reset the account if the response may have left."
+
+[[evasion]]
+defeats = 1
+how = "The response is gathered by an internal host the attacker controls, so no SMB leaves the organisation."
+still_seen = "Where logon records are collected, a relayed type 3 NTLM logon from an address that is not the victim's still shows."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 1
+how = "WebDAV over web ports is used, so watching ports 445 and 139 sees nothing."
+still_seen = "Where the Windows WebDAV client is used and command lines are collected, rundll32 with davclnt.dll names the destination."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The lure is removed after it fires or reaches the user on media that is not watched."
+still_seen = "Where flows are collected, the victim's outbound attempt to the referenced host remains."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 4
+how = "A different remote procedure or pipe than the listed ones is used to force the connection."
+still_seen = "Where flows are collected, the target server still connects out to the caller, which it does not normally do."
+module = "network-traffic-flow"

@@ -107,3 +107,21 @@ basis = "writer"
 confirm = "Hidden content was turned into an executable, script or command that is malicious or that no known software or task explains."
 refute = "The decode is part of an identified installer, job or developer task, and the output is the expected data or a signed file."
 open = "The decode is seen but input and output are gone. Recover them from disk, backup or script logs, and review what that process tree did next."
+
+[[evasion]]
+defeats = 1
+how = "Another utility or the attacker's own decoder is used in place of the named tools."
+still_seen = "Where file creation is collected, a new executable or script from an unusual writer in a user-writable path remains."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The script builds its decoding functions from fragments, so the usual strings do not appear on the command line."
+still_seen = "Where script block logging is on, code produced and evaluated at run time may be logged in its decoded form."
+module = "script-execution"
+
+[[evasion]]
+defeats = "all"
+how = "Decoding is done inside the attacker's process and the result is used in memory, never written or passed to an interpreter."
+gap = true
+needs = "memory scanning or in-process behaviour telemetry"

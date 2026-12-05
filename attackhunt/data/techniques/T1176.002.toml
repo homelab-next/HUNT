@@ -102,3 +102,21 @@ basis = "ref:hearth:H326"
 confirm = "An unapproved or look-alike extension, or an unexpected tunnel, followed by shells, credential file access or outside connections from the editor."
 refute = "A developer chose it, the publisher is right and activity fits its function."
 open = "The extension directory was changed or removed. Recover the package version and compare its code."
+
+[[evasion]]
+defeats = 1
+how = "Code is added to an already installed extension, so no new extension folder or install command appears."
+still_seen = "Where extension folders are watched for changes, the file modification by a process other than the editor's updater is recorded."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The extension reads and sends data from inside the editor's own process, with no child process."
+still_seen = "Where connection logging is on, the editor's connections to destinations beyond its usual ones remain."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "A trusted publisher's marketplace extension is turned malicious by a normal update and uses expected services."
+gap = true
+needs = "the extension package of each version for code comparison"

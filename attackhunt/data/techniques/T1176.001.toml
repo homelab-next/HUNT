@@ -107,3 +107,21 @@ basis = "analytic:AN0123"
 confirm = "An extension that is unapproved or side-loaded, with broad permissions, that contacts unexplained hosts or was installed by another program."
 refute = "Approved or user-chosen store extension whose publisher, version and traffic match its purpose."
 open = "Only an ID is known and the package cannot be obtained. Collect the profile folder before removal."
+
+[[evasion]]
+defeats = 1
+how = "A widely installed extension is bought or compromised and updated, so ID and prevalence look normal."
+still_seen = "Where browser connections are logged, new destinations appearing after the update still stand out."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The extension is registered by editing the browser's profile preference files, without policy keys or a command-line switch."
+still_seen = "Where those files are watched, a write by a process other than the browser is recorded."
+module = "file-modification"
+
+[[evasion]]
+defeats = 7
+how = "Data is sent through popular cloud services at low volume, so no new or odd destination appears."
+gap = true
+needs = "browser-side extension activity logs or decrypted request content"
