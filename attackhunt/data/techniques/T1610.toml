@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone deployed a container of their choosing to run their own workload or to gain a position with fewer restrictions."
-benign = "Deployments, autoscaling, cron jobs and operators create containers constantly from approved registries under controller or pipeline identities. Node agents legitimately run privileged or with host mounts as DaemonSets in system namespaces. Compare image digest, registry, creator and spec with the declared manifests."
+benign = "Deployments, autoscaling, cron jobs and operators create containers constantly from approved registries under controller or pipeline identities. Developers run local containers with their project folder mounted: known user, narrow path and a usual image, not a whole drive or other users' profiles. Node agents legitimately run privileged or with host mounts as DaemonSets in system namespaces. Compare image digest, registry, creator and spec with the declared manifests."
 blind = "Workloads started directly on a node's runtime never reach the orchestrator. A benign image that downloads its payload at run time passes image checks. Short-lived containers vanish with their logs. A malicious image under an approved tag looks routine."
 next = ["T1611", "T1612", "T1609", "T1525", "T1496.001", "T1053.007"]
 
@@ -64,8 +64,8 @@ basis = "writer"
 
 [[steps]]
 platform = "Containers"
-look = "On hosts: docker run or create command lines, especially with privileged or host mount options."
-suspicious = "Interactive or script-started privileged containers outside approved maintenance."
+look = "On hosts: docker run or create command lines, especially with privileged or host mount options. On Windows include wslc.exe run with a host folder or drive mounted (-v), since processes inside may not show in the host process tree."
+suspicious = "Interactive or script-started privileged containers outside approved maintenance; a throwaway container mounting user profiles or a whole drive."
 carry = "Command line, host user, parent process."
 basis = "ref:splunk:29b888db-d6e7-4286-bbf5-39d9f260444c"
 
