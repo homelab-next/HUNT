@@ -87,3 +87,27 @@ basis = "writer"
 confirm = "Decoded or logged script content does something no owner can account for (fetch and run, credential access, persistence, remote execution), or PowerShell was hosted where it has no purpose."
 refute = "The text matches a known script or agent, its owner confirms it, and parent, account and hosts fit its earlier history."
 open = "The process ran but script text is missing and the command line shows nothing (interactive session, downgrade, logging off). Look for effects on files, registry and network."
+
+[[evasion]]
+defeats = 1
+how = "Host the engine in another program, so no PowerShell process or command line appears."
+still_seen = "The engine library loading into an unexpected process, where module loads are collected."
+module = "module-load"
+
+[[evasion]]
+defeats = 3
+how = "Split or build strings so keyword search misses the script text."
+still_seen = "The inner code logged again when it is invoked as a script block, where script block logging stays on."
+module = "command-execution"
+
+[[evasion]]
+defeats = 3
+how = "Disable or sidestep script block logging for the session before running the payload."
+still_seen = "The process start with its children and connections, where process records are kept."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Start PowerShell through a parent that already starts it often, such as an existing management agent or task."
+still_seen = "A command or destination new for that parent, where command lines and connections are retained."
+module = "process-creation"

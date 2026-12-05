@@ -92,3 +92,27 @@ basis = "analytic:AN0099"
 confirm = "Listing comes from an unexplained account or program and leads into targeting: security tool tampering, injection, credential access or collection."
 refute = "The caller is a known agent, script or administrator with matching schedule and task."
 open = "A lone listing with an unclear parent. Follow the same session for what it did next."
+
+[[evasion]]
+defeats = 1
+how = "List processes through native interfaces inside an already running program, so no listing command starts."
+gap = true
+needs = "Interface telemetry of process enumeration tied to the calling code."
+
+[[evasion]]
+defeats = 1
+how = "List from PowerShell cmdlets in an existing session, so no new process names the action."
+still_seen = "The script block text, where script block logging is enabled and collected."
+module = "command-execution"
+
+[[evasion]]
+defeats = 4
+how = "Walk the proc filesystem with shell built-ins, or use a renamed copy of the listing tool."
+gap = true
+needs = "Syscall auditing of proc reads and of executions with file hashes."
+
+[[evasion]]
+defeats = 2
+how = "Take the full listing and search it elsewhere, so no security product name appears on a command line."
+still_seen = "The listing with its unusual parent or account and the commands around it, where process records are kept."
+module = "process-creation"

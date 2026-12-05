@@ -70,3 +70,27 @@ basis = "evidence:file-creation"
 confirm = "A shell or batch file with no owner runs obfuscated, downloading, discovery or destructive commands, from a parent or session that has no reason to start one."
 refute = "Parent, account and command match a deployment, script or tool that recurs across hosts or has a change record, and the script content does what it claims."
 open = "A shell appears with an odd parent but its commands were built-ins or arguments are missing. Keep the parent under review and recover the batch file or console traces from the host."
+
+[[evasion]]
+defeats = 5
+how = "Type commands into one long-lived shell and use only built-ins, so no child processes follow."
+gap = true
+needs = "Console input capture or command recording for interactive shells."
+
+[[evasion]]
+defeats = 1
+how = "Run from a parent and with a command shape that already recur on the host."
+still_seen = "The tools, files and connections the shell leads to, where they differ from that parent's habit."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Send commands over standard input, so the shell's command line carries no text to inspect."
+still_seen = "A bare cmd.exe under an unusual parent, and the processes it starts."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "Delete the batch file as soon as it has run, or keep it in an alternate data stream."
+still_seen = "The file creation record and its writer, where file creation including streams is collected."
+module = "file-creation"

@@ -55,3 +55,27 @@ basis = "analytic:AN1164"
 confirm = "A script of unexplained origin prompted for secrets, ran downloaded code, drove other applications or collected data."
 refute = "The script belongs to known management, installer or developer tooling, matches that product's text and parent, and its effects are the expected ones."
 open = "Script text is unavailable or run inside another process. Examine that application's origin and signer, files changed and connections around the run."
+
+[[evasion]]
+defeats = 1
+how = "Run the script through the scripting interface inside an application, so osascript never starts."
+still_seen = "Shells or tools appearing as children of that application when the script runs commands."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Keep the text in a run-only compiled script or applet, so dialog and command wording is not visible."
+still_seen = "The execution of the file or applet and its child processes, where process records are kept."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Feed the script on standard input, leaving a bare osascript command line."
+still_seen = "The shell pipeline's other processes and the same parent, where process records are kept."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "Drive other applications from inside a process that runs no shell commands."
+gap = true
+needs = "Records of AppleEvents between applications with sender and target."

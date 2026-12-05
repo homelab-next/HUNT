@@ -90,3 +90,27 @@ basis = "writer"
 confirm = "An unexplained hook or preloaded library sits in a credential-handling process, particularly with captured data stored or sent."
 refute = "The hooking module is a signed or packaged product deployed on purpose."
 open = "A hook is present but its behaviour is unknown. Analyse the module and treat credentials used on the host as exposed."
+
+[[evasion]]
+defeats = 3
+how = "Link the library in by altering the program or a library it already loads, with no preload setting."
+still_seen = "Changes to those binaries and libraries, where file integrity is monitored."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "Trace the login or client process's system calls to read credentials instead of hooking it."
+still_seen = "A tracing tool started against sshd, ssh or su, where process records are kept."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Patch the function in memory without adding a module."
+still_seen = "Function starts or table entries that differ from the file, where memory is compared."
+module = "process-modification"
+
+[[evasion]]
+defeats = 6
+how = "Keep captured values in memory and pass them out later through another channel."
+gap = true
+needs = "Memory capture of the hooked process, or interface telemetry of what the hook does with the data."
