@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HUNT_SECTIONS = ("hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind")
-SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS)
+SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS, "sources")
 DISPOSITIONS = ("confirm", "refute", "open")
 EXTERNAL_TACTICS = frozenset({"reconnaissance", "resource-development"})
 
@@ -90,6 +90,8 @@ class Technique:
     detection: dict
     mitigations: list
     hunt: Hunt | None = None
+    # the entries of its credits file
+    credits: list = field(default_factory=list)
     # why a written plan is not served; empty when there is none or it is sound
     rejected: list = field(default_factory=list)
     # its reviews and test runs: {"review": [...], "test": [...]}
@@ -181,6 +183,8 @@ class Technique:
         if name == "detection":
             return self._detection(platform)
         self.refuse_if_rejected()
+        if name == "sources":
+            return self._sources()
         text = self._hunt_section(name, platform, binding)
         if platform and not self.external and not self.analytics(platform) \
                 and (self.steps_for(platform) or self.evidence_for(platform) or self.triage_for(platform)):
@@ -215,6 +219,13 @@ class Technique:
             lines.append(f"{a['id']} [{', '.join(a['platforms'])}] {a['description']}")
             lines += [f"  evidence {e['component_id']}: {e['source_name']} {e['channel']}" for e in a["evidence"]]
         return "\n".join(lines)
+
+    def _sources(self):
+        """Who the references behind the plan are from; the same for every platform."""
+        return "\n".join(
+            f"- {e['name']} ({e['source']}, {e['licence']}) by {e['author'] or 'an author not named'}\n"
+            f"  ref:{e['id']} {e['url']}" + (f" at commit {e['commit']}" if e["commit"] else "")
+            for e in self.credits) or f"none: no source is credited for {self.id}"
 
     def _hunt_section(self, name, platform, binding):
         written = self.steps_for(platform) or self.evidence_for(platform) or self.triage_for(platform) \

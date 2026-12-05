@@ -37,6 +37,10 @@ REF_BASIS = re.compile(r"ref:(sigma|splunk|atomic|car|hearth):[A-Za-z0-9._-]+")
 # where the harvested references are, when this copy has been harvested
 REFS = Path(__file__).parent.parent / ".cache" / "refs"
 
+# one entry of data/credits/<ID>.json (credits.py writes them); author and commit may be empty, no other may
+CREDIT_KEYS = ("id", "source", "name", "author", "licence", "url", "commit")
+CREDIT_CAP = 400
+
 PLAN_KEYS = ("author", "hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind", "triage", "external")
 EVIDENCE_KEYS = ("id", "need", "platform", "why")
 STEP_KEYS = ("platform", "look", "suspicious", "carry", "basis")
@@ -118,9 +122,33 @@ def _tables(data, key, out):
     return []
 
 
-def plan_problems(number, data, skeletons, modules, references=None):
+def load_credits(data_dir, number):
+    """(the entries of data/credits/<number>.json, its problems); no file is no entry and no problem."""
+    path = Path(data_dir, "credits", f"{number}.json")
+    if not path.is_file():
+        return [], []
+    try:
+        data = json.loads(path.read_bytes().decode("utf-8"))
+    except (ValueError, RecursionError) as error:
+        return [], [f"not readable JSON: {str(error)[:200]}"]
+    if not isinstance(data, dict) or data.get("technique") != number or set(data) != {"technique", "references"} \
+            or not isinstance(data["references"], list) or not all(isinstance(e, dict) for e in data["references"]):
+        return [], [f"must be {{\"technique\": \"{number}\", \"references\": [entries]}}"]
+    out = []
+    for position, entry in enumerate(data["references"], 1):
+        where = f"reference {position}"
+        _unknown(entry, CREDIT_KEYS, f" in {where}", out)
+        for key in CREDIT_KEYS:
+            value = entry.get(key)
+            if not isinstance(value, str) or len(value) > CREDIT_CAP or (not value and key not in ("author", "commit")):
+                out.append(f"{where} {key} must be text of at most {CREDIT_CAP} characters")
+    return ([] if out else data["references"]), out
+
+
+def plan_problems(number, data, skeletons, modules, references=None, credited=()):
     """What is wrong with one plan. modules is the set of module ids there are; references the ids a "ref:" basis may
-    name, or None when nothing has been harvested and a well-formed one is taken as it is."""
+    name, or None when nothing has been harvested and a well-formed one is taken as it is; credited the ids the
+    plan's credits file names, which every "ref:" basis must be among."""
     skeleton = skeletons[number]
     out = []
     _unknown(data, PLAN_KEYS, "", out)
@@ -215,6 +243,8 @@ def plan_problems(number, data, skeletons, modules, references=None):
         elif REF_BASIS.fullmatch(basis):
             if references is not None and value not in references:
                 out.append(f"{where}: {value} is not a harvested reference of {number}")
+            if value not in credited:
+                out.append(f"{where}: {basis} has no credit entry in credits/{number}.json")
         elif basis and basis != "writer":
             out.append(f"{where}: basis must be analytic:<id>, evidence:<module>, ref:<source>:<id> or writer")
     out += [f"{n} steps for {platform}, the cap is {STEPS_PER_PLATFORM}"
@@ -346,6 +376,18 @@ def _folder(data_dir, folder, names, wrong, problems_of):
     return out
 
 
+def _credit_files(data_dir, skeletons):
+    out = []
+    directory = Path(data_dir, "credits")
+    for path in sorted(directory.iterdir()) if directory.is_dir() else []:
+        label = f"credits/{path.name}"
+        if path.suffix != ".json" or path.stem not in skeletons:
+            out.append(f"{label}: not a live technique ID")
+            continue
+        out += [f"{label}: {p}" for p in load_credits(data_dir, path.stem)[1]]
+    return out
+
+
 def check(data_dir, refs=None):
     """refs: the folder of harvested references; without one that is there, a "ref:" basis is checked for form only."""
     refs = REFS if refs is None else refs
@@ -360,7 +402,10 @@ def check(data_dir, refs=None):
         *_folder(data_dir, "evidence", components(skeletons), "not a data component of any analytic",
                  lambda _, data: module_problems(data)),
         *_folder(data_dir, "techniques", skeletons, "not a live technique ID",
-                 lambda number, data: plan_problems(number, data, skeletons, modules, reference_ids(refs, number))),
+                 lambda number, data: plan_problems(
+                     number, data, skeletons, modules, reference_ids(refs, number),
+                     {e["id"] for e in load_credits(data_dir, number)[0]})),
+        *_credit_files(data_dir, skeletons),
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
         *_folder(data_dir, "bindings", {p.stem for p in data_dir.glob("bindings/*.toml")}, "not a TOML file",
                  lambda _, data: binding_problems(data, components(skeletons), modules, platforms)),

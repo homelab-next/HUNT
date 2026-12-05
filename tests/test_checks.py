@@ -135,6 +135,10 @@ class RefBasisTest(Base):
             if references is not None:
                 refs.mkdir()
                 (refs / "T1059.001.json").write_text(json.dumps({"references": references}))
+            (data / "credits").mkdir()
+            entry = dict.fromkeys(checks.CREDIT_KEYS, "x") | {"id": basis[4:]}
+            (data / "credits" / "T1059.001.json").write_text(
+                json.dumps({"technique": "T1059.001", "references": [entry]}))
             return checks.check(data, refs=refs)
 
     def test_a_ref_is_taken_on_trust_without_a_cache(self):

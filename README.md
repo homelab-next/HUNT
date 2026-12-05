@@ -83,6 +83,15 @@ committed**: it is other people's text, and it holds addresses that the reposito
 A `ref:` basis must be one of the technique's references when `.cache/` is there; without it only the form is checked.
 Only `check` and the drafter look: serving a plan never depends on the local cache.
 
+## Source credits
+
+`data/credits/<ID>.json` says who the references behind a plan are from: for every reference that was put in the
+prompt, its id, repository, rule or test name, author, licence, URL and commit, and nothing else of its text
+(addresses and home paths broken up). Code writes it from `.cache/`; a model never does. `check` fails, and the plan is
+not served, when a `ref:` basis has no entry there. `get` shows it, also as `--section sources`. A plan's hash covers
+it, so a changed credit leaves earlier records behind. To bring a draft in, copy `<ID>.toml` to `data/techniques/`
+and `credits/<ID>.json` to `data/credits/`.
+
 ## Drafting with a model
 
 ```sh
@@ -92,7 +101,7 @@ python3 -m attackhunt.draft T1059.001 --base-url http://localhost:8080/v1 --mode
 The endpoint is any OpenAI-compatible `/chat/completions`; no key is sent, no proxy is used, no redirect is followed.
 The prompt holds MITRE's skeleton, the evidence modules, the references (ranked, trimmed to `--budget` characters) and
 the plan format with its rules. The answer is checked as `check` would check it, and asked again with the errors at
-most twice. `DIR/<ID>.toml` is written only when it passes, with the model as `author`; `DIR/<ID>.json` records time,
+most twice. `DIR/<ID>.toml` is written only when it passes, with the model as `author`, and `DIR/credits/<ID>.json` with it; `DIR/<ID>.json` records time,
 tokens, retries and check failures either way. `DIR` may not be inside a data folder. A passing draft is only
 `drafted`: the checks cannot tell whether a step really rests on its basis, so review does.
 

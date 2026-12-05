@@ -5,7 +5,8 @@
 The prompt holds MITRE's skeleton, the evidence modules, the harvested references (hunts/.cache, ranked and trimmed to
 --budget characters) and the plan format with its rules. The answer is checked as `hunt check` would check it, against
 a temporary copy of the data folder; a refused answer is asked again with the errors, twice at most. Written to --out:
-<ID>.toml (only when it passes; its author is the model) and <ID>.json (time, tokens, retries, check failures).
+<ID>.toml (only when it passes; its author is the model), credits/<ID>.json (who every reference shown is from, written
+here from the cache, never by the model) and <ID>.json (time, tokens, retries, check failures).
 Nothing is written into a data folder, and nothing is sent anywhere but the base URL: no proxy, no redirect.
 
 A draft is a draft: a basis says what the model claims a step rests on, and review is what tests the claim.
@@ -25,7 +26,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from . import checks
+from . import checks, credits
 from .build import defang
 from .harvest import CACHE, real_false_positives
 from .library import DATA, Library
@@ -304,10 +305,11 @@ def finalise(text, model):
 class Checker:
     """The checks of `hunt check` on a temporary copy of the data folder, plus: only a reference that was shown."""
 
-    def __init__(self, folder, data_dir, cache, number, shown):
+    def __init__(self, folder, data_dir, cache, number, shown, credited):
         self.data = Path(folder) / "data"
         shutil.copytree(data_dir, self.data)
         (self.data / "techniques").mkdir(exist_ok=True)
+        credits.write(self.data, number, credited)
         self.refs, self.number, self.shown = Path(cache) / "refs", number, set(shown)
 
     def problems(self, text):
@@ -328,6 +330,14 @@ class Checker:
 
 # -- one draft -------------------------------------------------------------------------------------------------------
 
+def credit(cache, number, library, shown):
+    """The credit entries of the references shown, from the cache."""
+    skeleton = library.skeletons[number]
+    at = credits.commits(cache)
+    found = {r["id"]: r for n in (number, *skeleton["subtechniques"]) for r in load_references(cache, n)}
+    return [credits.entry(found[i], at) for i in shown]
+
+
 def draft(number, base_url, model, out, data_dir=DATA, cache=CACHE, budget=BUDGET, timeout=600, retries=RETRIES,
           max_tokens=None):
     """Draft one plan; returns the sidecar, which is also written to out/<number>.json."""
@@ -339,9 +349,10 @@ def draft(number, base_url, model, out, data_dir=DATA, cache=CACHE, budget=BUDGE
     side = {"technique": number, "model": model, "ok": False, "retries": 0, "seconds": 0.0,
             "tokens": {"prompt": 0, "completion": 0, "total": 0}, "prompt_characters": sum(len(m["content"]) for m in messages),
             "references_shown": shown, "check_failures": [], "finish_reasons": [], "error": None}
+    credited = credit(cache, number, library, shown)
     started = time.monotonic()
     with tempfile.TemporaryDirectory() as temporary:
-        checker = Checker(temporary, data_dir, cache, number, shown)
+        checker = Checker(temporary, data_dir, cache, number, shown, credited)
         for attempt in range(retries + 1):
             side["retries"] = attempt
             try:
@@ -361,6 +372,8 @@ def draft(number, base_url, model, out, data_dir=DATA, cache=CACHE, budget=BUDGE
             problems = checker.problems(text)
             side["check_failures"].append(problems)
             if not problems:
+                # the credits first: a plan in --out always has them beside it
+                credits.write(out, number, credited)
                 (out / f"{number}.toml").write_text(text, encoding="utf-8")
                 side["ok"] = True
                 break

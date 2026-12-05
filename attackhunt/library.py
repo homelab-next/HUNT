@@ -68,12 +68,15 @@ class Library:
     def _plan_hash(self, skeleton, path, data):
         """What a review or a test run is of: the plan file, every evidence module it names and MITRE's detection.
 
-        A change to any of them leaves the earlier records behind.
+        A change to any of them, or to the plan's credits file when it has one, leaves the earlier records behind.
         """
         named = {e["id"] for e in data.get("evidence", [])}
         named |= {s["basis"].partition(":")[2] for s in data.get("steps", []) if s["basis"].startswith("evidence:")}
         parts = {"plan": file_sha256(path), "modules": {m: self.module_hashes[m] for m in sorted(named)},
                  "detection": skeleton["detection"]}
+        credits = self.data_dir / "credits" / f"{skeleton['id']}.json"
+        if credits.is_file():
+            parts["credits"] = file_sha256(credits)
         return _sha256(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
 
     def binding_hash(self, name):
@@ -102,8 +105,11 @@ class Library:
         path = self.data_dir / "techniques" / f"{number}.toml"
         if path.is_file():
             data, broken = checks.load(path)
+            technique.credits, faults = checks.load_credits(self.data_dir, number)
             technique.rejected = [broken] if broken else \
-                checks.plan_problems(number, data, self.skeletons, set(self.modules))
+                [*checks.plan_problems(number, data, self.skeletons, set(self.modules),
+                                       credited={e["id"] for e in technique.credits}),
+                 *(f"credits: {fault}" for fault in faults)]
             if not technique.rejected:
                 technique.hunt = Hunt.from_dict(data, self._plan_hash(skeleton, path, data))
         return technique

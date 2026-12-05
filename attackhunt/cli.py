@@ -32,6 +32,8 @@ def whole_plan(technique, platform=None, binding=None):
         blocks.append(texts[0][1])
     else:
         blocks += [f"## {name}\n{text}" for name, text in texts]
+    if technique.hunt is not None and technique.credits:
+        blocks.append(f"## sources\n{technique.section('sources')}")
     return "\n\n".join(blocks)
 
 
