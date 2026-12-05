@@ -1,0 +1,41 @@
+{
+ "technique": "T1136.002",
+ "references": [
+  {
+   "id": "atomic:T1136.002",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Create Account: Domain Account",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1136.002/T1136.002.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:7c9fed65-039a-4055-8c23-fa763d94aff6",
+   "source": "SigmaHQ/sigma",
+   "name": "New User Account Creation Attempt Via ADSI in CommandLine",
+   "author": "William Gokah (idea), Raylee Hawkins, Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_powershell_adsi_create_user.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:3d7df60b-3332-4667-8090-afe03e08dce0",
+   "source": "splunk/security_content",
+   "name": "Windows ESX Admins Group Creation via Net",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_esx_admins_group_creation_via_net.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:f9df6250-fa45-4f62-bc9a-768c60bf99b2",
+   "source": "splunk/security_content",
+   "name": "Windows Computer Account Changed to Domain Controller",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_computer_account_changed_to_domain_controller.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

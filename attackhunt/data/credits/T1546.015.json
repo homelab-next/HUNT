@@ -1,0 +1,50 @@
+{
+ "technique": "T1546.015",
+ "references": [
+  {
+   "id": "atomic:T1546.015",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Event Triggered Execution: Component Object Model Hijacking",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1546.015/T1546.015.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2020-09-002",
+   "source": "mitre-attack/car",
+   "name": "Component Object Model Hijacking",
+   "author": "Olaf Hartong",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2020-09-002.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:790317c0-0a36-4a6a-a105-6e576bf99a14",
+   "source": "SigmaHQ/sigma",
+   "name": "COM Object Hijacking Via Modification Of Default System CLSID Default Value",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_persistence_com_hijacking_builtin.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9b0f8a61-91b2-464f-aceb-0527e0a45020",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential COM Object Hijacking Via TreatAs Subkey - Registry",
+   "author": "Kutepov Anton, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_persistence_com_key_linking.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:b7bd83c0-92b5-4fc7-b286-23eccfa2c561",
+   "source": "splunk/security_content",
+   "name": "Windows COM Hijacking InprocServer32 Modification",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_com_hijacking_inprocserver32_modification.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

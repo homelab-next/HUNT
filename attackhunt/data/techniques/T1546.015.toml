@@ -1,0 +1,84 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone pointed a COM class reference at their own library, program or script, so that Windows or an application loads it when the object is next used."
+benign = "Per-user installs of cloud sync, chat, meeting and browser software register their own classes under the user's hive, with signed files in AppData. Installers and repairs rewrite HKLM classes. Virtualisation layers add overrides. A legitimate registration introduces the vendor's own class ID. Suspect an override of a class that Windows already defines, and check signer, path and spread across hosts."
+blind = "Without registry auditing there is no write event. A replaced file at an already registered path, or a missing library planted where a class points, needs no registry change. Loads are often not logged. Overrides in hives of logged-off users and offline edits are unseen until collected."
+next = ["T1546", "T1574.001", "T1053.005", "T1547.001", "T1218.010", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Creation or change of InprocServer32 or LocalServer32 under Software\\Classes\\CLSID in user hives. Join each class ID to the same ID in HKLM."
+suspicious = "A user-level entry that shadows a system class; server path in AppData, Temp, ProgramData or Public; a data value naming a script or a renamed library; a class overridden on few hosts."
+carry = "SID, CLSID, old and new server, writer, time."
+basis = "analytic:AN1323"
+
+[[steps]]
+platform = "Windows"
+look = "Redirection keys: TreatAs, ProgID changes and ScriptletURL under CLSID, and values naming scrobj.dll."
+suspicious = "TreatAs added by anything other than a system or installer process; scrobj.dll paired with a script URL or file."
+carry = "Both class IDs, script location, writer."
+basis = "ref:sigma:9b0f8a61-91b2-464f-aceb-0527e0a45020"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to the default server path of existing built-in classes in HKLM."
+suspicious = "A system class repointed away from its Windows library to another path or an unsigned file, outside patching."
+carry = "CLSID, before and after, account used (needs administrator rights)."
+basis = "ref:sigma:790317c0-0a36-4a6a-a105-6e576bf99a14"
+
+[[steps]]
+platform = "Windows"
+look = "Writers by command line: reg.exe or PowerShell naming InprocServer32, LocalServer32 or CLSID paths."
+suspicious = "Run from a script, document application, remote session or temporary folder with no installer in the ancestry."
+carry = "Command line, parent chain, logon ID."
+basis = "ref:splunk:b7bd83c0-92b5-4fc7-b286-23eccfa2c561"
+
+[[steps]]
+platform = "Windows"
+look = "Module loads from user-writable paths into explorer.exe, taskhostw.exe, svchost.exe, office programs, browsers and dllhost.exe; match to registered classes."
+suspicious = "An unsigned or rare library loaded at each logon or task run that matches a recently written class entry."
+carry = "Process, module path, hash, signer, first load time."
+basis = "analytic:AN1323"
+
+[[steps]]
+platform = "Windows"
+look = "What the hijacked host process did after loading it; scheduled tasks whose action is a COM handler using the changed class ID."
+suspicious = "Child shells, outbound connections or injections from a process that normally has none, timed to logon or a task trigger."
+carry = "Trigger, children, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Collect all user-hive class server entries across the estate and stack by CLSID and file hash."
+suspicious = "A CLSID and path pair on one or a handful of hosts whose file is unsigned, recent or missing, with no creation record."
+carry = "Entry, hosts, file times."
+basis = "ref:car:CAR-2020-09-002"
+
+[disposition]
+confirm = "A class override shadowing a system or common object loads an unknown file or script that no installed software accounts for."
+refute = "The entry belongs to an installed, signed product, was written by its installer, and appears the same way on its other installations."
+open = "The server file is missing or the class is unknown and unused. Preserve the key and hive, search for the file elsewhere and watch for the load."

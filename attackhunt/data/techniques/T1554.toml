@@ -1,0 +1,124 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone replaced or patched an installed program or library on a host so that it runs their code or captures data whenever it is normally used."
+benign = "Patching, package upgrades, self-updating applications, language runtime compiles and vendor hotfixes rewrite binaries all the time. Prelinking and re-signing change hashes. These match a package transaction or updater process, a valid vendor signature and the same new hash on other hosts. Developers rebuild local tools on purpose. Verify against the package or vendor hash."
+blind = "Without integrity monitoring or a known-good hash a changed file looks like any other. Changes in memory, in firmware or in the build the vendor ships are other techniques. An attacker with root can alter package databases and timestamps. Appliances and ESXi may not report file writes at all."
+next = ["T1574.001", "T1556.003", "T1505.003", "T1070.006", "T1543", "T1195.002"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Writes, renames and timestamp changes to executables and libraries under Program Files and Windows. Exclude installer and update processes, then review the rest."
+suspicious = "A writer that is a shell, script or remote session; original renamed aside and a new file under its name; timestamps older than the write."
+carry = "Path, old and new hash, writer, time."
+basis = "analytic:AN0949"
+
+[[steps]]
+platform = "Windows"
+look = "Executions and loads of files at known application paths: signature state and hash against the same version elsewhere."
+suspicious = "A formerly signed program now unsigned or invalid, a hash unique to one host, or new children and connections from it."
+carry = "Hash, signer, version, behaviour."
+basis = "analytic:AN0949"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /bin, /sbin, /usr and library folders; verify package files (rpm -V or dpkg --verify) and compare timestamps."
+suspicious = "A checksum mismatch outside any package transaction, especially sshd, ssh, sudo, PAM libraries or shells; modify time older than change time."
+carry = "File, package, hashes, writer if known."
+basis = "analytic:AN0950"
+
+[[steps]]
+platform = "Linux"
+look = "Behaviour after the change: service restarts and processes run from the replaced file; new files or sockets it uses."
+suspicious = "sshd or another daemon writing a new data file, connecting outward, or restarted by hand just after replacement."
+carry = "Restart time, account, files, destinations."
+basis = "ref:hearth:H289"
+
+[[steps]]
+platform = "macOS"
+look = "Changes inside application bundles and tool paths; check code signature and notarisation of the altered app."
+suspicious = "The main executable or a library replaced or re-signed ad hoc by something other than the vendor updater, notably wallet, chat or developer apps."
+carry = "Bundle, signer before and after, writer, hash."
+basis = "analytic:AN0951"
+
+[[steps]]
+platform = "macOS"
+look = "First run of the modified app: children, network connections, prompts and keychain access."
+suspicious = "An app contacting new destinations or asking for passwords after its bundle changed."
+carry = "Process, destinations, user."
+basis = "analytic:AN0951"
+
+[[steps]]
+platform = "ESXi"
+look = "Replaced or added binaries, scripts and modules; compare with the installed VIB inventory and acceptance level, and review module loads."
+suspicious = "A file not accounted for by any VIB, a changed system binary, or an unexpected kernel module outside a maintenance window."
+carry = "Host, file, hash, VIB list, session that wrote it."
+basis = "analytic:AN0952"
+
+[disposition]
+confirm = "A binary differs from the vendor or package original with no update to explain it, or it behaves in ways the genuine program does not."
+refute = "The new hash matches the vendor's release or a documented update, was written by the updater and is shared by peers."
+open = "No reference hash exists or the original is gone. Preserve the file, obtain a clean copy of that version, compare them and look for the writer."

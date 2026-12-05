@@ -1,0 +1,144 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user's browser was served hostile script or content by a site visited in normal browsing (compromised, advertised or injected), leading to code on the host or a taken session."
+benign = "Ad networks and tag managers load obfuscated script from many new domains. Browsers start updaters, crash handlers, protocol-handler apps and installers the user chose. Sites legitimately redirect through trackers. Compare the child or file with what that browser does across the estate, and read the redirect chain and referrer before blaming the first odd domain."
+blind = "Encrypted content is unreadable without inspection. An exploit that stays inside the browser process leaves no child or file. Pages are targeted and gone later. Personal devices and off-network browsing are unseen. Fake-update downloads that the user runs overlap with user execution."
+next = ["T1204", "T1204.004", "T1203", "T1185", "T1539", "T1055"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "Children of browser processes, including renderers: cmd, PowerShell, script hosts, mshta, rundll32, msiexec. Compare with the estate's usual browser children."
+suspicious = "A shell or interpreter from a browser, or a renderer spawning anything unusual, often with a download or encoded command."
+carry = "Child command, browser version, URL history at that time."
+basis = "analytic:AN0498"
+
+[[steps]]
+platform = "Windows"
+look = "Files the browser writes: executables, scripts, archives, disk images; then whether they ran. Read the download origin mark."
+suspicious = "A fake update, installer or viewer from a site the user reached by search advert or redirect, run within minutes."
+carry = "File, hash, origin and referrer URLs."
+basis = "analytic:AN0498"
+
+[[steps]]
+platform = "Windows"
+look = "Proxy and DNS records around that time: redirect chains, script from new domains, binaries served as script or page content. Find other visitors."
+suspicious = "A common site followed by a chain to freshly seen or dynamic-DNS domains, repeated for several users."
+carry = "Referring site, chain, domains, all visiting users."
+basis = "ref:splunk:a1e761ac-1344-4dbd-88b2-3f34c912d359"
+
+[[steps]]
+platform = "Windows"
+look = "Browser crashes, new extensions or notification permissions, and memory modification by or of browser processes."
+suspicious = "Crash then new process or connection; a notification grant or extension appearing with no user intent."
+carry = "Times, extension ID, site, injected target."
+basis = "analytic:AN0498"
+
+[[steps]]
+platform = "Linux"
+look = "Browsers or webviews spawning sh, python, curl or wget; files in /tmp and cache folders made executable; connections by the new process."
+suspicious = "Any of these soon after a visit to an uncommon domain."
+carry = "Command, file, destination, URL."
+basis = "analytic:AN0499"
+
+[[steps]]
+platform = "macOS"
+look = "Children of Safari, Chrome or WebKit content processes: shells, osascript, curl; new files and unsigned apps from downloads."
+suspicious = "Interpreters under a browser, a mounted image run right after, or a password prompt from a script."
+carry = "Process tree, image or app, signer, URL."
+basis = "analytic:AN0500"
+
+[[steps]]
+platform = "Identity Provider"
+look = "For users who hit the suspect site: sign-ins, token use and consent grants afterwards against their normal devices and networks."
+suspicious = "Session reused from a new address or device, or a new grant, shortly after the visit."
+carry = "User, session ID, address, app."
+basis = "analytic:AN0501"
+
+[disposition]
+confirm = "A site visit is followed by unexplained browser children, an unwanted download that ran, or session misuse, with the redirect chain showing where it came from."
+refute = "The activity is a known updater or user-chosen install from the genuine vendor, signed and seen across many users, with ordinary referrers."
+open = "The page no longer serves the content or traffic was encrypted. Isolate on strong host signs, keep browser history and cache, block the domains and watch other visitors."

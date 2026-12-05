@@ -1,0 +1,134 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A dependency, build tool, editor extension or pipeline component that your developers or build hosts use has been tampered with, and installing or running it executes the attacker's code."
+benign = "Install scripts routinely compile native code, download platform binaries and run shells; lockfile updates pull many new versions; internal mirrors and new CDNs change destinations. Compare each package version's behaviour with its earlier versions and with other builds of the same project. Check publisher, release date and source repository before calling a hook malicious."
+blind = "Code that waits until runtime or only acts on certain hosts shows nothing at install. Ephemeral build runners discard evidence. A poisoned package from the usual registry looks like any download. Registry-side takeover is not visible to you. Dependencies already vendored are not re-fetched."
+next = ["T1059.004", "T1059.006", "T1059.007", "T1552.001", "T1528", "T1546.018"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Package and build tools (npm, pip, nuget, maven, gradle, IDEs) as ancestors: list child processes and compare with that project's earlier builds."
+suspicious = "A restore or install starting PowerShell, cmd with encoded text, curl, certutil or a downloaded binary that earlier builds did not."
+carry = "Package and version, hook script, command lines, host."
+basis = "analytic:AN0021"
+
+[[steps]]
+platform = "Windows"
+look = "Files written during installs outside the project and package cache, and autorun or task changes by build tool descendants."
+suspicious = "New executables in AppData or Startup, Run values, scheduled tasks or editor extension folders created by an install."
+carry = "File, hash, persistence entry, creator chain."
+basis = "analytic:AN0021"
+
+[[steps]]
+platform = "Linux"
+look = "Lifecycle hooks (preinstall, postinstall, setup scripts) and what they run on workstations and build runners."
+suspicious = "Hooks running shells, fetching another runtime, making files executable in /tmp, or reading SSH keys, tokens or cloud credential files."
+carry = "Package, hook content, files read, user."
+basis = "analytic:AN0022"
+
+[[steps]]
+platform = "Linux"
+look = "Outbound connections from install and build processes against the registries and mirrors normally used."
+suspicious = "First-seen destinations right after an install, paste or tunnel services, uploads larger than downloads."
+carry = "Process chain, destination, volume, time."
+basis = "analytic:AN0022"
+
+[[steps]]
+platform = "macOS"
+look = "brew, pip, npm and Xcode build phases: children, new Mach-O or scripts, first connections."
+suspicious = "A build phase or hook starting curl, osascript or a shell that reads keychain items or writes a LaunchAgent."
+carry = "Project, phase, command, files, destinations."
+basis = "analytic:AN0023"
+
+[[steps]]
+platform = "Linux"
+look = "Pipeline and repository hooks: changes to CI workflow files, git hooks and pinned actions or images."
+suspicious = "A new or altered workflow or hook that exports secrets or calls an outside host, committed by an unusual identity or at an unpinned tag that moved."
+carry = "Commit, author, diff, runs that used it, secrets exposed."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory lockfiles and installed extensions against published advisories, lookalike names and very recent releases."
+suspicious = "A name one letter off a popular package, an internal name resolved from the public registry, or a version removed by the registry."
+carry = "Hosts and builds that fetched it, first install date."
+basis = "writer"
+
+[disposition]
+confirm = "A specific package, tool or component version ran code that reaches unexplained destinations, reads secrets or persists, or is confirmed as compromised."
+refute = "The behaviour is documented for that package, matches earlier versions, comes from the genuine publisher and sends nothing sensitive out."
+open = "The package is gone or logs are ephemeral. Keep the cached archive, pin or block the version, rotate secrets the build could read, and examine other consumers."

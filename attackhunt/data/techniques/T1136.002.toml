@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created a new Active Directory account to keep a way into the domain that survives the loss of the access they used to make it."
+benign = "Identity management, HR sync, helpdesk, application installers and cluster or join accounts create users and computers daily, from a few service accounts on known servers, following naming rules, with a ticket. Domain joins create computer accounts. Lab and migration work create bursts. Check the creator, naming, OU, groups and whether anyone requested it."
+blind = "Creation is only seen if account management auditing is on and every domain controller is collected. Reuse of a dormant account creates nothing. Accounts made directly in the directory database or by rogue replication may leave no 4720. Creation from non-domain tools shows only at the controller."
+next = ["T1098", "T1098.007", "T1078.002", "T1136.001", "T1207", "T1484.001"]
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "group-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "4720 on domain controllers (a 4720 on a member host is a local account). Read creator, new account name, OU and attributes against 90 days of creators."
+suspicious = "A creator outside the provisioning set; names imitating admins, services, built-ins (ANONYMOUS LOGON) or ending in $; password never expires; created at odd hours."
+carry = "New SID, creator, logon ID, DC, time."
+basis = "analytic:AN0006"
+
+[[steps]]
+platform = "Windows"
+look = "Join the creator's logon ID to its 4624 and find the source host; look there and on the DC for net user /add /domain, New-ADUser, dsadd or ADSI scripts."
+suspicious = "Commands from a workstation, a web server, a remote execution parent or an encoded script."
+carry = "Source host, command line, parent chain."
+basis = "analytic:AN0006"
+
+[[steps]]
+platform = "Windows"
+look = "Group additions soon after: 4728, 4756 and 4732 for privileged and remote-access groups; also creation of unusual admin-named groups."
+suspicious = "A new account placed in Domain Admins or similar within minutes or days, or a group such as ESX Admins newly created."
+carry = "Group, member, who added it."
+basis = "ref:splunk:3d7df60b-3332-4667-8090-afe03e08dce0"
+
+[[steps]]
+platform = "Windows"
+look = "Computer accounts: 4741 creations and 4742 changes, especially by ordinary users."
+suspicious = "Machine accounts made by non-join identities, with odd names, or a computer gaining domain-controller account flags."
+carry = "Account, creator, flags, source."
+basis = "ref:splunk:f9df6250-fa45-4f62-bc9a-768c60bf99b2"
+
+[[steps]]
+platform = "Windows"
+look = "First use of each new account: logons, Kerberos requests and hosts reached."
+suspicious = "Immediate use from the creator's source, interactive or remote logons by an account said to be a service, or long dormancy then use from a new place."
+carry = "Hosts, sources, logon types."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "samba-tool user create, net ads user add, ldapadd or ldapmodify adding user objects; then authentication by the new name."
+suspicious = "Run by a person or process with no directory duty, with admin credentials on the command line or in a script."
+carry = "Command, host, bind account, new name."
+basis = "analytic:AN0007"
+
+[[steps]]
+platform = "macOS"
+look = "dscl, dsconfigad or LDAP tools creating directory users from a bound Mac; first logons of unfamiliar names."
+suspicious = "Directory write commands from a user's terminal or a remote session, followed by a previously unseen account authenticating."
+carry = "Command, user, new account, logons."
+basis = "analytic:AN0008"
+
+[disposition]
+confirm = "A domain account nobody requested was created by an unexplained identity or source, more so if given privilege, hidden by its name or already used."
+refute = "The creator is the provisioning system or an administrator with a matching request, and naming, OU, groups and use fit."
+open = "No request found and no use yet. Disable it pending an owner, review everything the creator did, and watch for attempts to log on."
