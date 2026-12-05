@@ -168,8 +168,17 @@ class CatalogueTest(Base):
         body = {k: v for k, v in found.items() if k != "content_sha256"}
         self.assertEqual(found["content_sha256"], canonical_sha256(body))
         item = {i["id"]: i for i in found["items"]}["T1059.001"]
-        self.assertEqual(item["status"]["windows"], "skeleton")
+        self.assertEqual(set(item["status"].values()), {"rejected"})
         self.assertNotIn("steps", item["sections"])
+
+    def test_a_rejected_plan_is_rejected_wherever_its_status_is_said(self):
+        (self.data / "techniques" / "T1059.001.toml").write_text('author = "x"\nsurprise = 1\n', encoding="utf-8")
+        _, out, _ = self.hunt("get", "T1059.001", "--section", "summary")
+        self.assertEqual(out.splitlines()[0], "status: rejected (the plan of this technique fails its checks)")
+        _, out, _ = self.hunt("list", "--status", "skeleton")
+        self.assertNotIn("T1059.001", out)
+        code, out, err = self.hunt("list", "--status", "rejected")
+        self.assertEqual((code, out.split()[:1]), (0, ["T1059.001"]), err)
 
 
 class ProcessTest(unittest.TestCase):

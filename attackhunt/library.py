@@ -261,6 +261,6 @@ class Library:
         matching = []
         for number in found:
             technique = self.technique(number)
-            if any(statuses.of(technique, p) == status for p in ([platform] if platform else technique.platforms)):
+            if status in statuses.words_of(technique, platform).values():
                 matching.append(number)
         return matching

@@ -248,7 +248,8 @@ A `library-catalogue/1` snapshot, for a library that matches its tasks to HUNT's
 | `items` | one per technique, sorted by ID |
 
 An item has `id`, `kind` (`plan`), `title` (the technique's name), `sections` (those it has something in, as
-`get --section` takes them), `status` (platform in lower case to status, computed as above), `action_effect`
+`get --section` takes them), `status` (platform in lower case to status, computed as above; `rejected` on every
+platform of a plan that fails `check`, as in every other answer), `action_effect`
 (`read-only`) and `sha256` (of the item and the text of its sections, so it changes when either does).
 Where a plan is served it also has `plan_sha256`, the hash `hunt hash` prints and a
 [hunt outcome](#outcomes-handing-a-hunts-result-on) names, so a hunt's result can be joined to the item it ran from.
@@ -530,7 +531,8 @@ but no analytic of its MITRE detection strategy does, whatever is written or rec
 own strategy); `skeleton` (nothing written for the platform); `drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes);
 `tested` (reviewed, and the latest test run of this version on the platform found the technique and did not flag the
 look-alike; a run counts only while its binding is there, passes `check`, is unchanged and has the evidence the hunt
-requires on the platform, and while the platform's test case is sound, unchanged and the one it ran). `list --status` without `--platform` matches a technique that has the status on any of its platforms.
+requires on the platform, and while the platform's test case is sound, unchanged and the one it ran). A plan that fails
+`check` is `rejected` on every platform. `list --status` without `--platform` matches a technique that has the status on any of its platforms.
 
 ## Tests
 

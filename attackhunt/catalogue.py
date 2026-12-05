@@ -56,7 +56,7 @@ def _item(technique):
         if not (name in ("lol", "rules") and text.startswith("none:")):
             texts[name] = text
     item = {"id": technique.id, "kind": "plan", "title": technique.name, "sections": list(texts),
-            "status": {p.lower(): status.of(technique, p) for p in technique.platforms},
+            "status": status.words_of(technique),
             # every step of a hunt only reads
             "action_effect": "read-only"}
     # the hash that a hunt-outcome/1 and the review records name, so a hunt's result can be joined to its item

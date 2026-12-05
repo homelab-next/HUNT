@@ -23,6 +23,8 @@ from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, Unkno
 
 
 def status_line(technique, platform=None):
+    if technique.rejected:
+        return "status: rejected (the plan of this technique fails its checks)"
     if technique.external:
         return "status: external"
     if platform:
@@ -182,17 +184,10 @@ def outcomes(library, args):
 
 # --json: the same questions, each answered as one library-answer/1. The MCP server answers with these too.
 
-def words_of(technique, platform=None):
-    """{platform in lower case: status} of the technique's platforms, or of the one asked for; "rejected" for a plan
-    that fails its checks."""
-    names = technique.platforms if platform is None else [platform]
-    return {name.lower(): "rejected" if technique.rejected else status.of(technique, name) for name in names}
-
-
 def get_answer(technique, section, platform, text, missing, line, private=False, cut=False):
     data = {"id": technique.id, "title": technique.name, "section": section, "platform": platform, "text": text,
             "missing": missing}
-    return contract.answer("get", data, trust=contract.trust(words_of(technique, platform), "platform", line),
+    return contract.answer("get", data, trust=contract.trust(status.words_of(technique, platform), "platform", line),
                            private=private, cut=cut)
 
 
@@ -201,7 +196,7 @@ def list_answer(library, found, load, platform=None, limit=None, private=False):
     items = []
     for number in found[:limit]:
         technique = load(number)
-        said = {} if technique is None else words_of(technique)
+        said = {} if technique is None else status.words_of(technique)
         items.append({"id": number, "title": library.name_of(number),
                       "status": {p: word for p, word in said.items() if platform is None or p == platform.lower()}})
     more = len(found) - len(items)

@@ -1,6 +1,7 @@
 """How far a plan can be trusted: computed from records, never typed.
 
-One status per technique and platform: external, not-covered, skeleton, drafted, reviewed or tested. A record names
+One status per technique and platform: external, not-covered, skeleton, drafted, reviewed or tested; or rejected, the
+word for every platform of a plan that fails its checks (words_of). A record names
 the hash of what it is about (library.py), so editing a plan, a module it names or MITRE's detection leaves its earlier
 reviews and test runs behind; a test run also names the binding it went through, by name and hash, and the test case it
 ran, by hash.
@@ -12,7 +13,7 @@ or recorded; a parent technique goes by its own strategy's analytics, not its su
 from .checks import as_date
 from .model import PlanRejected, UnknownBinding, same
 
-STATUSES = ("not-covered", "skeleton", "drafted", "reviewed", "tested", "external")
+STATUSES = ("not-covered", "skeleton", "drafted", "reviewed", "tested", "external", "rejected")
 
 
 def _latest(entries):
@@ -64,3 +65,10 @@ def of(technique, platform):
     if run is not None and run["found_positive"] is True and run["flagged_lookalike"] is False:
         return "tested"
     return "reviewed"
+
+
+def words_of(technique, platform=None):
+    """{platform in lower case: status} of the technique's platforms, or of the one asked for; "rejected" for a plan
+    that fails its checks. What every answer, filter and catalogue says."""
+    names = technique.platforms if platform is None else [platform]
+    return {name.lower(): "rejected" if technique.rejected else of(technique, name) for name in names}

@@ -25,7 +25,7 @@ import traceback
 from collections import Counter, deque
 
 from . import __version__, contract, describe, gaps as gap_types, outcome, status
-from .cli import gap_head, gaps_answer, get_answer, list_answer, status_line, words_of
+from .cli import gap_head, gaps_answer, get_answer, list_answer, status_line
 from .library import DATA, Library
 from .model import SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection
 
@@ -167,12 +167,9 @@ class Tools:
             raise ToolError(f"unknown section {section!r}; valid: {', '.join(SECTIONS)}", code="unknown-section")
         technique = self.library.technique(number)
         platform = technique.resolve_platform(text_argument(arguments, "platform"))
-        if technique.rejected:
-            head = "status: rejected (the plan of this technique fails its checks)"
-            if section not in ("summary", "detection", "mitigations", "lol", "rules"):
-                raise ToolError("the plan is not served", head, code="rejected")
-        else:
-            head = status_line(technique, platform)
+        head = status_line(technique, platform)
+        if technique.rejected and section not in ("summary", "detection", "mitigations", "lol", "rules"):
+            raise ToolError("the plan is not served", head, code="rejected")
         if section == "rules" and self.rules_missing:
             raise ToolError("the private rules folder named by HUNT_RULES_DIR is not there", head)
         lines = [head]
@@ -202,17 +199,16 @@ class Tools:
                             code="unknown-id", nearest=[near] if near else [])
         technique = self.library.technique(number)
         wanted = technique.resolve_platform(platform)
-        if technique.rejected:
-            raise ToolError("the plan is not served", "status: rejected (the plan of this technique fails its checks)",
-                            code="rejected")
         head = status_line(technique, wanted)
+        if technique.rejected:
+            raise ToolError("the plan is not served", head, code="rejected")
         try:
             blank = outcome.template(self.library, number, platform)
         except ValueError as error:
             raise ToolError(str(error), head) from None
         return f"{head}\n{blank}", contract.answer(
             "outcome", {"id": number, "platform": wanted, "text": blank}, private=self.private,
-            trust=contract.trust(words_of(technique, wanted), "platform", head))
+            trust=contract.trust(status.words_of(technique, wanted), "platform", head))
 
     def binding(self, name, head):
         valid = sorted(p.stem for p in self.library.data_dir.glob("bindings/*.toml"))
