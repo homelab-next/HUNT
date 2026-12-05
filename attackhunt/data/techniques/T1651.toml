@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with control-plane rights ran commands inside virtual machines through the provider's management service, without logging on to them."
+benign = "Patch, configuration and inventory automation runs commands fleet-wide on schedules under dedicated roles with standard document or script names. Operators use run-command for break-glass repair, with a ticket. Provider extensions also arrive during provisioning. Check identity, source, timing and the script itself."
+blind = "Script parameters are often redacted in control-plane logs, so guest telemetry is needed for content. Instances without process logging show only that something ran. A compromised automation identity doing similar work is hard to separate."
+next = ["T1078.004", "T1059.001", "T1059.004", "T1199", "T1552.005", "T1136.001"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Control-plane events: SSM SendCommand and StartSession; Azure runCommand actions and virtual machine extension writes; equivalent OS management calls. Record principal, document or action, targets."
+suspicious = "First-time principal for this call, a new source network or client, many targets at once, or out of hours."
+carry = "Principal, source, command ID, targets."
+basis = "analytic:AN1502"
+
+[[steps]]
+platform = "IaaS"
+look = "Extensions that reset access or run scripts, including on scale sets."
+suspicious = "An access extension creating or resetting a local administrator, or a custom script on production machines with no deployment."
+carry = "Extension, settings, accounts affected."
+basis = "ref:hearth:H167"
+
+[[steps]]
+platform = "IaaS"
+look = "Instance role sessions that read a secret or parameter and then issue commands seconds later; source address of the session."
+suspicious = "Instance credentials used from outside the instance or its egress address."
+carry = "Role session, parameter, source, command."
+basis = "ref:hearth:H474"
+
+[[steps]]
+platform = "IaaS"
+look = "Inside the guest: children of the management agent (for example the SSM agent, or the Azure run-command extension) and script files it wrote."
+suspicious = "Account creation, credential access, downloads, security settings changed, outbound shells."
+carry = "Command lines, script content, hashes, destinations."
+basis = "analytic:AN1502"
+
+[[steps]]
+platform = "IaaS"
+look = "How the invoking identity got there: sign-ins, role assignments and key creation before the first command."
+suspicious = "A role granted or key made shortly before use, or a service provider or delegated admin identity acting unusually."
+carry = "Grant, actor, address."
+basis = "writer"
+
+[disposition]
+confirm = "A command was sent to instances by an identity, source or time that does not fit, and its content is not an approved task."
+refute = "The invocation matches scheduled automation or a documented operator action, with the expected script."
+open = "The script content cannot be recovered. Check guest logs and artefacts, and question the identity's owner."

@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Code was loaded and run from memory inside a process, without a module on disk, to avoid file-based inspection."
+benign = "Managed runtimes, browsers, script engines and just-in-time compilers generate and execute memory all the time. Administration scripts and some products call Assembly.Load on signed bytes; installers unpack in memory; PowerShell compiles types with Add-Type. Baseline per process and parent, and look for what the code then did."
+blind = "Native in-process allocation is invisible without memory or API telemetry. Obfuscated or unmanaged loaders skip script logging. Memory is lost at exit or reboot. Injection into another process is T1055, not this."
+next = ["T1055", "T1059.001", "T1027.011", "T1129", "T1105", "T1003.001"]
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Script block logging (4104) and command lines: Reflection.Assembly Load of a byte array, often after base64 or decompression, including encoded forms."
+suspicious = "Bytes taken from a download, registry value, image or data file, then an entry point invoked."
+carry = "Full script, source of the bytes, user, parent."
+basis = "ref:sigma:ddcd88cb-7f62-4ce5-86f9-1704190feb0a"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell P/Invoke definitions that allocate memory, change its protection and start a thread in the current process, or known reflective PE loader function names."
+suspicious = "The whole allocate, copy, execute chain in one script with no handle to another process."
+carry = "Script, API names, payload variable."
+basis = "analytic:AN0838"
+
+[[steps]]
+platform = "Windows"
+look = "Module loads: the .NET runtime or a script engine mapped into a process that has no reason to host it."
+suspicious = "A native tool, document viewer or signed host suddenly loading the CLR or jscript9.dll, then making connections."
+carry = "Process, loaded module, parent, destinations."
+basis = "ref:hearth:H415"
+
+[[steps]]
+platform = "Windows"
+look = "Memory inspection of suspect processes: executable private regions or PE headers not mapped from any file."
+suspicious = "Unbacked executable memory with threads running in it, in a process not known to compile code."
+carry = "Process, region, dumped bytes and hash."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Processes whose /proc/<pid>/exe or maps point to a memfd or deleted object; memfd_create followed by execveat or execution; mprotect making written memory executable."
+suspicious = "An interpreter or download utility's child running from anonymous memory."
+carry = "PID, parent, command line, dumped image, connections."
+basis = "analytic:AN0839"
+
+[[steps]]
+platform = "macOS"
+look = "Library and memory loads: dlopen or NSCreateObjectFileImageFromMemory use, brief temporary files loaded then removed, unsigned loads in processes that do not take plug-ins."
+suspicious = "A script or unsigned binary loading code just fetched from the network. Newer systems may write a temporary file first."
+carry = "Process, signing, temporary path, destinations."
+basis = "ref:hearth:H136"
+
+[disposition]
+confirm = "A process runs code that has no backing file, loaded by itself, with no product or development reason, and goes on to connect out or act."
+refute = "The in-memory code belongs to an identified runtime, product or signed script and its behaviour matches that purpose."
+open = "A load pattern is seen but the code was not recovered. Capture process memory before it exits."

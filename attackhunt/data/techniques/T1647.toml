@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone edited a macOS property list to make code run, hide an application or weaken how the system handles it."
+benign = "Applications and the preferences service rewrite plists continually; installers and updaters add LaunchAgents and change their own Info.plist before signing; management profiles and admin scripts use defaults write. Check the writer's signature, whether the app's signature still verifies, and whether the values name signed software in normal locations."
+blind = "Changes made through preference APIs may show no command and only a rewrite by the preferences service. Binary plists need decoding. Without file monitoring, only current contents remain, not who changed them."
+next = ["T1543.001", "T1543.004", "T1547.007", "T1564.003", "T1574.006", "T1553.001"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "defaults write, plutil with insert or replace, and PlistBuddy: which file and key, and the parent process."
+suspicious = "Edits by a shell script, downloaded app or interpreter to a plist belonging to another application or to login behaviour."
+carry = "Command, file, key, value, parent chain."
+basis = "ref:splunk:c11f2b57-92c1-4cd2-b46c-064eafb833ac"
+
+[[steps]]
+platform = "macOS"
+look = "File changes in LaunchAgents and LaunchDaemons: ProgramArguments, RunAtLoad, EnvironmentVariables."
+suspicious = "Program in a hidden, shared or temporary folder, an interpreter with inline or encoded text, or a vendor-like label with an unsigned target."
+carry = "Label, program, hash, writer; hunt launch persistence."
+basis = "analytic:AN0306"
+
+[[steps]]
+platform = "macOS"
+look = "Application Info.plist edits: LSUIElement, LSEnvironment, DYLD_ variables, changed executable name. Verify the bundle's code signature."
+suspicious = "A change to an installed application by something other than its updater, leaving the signature invalid."
+carry = "Bundle path, old and new values, writer."
+basis = "analytic:AN0306"
+
+[[steps]]
+platform = "macOS"
+look = "User preference plists such as com.apple.dock: added or repointed entries."
+suspicious = "A Dock item that imitates a familiar application but points elsewhere."
+carry = "Entry path, target hash, when added."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "defaults writing or reading large opaque values in a preference domain that matches no installed application."
+suspicious = "Base64 or compressed data stored and later read back and piped to a shell or interpreter."
+carry = "Domain, keys, decoded content, reading process."
+basis = "ref:hearth:H254"
+
+[[steps]]
+platform = "macOS"
+look = "Execution that follows the edit: new process from a path named in the changed plist, at once or at next login."
+suspicious = "An unfamiliar binary starting only after the modification."
+carry = "Process, start time, connections."
+basis = "analytic:AN0306"
+
+[disposition]
+confirm = "A plist was changed outside an install or management action so that an unexpected program runs, hides or gets injected settings."
+refute = "The change comes from a signed installer, updater, management tool or the user's own setting, and its values are legitimate."
+open = "The plist is odd but its writer is unknown. Preserve it and any program it names, and search around its modification time."

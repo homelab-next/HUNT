@@ -1,0 +1,76 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed installed drivers or kernel modules to profile a host, spot security tools or find a vulnerable driver."
+benign = "Inventory, hardware support, driver update and troubleshooting tools enumerate drivers on schedules. Boot scripts and administrators run lsmod and modinfo. Security agents query kernel extensions. Compare parent, user and the commands run alongside."
+blind = "API enumeration such as EnumDeviceDrivers and most registry reads go unlogged. Reading /proc/modules or /sys/module from a script's built-ins creates no process. One command rarely proves intent."
+next = ["T1518.001", "T1082", "T1007", "T1068", "T1685", "T1014"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+why = "Registry reads under Services are how drivers are listed without a utility"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "driverquery.exe (often /v or /si), Get-WindowsDriver, Win32_SystemDriver queries, fltmc, sc query type= driver."
+suspicious = "Run from a script host, web server or remote execution parent, with output piped to find security product names or saved to a file."
+carry = "Command line, parent, user, output file."
+basis = "ref:atomic:T1652"
+
+[[steps]]
+platform = "Windows"
+look = "reg query or scripted reads of HKLM\\SYSTEM\\CurrentControlSet\\Services across many entries."
+suspicious = "Bulk export of the Services key by an unexpected account."
+carry = "Command, scope, export path."
+basis = "analytic:AN1595"
+
+[[steps]]
+platform = "Windows"
+look = "What follows: a .sys file written, a kernel driver service created, or a security driver unloaded."
+suspicious = "Any of these soon after the listing by the same session."
+carry = "Driver path, hash, signer; hunt T1068."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "lsmod, modinfo, reads of /proc/modules."
+suspicious = "Run by a service or web account, or in a burst of host discovery, followed by insmod or modprobe."
+carry = "Command, user, parent, later module loads."
+basis = "analytic:AN1596"
+
+[[steps]]
+platform = "macOS"
+look = "kextstat, kmutil showloaded, kextfind, systemextensionsctl list, listing of /System/Library/Extensions."
+suspicious = "Invoked by an unsigned application or downloaded script rather than a support or management tool."
+carry = "Command, parent, signing."
+basis = "analytic:AN1597"
+
+[disposition]
+confirm = "A user or process with no support reason enumerated drivers as part of reconnaissance."
+refute = "The enumeration belongs to a known inventory or support tool or a person doing troubleshooting."
+open = "A lone listing with no clear parent. Watch for driver writes, driver service creation or tool tampering next."

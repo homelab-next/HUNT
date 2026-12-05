@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program tested whether it was being debugged or analysed, and changed what it did, to hide its real behaviour."
+benign = "Licensing, anti-cheat, copy protection and many runtimes call IsDebuggerPresent or read their own process status. Crash handlers and developers use debuggers; monitoring tools read /proc status files. A check alone is weak: weigh the file's origin, signer and what accompanies the check."
+blind = "Flag reads in the process's own memory produce no event, and most API calls are unlogged outside a sandbox. Samples that stay quiet when analysed show nothing there. Endpoint telemetry mostly shows only the surrounding behaviour."
+next = ["T1497", "T1027", "T1057", "T1055", "T1678"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Script and command lines testing for debuggers: Debugger.IsAttached, process listings filtered for names such as x64dbg, windbg or ida."
+suspicious = "A script that lists analyst tools and then exits, sleeps, kills them or fetches the next stage only when none are found."
+carry = "Script, tool names checked, branch taken."
+basis = "ref:atomic:T1622"
+
+[[steps]]
+platform = "Windows"
+look = "Sandbox or API traces: IsDebuggerPresent, CheckRemoteDebuggerPresent, NtQueryInformationProcess, thread hiding, debug register reads, bursts of OutputDebugString."
+suspicious = "Several independent checks in an unsigned or rare binary, early in execution, followed by termination."
+carry = "Hash, calls, order, exit behaviour."
+basis = "ref:hearth:H242"
+
+[[steps]]
+platform = "Windows"
+look = "A process creating its own copy or a child with a debug flag, occupying the debugger slot."
+suspicious = "Self-debugging, or a process started in debug state by a parent that is not a development tool."
+carry = "Parent, child, creation flags, later memory activity."
+basis = "ref:hearth:H517"
+
+[[steps]]
+platform = "Linux"
+look = "Reads of /proc/self/status (TracerPid) and ptrace calls on itself, where file or syscall auditing covers them."
+suspicious = "A binary in a temporary or writable directory checking for a tracer, then exiting or deleting itself."
+carry = "Path, hash, user, parent."
+basis = "analytic:AN1046"
+
+[[steps]]
+platform = "macOS"
+look = "Calls to ptrace to deny attachment, or sysctl queries of the process's own traced flag, from endpoint or sandbox traces."
+suspicious = "An unsigned or newly downloaded application refusing debuggers."
+carry = "Application path, signing, origin, calls."
+basis = "analytic:AN1047"
+
+[disposition]
+confirm = "An untrusted or unexplained program performed debugger checks and behaved differently, exited or attacked analysis tools as a result."
+refute = "The checks come from a known signed product with that feature, or from developers debugging their own software."
+open = "Static or sandbox evidence of checks only. Detonate with and without the checks neutralised and compare."

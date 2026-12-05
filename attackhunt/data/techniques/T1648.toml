@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or altered a serverless function or automation flow to run their own logic, often with borrowed privileges and a trigger."
+benign = "Deployment pipelines create and update functions many times a day under their own roles, from known sources, matching a commit. Staff build their own flows and scripts for notifications and file handling. Check owner, repository or change record, the role attached and where the code sends data."
+blind = "Function invocation and flow run history may be unlogged or short-lived. Code can fetch further instructions at run time. A change to a dependency or layer alters behaviour without touching the function's code."
+next = ["T1098.003", "T1546", "T1496", "T1114.003", "T1537", "T1578"]
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Function create, code update, configuration update and permission-add calls (provider event names may carry version suffixes, so match by prefix), by principal and source."
+suspicious = "A human key or unusual principal deploying outside the pipeline, in a region not otherwise used."
+carry = "Function, region, principal, code package."
+basis = "analytic:AN1053"
+
+[[steps]]
+platform = "IaaS"
+look = "The execution role passed to the function, and role changes near the same time."
+suspicious = "A function given broader rights than its creator holds, such as identity or secret access."
+carry = "Role, policies, who attached them."
+basis = "analytic:AN1053"
+
+[[steps]]
+platform = "IaaS"
+look = "Triggers: event source mappings, schedules, event rules, public function URLs."
+suspicious = "A trigger on account or role creation, or an unauthenticated public entry point."
+carry = "Trigger, target, creator."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Run logs and network records of the function after the change."
+suspicious = "Identity API calls, connections to unfamiliar hosts, long or sustained invocations consistent with mining."
+carry = "Invocation times, calls made, destinations."
+basis = "analytic:AN1053"
+
+[[steps]]
+platform = "Office Suite"
+look = "New or edited automation flows: owner, trigger, connectors and actions."
+suspicious = "Triggered by incoming mail or new files and forwarding mail, creating anonymous links or calling an outside web address."
+carry = "Flow, owner, destinations, sign-in that created it."
+basis = "analytic:AN1054"
+
+[[steps]]
+platform = "SaaS"
+look = "Script projects and their installable triggers, and the scopes they were authorised for."
+suspicious = "A script bound to document open or account events asking for mail, drive or admin scopes, owned by a recently suspicious account."
+carry = "Script, scopes, users who authorised it, external calls."
+basis = "analytic:AN1055"
+
+[disposition]
+confirm = "A function, flow or script that nobody owns, or an unapproved change to one, runs with privileges or sends data somewhere unexpected."
+refute = "The change matches a deployment or a known user's automation, with expected code, role, trigger and destinations."
+open = "Code or run history cannot be retrieved. Export the definition, restrict its role or disable the trigger, and ask the owner."
