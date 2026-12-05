@@ -1,0 +1,6 @@
+title = "Cloud instance enumeration and attributes"
+what = "A record that compute instances were listed or described, and the attributes of an instance, from the cloud control record and inventory."
+attributes = ["time", "actor", "action", "instance id", "region", "account", "source address", "user agent", "request filters", "instance state", "instance type", "image id", "network interfaces", "attached role", "result"]
+retention = "90 days or more for control records; keep inventory history to compare changes."
+blind_spots = "Read calls may not be logged or may be filtered out to save volume. Queries from inside an instance to its local metadata service are not in the control record. The response content is usually not recorded."
+benign_noise = "Consoles, infrastructure-as-code runs, autoscaling, monitoring, cost, inventory and security posture tools describe instances continuously across all regions."

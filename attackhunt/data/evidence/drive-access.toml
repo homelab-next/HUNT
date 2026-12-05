@@ -1,0 +1,6 @@
+title = "Drive access"
+what = "A record that a drive or volume was mounted, attached or opened directly as a device, bypassing the file system."
+attributes = ["time", "host", "user", "process image", "process id", "device path", "volume name", "mount point", "device type", "device vendor", "device serial number", "access type"]
+retention = "30 to 90 days."
+blind_spots = "Raw reads and writes by kernel drivers or from another boot environment are not seen. A record of opening a device does not show which sectors or files were touched. Mounts inside private mount namespaces or virtual machines may be hidden from the host."
+benign_noise = "Backup and imaging tools, disk defragmentation and health checks, antivirus, encryption software, installers and ordinary use of removable and network drives open volumes directly or mount them."

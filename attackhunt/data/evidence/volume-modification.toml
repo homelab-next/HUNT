@@ -1,0 +1,6 @@
+title = "Volume modification"
+what = "A record that a storage volume was changed or attached with different settings, in a cloud control record or a container workload specification."
+attributes = ["time", "actor", "action", "volume id or name", "changed setting", "old value", "new value", "size", "mount path", "host path", "attached resource", "region or cluster", "source address", "result"]
+retention = "90 days or more."
+blind_spots = "Changes made inside the guest, such as formatting or resizing a file system, are not control records. Container mounts show only in the workload specification, and mounts added on the node directly do not appear there."
+benign_noise = "Capacity growth, storage type and performance changes, autoscaling, and logging, monitoring or storage agents that legitimately mount host paths."

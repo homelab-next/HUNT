@@ -1,0 +1,6 @@
+title = "Volume deletion"
+what = "A record that a storage volume, virtual disk or datastore content was deleted."
+attributes = ["time", "actor", "action", "volume id or name", "file path", "datastore", "attached resource", "size", "region or host", "account", "source address", "result"]
+retention = "90 days or more."
+blind_spots = "Volumes removed automatically with their instance may appear only as the instance deletion. Wiping or encrypting data inside a volume deletes nothing. On a virtualisation host, shell deletions may show only in shell or kernel logs, which can be lost with the host."
+benign_noise = "Instance termination with attached disks, test environment teardown, autoscaling, cleanup of unattached volumes and storage migrations."

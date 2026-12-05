@@ -1,0 +1,6 @@
+title = "Directory object deletion"
+what = "A record on a domain controller that a directory object, or a replication partnership, was removed."
+attributes = ["time", "domain controller", "actor", "actor logon id", "object name", "object class", "object id", "naming context", "source replica address", "action", "result"]
+retention = "90 days or more."
+blind_spots = "Needs directory service auditing, and object deletions are recorded only where audit entries cover the object. A rogue replica can register and remove itself within moments, and changes it replicated in do not appear as ordinary edits. Records exist only on the controller that handled them."
+benign_noise = "Account and computer cleanup, leaver processing, group reorganisation, DNS record scavenging, and domain controllers being demoted or replication links being rebuilt."

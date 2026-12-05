@@ -1,0 +1,6 @@
+title = "Image creation"
+what = "A record that a container or machine image was built, committed, pulled or registered."
+attributes = ["time", "actor", "action", "image name", "image tag", "image digest", "registry", "base image", "source resource", "build commands", "host", "region", "source address", "result"]
+retention = "90 days or more; keep digest history as long as images may be deployed."
+blind_spots = "Images built elsewhere and pushed show only the push. Registry and host records are separate and either may be missing. A tag can be moved to other content, so only the digest identifies an image, and the record does not show what the layers contain."
+benign_noise = "Build pipelines creating many images a day, scheduled base image rebuilds and patching, machine image backups, autoscaling hosts pulling images and developers building locally."

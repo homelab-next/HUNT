@@ -1,0 +1,6 @@
+title = "Snapshot creation"
+what = "A record that a point-in-time copy of a disk, volume, database or virtual machine was created."
+attributes = ["time", "actor", "action", "snapshot id", "source resource", "region", "account", "source address", "user agent", "description", "result"]
+retention = "90 days or more."
+blind_spots = "The record does not show what the source holds or who later reads the copy; sharing, export and mounting are separate events. Copies made inside a guest or at the storage layer are not control records. Regions and accounts with logging off are missed."
+benign_noise = "Scheduled backup and lifecycle policies, pre-patch and pre-change snapshots, image pipelines and disaster recovery copies create snapshots in large numbers."

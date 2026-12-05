@@ -1,0 +1,6 @@
+title = "Service modification"
+what = "A record that an existing service, daemon or server component was changed: start type, path, account, state, or a module registered into it."
+attributes = ["time", "host", "user", "process image", "service name", "changed setting", "old value", "new value", "binary or module path", "action", "service state", "result"]
+retention = "90 days or more."
+blind_spots = "Many changes made by editing configuration files or registry values raise no service event. Replacing the binary or library at the same path changes no setting. A service manager event often does not name who made the change."
+benign_noise = "Updates that change start type or path, hardening and configuration management, services toggling their own start type, planned maintenance and web server module installs."

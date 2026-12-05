@@ -1,0 +1,6 @@
+title = "Directory object access"
+what = "A record on a domain controller that a directory object was opened or an operation, including a replication right, was exercised on it."
+attributes = ["time", "domain controller", "actor", "actor logon id", "object name", "object type", "operation", "access rights", "properties accessed", "source address", "result"]
+retention = "90 days or more."
+blind_spots = "Recorded only where auditing is on and the object's audit entries cover the access. Ordinary directory searches mostly leave no record. A copy of the directory database taken from disk or a backup is not an object access. Source address often needs joining on the logon id."
+benign_noise = "Domain controllers replicating with each other, directory synchronisation to cloud identity, management consoles, inventory and audit tools, and mail systems read objects and use replication rights routinely."

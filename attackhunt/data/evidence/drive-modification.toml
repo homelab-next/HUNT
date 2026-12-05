@@ -1,0 +1,6 @@
+title = "Drive and boot modification"
+what = "A record that a disk, its boot structures or a device's boot firmware or image was changed: a raw write, a repartition or format, or a new boot image loaded."
+attributes = ["time", "host", "user", "process image", "process id", "command line", "device path", "operation", "target offset or region", "partition", "image file name", "source address", "result"]
+retention = "90 days or more; boot changes are rare and found late."
+blind_spots = "Raw writes are often not recorded at all, only the process that made them. Changes by kernel drivers, firmware implants or physical access bypass the operating system. A destroyed boot record or disk can take its own local records with it."
+benign_noise = "Operating system installs and upgrades, boot loader and firmware updates, disk imaging, full-disk encryption setup, partitioning by administrators and planned network device upgrades."

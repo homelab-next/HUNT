@@ -1,0 +1,6 @@
+title = "Passive DNS history"
+what = "Historical records of which names resolved to which values, collected from observed DNS answers and kept by a provider or one's own resolvers."
+attributes = ["query name", "record type", "answer value", "time first seen", "time last seen", "observation count", "registered domain", "name server", "time to live"]
+retention = "A year or more of history, to see when a name or address changed hands."
+blind_spots = "A name never looked up past a sensor is absent. Coverage differs between providers, and times are first and last observation, not creation or removal. Wildcards, relays and content networks hide the real host. It does not say who made a change."
+benign_noise = "Content delivery, cloud load balancing, dynamic addressing, shared hosting, domain parking, provider migrations and mail or security services change answers and put unrelated names on one address."

@@ -1,0 +1,6 @@
+title = "Kernel module or extension load"
+what = "A record that a kernel extension or module was loaded or registered on a host or hypervisor."
+attributes = ["time", "host", "user", "process image", "command line", "module name", "bundle identifier", "module path", "version", "signed", "signer", "load result"]
+retention = "90 days or more; loads are rare outside boot and updates."
+blind_spots = "Code placed in the kernel through a flaw loads no module. A module can hide itself from listings taken later. Loads early in boot or with logging cleared are missed, and a periodic inventory misses a module that was loaded and removed between runs."
+benign_noise = "Hardware, virtualisation, VPN, file system and security vendors' modules, vendor packages installed on a hypervisor, and new versions after operating system updates."

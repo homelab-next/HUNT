@@ -1,0 +1,6 @@
+title = "Scheduled job metadata and runs"
+what = "The definition and run history of a scheduled task, cron entry or timed service: what it runs, when, as whom, and each time it did."
+attributes = ["time", "host", "job name", "job path", "command", "arguments", "schedule", "trigger", "run-as account", "author", "last run time", "next run time", "run result"]
+retention = "90 days or more, so that weekly and monthly jobs show a pattern."
+blind_spots = "Run history can be off. A snapshot of definitions misses jobs created and removed between collections. Hidden or altered task entries, in-process timers and loops that sleep are not scheduled jobs. The command may call a script whose content is not recorded."
+benign_noise = "Operating system maintenance, updaters, backup, inventory and monitoring jobs run on fixed intervals, often as the system account and with generic names."

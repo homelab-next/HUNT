@@ -1,0 +1,6 @@
+title = "Active DNS lookups"
+what = "The answers obtained by querying DNS for a name now, and repeating the query over time to see changes."
+attributes = ["time", "query name", "record type", "answer value", "name server", "time to live", "response code", "resolver"]
+retention = "Keep repeated results 12 months or more; a single lookup shows only the present."
+blind_spots = "Shows only the moment of the query, so changes between queries are lost. Answers can vary by resolver location, source or time. Names and subdomains that cannot be guessed are never asked, and querying an attacker's own name server can tip them off."
+benign_noise = "Load balancing and content networks return rotating answers with short lifetimes. Migrations, failover, wildcard records and parked domains look like suspicious changes."

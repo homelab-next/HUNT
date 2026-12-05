@@ -1,0 +1,6 @@
+title = "Registry key creation"
+what = "A record that a new registry key was created, with the process that created it."
+attributes = ["time", "host", "user", "process image", "process id", "key path", "hive", "action"]
+retention = "30 to 90 days."
+blind_spots = "Only keys covered by the collection rules are recorded. Values set under an existing key create no key. Offline hive editing and changes loaded from a restored or mounted hive may leave nothing, and the record does not show the key's later values."
+benign_noise = "Installers, updates, component registration, group policy refresh, first logon of a user profile and many applications create keys, often in large bursts."

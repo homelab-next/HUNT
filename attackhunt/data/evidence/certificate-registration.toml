@@ -1,0 +1,6 @@
+title = "Certificate registration"
+what = "A record that a public certificate was issued for a name, from certificate transparency logs or certificate scan data."
+attributes = ["time logged", "subject name", "subject alternative names", "issuer", "serial number", "certificate fingerprint", "public key hash", "not before", "not after", "organisation", "validation level"]
+retention = "Keep 12 months or more; certificates are often issued well before use."
+blind_spots = "Self-signed and private authority certificates are not in public transparency logs. A wildcard hides which subdomains are used. Free automated certificates carry no identity, and issuance does not show that or where a certificate is in use."
+benign_noise = "Automated renewal every few weeks, cloud and content network certificates, one's own subsidiaries and vendors using the brand name, and look-alike names owned by unrelated firms."

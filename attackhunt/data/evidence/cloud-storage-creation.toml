@@ -1,0 +1,6 @@
+title = "Cloud storage creation"
+what = "A record that a bucket, container or other cloud storage resource was created."
+attributes = ["time", "actor", "action", "bucket or container", "region", "account", "access settings", "source address", "user agent", "result"]
+retention = "A year if possible, to know which names and regions are normal."
+blind_spots = "The creation record may not include later access policy, replication or lifecycle changes. Regions or accounts without logging are missed, and storage in an account the organisation does not own is not visible at all."
+benign_noise = "Infrastructure-as-code deployments, provider services creating their own staging or log buckets on first use in a region, and developers making test storage."

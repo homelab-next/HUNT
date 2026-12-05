@@ -1,0 +1,6 @@
+title = "Snapshot deletion"
+what = "A record that a snapshot or other point-in-time copy was deleted."
+attributes = ["time", "actor", "action", "snapshot id", "source resource", "region", "account", "source address", "user agent", "result"]
+retention = "90 days or more."
+blind_spots = "Expiry by a retention policy may be recorded differently or under the service's own identity. Removing the snapshot files or storage underneath can bypass the management event. The record does not say whether another copy of the data exists."
+benign_noise = "Lifecycle and retention policies, backup tools rotating old copies, consolidation after patching on virtualisation hosts and cost cleanup delete snapshots in bulk."

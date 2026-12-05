@@ -1,0 +1,6 @@
+title = "Cloud service or logging disabled"
+what = "A record that a cloud or software service feature, especially logging, monitoring or protection, was stopped, deleted or narrowed."
+attributes = ["time", "actor", "action", "service", "resource name", "changed setting", "old value", "new value", "region", "account", "source address", "user agent", "result"]
+retention = "A year or more, stored outside the reach of the accounts being audited."
+blind_spots = "Once the record stream is off, later actions may be unrecorded. Narrowing filters, excluding event types or breaking the destination's permissions quietens logging without a stop call. Some services keep no record of their own settings changes."
+benign_noise = "Infrastructure-as-code replacing log configurations, cost reduction of noisy logs, account decommissioning, migration to a new collection pipeline and removal of old integrations."

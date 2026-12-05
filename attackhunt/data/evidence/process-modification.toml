@@ -1,0 +1,6 @@
+title = "Process memory and thread modification"
+what = "A record that a running process's memory or threads were changed: a thread created in another process, memory made executable or newly mapped, a remote write, or an image altered after load."
+attributes = ["time", "host", "user", "source process image", "source process id", "target process image", "target process id", "operation", "thread start address", "thread start module", "memory protection", "mapped file path", "region size"]
+retention = "7 to 30 days; memory mapping records are very voluminous."
+blind_spots = "Often only remote thread creation is recorded. Hijacking an existing thread, queued callbacks, shared sections and writes by a process to its own memory can pass unseen. Memory contents are not kept, so code is lost when the process exits."
+benign_noise = "Security agents injecting their own modules, debuggers, accessibility and overlay software, application virtualisation, system processes that start threads in new processes, and just-in-time runtimes that flip memory to executable."

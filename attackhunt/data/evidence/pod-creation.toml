@@ -1,0 +1,6 @@
+title = "Pod creation"
+what = "A record that a pod or workload that starts pods was created, from the orchestrator's audit record."
+attributes = ["time", "actor", "service account", "action", "cluster", "namespace", "pod name", "owner workload", "image", "command", "privileged", "host path mounts", "host namespaces", "restart policy", "node", "source address", "user agent", "result"]
+retention = "90 days or more."
+blind_spots = "Audit logging can be off or set too low to keep the pod specification. Static pods placed on a node and containers started directly on the runtime bypass the request record. Later commands run inside the pod are separate events."
+benign_noise = "Controllers recreating pods on scaling, rollouts and node failure, scheduled jobs, deployment pipelines, and system add-ons that need privileged or host access."

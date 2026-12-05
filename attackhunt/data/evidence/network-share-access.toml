@@ -1,0 +1,6 @@
+title = "Network share access"
+what = "A record that a network share, or a file or pipe within it, was accessed, from file server or client auditing or network protocol logs."
+attributes = ["time", "server", "user", "source address", "source host", "share name", "share path", "relative file path", "access rights", "action", "result"]
+retention = "30 to 90 days; object-level access on busy file servers is very voluminous."
+blind_spots = "Detailed share auditing is often off, or on for file servers only and not workstations. A record of requested rights does not show how much was read or written. Access through a local path, or through a protocol or sync service that is not audited, is missed."
+benign_noise = "Domain controllers' policy and logon script shares, logon drive mappings, backup, indexing and antivirus accounts, software distribution and print services touch shares all day."

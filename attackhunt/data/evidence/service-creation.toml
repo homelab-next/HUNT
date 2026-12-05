@@ -1,0 +1,6 @@
+title = "Service creation"
+what = "A record that a new service or daemon was installed or registered, and of its start: a service manager event, a new launch item or unit definition."
+attributes = ["time", "host", "user", "service name", "display name", "binary path", "arguments", "start type", "run-as account", "service type", "definition file path", "state"]
+retention = "90 days or more; the volume is low and persistence is often found late."
+blind_spots = "A service entry written straight to the registry or disk may make no install event until it loads. Hijacking an existing service creates nothing new. Per-user agents and units are often not covered by system-level records."
+benign_noise = "Software installs and upgrades, driver and printer packages, management and backup agents, and updaters that register a short-lived service on each run."

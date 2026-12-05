@@ -1,0 +1,6 @@
+title = "Process termination"
+what = "A record that a process ended, with its exit status or the signal that ended it."
+attributes = ["time", "host", "user", "process image", "process id", "parent process", "exit code", "signal", "terminating process"]
+retention = "7 to 30 days; longer for security, backup and database processes."
+blind_spots = "The record often does not say who ended the process. A suspended, hung or hollowed process does not end. Hosts that power off or lose their agent record no exits, and process ids are reused, so match on start time as well."
+benign_noise = "Almost every process ends normally. Updates, restarts, shutdowns, autoscaling, memory pressure kills and ordinary application crashes end important processes too."

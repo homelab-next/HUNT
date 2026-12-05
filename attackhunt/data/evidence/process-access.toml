@@ -1,0 +1,6 @@
+title = "Process access"
+what = "A record that one process opened or attached to another: a handle with read, write or control rights, a debugger-style attach, or a read of another process's memory."
+attributes = ["time", "host", "user", "source process image", "source process id", "source command line", "target process image", "target process id", "target user", "requested access rights", "access method", "call stack modules", "result"]
+retention = "7 to 30 days after filtering by target; 90 days for sensitive targets such as credential-holding processes."
+blind_spots = "Usually collected only for chosen targets or rights. An inherited or duplicated handle, a kernel driver, or a read from a memory dump or snapshot file may leave no open record. Granted rights do not show what was then done."
+benign_noise = "Antivirus and endpoint agents, crash reporters, task and performance monitors, debuggers, installers and accessibility tools open other processes constantly, including the credential-holding ones."

@@ -1,0 +1,6 @@
+title = "File deletion"
+what = "A record that a file or directory was removed, from file system monitoring, a system call audit or the platform's own activity log."
+attributes = ["time", "host", "user", "process image", "process id", "file path", "file name", "file hash", "file size", "command line", "result"]
+retention = "30 to 90 days; if deleted content is archived, keep it for a shorter, size-limited period."
+blind_spots = "Only watched paths are recorded. Truncating or overwriting, wiping a volume and raw disk writes destroy data without a delete. Deletes made from another machine on shared storage, or inside a removed container, may show no responsible process."
+benign_noise = "Temporary file and cache cleanup, log rotation, installers removing their payloads, builds, package upgrades and sync clients delete files in bulk."

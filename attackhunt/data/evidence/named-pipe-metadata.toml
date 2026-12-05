@@ -1,0 +1,6 @@
+title = "Named pipe and local channel activity"
+what = "A record that a named pipe or similar local inter-process channel was created or connected to, with the process involved."
+attributes = ["time", "host", "user", "process image", "process id", "pipe or channel name", "operation", "peer process", "remote source address", "result"]
+retention = "7 to 30 days; the volume is high without filtering."
+blind_spots = "Often collected only for chosen names. Anonymous pipes, sockets, shared memory and other channels are not covered. Names can be random or copied from legitimate software, creation and connection are separate records, and pipe content is never kept."
+benign_noise = "Operating system services, browsers, databases, management and security agents and remote administration create pipes constantly, many with random-looking names."

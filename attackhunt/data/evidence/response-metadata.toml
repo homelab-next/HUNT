@@ -1,0 +1,6 @@
+title = "Internet service response"
+what = "What an internet-facing host returned to a probe, from an internet scan service or a scan of one's own: open ports, banners, headers, page and certificate details."
+attributes = ["time first seen", "time last seen", "address", "host name", "port", "protocol", "response status", "server banner", "response headers", "page title", "response body hash", "certificate fingerprint", "tls fingerprint", "hosting network"]
+retention = "Keep observations 12 months or more; infrastructure is set up long before use and the history is the value."
+blind_spots = "Scans are periodic, so short-lived services are missed. A server can answer only chosen sources, paths or client names, or hide behind a relay or content network. Banners can be faked, and shared hosting mixes unrelated tenants."
+benign_noise = "Default server pages and banners are shared by huge numbers of hosts. Security research servers, honeypots and legitimate test systems often look like attacker infrastructure, and cloud addresses change owner quickly."

@@ -1,0 +1,6 @@
+title = "Driver load"
+what = "A record that a kernel driver or kernel module was loaded, with its file and signature details."
+attributes = ["time", "host", "driver path", "file hash", "signed", "signer", "signature status", "driver name", "load result"]
+retention = "90 days or more; loads are few and a rare driver stands out only against history."
+blind_spots = "A driver mapped into kernel memory by hand, for example through a flaw in a loaded signed driver, produces no load record. A valid signature does not make a driver safe. Drivers loaded before collection starts at boot may be missed."
+benign_noise = "Hardware, graphics, virtualisation, VPN, packet capture, antivirus and anti-cheat drivers, especially after updates, which bring new hashes."

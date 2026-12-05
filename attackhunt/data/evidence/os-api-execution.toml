@@ -1,0 +1,6 @@
+title = "OS API and system calls"
+what = "A record that a process called an operating system function or system call, from call tracing, runtime instrumentation or a system call audit; on cloud and network platforms, a management operation."
+attributes = ["time", "host", "user", "process image", "process id", "parent process", "function name", "arguments", "target process", "target object", "return result", "calling module"]
+retention = "Days to 30 days; volume is very high, so only chosen calls are usually kept."
+blind_spots = "Only hooked or audited calls are seen. Direct system calls and unhooking can bypass user-mode instrumentation. Arguments are often cut to pointers or numbers, and kernel-mode activity makes no user call record."
+benign_noise = "Debuggers, accessibility and screen-capture tools, input method editors, security agents, language runtimes with just-in-time compilation and monitoring tools use the same calls as injection and capture."

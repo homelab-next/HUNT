@@ -1,0 +1,6 @@
+title = "Instance deletion"
+what = "A record that a virtual machine or compute instance was terminated or deleted."
+attributes = ["time", "actor", "action", "instance id", "instance name", "region", "account", "source address", "user agent", "previous state", "result"]
+retention = "90 days or more."
+blind_spots = "The instance's local logs and memory are lost unless shipped or snapshotted first. Shutdown from inside the guest may delete it under a provider setting with no matching user call. A deleted resource group or stack can remove instances without a separate record for each."
+benign_noise = "Autoscaling scale-in, interruption of low-cost spot capacity, deployments that replace instances, build runners and scheduled teardown of test environments."

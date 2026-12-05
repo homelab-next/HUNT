@@ -1,0 +1,6 @@
+title = "Driver and system extension state"
+what = "The state of a driver or system extension: installed, enabled, disabled, unloaded or failed to start, with its version and signer."
+attributes = ["time", "host", "driver or extension name", "identifier", "path", "version", "signer", "state", "previous state", "error message", "acting process"]
+retention = "90 days, plus a current inventory to compare against."
+blind_spots = "State is often seen only when polled or when a failure is logged, so a brief unload can be missed. An extension can report as running while being blinded. The record seldom says why it stopped or who stopped it."
+benign_noise = "Operating system and agent upgrades that reload extensions, new releases not yet approved by the user, compatibility failures after updates and ordinary uninstalls."
