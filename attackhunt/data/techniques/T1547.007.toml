@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone edited the macOS list of applications to reopen at logon so that their program starts when the user next logs in."
+benign = "macOS itself rewrites this list at logout and restart with whatever applications the user had open, if reopening is chosen. Those entries are normal applications the user installed. What matters is a write by some other process, or an entry the user never ran."
+blind = "The list is consumed and rewritten, so an entry may be gone after logon. Without file monitoring of user Library folders only a live listing helps. Newer macOS versions may handle the list differently. An application the user does run, trojanised, would look normal."
+next = ["T1547.015", "T1543.001", "T1037.002", "T1647", "T1204.002"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Writes to ~/Library/Preferences/ByHost/com.apple.loginwindow*.plist."
+suspicious = "Writer is cp, a shell, interpreter, plist editing tool or unknown binary instead of system preference services at logout."
+carry = "Path, writer, user, time relative to logout."
+basis = "analytic:AN0349"
+
+[[steps]]
+platform = "macOS"
+look = "Commands that handle that file: defaults, plutil, PlistBuddy, cp or mv naming it."
+suspicious = "A script appending an entry or replacing the file in a non-interactive or remote session."
+carry = "Command line, parent, user."
+basis = "ref:atomic:T1547.007"
+
+[[steps]]
+platform = "macOS"
+look = "Read the plist for each user and check every application entry's path and bundle identifier."
+suspicious = "Paths outside Applications and system folders, hidden or temporary locations, unsigned apps, mismatched identifiers."
+carry = "Entry, hash, signature, first-seen time."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Processes started in the first moments after logon, matched to the list and the user's earlier session."
+suspicious = "An application starts that was not running before the previous logout, then connects out or spawns shells."
+carry = "Process, path, logon time, connections."
+basis = "analytic:AN0349"
+
+[disposition]
+confirm = "The list names an application or path the user did not open, written by something other than the system, and it ran at logon."
+refute = "Entries are applications the user uses, written at logout by the system."
+open = "The file was rewritten before it could be read. Use process starts right after logon and any file history."

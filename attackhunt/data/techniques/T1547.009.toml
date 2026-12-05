@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or altered a Windows shortcut, often in a startup folder, so that logging on or opening a familiar icon runs their command."
+benign = "Installers add and repair shortcuts in Start Menu, Startup and desktop folders, updaters rewrite them after version changes, logon scripts create them from a template, and users pin their own. These point to a signed program of the named product or a known share. Compare the shortcut's name and icon with what it really starts."
+blind = "File events rarely include the target: the .lnk must be collected and parsed, and a deleted one is gone. Redirected profiles and shares are changed away from the endpoint. A shortcut that runs the real program and the payload in turn looks normal to the user. Unpinned desktop shortcuts may not be clicked for months."
+next = ["T1547.001", "T1204.002", "T1036.005", "T1566.001", "T1176.001", "T1059.001"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "New or changed .lnk and .url files in the user and all-users Startup folders."
+suspicious = "Writer is a script host, shell, office program or program in a writable folder; no install around that time."
+carry = "Path, writer and its parent, user, time."
+basis = "analytic:AN0510"
+
+[[steps]]
+platform = "Windows"
+look = "Parse those shortcuts: target, arguments, working directory, icon location, window style."
+suspicious = "cmd, PowerShell, mshta, rundll32 or wscript with arguments; minimised window; icon borrowed from another program; URL or file path as target."
+carry = "Full command, referenced files and hashes, hosts with the same content."
+basis = "analytic:AN0510"
+
+[[steps]]
+platform = "Windows"
+look = "Rewrites of existing desktop, Start Menu and taskbar shortcuts by processes other than installers and the shell."
+suspicious = "Many shortcuts changed at once, or a browser or admin tool link now starting something first or with added arguments."
+carry = "Old and new target if recoverable, writer, count."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Commands and scripts that build shortcuts (WScript.Shell CreateShortcut) or redirect text into a .url file."
+suspicious = "Creation into Startup or over an existing link from an encoded, remote or document-launched process."
+carry = "Script text, parent chain, output path."
+basis = "ref:atomic:T1547.009"
+
+[[steps]]
+platform = "Windows"
+look = "At logon or on click, processes started by explorer.exe that match a shortcut's command."
+suspicious = "Script host or unsigned binary at logon followed by connections, or the expected application preceded by another process."
+carry = "Command line, children, destinations, logon time."
+basis = "analytic:AN0510"
+
+[disposition]
+confirm = "A shortcut nobody owns, or one whose target was changed, launches unrecognised code or a script host with a payload."
+refute = "The target, arguments and writer match an installer, logon script or the user's own action on an unaltered program."
+open = "The shortcut points to a missing file or share, or was deleted before it was read. Recover it and follow its writer."

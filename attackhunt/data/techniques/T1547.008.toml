@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or replaced a DLL that LSASS loads through its driver or extension mechanisms, outside the package lists, so that their code runs in LSASS after each boot."
+benign = "On domain controllers the NTDS extension values normally name Windows DLLs such as ntdsa.dll and lsadb.dll. Windows updates replace LSA component DLLs through servicing, with Microsoft signatures. Credential and security products may load signed modules into LSASS on every protected host."
+blind = "The extension values are undocumented and other load paths may exist. A DLL search order or side-loading case may change no registry value. Without module loads and file monitoring on system folders little remains. Code in LSASS can tamper with local logs."
+next = ["T1547.002", "T1547.005", "T1574.001", "T1556.001", "T1003.001"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Values DirectoryServiceExtPt or LsaDbExtPt created or changed under HKLM\\SYSTEM\\CurrentControlSet\\Services\\NTDS, on any host."
+suspicious = "Data other than the Windows DLLs, a path in a writable or remote folder, or the key appearing on a non-domain-controller."
+carry = "Value, data, writer, account, host role."
+basis = "ref:sigma:b3503044-60ce-4bf4-bbcb-e3db98788823"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs loaded by lsass.exe, stacked by path and signer across hosts of the same role."
+suspicious = "Unsigned, non-Microsoft or rare modules; a familiar name from an unusual folder."
+carry = "DLL, hash, signer, load time, hosts."
+basis = "analytic:AN0629"
+
+[[steps]]
+platform = "Windows"
+look = "Creation or overwrite of DLLs in System32 by processes other than servicing and installers."
+suspicious = "A file later loaded by LSASS, with a new hash under an existing name or timestamps that disagree."
+carry = "Path, old and new hash, writer, logon session."
+basis = "analytic:AN0629"
+
+[[steps]]
+platform = "Windows"
+look = "Code Integrity operational 3033, 3065 and 3066 naming lsass.exe, where LSA protection or audit mode is on."
+suspicious = "A new module failing the protection requirements outside a product deployment."
+carry = "DLL, event, host, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Reboots or domain controller restarts shortly after such file or key changes."
+suspicious = "An unplanned restart by the same account that made the change."
+carry = "Restart initiator, time, change records."
+basis = "writer"
+
+[disposition]
+confirm = "LSASS loads a DLL that is not a genuine Windows or known product file, or an extension value points to one."
+refute = "Loaded modules and extension values match a clean host of the same role and patch level."
+open = "A suspicious value or file exists but no load is seen. Keep it and check after the next boot."

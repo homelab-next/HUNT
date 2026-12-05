@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered a port monitor DLL so that the print spooler loads their code as SYSTEM, at boot or as soon as it is added."
+benign = "Windows ships monitors such as Local Port, Standard TCP/IP Port, USB Monitor and WSD Port. Printer vendor and PDF printing software add their own: signed by the vendor, installed with a printer or application, and shared by hosts with that software. Check the installation record and the signer."
+blind = "A DLL replaced under an existing monitor changes no registry value. Without module loads the load is unseen. A monitor added and removed between collections may leave only file traces. Remote registration over RPC needs spooler or network telemetry to attribute it."
+next = ["T1547.012", "T1543.003", "T1569.002", "T1068", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "New subkeys or changed Driver values under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Print\\Monitors (and other control sets)."
+suspicious = "Written by reg.exe, PowerShell or an unknown program; a full path rather than a bare name; name no vendor uses."
+carry = "Monitor name, DLL, writer, account, host."
+basis = "ref:sigma:944e8941-f6f6-4ee8-ac05-1c224e923c0e"
+
+[[steps]]
+platform = "Windows"
+look = "List monitors across hosts and stack name with Driver."
+suspicious = "A pair on few hosts, or a built-in monitor whose Driver differs from peers."
+carry = "Pair, hosts, file hash and signer."
+basis = "ref:splunk:f5f6af30-7ba7-4295-bfe9-07de87c01bbc"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs created in System32 shortly before a monitor registration."
+suspicious = "Unsigned file from a shell or remote copy, later named by Driver."
+carry = "Path, hash, writer, logon session."
+basis = "analytic:AN0580"
+
+[[steps]]
+platform = "Windows"
+look = "Modules loaded by spoolsv.exe, especially after a spooler start or an AddMonitor call."
+suspicious = "Unsigned or rare DLL, or one loaded from outside System32."
+carry = "DLL, hash, signer, load time, registry entry."
+basis = "analytic:AN0580"
+
+[[steps]]
+platform = "Windows"
+look = "Calls to AddMonitor where API telemetry exists, by caller."
+suspicious = "Caller is not a print driver installer, for example a tool run from a user folder."
+carry = "Caller image, arguments, user."
+basis = "analytic:AN0580"
+
+[[steps]]
+platform = "Windows"
+look = "Processes started by spoolsv.exe."
+suspicious = "Shells, rundll32 or other tools running as SYSTEM under the spooler."
+carry = "Child command line, time, loaded modules then."
+basis = "writer"
+
+[disposition]
+confirm = "The spooler loaded, or is set to load, a monitor DLL that no printing product explains."
+refute = "All monitors are Windows or known vendor ones with intact signed files."
+open = "A monitor key names a missing DLL or the spooler has not restarted. Recover the file and trace the writer."

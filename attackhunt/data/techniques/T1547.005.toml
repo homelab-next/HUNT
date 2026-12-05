@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered a security support provider DLL so that LSASS loads their code, at boot or at once, and exposes credentials to it."
+benign = "Windows lists packages such as kerberos, msv1_0, schannel, wdigest, tspkg and pku2u, and an empty entry is common in the main value. Authentication products add signed providers during installation, consistently across hosts. Upgrades may rewrite the list with the same names."
+blind = "A provider loaded in memory only through the API leaves no registry change and may not survive reboot. Without auditing or module loads the load is unseen. Reading the list for discovery looks alike whether or not anything follows. LSA protection reduces but does not remove the risk."
+next = ["T1547.002", "T1547.008", "T1556", "T1003.001", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Windows"
+why = "Security 4622 records security packages LSA loads."
+
+[[steps]]
+platform = "Windows"
+look = "Changes to Security Packages under Control\\Lsa and Control\\Lsa\\OSConfig."
+suspicious = "An added name, a list overwritten with one entry, or a writer that is not msiexec or servicing."
+carry = "Old and new list, writer, account, host."
+basis = "analytic:AN1495"
+
+[[steps]]
+platform = "Windows"
+look = "List both values on all hosts and stack the names."
+suspicious = "Rare names; a name present in one value only where peers differ."
+carry = "Names, hosts, resolved DLL, hash, signer."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Security 4622 (security package loaded) where Audit Security System Extension is on; 4610 belongs to authentication packages instead."
+suspicious = "A package name or path not loaded at earlier boots, or one appearing without a reboot (live registration)."
+carry = "Package, time, host, logon sessions active then."
+basis = "evidence:user-account-authentication"
+
+[[steps]]
+platform = "Windows"
+look = "DLL loads into lsass.exe, and Code Integrity operational events 3033, 3065 or 3066 where LSA protection or its audit mode is on."
+suspicious = "Unsigned or wrongly signed DLL; a load blocked or flagged for LSASS."
+carry = "DLL path, hash, signer, event."
+basis = "analytic:AN1495"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines that read or write the Lsa Security Packages values."
+suspicious = "A query followed by a write and a DLL copy into System32 in one session."
+carry = "Commands in order, user, parent, source host."
+basis = "ref:atomic:T1547.005"
+
+[[steps]]
+platform = "Windows"
+look = "Afterwards, new files written by lsass.exe and later use of accounts that logged on to the host."
+suspicious = "A growing log-like file written by LSASS, or those accounts signing in from new places."
+carry = "File path, accounts, destinations."
+basis = "writer"
+
+[disposition]
+confirm = "LSASS loaded or is set to load a provider that no product explains."
+refute = "Lists match the operating system defaults and known signed products."
+open = "A name was added and removed, or no reboot has happened and the file is missing. Assume credentials on the host are exposed until the DLL is examined."
