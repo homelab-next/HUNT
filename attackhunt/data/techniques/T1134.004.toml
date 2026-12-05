@@ -36,7 +36,7 @@ platform = "Windows"
 look = "Implausible pairs: explorer.exe as parent of processes in session 0 or under another user; shells under system processes that never spawn them."
 suspicious = "Child's user, session or start context does not fit the parent."
 carry = "Pair, users, command lines."
-basis = "ref:splunk:17f8f69c-5d00-4c88-9c6f-493bbdef20a1"
+basis = "analytic:AN1351"
 
 [[steps]]
 platform = "Windows"

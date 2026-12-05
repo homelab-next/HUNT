@@ -88,7 +88,7 @@ basis = "analytic:AN0007"
 
 [[steps]]
 platform = "macOS"
-look = "dscl, dsconfigad or LDAP tools creating directory users from a bound Mac; first logons of unfamiliar names."
+look = "dscl or LDAP tools creating directory users from a bound Mac (dsconfigad only binds and configures; check it for a new bind that came first); first logons of unfamiliar names."
 suspicious = "Directory write commands from a user's terminal or a remote session, followed by a previously unseen account authenticating."
 carry = "Command, user, new account, logons."
 basis = "analytic:AN0008"

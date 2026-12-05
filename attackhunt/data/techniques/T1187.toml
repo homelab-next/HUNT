@@ -55,7 +55,7 @@ basis = "analytic:AN0065"
 
 [[steps]]
 platform = "Windows"
-look = "New or changed .lnk, .scf, .url, .library-ms, .theme and desktop.ini files on shares, desktops, downloads and extracted archives. Read their icon and target fields."
+look = "New or changed .lnk, .scf, .url, .library-ms, .theme and desktop.ini files on shares, desktops, downloads and extracted archives. Read their icon and target fields. Also read received Office documents for relationships that load a remote template or object."
 suspicious = "A reference to an external or odd host; a file named to sort first in a shared folder; writer is not the folder's usual user."
 carry = "File, referenced host, writer, who browsed the folder."
 basis = "analytic:AN0065"

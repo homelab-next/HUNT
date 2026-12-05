@@ -82,7 +82,7 @@ basis = "analytic:AN0513"
 
 [[steps]]
 platform = "Linux"
-look = "Executions of smbclient -L, smbmap, rpcclient (netshareenum), nmblookup, showmount -e, or tools such as NetExec; flows to 139, 445 or 2049 from the host."
+look = "Executions of smbclient -L, smbmap, rpcclient (netshareenum), nmblookup, showmount -e, or tools such as NetExec; flows to 139, 445, 111 or 2049 from the host (showmount asks through rpcbind on 111 and the mount daemon, not the NFS port)."
 suspicious = "Run on a server or account with no file-sharing role, looped over an address range, with credentials on the command line or anonymous."
 carry = "Command, user, parent shell, targets, credentials named."
 basis = "analytic:AN0514"
