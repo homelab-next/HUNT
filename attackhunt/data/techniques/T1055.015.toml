@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed code in another process and had its list-view control run it as a sort or item callback through window messages."
+benign = "File managers, accessibility, desktop icon organisers, UI testing and automation tools send list-view messages to other processes and some allocate memory there to read items. They read or arrange items and do not pass executable memory as a sort routine. Judge by signer, spread and what the pointer targets."
+blind = "Window messages are not logged natively. Writing the payload through LVM_SETITEMPOSITION and reading it back avoids WriteProcessMemory, so memory-write hunts miss it. No thread or process is created. Only interface telemetry or memory inspection can show it."
+next = ["T1055.011", "T1055.002", "T1055.004", "T1106", "T1055"]
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "FindWindow, EnumWindows or EnumChildWindows seeking a SysListView32 control in another process, such as Registry Editor or the desktop."
+suspicious = "A rare or script process hunting for that class and then opening the owning process."
+carry = "Source, window, owner process."
+basis = "analytic:AN0941"
+
+[[steps]]
+platform = "Windows"
+look = "Opening the owner with memory operation rights and allocating there; then many LVM_SETITEMPOSITION and LVM_GETITEMPOSITION messages."
+suspicious = "Coordinates used to move bytes into memory; allocation set executable."
+carry = "Region, protection, message counts."
+basis = "analytic:AN0941"
+
+[[steps]]
+platform = "Windows"
+look = "PostMessage or SendMessage with LVM_SORTITEMS or LVM_SORTITEMSEX whose callback address is outside the target's modules."
+suspicious = "A sort requested by another process with a callback in private memory."
+carry = "Callback address, sender, receiver."
+basis = "analytic:AN0941"
+
+[[steps]]
+platform = "Windows"
+look = "The owner process afterwards: executable private memory, new modules, children or connections."
+suspicious = "An editor or utility starting a shell or connecting out."
+carry = "Memory dump, children, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The sender: origin, signature, parent and whether it started the target itself."
+suspicious = "A dropped unsigned binary that launches a GUI utility only to message it."
+carry = "Sender hash, parent chain."
+basis = "ref:atomic:T1055.015"
+
+[disposition]
+confirm = "A process used list-view messages to run code in memory it prepared in another process."
+refute = "The sender is a signed accessibility, test or desktop tool and callbacks point into legitimate modules."
+open = "Only the handle open or window search is visible. Capture the target's memory and examine the sender."

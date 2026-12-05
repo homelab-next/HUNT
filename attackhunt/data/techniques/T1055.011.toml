@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone overwrote the extra memory of a window in another process with a pointer to their code and triggered it with a window message."
+benign = "Window subclassing, shell extensions, theming, accessibility and automation tools set window data and send messages constantly, mostly within their own process. Few legitimate programs map shared memory into the shell and then change another process's window values. Check the source's signer and spread."
+blind = "Window calls are not logged natively; without interface telemetry only memory inspection or the target's behaviour shows it. A shared section may leave no remote write. The pointer can be restored after execution."
+next = ["T1055.015", "T1055.002", "T1055.004", "T1106", "T1055"]
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "FindWindow or enumeration of another process's window (often Shell_TrayWnd in explorer.exe), then GetWindowLong and SetWindowLong or SetWindowLongPtr on it."
+suspicious = "A foreign, unsigned or script process changing window values owned by the shell or another application."
+carry = "Source, window class, owning process."
+basis = "analytic:AN0608"
+
+[[steps]]
+platform = "Windows"
+look = "Memory placement before it: shared sections mapped into the target (NtCreateSection, NtMapViewOfSection) or remote allocation."
+suspicious = "A section mapped into explorer.exe by the same source just before the window change."
+carry = "Section name, size, source and target."
+basis = "analytic:AN0608"
+
+[[steps]]
+platform = "Windows"
+look = "The trigger: SendNotifyMessage or PostMessage to that window right after the value changes."
+suspicious = "Message sent by the same process that changed the value."
+carry = "Call order and time."
+basis = "analytic:AN0608"
+
+[[steps]]
+platform = "Windows"
+look = "Handle opens into explorer.exe or other windowed programs with memory write or operation rights from rare sources."
+suspicious = "Rights that a window utility does not need, from a binary in a user-writable folder."
+carry = "Rights, source hash, path."
+basis = "ref:sigma:a24e5861-c6ca-4fde-a93c-ba9256feddf0"
+
+[[steps]]
+platform = "Windows"
+look = "The target afterwards: threads in unbacked memory, new connections or children."
+suspicious = "Explorer or another GUI program making outside connections or starting tools without user action."
+carry = "Memory dump, destinations, children."
+basis = "writer"
+
+[disposition]
+confirm = "A rare process redirected another's window pointer to memory it placed there, and the target then ran foreign code."
+refute = "The source is a signed shell or interface tool and the pointer targets its own loaded module."
+open = "The shell behaves oddly but no call records exist. Capture memory and find which recent process touched it."

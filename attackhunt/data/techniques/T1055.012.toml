@@ -1,0 +1,79 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone started a legitimate program suspended, replaced its image in memory with other code and resumed it under the trusted name."
+benign = "Installers, sandboxes, security products, packers used by commercial software and compatibility layers create suspended processes or rewrite their own images. Some products legitimately differ from disk after loading (hot patching, protectors). Check the parent, its signer and whether the same parent-child pair exists across the fleet."
+blind = "Without image tamper or interface telemetry only odd parentage and behaviour show. Command lines can be faked or rewritten after creation. Variants that overwrite without unmapping skip the usual call. Memory evidence disappears when the process exits."
+next = ["T1055.013", "T1055.002", "T1055.005", "T1036.009", "T1134.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Records that a process image was replaced or no longer matches its file, outside known protected software."
+suspicious = "Replaced image in a system or .NET utility process."
+carry = "Process, parent, file hash, time."
+basis = "ref:sigma:c4b890e5-8d8c-4496-8c66-c805753817cd"
+
+[[steps]]
+platform = "Windows"
+look = "CreateProcess with the suspended flag, then NtUnmapViewOfSection, VirtualAllocEx, WriteProcessMemory, SetThreadContext, ResumeThread on that child."
+suspicious = "The sequence from a script host, office program or user-writable binary."
+carry = "Parent, child, call order."
+basis = "analytic:AN1076"
+
+[[steps]]
+platform = "Windows"
+look = "Hollowing hosts launched oddly: svchost.exe without a normal -k group, RegAsm.exe, InstallUtil.exe, MSBuild.exe or similar with empty or bare command lines."
+suspicious = "Parent that never starts them; no arguments yet network activity."
+carry = "Command line, parent path and signer."
+basis = "ref:hearth:H213"
+
+[[steps]]
+platform = "Windows"
+look = "Parent-child pairs for common system processes against their expected parents."
+suspicious = "svchost.exe not started by services.exe, or rundll32.exe starting tools it never launches."
+carry = "Full parent chain."
+basis = "ref:car:CAR-2020-11-004"
+
+[[steps]]
+platform = "Windows"
+look = "Remote thread or write activity into a child from script hosts and office programs."
+suspicious = "wscript, cscript, mshta, winword or excel writing into a process they just created."
+carry = "Source document or script, target."
+basis = "ref:sigma:2e4e488a-6164-4811-9ea1-f960c7359c40"
+
+[[steps]]
+platform = "Windows"
+look = "Compare the running image with the file on disk; check entry point and section protections."
+suspicious = "Header, entry point or code differs; image region is private rather than file-backed."
+carry = "Dumped image, hash, configuration strings."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Child behaviour: connections, file writes and children that the named program never makes."
+suspicious = "A utility with no work to do holding outbound sessions."
+carry = "Destinations, children, accounts."
+basis = "writer"
+
+[disposition]
+confirm = "A trusted-named process runs code that is not its file, created and rewritten by an unexplained parent, or acts clearly unlike itself."
+refute = "Parent is a signed product that always prepares this child, and image differences are its documented protection."
+open = "Odd parentage or arguments only. Capture memory and compare with the file before deciding."

@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used an NTFS transaction to build a process from file content that was never committed to disk."
+benign = "Transactional NTFS is used by some installers, update components and databases for safe file changes, followed by commit, and without creating a process from the uncommitted file. Process creation from a section by older or low-level interfaces is rare outside the operating system. Signed installers repeating this on many hosts are the usual look-alike."
+blind = "TxF calls are not logged natively. The file on disk is unchanged after rollback, so file scanning and hashes of the path show a clean program. Detection depends on interface or kernel telemetry and memory capture. Newer similar tricks without transactions will not match this sequence."
+next = ["T1055.012", "T1055.002", "T1036.005", "T1106", "T1055"]
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Transaction use by one process: CreateTransaction, CreateFileTransacted or opening a file in a transaction, then writing to an executable."
+suspicious = "A transacted write over an existing legitimate executable by a process that is not an installer."
+carry = "Process, file path, user."
+basis = "analytic:AN1501"
+
+[[steps]]
+platform = "Windows"
+look = "NtCreateSection for an image from that transacted file, followed by RollbackTransaction instead of commit."
+suspicious = "Image section created and then the change discarded."
+carry = "Call sequence, section, file."
+basis = "analytic:AN1501"
+
+[[steps]]
+platform = "Windows"
+look = "Process creation from a section (NtCreateProcessEx) with parameters set by hand (RtlCreateProcessParametersEx) and a thread by NtCreateThreadEx."
+suspicious = "These low-level calls from a non-system process."
+carry = "Creator, new PID, claimed image."
+basis = "analytic:AN1501"
+
+[[steps]]
+platform = "Windows"
+look = "Process creation records whose image path is a legitimate file but whose parent, signature status or behaviour is wrong; image memory differing from the file."
+suspicious = "Memory content does not match the on-disk file although the file hash is trusted."
+carry = "Memory dump, disk hash, parent chain."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The creator: where it came from and which other files it opened or dropped."
+suspicious = "A recently downloaded or unsigned binary doing transacted writes."
+carry = "Creator hash, origin, other hosts."
+basis = "writer"
+
+[disposition]
+confirm = "A process was created from uncommitted or mismatched image content by an unexplained program."
+refute = "The transaction was committed by a known installer and no process was created from the uncommitted data."
+open = "Only a memory-to-disk mismatch is seen. Rule out hot patching and protectors, then compare with hollowing indicators."

@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone redirected a Linux process's system call or library address paths, through the vDSO or global offset table, so it loads their shared object."
+benign = "Debuggers, tracers, record-and-replay, checkpoint and live-patching tools and some language runtimes modify process memory or hook calls. The vDSO is present in nearly every process and is normal. Instrumentation agents loading their own libraries are signed or packaged and appear on all their hosts."
+blind = "No ordinary log records a patch of vDSO stubs or address tables. Preparation through ptrace is visible only with syscall auditing, and results mostly by memory inspection. The mapped object may be deleted or anonymous. After restart nothing remains in memory."
+next = ["T1055.008", "T1055.009", "T1574.006", "T1620", "T1014"]
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "ptrace use against running processes, including syscall-stepping, from non-debugger programs."
+suspicious = "Attach and single-step through system calls of a daemon, then detach."
+carry = "Tracer, target, request types."
+basis = "analytic:AN1241"
+
+[[steps]]
+platform = "Linux"
+look = "Open and mmap calls that appear in a target with no code path for them, especially executable mappings of a shared object just after a trace."
+suspicious = "A daemon mapping a new object from /tmp, /dev/shm or a deleted file."
+carry = "Path, descriptor, time."
+basis = "analytic:AN1241"
+
+[[steps]]
+platform = "Linux"
+look = "Compare /proc/<pid>/maps of suspect processes with the same program elsewhere."
+suspicious = "Unknown shared objects, anonymous rwx areas, or altered protections near the vDSO."
+carry = "Mappings, dumps, hashes."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Memory comparison: vDSO code against a clean process on the same kernel; offset table entries against their library addresses."
+suspicious = "vDSO bytes differ, or table entries point outside the owning library."
+carry = "Patched addresses, target code."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "The injector: binary, parent chain, privilege and files it left."
+suspicious = "Unpackaged program run with root or trace capability from a temporary folder."
+carry = "Hash, account, source address."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Target behaviour after the change: new connections, child processes, file access."
+suspicious = "A service doing things outside its function with no restart or update."
+carry = "Destinations, children."
+basis = "writer"
+
+[disposition]
+confirm = "A process's vDSO or address table is patched, or it loaded an unexplained object after being traced."
+refute = "The change belongs to a known instrumentation or patching tool deployed by the owner."
+open = "Tracing is seen but memory cannot be compared. Isolate, capture memory and check peers for the same object."
