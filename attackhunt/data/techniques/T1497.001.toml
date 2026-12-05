@@ -75,7 +75,7 @@ basis = "analytic:AN0479"
 
 [[steps]]
 platform = "macOS"
-look = "system_profiler, ioreg -l, sysctl (hw.model, hw.hv_vendor, kern.hv_vmm_present), kextstat."
+look = "system_profiler, ioreg -l, sysctl (hw.model, kern.hv_vmm_present), kextstat."
 suspicious = "Output searched for hypervisor vendor strings by an unsigned application, a launch item or an installer script from a download."
 carry = "Parent application, its signature and origin, follow-on activity."
 basis = "ref:atomic:T1497.001"

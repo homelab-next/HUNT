@@ -33,7 +33,7 @@ basis = "analytic:AN1259"
 
 [[steps]]
 platform = "Windows"
-look = "netdom trust, nltest or Active Directory PowerShell trust commands, and the logon that ran them."
+look = "netdom trust with change options (such as /add, /quarantine, /enablesidhistory, /enabletgtdelegation) or PowerShell and .NET code that creates or alters trusts, and the logon that ran them. nltest /domain_trusts only lists trusts: treat it as earlier discovery."
 suspicious = "Trust commands from a workstation or by an account that never administers trusts."
 carry = "Command line, parent, source of the logon."
 basis = "analytic:AN1259"

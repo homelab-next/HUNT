@@ -63,7 +63,7 @@ basis = "ref:sigma:4fe151c2-ecf9-4fae-95ae-b88ec9c2fca6"
 
 [[steps]]
 platform = "Windows"
-look = "Get-TransportAgent on every mail server and agents.config under the transport role folder; compare across servers."
+look = "Get-TransportAgent on every mail server (repeat with -TransportService FrontEnd, as the default does not list Front End agents) and the agent configuration files under the transport role folders; compare across servers."
 suspicious = "An agent on one server only, a bland or product-imitating name, an unexpected priority."
 carry = "Assembly, hash, signature, config times."
 basis = "analytic:AN0472"
