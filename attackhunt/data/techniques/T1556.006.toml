@@ -1,0 +1,136 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone disabled, weakened or re-enrolled multi-factor authentication, or tampered with the host or policy that enforces it, so they can keep signing in."
+benign = "Users replace phones and re-register; helpdesk resets factors and issues temporary passes; identity teams edit access policies and exclusions for rollouts, break-glass and service accounts; agent upgrades rewrite PAM files and plugins. These have tickets, known actors and usual sources. Check how the user was verified, from where the change came and what signed in next."
+blind = "Factors enrolled by a thief using the victim's own session look like self-service. Push approval abuse, token theft and legacy protocols bypass MFA with no configuration change. Third-party MFA services may not feed their logs to you. Fail-open behaviour caused by blocking the MFA server may leave only a successful logon."
+next = ["T1621", "T1078.004", "T1098.005", "T1556.009", "T1556.003", "T1556.007"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Factor added, removed or reset per user (e.g. security info registered or deleted; user.mfa.factor.deactivate, reset_all), temporary access passes, password resets nearby."
+suspicious = "A new method soon after a reset or odd sign-in, removal of all strong methods, weaker method replacing a stronger one, one device or number on many users, a pass issued without a request."
+carry = "Actor, target, method, source address, ticket."
+basis = "ref:splunk:2fcbce12-cffa-4c84-b70c-192604d201d0"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Access and authentication policy changes: conditions, exclusions, trusted locations, enabled methods, report-only or disabled state."
+suspicious = "Users or apps excluded, a new trusted address range, policy disabled, by an actor outside the identity team or from a new source."
+carry = "Old and new policy, actor, members of excluded groups."
+basis = "analytic:AN0544"
+
+[[steps]]
+platform = "Office Suite"
+look = "Tenant authentication settings and per-user MFA requirement changes, including excluded group membership and legacy authentication being allowed."
+suspicious = "MFA dropped for administrators or executives, or legacy protocols re-enabled for particular accounts."
+carry = "Setting, accounts, actor, later sign-ins."
+basis = "analytic:AN0549"
+
+[[steps]]
+platform = "SaaS"
+look = "Per-product MFA enforcement and factor changes by admins and users."
+suspicious = "Enforcement turned off, or SMS or a new factor registered, from an unfamiliar source."
+carry = "Product, account, actor, source."
+basis = "analytic:AN0548"
+
+[[steps]]
+platform = "IaaS"
+look = "DeactivateMFADevice, DeleteVirtualMFADevice, EnableMFADevice and policy edits removing MFA conditions."
+suspicious = "MFA removed or a device attached to another user by a caller that is not an identity administrator."
+carry = "Caller, user, device serial, policy diff."
+basis = "analytic:AN0545"
+
+[[steps]]
+platform = "Windows"
+look = "Smart card or MFA requirements removed from AD accounts or policies; MFA agent settings, credential providers or the hosts file changed."
+suspicious = "Smartcard-required cleared, an agent set to fail open or disabled, or the MFA service name pointed at a loopback or unrelated address."
+carry = "Object, old and new value, actor, host."
+basis = "analytic:AN0543"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /etc/pam.d, PAM modules and sshd authentication settings; then logons."
+suspicious = "An MFA module line removed, made optional or preceded by pam_permit; logons with no second factor record."
+carry = "Diff, writer, package ownership, later sessions."
+basis = "analytic:AN0546"
+
+[[steps]]
+platform = "macOS"
+look = "Changes under /Library/Security/SecurityAgentPlugins, authorization rules and PAM files; then logons."
+suspicious = "A plugin removed or replaced, or MFA steps dropped, outside an update."
+carry = "File, signer, writer, sessions."
+basis = "analytic:AN0547"
+
+[disposition]
+confirm = "MFA was weakened or a factor enrolled by someone the account owner and identity team do not recognise, or sign-ins without MFA or from the new factor follow from odd sources."
+refute = "The user or ticket confirms the change, identity was verified, the actor and source are usual, and enforcement elsewhere is intact."
+open = "The owner cannot be reached or the change was by a shared admin identity. Remove the new factor or exclusion, revoke sessions if risk is high, and watch."

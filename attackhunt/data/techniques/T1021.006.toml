@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a valid account over Windows Remote Management (PowerShell remoting, winrs or another WS-Management client) to run commands on a remote Windows host."
+benign = "Configuration management, monitoring, patching, backup and administrator scripts use WinRM constantly. They come from a small set of management hosts and service accounts, repeat on a schedule and run the same commands. Domain controllers and clusters talk WinRM among themselves. Server management consoles open sessions without anyone typing. Judge the source-account-target pairing and the commands."
+blind = "Commands inside a remote runspace that use only cmdlets create no child process; without script block or module logging their content is lost. Network records cannot see inside encrypted sessions. Unmanaged or non-Windows sources show only an address. WMI over DCOM and PowerShell's SSH transport are not covered."
+next = ["T1059.001", "T1047", "T1021.002", "T1078.002", "T1110.003", "T1003.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Connections to 5985 and 5986. Stack source, account and destination against 30 days or more."
+suspicious = "A workstation as source, a source never seen using WinRM, one source reaching many hosts in minutes, or servers connected to by hosts outside the management set."
+carry = "Source host and process, destinations, times."
+basis = "analytic:AN1313"
+
+[[steps]]
+platform = "Windows"
+look = "On targets: wsmprovhost.exe (PowerShell remoting, started by svchost.exe) and winrshost.exe (winrs), with their child processes."
+suspicious = "Shells, discovery tools, rundll32, schtasks, reg or credential access as children; first appearance of these hosts on a machine that is not remotely managed."
+carry = "Child command lines, user, logon ID, host, time."
+basis = "ref:car:CAR-2014-11-004"
+
+[[steps]]
+platform = "Windows"
+look = "Tie each session to its logon: 4624 type 3 on the target at that time; 4648 on the source when other credentials are supplied; WinRM operational 91 on the target."
+suspicious = "An admin or service account logging on from an unusual source, or an account whose first WinRM use follows suspicious activity on the source."
+carry = "Account, source address, logon ID, auth package."
+basis = "analytic:AN1313"
+
+[[steps]]
+platform = "Windows"
+look = "Session content on targets: script block logging 4104 and module logging for runspaces hosted by wsmprovhost.exe."
+suspicious = "Encoded or downloaded code, credential or AD queries, security settings changed, files copied between hosts."
+carry = "Script text, files written, further targets named."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On sources: Invoke-Command, Enter-PSSession, New-PSSession with -ComputerName, winrs -r:, third-party WinRM clients such as Evil-WinRM; WinRM operational 6."
+suspicious = "Run by a user who does not administer systems, from a script host or odd parent, with explicit credentials, or a non-Windows or portable client."
+carry = "Command line, parent chain, credential used, target list."
+basis = "analytic:AN1313"
+
+[[steps]]
+platform = "Windows"
+look = "Preparation: Enable-PSRemoting, winrm quickconfig, WinRM service start mode changed, listener or firewall rule added, TrustedHosts edited."
+suspicious = "WinRM switched on or TrustedHosts widened (especially to *) outside provisioning, shortly before first remote use."
+carry = "Who changed it, from which session, old and new values."
+basis = "ref:splunk:bef21d24-297e-45e3-9b9a-c6ac45450474"
+
+[disposition]
+confirm = "A WinRM session from a source or account with no management role, or one whose account owner denies it, runs discovery, credential access, persistence or further movement."
+refute = "The source is a sanctioned management host, the account is its service or admin account, and commands match the scheduled job or ticket."
+open = "Session content was not logged or the source is unmonitored. Examine the source host, check the account's other logons, and enable script logging where it recurs."

@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent a targeted message containing a link and a recipient followed it, leading to a download, a credential or code entry page, or an application consent request."
+benign = "Newsletters, e-signature, file sharing and invoicing services send redirecting, tracked links from newly set up subdomains. Link scanners open URLs before users do, creating false clicks. New SaaS tools prompt consent legitimately. Check the sender's history with the recipient, the final destination after redirects, whether a real browser followed, and who else received it."
+blind = "Links delivered by chat, text, social media or QR code to a personal phone bypass mail records. Encrypted pages cannot be inspected from flows. Kits show scanners harmless content. Entry of a password on a page is not visible unless later sign-ins reveal it. Office and SaaS platforms have no analytic here."
+next = ["T1204.001", "T1204.004", "T1528", "T1557", "T1078.004", "T1566.001"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "Inbound mail with links: sender domain, first contact, display name, link host and redirects. Group by campaign and list all recipients."
+suspicious = "Lookalike or recently registered domains, shortened or open-redirect links, link text differing from target, few targeted recipients with a role in common."
+carry = "Message ID, sender, URLs, recipients, delivery action."
+basis = "analytic:AN0298"
+
+[[steps]]
+platform = "Windows"
+look = "Clicks: proxy, DNS or click-tracking records for those URLs, then files saved by the browser or mail client."
+suspicious = "A real user browser reaching the final page, then an archive, disk image, shortcut or script downloaded; a page that tells the user to paste a command."
+carry = "User, host, final URL, file names and hashes."
+basis = "analytic:AN0298"
+
+[[steps]]
+platform = "Windows"
+look = "Processes after the click: children of browsers and mail clients, and execution of downloaded files (4688 or equivalent)."
+suspicious = "Script hosts, PowerShell, mshta or msiexec shortly after a visit to the linked domain."
+carry = "Parent chain, command lines, connections."
+basis = "analytic:AN0298"
+
+[[steps]]
+platform = "Linux"
+look = "Mail and proxy records for linked domains not previously resolved, then processes spawned from the browser or run from the download folder."
+suspicious = "A shell or interpreter started by a browser, or a newly downloaded file made executable and run."
+carry = "User, URL, file, command."
+basis = "analytic:AN0299"
+
+[[steps]]
+platform = "macOS"
+look = "Mail and browser visits to lookalike or new domains, then osascript, Terminal or shell activity and disk image mounts."
+suspicious = "A script or pasted command soon after the visit, a password prompt drawn by osascript, or an unsigned app run from a mounted image."
+carry = "URL, image or app, signer, commands."
+basis = "analytic:AN0300"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Consent grants and device code sign-ins following delivery of a link: application, publisher, permissions, authentication protocol, source."
+suspicious = "Consent to an unverified or unknown app asking for mail, files or offline access; a device code sign-in by a user who never uses that flow."
+carry = "User, app ID, scopes, source address, token or session."
+basis = "ref:splunk:d68d8732-6f7e-4ee5-a6eb-737f2b990b91"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Sign-ins for clicking users in the hours and days after, against their normal addresses and devices."
+suspicious = "A success from a new network and unmanaged device soon after the click, particularly with a new MFA method or inbox rule."
+carry = "Session, address, device, follow-on changes."
+basis = "writer"
+
+[disposition]
+confirm = "The link leads to a credential, code, consent or malware delivery page and a recipient interacted, or a download, grant or odd sign-in followed."
+refute = "The sender and destination are a real service the recipient expected, the final page is benign and nothing unusual followed."
+open = "The page is gone or gated and the click's outcome is unknown. Block the destination, remove other copies, ask the user, and watch their sign-ins and host."

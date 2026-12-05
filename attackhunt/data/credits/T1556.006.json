@@ -1,0 +1,32 @@
+{
+ "technique": "T1556.006",
+ "references": [
+  {
+   "id": "sigma:50e068d7-1e6b-4054-87e5-0a592c40c7e0",
+   "source": "SigmaHQ/sigma",
+   "name": "Okta MFA Reset or Deactivated",
+   "author": "Austin Songer @austinsonger",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/identity/okta/okta_mfa_reset_or_deactivated.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:2fcbce12-cffa-4c84-b70c-192604d201d0",
+   "source": "splunk/security_content",
+   "name": "PingID New MFA Method After Credential Reset",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/application/pingid_new_mfa_method_after_credential_reset.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:f820b423-7299-4bb6-9bf3-860bd475cddb",
+   "source": "splunk/security_content",
+   "name": "Azure AD Temporary Access Pass Created",
+   "author": "descambiado",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/azure_ad_temporary_access_pass_created.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

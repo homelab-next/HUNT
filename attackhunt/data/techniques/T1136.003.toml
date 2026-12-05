@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created a new cloud, identity provider or SaaS account (user, guest, service account or application identity) to keep access that does not depend on the one they broke in with."
+benign = "Joiner provisioning from HR sync, single sign-on just-in-time creation, infrastructure-as-code pipelines and application onboarding create accounts and service identities all day. Guests are invited for projects. These come from known provisioning identities, follow naming rules and match a ticket or commit. Check the actor, source, name, the access granted and whether anyone requested it."
+blind = "Accounts made directly in a SaaS product that has no audit feed, or in a tenant or subscription you do not collect, are missed. Compromise of the provisioning pipeline looks legitimate. New credentials on existing accounts are another technique. An unused account shows only its creation, so old ones need an inventory review."
+next = ["T1098.001", "T1098.003", "T1078.004", "T1484.002", "T1556.006", "T1556.007"]
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "group-modification"
+need = "required"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Identity Provider"
+look = "User, guest and service principal creation events (e.g. Add user, Add service principal, external invitation): actor, source, client. Compare with the usual provisioning identities."
+suspicious = "An actor that rarely or never creates accounts, creation from an unfamiliar network or script client, names imitating existing or system accounts, several in a short burst, invitations to personal mail domains."
+carry = "Actor and session, new object ID and name, source, time."
+basis = "analytic:AN0899"
+
+[[steps]]
+platform = "Identity Provider"
+look = "What the new identity got and did: role or admin group membership, MFA registration, credentials added, first sign-in."
+suspicious = "Privilege granted minutes after creation, or the first sign-in from the same address as the creator or from one the organisation never uses."
+carry = "Roles, sign-in addresses, credentials, applications consented."
+basis = "analytic:AN0899"
+
+[[steps]]
+platform = "IaaS"
+look = "CreateUser and CreateRole or service account creation, then AttachUserPolicy, inline policies, CreateLoginProfile and CreateAccessKey, by calling principal."
+suspicious = "Creation outside the deployment pipeline, by a console session or leaked long-term key, followed by administrator policy and a new key or password; a role trusting an unknown outside account."
+carry = "Caller ARN or identity, access key, new principal, policies, trust document."
+basis = "analytic:AN0900"
+
+[[steps]]
+platform = "IaaS"
+look = "Access keys or console passwords made by one identity for another, including after the creation call."
+suspicious = "A caller creating credentials for a different user it does not administer, or reactivating a dormant account."
+carry = "Caller, target user, key ID, later use of that key."
+basis = "ref:splunk:2a9b80d3-6340-4345-11ad-212bf3d0d111"
+
+[[steps]]
+platform = "SaaS"
+look = "User-created and provisioning events in each SaaS product; reconcile accounts that exist only there against the identity provider and HR records."
+suspicious = "A local account that bypasses single sign-on, created by an admin from a new source or at an unusual time, especially with admin rights or API tokens."
+carry = "Product, creator, account, role, sign-in method."
+basis = "analytic:AN0901"
+
+[[steps]]
+platform = "Office Suite"
+look = "Add user and Add member to group in the office suite audit log, including guests and groups that grant mail, file or admin access."
+suspicious = "A new account placed straight into a privileged or sensitive group, or a guest later changed to member, by an actor with no such duty."
+carry = "Actor, account, groups, mailbox or sites reached."
+basis = "analytic:AN0902"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Bursts of application or service principal creation by one user or by another service principal."
+suspicious = "More new applications than that actor's history supports (for example several within minutes), generic names, or creation by an application that normally creates none."
+carry = "Creator, application IDs, permissions requested, secrets added."
+basis = "ref:splunk:32880707-f512-414e-bd7f-204c0c85b758"
+
+[disposition]
+confirm = "An account nobody requested was created by a compromised or unexplained actor, particularly with privilege, credentials or sign-ins from outside the organisation's sources."
+refute = "The creator is the provisioning system, pipeline or a named administrator with a matching request, and the account's access and use fit its purpose."
+open = "The request cannot be traced and the account has not been used. Ask the creator and resource owner, disable it if no owner appears, and review what the creator did."

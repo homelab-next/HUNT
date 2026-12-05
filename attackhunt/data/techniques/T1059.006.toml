@@ -1,0 +1,129 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran their own Python code, through an installed or brought-along interpreter, to execute commands, collect data, load further code or hold access."
+benign = "Developers, data jobs, system tools, installers and package builds run Python constantly, some with -c one-liners and network calls. Many applications ship a private interpreter. Package installs run setup code that downloads. Judge by script location and content, parent, account, destination and whether the same run recurs on peers or a schedule."
+blind = "Code run inside an interactive interpreter or a notebook leaves no command line. Frozen executables do not show as Python. Imports and native calls are not logged by default. In-memory modules fetched over TLS cannot be read from the network. Appliances may keep little history."
+next = ["T1059.004", "T1059.001", "T1195.001", "T1105", "T1546.018", "T1071.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "python.exe, pythonw.exe, py.exe and renamed interpreters (original file name differs): image path, parent, script path. Compare with where Python is normally installed."
+suspicious = "Interpreter or embeddable package in AppData, ProgramData, Temp or Public; renamed binary; parent is office, browser, mail, shortcut or script host; pythonw running a file without a .py name."
+carry = "Path, hash, parent, script, user."
+basis = "ref:splunk:6735153f-2da0-4eba-a428-288898613837"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines and what followed: -c with base64 decoding or exec, child shells, connections, persistence writes."
+suspicious = "Encoded one-liners, PowerShell or cmd children, or traffic to destinations the host never used, soon after the script arrived."
+carry = "Decoded content, destinations, child commands."
+basis = "analytic:AN0172"
+
+[[steps]]
+platform = "Linux"
+look = "Python run by service accounts, cron, systemd units or from /tmp and /dev/shm; command line and parent against the host's usual runs."
+suspicious = "One-liners that open sockets, spawn a shell through pty or subprocess, or decode and execute; a web service spawning Python for the first time."
+carry = "Command, parent, user, script hash, remote address."
+basis = "analytic:AN0174"
+
+[[steps]]
+platform = "Linux"
+look = "What Python processes touch: credential files, other processes' memory under /proc, ptrace use, outbound connections."
+suspicious = "Reads of shadow, SSH keys or cloud credentials, or memory access, by a script with no such job."
+carry = "Files read, target processes, destinations."
+basis = "analytic:AN0174"
+
+[[steps]]
+platform = "Linux"
+look = "New .pth files or sitecustomize.py in site-packages, and package builds that contact destinations other than the package index."
+suspicious = "A .pth that imports or executes code, written by something other than the package installer; build-time beacons."
+carry = "File content, writer, package name and version."
+basis = "ref:sigma:e3652ba3-0ad8-4010-a957-b7ba369e7bac"
+
+[[steps]]
+platform = "macOS"
+look = "Python started from Terminal pastes, app bundles or launchd jobs, followed by connections, system enumeration or persistence."
+suspicious = "Python from an unsigned or downloaded app, a LaunchAgent in a user folder pointing at a script, or keychain access."
+carry = "Plist, script, bundle signer, destinations."
+basis = "analytic:AN0173"
+
+[[steps]]
+platform = "ESXi"
+look = "Python invocations in shell history and logs, and .py files on datastores or temporary folders."
+suspicious = "Interactive Python after an SSH logon outside maintenance, scripts that do not belong to the build, or socket and VM enumeration code."
+carry = "Session source, command, file, hash."
+basis = "analytic:AN0175"
+
+[disposition]
+confirm = "A script of unknown origin run by Python downloads or runs code, reaches unexplained destinations, reads secrets or persists."
+refute = "The script belongs to an installed application, repository or scheduled job, its content matches that purpose, and its destinations are the expected ones."
+open = "The code was passed inline or deleted and logs are partial. Collect the script, interpreter folder and process memory if still running, and watch the destination."
