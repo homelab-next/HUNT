@@ -63,3 +63,27 @@ basis = "analytic:AN1433"
 confirm = "A config or variable not belonging to the product names a manager assembly that the program loaded."
 refute = "The vendor ships that config and assembly, matching hashes across hosts."
 open = "The config exists but no load is recorded. Collect config and named assembly and find what would start the program."
+
+[[evasion]]
+defeats = 3
+how = "The variables are given only to the one program being started, so no registry key or script text holds them."
+still_seen = "A .NET program loading an assembly its other instances never load, where library loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "The program, config and library are placed in a folder named like a real product, not a temporary or public one."
+still_seen = "The creation of a config file and library by something other than that product's installer, and the manager elements in the config if the file is retrieved."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The config file is removed or restored after the program has started."
+still_seen = "The load of the unrecognised assembly by the program, and the config's write and delete records where file activity is collected."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "The assembly does its work inside the host with no child process or injection."
+still_seen = "The assembly load itself, and connections from a program that does not normally make them where connections are recorded."
+module = "module-load"

@@ -69,3 +69,27 @@ basis = "writer"
 confirm = "An instance no person or pipeline claims, created by an unusual identity, with open access, a mounted copy, a strong role or abusive traffic."
 refute = "The creator confirms it, or the pipeline run, image, tags, network and role match approved deployment."
 open = "The creator is an automation identity with no run record, or the instance is gone. Use flow records and the identity's other calls."
+
+[[evasion]]
+defeats = 1
+how = "The instance is created with an existing pipeline or automation identity, so the actor looks normal."
+still_seen = "An instance creation with no matching pipeline run or declared template, and the session or source address differing from the pipeline's."
+module = "instance-creation"
+
+[[evasion]]
+defeats = 2
+how = "An approved image, ordinary size and copied tags are used."
+still_seen = "The creation record still has no owner, ticket or deployment run behind it."
+module = "instance-creation"
+
+[[evasion]]
+defeats = 4
+how = "An existing open rule set, role and key are reused, so no access change is made around creation."
+still_seen = "Flows to and from the new instance's addresses, where flow logging covers its network."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 1
+how = "The instance is built in a region or linked account whose control events are not collected."
+gap = true
+needs = "Control events from every region and account, or an independent inventory or billing listing of all of them."

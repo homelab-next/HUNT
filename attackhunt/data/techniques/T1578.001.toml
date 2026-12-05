@@ -68,3 +68,27 @@ basis = "writer"
 confirm = "A snapshot outside any policy, by an identity with no backup role, then shared, copied out, exported or mounted on an instance nobody owns."
 refute = "A backup policy, pipeline or ticket accounts for the actor and snapshot, and the copy stayed private and in expected accounts and regions."
 open = "The snapshot exists but later access cannot be seen. Check current and past sharing permissions and the volumes made from it."
+
+[[evasion]]
+defeats = 1
+how = "No new snapshot is made: an existing backup snapshot is shared, copied or turned into a volume."
+still_seen = "The sharing change, copy or volume creation naming the old snapshot, by an identity or address the backup process does not use."
+module = "snapshot-modification"
+
+[[evasion]]
+defeats = 1
+how = "The snapshot is taken with the backup role and named and tagged like policy copies."
+still_seen = "The call arriving from a session, source address or time that the backup schedule does not use, where control events are retained."
+module = "snapshot-creation"
+
+[[evasion]]
+defeats = 3
+how = "The copy is never shared outside: it is mounted on an instance inside the same account."
+still_seen = "A volume built from the snapshot and attached to an instance unrelated to the source, matched by snapshot and volume IDs."
+module = "volume-creation"
+
+[[evasion]]
+defeats = 3
+how = "The snapshot's blocks are read directly through the provider's interface, with no share, volume or instance."
+gap = true
+needs = "Data events for direct snapshot block reads, enabled before the access."

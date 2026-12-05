@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "Memory shows an altered callback table, or a write sequence and message are followed by foreign behaviour in the target."
 refute = "The source is a known product performing its documented injection, and the table is intact."
 open = "A suspicious process access with no memory evidence. Capture memory while the processes still run and analyse the source binary."
+
+[[evasion]]
+defeats = 1
+how = "The code that opens the target runs inside a signed, ordinary-looking process, so the source does not look suspicious."
+still_seen = "Memory writes and protection changes from that process into the GUI process, only where such calls are recorded."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 4
+how = "The original table pointer is put back as soon as the payload has run."
+still_seen = "What the target process then does that it never did before, such as new children, where process creation is recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The memory is written by methods the sensor does not report, the table is restored at once and the payload stays quiet inside the target."
+gap = true
+needs = "API or memory-write telemetry covering those methods, or a memory capture of the target while the payload is still resident."

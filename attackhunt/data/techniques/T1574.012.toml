@@ -68,3 +68,27 @@ basis = "analytic:AN1319"
 confirm = "A profiler setting nobody can account for causes a .NET process to load an unknown DLL."
 refute = "The CLSID and DLL belong to an installed monitoring or development product with a matching signer."
 open = "Variables exist but the DLL is missing or never loaded. Preserve the values, find the writer and check script logs."
+
+[[evasion]]
+defeats = 1
+how = "The variables are given only to one new process, so no registry value is written."
+still_seen = "The .NET process loading an unrecognised profiler library, where library loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "The library is named by path variable, so no COM class registration exists to find."
+still_seen = "The load of that library by a .NET process, where library loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 3
+how = "The variables are set from a compiled parent program, so no script or command text holds them."
+still_seen = "The child .NET process loading a library that its other instances do not, where library loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 4
+how = "The library is named like a monitoring product's and aimed at a single program, so it is not seen spreading."
+still_seen = "A signer or hash that does not match the product's, and the library's creation by something other than its installer."
+module = "file-creation"
