@@ -85,3 +85,21 @@ basis = "analytic:AN1181"
 confirm = "One process produces bursts of generated names, mostly failing, and talks to the one that resolves; or the names match a known algorithm."
 refute = "The names belong to a product's lookups or a browser probe from a known signed process, with no follow-on connection of concern."
 open = "Bursts are seen in resolver logs but the client sits behind a forwarder. Get logs nearer the host to name the machine and process."
+
+[[evasion]]
+defeats = 1
+how = "Generate only a few names per day, so no window shows a burst or a high failure ratio."
+still_seen = "Where resolver logs are retained for weeks, one client's steady run of never-seen domains that fail."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 1
+how = "Resolve through an encrypted or outside resolver, so the failed lookups do not appear in local logs."
+still_seen = "Where connections are recorded per process, a non-browser process reaching a public resolver service."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Have the first name tried be registered in advance, so there is no run of failures before the success."
+gap = true
+needs = "The algorithm or a known-domain list from analysing the sample, or domain age data for every resolved name"

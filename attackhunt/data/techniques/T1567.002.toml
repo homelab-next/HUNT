@@ -137,3 +137,27 @@ basis = "analytic:AN1574"
 confirm = "Files the user or host has no reason to export went to a storage account that is not the company's, or by a tool and configuration nobody can account for."
 refute = "Tool, destination account and schedule match a sanctioned backup, sync or data exchange, confirmed by its owner, and the files fit that purpose."
 open = "Volume to a storage service is shown but not the account or content. Collect the tool configuration, archives and proxy detail, and ask the user and data owner."
+
+[[evasion]]
+defeats = 3
+how = "Upload with the browser or the sanctioned sync client signed into an outside account, so process and domain look normal."
+still_seen = "Where a decrypting proxy records the account or tenant, uploads to one that is not the company's."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 3
+how = "Send in small amounts over weeks, staying under the per-window volume baseline."
+still_seen = "Where flows are retained for months, the cumulative bytes sent to storage services by one host against its peers."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "Supply the remote's settings at run time or remove them afterwards, leaving no configuration file on disk."
+still_seen = "Where process creation is recorded, the transfer tool or script starting, with its hash and parent."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Copy the data first to a device or cloud location we do not monitor and upload from there."
+gap = true
+needs = "Records of the transfer to that device or location, and cloud-side access and sharing logs"

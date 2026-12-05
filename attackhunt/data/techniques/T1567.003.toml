@@ -105,3 +105,21 @@ basis = "analytic:AN0790"
 confirm = "A paste holding our data was sent by a process or person with no reason to, or the recovered paste or command shows internal content going out."
 refute = "The upload was a deliberate, harmless snippet confirmed by its author, or traffic was only reading."
 open = "A connection or POST is seen but not the content. Look for the paste address in command output, browser history and proxy logs, and request removal if it is found."
+
+[[evasion]]
+defeats = 3
+how = "Encrypt the content before posting, so a recovered paste or proxy body does not show what was taken."
+still_seen = "Where connections are recorded per process, the posting process, destination, times and the files it read if audited."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Use a paste or text-sharing site that is not on the local list."
+still_seen = "Where a proxy records method and size, uploads by a script or unusual process to a site new to the estate."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 1
+how = "Paste by hand in a browser, so there is no script or command line."
+still_seen = "Where a decrypting proxy is in place, the POST to the paste service with its user, size and time."
+module = "network-traffic-content"

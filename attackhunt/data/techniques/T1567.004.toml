@@ -115,3 +115,21 @@ basis = "analytic:AN0440"
 confirm = "Our data went, or is set to keep going, to a webhook that nobody in the organisation owns or can explain."
 refute = "The endpoint belongs to us or a sanctioned vendor, the sender is a known integration and the payload is the expected notification."
 open = "The URL's owner cannot be told or bodies are not visible. Ask the integration owner, preserve the hook and delivery history, then disable it if no one claims it."
+
+[[evasion]]
+defeats = 1
+how = "Fetch or decode the webhook address at run time, so no command line or script text holds it."
+still_seen = "Where connections are recorded per process, the posting process reaching a webhook domain."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Post from a browser or chat client process to a webhook in an outside workspace on the same provider we use."
+still_seen = "Where a decrypting proxy keeps paths, a workspace or hook identifier that is not one of ours, with the body size."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 6
+how = "Create the hook, let it deliver, then delete it before current hooks are listed."
+still_seen = "Where the service's audit log is retained, the creation and deletion entries with actor and source."
+module = "application-log-content"

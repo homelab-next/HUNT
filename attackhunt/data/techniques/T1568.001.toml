@@ -100,3 +100,21 @@ basis = "analytic:AN1334"
 confirm = "A process without a business purpose follows a domain whose addresses churn across unrelated networks, and other evidence ties it to unwanted code."
 refute = "The domain belongs to a known delivery or cloud service and the answers stay in that provider's networks."
 open = "Rotation is seen but the client or domain owner is unknown. Collect more answer history, find the process and isolate if it has no explanation."
+
+[[evasion]]
+defeats = 1
+how = "Rotate slowly through a small pool with ordinary TTLs, so a few days of answers do not look like flux."
+still_seen = "Where long passive DNS history is available, addresses accumulating over weeks across unrelated networks."
+module = "passive-dns"
+
+[[evasion]]
+defeats = 1
+how = "Resolve through an encrypted or outside resolver, so local resolver logs keep no answers."
+still_seen = "Where connections are recorded per process, a non-browser process reaching a public resolver service."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Keep the changing hosts behind one large delivery or proxy service, so answers look like any hosted site."
+gap = true
+needs = "The sample or its configuration, or reputation and registration data tying the domain to the activity"

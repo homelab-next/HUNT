@@ -90,3 +90,21 @@ basis = "analytic:AN0731"
 confirm = "A process repeatedly connects to destinations or ports that can be derived from DNS answers and not otherwise explained."
 refute = "The difference is due to a proxy, NAT, SRV record or documented configuration."
 open = "Mismatch is seen once, or the formula does not hold. Capture traffic and answers for longer or examine the binary for the calculation."
+
+[[evasion]]
+defeats = 1
+how = "Also connect to the returned address as a decoy, so the lookup appears to be followed normally."
+still_seen = "Where connections are recorded per process, further connections to destinations no logged answer returned."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Use a keyed or changing calculation, so no formula can be inferred from answer and destination pairs."
+still_seen = "The process still connects to addresses or ports that its DNS answers did not give."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Resolve through encrypted DNS or an outside resolver, so the answers used in the calculation are not logged."
+gap = true
+needs = "The DNS answers as the process received them, or analysis of the binary"
