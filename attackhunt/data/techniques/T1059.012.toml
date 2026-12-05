@@ -1,0 +1,62 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used the ESXi command line (esxcli, vim-cmd and related shell tools) to inspect or change the hypervisor or its virtual machines for their own ends."
+benign = "Administrators, backup and monitoring tools and patching automation run esxcli and vim-cmd. They use known management sources and accounts, in maintenance windows, with a change record, and repeat the same commands across hosts on schedule. Vendor support sessions enable SSH and read many settings: check the support case. One VM stop with a matching ticket differs from stopping every VM on a host."
+blind = "Actions through the management API or vCenter do not appear as shell commands. The shell log is local and can be cleared or lost at reboot unless sent off the host. Commands run inside guests from the hypervisor are another technique (ESXi administration command)."
+next = ["T1021.004", "T1675", "T1673", "T1489", "T1486", "T1685.006"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and SSH logons (auth.log) and the commands that follow (shell.log). Join by user and time; note when SSH or the shell was switched on (vim-cmd hostsvc/enable_ssh)."
+suspicious = "Logon from a first-seen source or outside maintenance windows, SSH enabled just before, root used where named accounts are the rule."
+carry = "Source address, account, session times, ESXi host."
+basis = "analytic:AN1537"
+
+[[steps]]
+platform = "ESXi"
+look = "Inventory commands: esxcli vm process list, system, storage, network or vsan get and list; vim-cmd vmsvc/getallvms."
+suspicious = "A burst of several kinds of discovery in one session by an account that does not normally do it, especially before changes."
+carry = "Command list and order, account, source."
+basis = "ref:sigma:5f1573a7-363b-4114-9208-ad7a61de46eb"
+
+[[steps]]
+platform = "ESXi"
+look = "VM termination or power-off: esxcli vm process kill, vim-cmd vmsvc/power.off, and snapshot removal (vim-cmd vmsvc/snapshot.removeall)."
+suspicious = "Many VMs stopped in a loop, or snapshots removed first. Treat as possible preparation for encryption."
+carry = "VM names, times, script file if the commands came from one."
+basis = "ref:sigma:2992ac4d-31e9-4325-99f2-b18a73221bb2"
+
+[[steps]]
+platform = "ESXi"
+look = "Logging and firewall changes: esxcli system syslog config set, esxcli network firewall set or ruleset changes."
+suspicious = "Remote log target removed or changed, firewall disabled, with no change record."
+carry = "Old and new setting, account, time; the log gap that follows."
+basis = "ref:sigma:38eb1dbb-011f-40b1-a126-cf03a0210563"
+
+[[steps]]
+platform = "ESXi"
+look = "Access changes: esxcli system account add, esxcli system permission set with an Admin role."
+suspicious = "A new local account, or a role granted to one, outside provisioning."
+carry = "New account, role, creator session."
+basis = "ref:sigma:9691f58d-92c1-4416-8bf3-2edd753ec9cf"
+
+[[steps]]
+platform = "ESXi"
+look = "Software and execution changes: esxcli software vib install, acceptance level changes, execInstalledOnly turned off, files run from /tmp or a datastore."
+suspicious = "A package installed with forced or lowered signature checks, or a binary run from a datastore after protection was relaxed."
+carry = "Package or file hash, path, command, account."
+basis = "writer"
+
+[disposition]
+confirm = "An unexplained session runs hypervisor commands that stop VMs, weaken logging or firewall, add access or stage files."
+refute = "Account, source and command set match a ticket, a named management tool or a support case."
+open = "Commands are known but the session's origin or account owner is not. Check authentication records and keep the host's logs forwarded."

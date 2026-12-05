@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone enumerated the local groups of a host and their members, to find privileged accounts on it."
+benign = "Inventory and compliance agents, installers, login scripts, management services and administrators read local groups. They recur on schedule from the same parent and host set, often reading only one group by its well-known SID. Judge by parent, user, how many hosts a source asks and what runs just before and after."
+blind = "Native API calls from inside a program, direct reads of /etc/group and queries by shell built-ins leave little. Windows enumeration events need their audit subcategories. Output may stay on screen only."
+next = ["T1087.001", "T1069.002", "T1033", "T1021.002", "T1003.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "net or net1 localgroup (no /domain), wmic group, Get-LocalGroup, Get-LocalGroupMember, Get-WmiObject Win32_Group. Check script block records for the cmdlets."
+suspicious = "Parent is an office program, web server, script host or remote execution; Administrators or Remote Desktop Users asked beside whoami, hostname, quser."
+carry = "Command line, parent, user, logon ID, host."
+basis = "analytic:AN0317"
+
+[[steps]]
+platform = "Windows"
+look = "Events 4799 (local group membership enumerated) and 4798 (a user's local groups enumerated): who asked, with which process."
+suspicious = "An unusual process or a user account not on the admin list; one source account asking many hosts in a short time (remote enumeration)."
+carry = "Subject account and logon ID, process, group, hosts; join 4624 type 3 for the source."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Collection tooling: SharpHound-like command lines or its zip and JSON output, or accesschk run against groups and services."
+suspicious = "A collector binary, its output files, or local group collection across many hosts that nobody scheduled."
+carry = "Binary hash, output files, account, targets."
+basis = "ref:sigma:f376c8a7-a2d0-4ddc-aa0c-16c17236d962"
+
+[[steps]]
+platform = "Linux"
+look = "groups, id, getent group, and cat or grep of /etc/group or /etc/sudoers; the same from enumeration scripts."
+suspicious = "Run by a service account or a shell spawned by a service; sudo or wheel membership checked within seconds of other host discovery."
+carry = "Command line, user, parent process, session source."
+basis = "ref:sigma:676381a6-15ca-4d73-a9c8-6a22e970b90d"
+
+[[steps]]
+platform = "macOS"
+look = "dscl . -list /Groups, dscl . -read /Groups/admin, dscacheutil -q group, dsmemberutil, id and groups."
+suspicious = "Launched by an unsigned app, a launch agent or osascript; admin membership checked before a password prompt or privilege change."
+carry = "Command line, parent, signer, user."
+basis = "ref:sigma:89bb1f97-c7b9-40e8-b52b-7d6afbd67276"
+
+[disposition]
+confirm = "A process or account with no administrative reason listed privileged local groups, with other discovery or later use of those members."
+refute = "Parent and user belong to a known agent, installer or administrator doing a recorded task."
+open = "Only an enumeration event naming a generic process exists. Find that process's origin and command line, or its remote caller."

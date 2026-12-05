@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone enumerated directory domain groups and their members to find privileged accounts and paths to them."
+benign = "Identity management, auditing, monitoring and applications query groups continually from fixed servers and service accounts with repeatable filters. Helpdesk and administrators look up single groups from admin workstations. Compare source, account, breadth (all groups and members versus one) and whether this identity did it before."
+blind = "Collectors using LDAP or directory web services leave no command line, and ordinary LDAP reads are not logged on domain controllers by default. Encrypted LDAP hides filters on the wire. Slow, narrow queries blend with normal use."
+next = ["T1087.002", "T1482", "T1558.003", "T1021.001", "T1078.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "net group /domain, net localgroup /domain, dsquery group, wmic queries in the directory namespace, Get-ADGroup, Get-ADGroupMember, Get-ADPrincipalGroupMembership."
+suspicious = "Domain Admins, Enterprise Admins or similar asked from an ordinary workstation or server by a user who never has, near other discovery."
+carry = "Command line, parent, user, host, group names."
+basis = "analytic:AN1025"
+
+[[steps]]
+platform = "Windows"
+look = "Script block records for [adsisearcher] with an objectcategory=group filter, Get-DomainGroup, Get-DomainGroupMember."
+suspicious = "Search-everything filters, recursion into privileged groups, or encoded or downloaded script content."
+carry = "Script text, host, user, logon ID."
+basis = "ref:splunk:089c862f-5f83-49b5-b1c8-7e4ff66560c7"
+
+[[steps]]
+platform = "Windows"
+look = "Collectors and exporters: SharpHound, AdFind, ADExplorer snapshots, ldifde exports, by command line, original file name and output files."
+suspicious = "Binaries run from writable folders or renamed, or a snapshot or JSON/zip set appearing on a host that does not do audits."
+carry = "Hashes, output files and where they went, account."
+basis = "ref:sigma:9a132afa-654e-11eb-ae93-0242ac130002"
+
+[[steps]]
+platform = "Windows"
+look = "Network side: processes connecting to LDAP (389, 636) or directory web services (9389); on controllers, per-source query volume where LDAP search logging exists."
+suspicious = "A non-management process or a first-seen host reading large numbers of group objects in minutes."
+carry = "Source host, process, account, controller, volume."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "ldapsearch with group filters, samba-tool group list or listmembers, net ads or net rpc group, scripts using LDAP libraries; connections to 389 or 636."
+suspicious = "Run by a service account or from a host that is not domain tooling; password on the command line; broad subtree search."
+carry = "Command line, bind account, server, output file."
+basis = "analytic:AN1026"
+
+[[steps]]
+platform = "macOS"
+look = "dscacheutil -q group on a bound host, dscl against the Active Directory node (-list or -read of /Groups), ldapsearch."
+suspicious = "Run by scripts or an unfamiliar parent soon after logon, with domain trust or user listing."
+carry = "Command line, parent, user, domain."
+basis = "analytic:AN1027"
+
+[disposition]
+confirm = "An account or host with no directory role pulled privileged or wholesale group data, then used or targeted what it found."
+refute = "The query matches a known application, audit or administrator task from its usual source."
+open = "Only directory-side traffic from a source with no process records. Identify the host and process and watch for use of listed accounts."

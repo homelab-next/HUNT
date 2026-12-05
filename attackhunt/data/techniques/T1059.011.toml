@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran their own Lua code, through a stand-alone interpreter or a program that embeds Lua, to execute actions on a host or device."
+benign = "Games, network scanners with Lua scripting, web servers and proxies with Lua modules, editors and automation tools run Lua constantly: the script ships with the product, sits in its install folder, matches the vendor package on peers and its host process behaves as usual. Developers run interpreters on their own machines. Compare the script's path, hash, owner and install time with the package before judging the interpreter."
+blind = "Lua inside a program leaves no process or command record; only the host program's actions show. Compiled bytecode is not readable at a glance. Renamed or statically linked interpreters escape name matching. Network devices often record no script execution at all."
+next = ["T1105", "T1036.005", "T1195.002", "T1547.001", "T1053.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Runs of lua.exe, luajit.exe, wlua.exe or lua5x.exe: -e inline code or a script argument. Stack path, hash, script and parent across hosts."
+suspicious = "Interpreter in AppData, ProgramData or Temp; inline code; parent is an office program, script host or service with no Lua purpose; seen on one host."
+carry = "Command line, parent chain, interpreter and script hashes, user."
+basis = "analytic:AN0278"
+
+[[steps]]
+platform = "Windows"
+look = "New .lua or compiled Lua files, and an interpreter or lua DLL written beside them. Read the script for os.execute, io.popen, sockets or loadstring of decoded data."
+suspicious = "Interpreter, DLL and script dropped together by a downloader or archive; obfuscated or compiled script outside any product folder."
+carry = "File paths, hashes, writing process, addresses found in the script."
+basis = "analytic:AN0278"
+
+[[steps]]
+platform = "Windows"
+look = "Programs loading a Lua DLL, and what they do after: child processes, connections, persistence entries."
+suspicious = "An unfamiliar or sideloaded host loading Lua, or a signed program loading it from a writable folder it normally does not use."
+carry = "Host process, DLL hash, load path, following children and destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Runs of lua, lua5.x or luajit by user, parent and script; scripts newly written in /tmp, /dev/shm or home folders; nmap --script naming a local file."
+suspicious = "Interpreter started by a web, database or proxy service account; script from a temporary folder; script removed soon after running."
+carry = "Command line, script hash, file owner and times, user, parent."
+basis = "analytic:AN0279"
+
+[[steps]]
+platform = "Linux"
+look = "Services that embed Lua (web servers, proxies, key-value stores): changed configuration or script files, and shells or downloaders started by the service."
+suspicious = "A Lua file or inline block changed outside a deployment, followed by a shell, outbound connection or new file from the service."
+carry = "Changed file and diff, service, requests around the first run."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Command lines invoking lua or luajit (installed by package managers or bundled with apps), and automation tools driven by Lua such as Hammerspoon (~/.hammerspoon/init.lua)."
+suspicious = "An interpreter bundled beside an unsigned binary, an unexpected parent, or an init script changed to start processes or make connections."
+carry = "Command line, script path and hash, signer, parent."
+basis = "analytic:AN0280"
+
+[[steps]]
+platform = "Network Devices"
+look = "On devices that support Lua: configured or loaded scripts, script run records, and new Lua files on device storage. Compare with the approved configuration and vendor image."
+suspicious = "A script nobody registered, one that hooks web, VPN or management handlers, or a file changed without a change record or upgrade."
+carry = "Device, script name and hash, account, session source, time."
+basis = "analytic:AN0281"
+
+[disposition]
+confirm = "Lua code that no owner or package explains performs execution, collection, persistence or network control."
+refute = "The script and interpreter match an installed product or a developer's own work, and their actions fit its purpose."
+open = "Only a Lua library load or bytecode file is seen, with no readable script. Recover the file or process memory and watch the host process."

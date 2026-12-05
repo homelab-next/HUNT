@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with access to a cloud, office or SaaS service listed its groups, roles and permission assignments to find privilege."
+benign = "Posture scanners, access reviews, provisioning, backup apps and administration portals read groups and roles heavily. They use fixed app identities and addresses, on schedule. A portal page load fires many reads. Check whether the identity, client and address normally do this and whether the breadth fits its job."
+blind = "Read operations are often not logged unless data-access or API activity logging is turned on, and some services never record them. Data returned is not visible. Reading with an already-authorised app looks like that app."
+next = ["T1087.004", "T1526", "T1580", "T1098.003", "T1078.004"]
+
+[[evidence]]
+id = "group-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "group-metadata"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "group-enumeration"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Role and group reads: AWS ListGroups, ListRoles, GetGroup, ListAttachedGroupPolicies, GetAccountAuthorizationDetails; equivalents for role assignment or IAM policy reads on other clouds."
+suspicious = "Many different list calls in minutes, a workload identity that never calls IAM, denied calls mixed in, or a new address or user agent."
+carry = "Identity, access key or token, address, user agent, calls, errors."
+basis = "analytic:AN0695"
+
+[[steps]]
+platform = "IaaS"
+look = "Self-permission probing: calls asking what the caller may do, such as Kubernetes selfsubjectrulesreviews where the cluster audit log is kept."
+suspicious = "Probing by a service account or token that never did it, followed by listing roles and bindings."
+carry = "Identity, source address, cluster or account, later actions."
+basis = "ref:sigma:84b777bd-c946-4d17-aa2e-c39f5a454325"
+
+[[steps]]
+platform = "Office Suite"
+look = "Role and group listing by shell or API: Get-MsolRole, Get-RoleGroupMember, directory role and group reads through the directory API; admin module installs."
+suspicious = "Run by a normal user, from a host that is not an admin workstation, or sweeping all roles then each member list."
+carry = "User, app ID, address, cmdlets or request paths."
+basis = "analytic:AN0696"
+
+[[steps]]
+platform = "SaaS"
+look = "API or audit records of role, permission and team listing, per actor and client; export of member or role reports."
+suspicious = "A new token or app reading the whole permission structure, off-baseline hours or addresses, then access to admins' data."
+carry = "Actor, client, address, endpoints, volume."
+basis = "analytic:AN0697"
+
+[disposition]
+confirm = "An identity from an unusual source or client enumerated roles and memberships broadly, or then used or changed a privileged one."
+refute = "The caller is a known scanner or integration, or an administrator doing a recorded review."
+open = "Reads are visible only partly or the token's holder is unknown. Review that identity's sign-ins and revoke if unsure."

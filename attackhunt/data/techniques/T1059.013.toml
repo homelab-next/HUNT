@@ -1,0 +1,63 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a container command line, daemon API or SDK to pull, build, start or enter containers and run commands of their choosing."
+benign = "CI/CD runners, orchestrators, developers and health checks drive the container API all day: known service identities, known hosts, images from your registry, repeatable commands. Engineers exec a shell to debug, usually one container, briefly, with a ticket or incident. Check the caller identity, source host, image origin and whether the same command recurs."
+blind = "Without API or audit logging, calls to a daemon socket leave only process traces, and SDK calls leave no command line. Commands typed inside an interactive session may not be recorded. Short-lived containers vanish with their file system."
+next = ["T1609", "T1610", "T1611", "T1613", "T1552.007"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "container-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "container-start"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "pod-creation"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Client invocations on hosts: docker, nerdctl, crictl, podman or kubectl with exec, run, build, pull, cp, or -H pointing at a remote daemon. Group by user, parent and host."
+suspicious = "Client run by a web or database service account, on a host that is not a build or admin machine, or fetched into a temporary folder first."
+carry = "Command line, user, parent chain, target container or cluster."
+basis = "analytic:AN0233"
+
+[[steps]]
+platform = "Containers"
+look = "exec into running containers, especially starting sh, bash or similar, then the processes that follow inside."
+suspicious = "An interactive shell from an unusual user or host, then package installs, downloads, credential file reads or scripts written."
+carry = "Container, image, exec command, child processes, destinations."
+basis = "ref:splunk:03b2b286-fa86-4ec9-b1a1-ec19d314bdf7"
+
+[[steps]]
+platform = "Containers"
+look = "Daemon or cluster API callers: source address, identity and client string; daemon listening on TCP (2375, 2376) and processes opening the daemon socket."
+suspicious = "Unauthenticated or outside access, a new client library or source, or a workload container talking to the daemon socket."
+carry = "Source, identity, API operations in order."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "Images pulled or built on the host, and containers created from them: registry, tag, entrypoint, mounts, privilege flags."
+suspicious = "Unknown public registry, build on a production host, host root or daemon socket mounted, privileged or host network, miner-like entrypoint."
+carry = "Image digest, create parameters, creator."
+basis = "analytic:AN0233"
+
+[disposition]
+confirm = "A caller with no business reason created, built or entered containers and ran commands that collect data, add access or reach the host."
+refute = "The caller, image and commands match a pipeline, orchestrator or acknowledged debugging session."
+open = "The caller is a shared token or the daemon socket with no identity. Trace which process or host held it and rotate it."

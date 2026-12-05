@@ -1,0 +1,22 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed groups, memberships or permissions to find out who holds privilege and where to move next."
+benign = "Administrators, audits, access reviews, inventory agents, login scripts and applications that check authorisation read groups constantly. They run from the same identities and hosts, on schedule, and ask the same questions. A person or process asking for privileged groups for the first time, among other discovery, is what stands out."
+blind = "Reading local files or cached membership, and lookups through APIs by already-running programs, may leave nothing. Many cloud and directory read operations are not logged by default. One quiet query by an administrator account looks routine."
+next = ["T1087", "T1482", "T1033", "T1021.002", "T1078"]
+
+[[triage]]
+if = "the question is about groups on one machine: net localgroup without /domain, Get-LocalGroup, Get-LocalGroupMember, Win32_Group, events 4798 or 4799; on Linux or macOS reading /etc/group, getent group on local files, dscl . -list /Groups. Carry: host, process, user, group names asked, remote target if any"
+then = "T1069.001"
+
+[[triage]]
+if = "the question goes to a directory domain: net group or net localgroup with /domain, Get-ADGroup, Get-ADGroupMember, dsquery group, LDAP filters for group objects, ldapsearch, directory collectors. Carry: source host, account, filters or group names, the domain controller asked, output files"
+then = "T1069.002"
+
+[[triage]]
+if = "the question goes to a cloud, identity provider or office service API: listing groups, directory roles, role assignments or policies, from a CLI, SDK or script. Carry: calling identity, source address, client, operations, scope read"
+then = "T1069.003"
+
+[disposition]
+confirm = "The querying identity or process has no reason to ask, and the queries sit beside other discovery or lead to use of the accounts found."
+refute = "The query belongs to a known tool, review or administrator task."
+open = "The query is seen but not the process or caller behind it. Collect process or API caller detail and watch the identity."
