@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Software on a compromised host sent web traffic claiming to be the user's browser and system so that it blends in."
+benign = "Management agents, updaters, test automation, headless rendering and developer scripts set browser-like user agents. Privacy tools and browser compatibility modes change attributes too. Identify the process and its owner and see whether it does this on many hosts."
+blind = "Encrypted content without inspection hides headers. A faithful copy of the local browser sent through the real browser looks identical. Stolen fingerprints replayed from the attacker's own machine appear only at the service side, not on this host."
+next = ["T1071.001", "T1082", "T1539", "T1550.004", "T1059"]
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Join HTTP user agents to the originating process; list processes other than browsers presenting browser strings."
+suspicious = "powershell.exe, wscript.exe or an unknown binary claiming a mainstream browser, with no browser in its lineage."
+carry = "Process, hash, user agent, destinations."
+basis = "analytic:AN2029"
+
+[[steps]]
+platform = "Windows"
+look = "Compare claimed platform, browser version and language with the host's inventory; where captured, compare the TLS client fingerprint with the real browser's."
+suspicious = "A browser not installed, an impossible OS or version, or a TLS fingerprint unlike the claimed browser."
+carry = "Header set, fingerprint, hosts sharing it."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Browser command lines with --headless, --user-agent= or a separate profile directory."
+suspicious = "Started by a script, service or document application rather than the user or a test platform."
+carry = "Command line, parent, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "curl, wget or Python requests with a browser user agent in arguments (-A, --user-agent) or in proxy records, from shells and cron."
+suspicious = "A desktop browser string from a server, service account or scheduled job."
+carry = "Command, user, schedule, destinations."
+basis = "analytic:AN2031"
+
+[[steps]]
+platform = "macOS"
+look = "curl, osascript or Python run by launch agents, login hooks or daemons making requests with browser strings."
+suspicious = "A Safari or Chrome identity inconsistent with the installed version, from a background job with no browser running."
+carry = "Job plist, script, user agent, destinations."
+basis = "analytic:AN2032"
+
+[disposition]
+confirm = "A non-browser or hidden browser process sends browser identities that do not fit the host, to destinations with no business reason."
+refute = "The process is a known tool or automation with that configured identity and expected destinations."
+open = "The process behind the requests is unknown. Join proxy records to host connection records by time and port."

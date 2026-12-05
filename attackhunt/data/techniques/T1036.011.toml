@@ -1,0 +1,47 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A Linux process overwrote its own argument memory so that process listings show a harmless command in place of what really ran."
+benign = "Servers such as database, web and mail daemons retitle their workers, and some runtimes set process titles. Those are packaged binaries whose shown name still relates to the executable. Check /proc/PID/exe, its package and how many hosts show the same."
+blind = "Only live processes show the difference unless exec arguments were logged at start. A process that exited leaves only the original record. Changes by a kernel rootkit to what /proc reports are not covered."
+next = ["T1036.009", "T1036.005", "T1059.004", "T1014", "T1055"]
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+why = "original arguments recorded at execution are what the current command line is compared with"
+
+[[steps]]
+platform = "Linux"
+look = "For each live process compare /proc/PID/cmdline and comm with the target of /proc/PID/exe."
+suspicious = "cmdline names a program that is not the executable (for example a cat or kworker title on a file in /dev/shm), long runs of null bytes after it, or a bracketed kernel-thread name on a process that has an exe link."
+carry = "PID, parent, exe path, hash, both names."
+basis = "analytic:AN0466"
+
+[[steps]]
+platform = "Linux"
+look = "Compare execve audit records or process-creation arguments for the same PID and start time with what ps shows now."
+suspicious = "The recorded launch differs entirely from the current command line."
+carry = "Original command, launcher, user, time."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Process modification records: prctl name changes and writes to own memory shortly after start, where collected."
+suspicious = "A recently written or unpackaged binary renaming itself just after launch, then opening sockets."
+carry = "Executable, calls seen, network peers or raw sockets."
+basis = "analytic:AN0466"
+
+[disposition]
+confirm = "The shown command disagrees with the executable and the recorded launch, on a program no package accounts for."
+refute = "A packaged service is known to retitle itself and its executable matches the package."
+open = "No launch record exists. Collect the executable through /proc/PID/exe and memory before stopping the process."
