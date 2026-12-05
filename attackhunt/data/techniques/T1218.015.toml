@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone made a trusted Electron or Chromium-based application run their commands or code, by launch arguments or altered application resources."
+benign = "These applications start many helper processes with switches such as --type=renderer, and updaters rewrite app.asar. Editors and developer tools legitimately start shells and interpreters. Compare with the same application and version on other hosts and with its update times."
+blind = "Script run inside the application's own process leaves no child. Changes in memory or in loaded web content are not seen. Debugging attachment may go unrecorded."
+next = ["T1554", "T1574", "T1059.007", "T1204.002", "T1547.001", "T1539"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Chromium or Electron launches with --gpu-launcher, --utility-cmd-prefix, --renderer-cmd-prefix, --inspect or remote debugging switches."
+suspicious = "A command supplied as a launcher value, or debugging switched on by a non-developer's process."
+carry = "Full command line, parent, user."
+basis = "analytic:AN0071"
+
+[[steps]]
+platform = "Windows"
+look = "Children of the application: cmd, PowerShell, script hosts, download tools."
+suspicious = "A chat or browser application starting any shell; a child unseen on other hosts."
+carry = "Process tree, commands, outside destinations."
+basis = "analytic:AN0071"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to app.asar, resources scripts or configuration, and the ELECTRON_RUN_AS_NODE variable set for a launch."
+suspicious = "A writer other than the installer or updater, or the application used as a plain script runtime."
+carry = "File, writer, hash against a clean copy."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Electron application processes with unusual switches or children such as sh, bash, curl or python."
+suspicious = "A shell from a desktop application that has no terminal feature."
+carry = "Command lines, user, parent."
+basis = "analytic:AN0072"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to app.asar or JavaScript and configuration under the install or user directory."
+suspicious = "Modification outside package manager activity."
+carry = "File, writer, time, autostart that launches it."
+basis = "analytic:AN0072"
+
+[[steps]]
+platform = "macOS"
+look = "Children such as sh, osascript or curl of executables inside application bundles."
+suspicious = "An application running commands unrelated to its function."
+carry = "Commands, bundle, parent."
+basis = "analytic:AN0073"
+
+[[steps]]
+platform = "macOS"
+look = "app.asar changes inside bundles and the bundle's code signature afterwards."
+suspicious = "A modified bundle that fails signature verification, written by something other than its updater."
+carry = "Bundle, writer, signature result, hash."
+basis = "analytic:AN0073"
+
+[disposition]
+confirm = "The application ran commands or modified resources that no update, plugin or developer activity explains."
+refute = "Children and file changes match the vendor's release behaviour or a known development task."
+open = "Resources differ but nothing ran visibly. Diff against a clean package of the same version."

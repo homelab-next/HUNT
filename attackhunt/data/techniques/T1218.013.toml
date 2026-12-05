@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used mavinject.exe to inject their DLL into a running process."
+benign = "The application virtualisation client (AppVClient.exe) launches mavinject on hosts that use App-V. Some accessibility, compatibility or monitoring products may call it too: same signed DLL, same parent, across many hosts."
+blind = "Injection by other code is T1055 and does not involve mavinject. A renamed copy needs original file name data. A DLL that unloads or acts quietly inside the target is hard to attribute."
+next = ["T1055.001", "T1218", "T1003.001", "T1105", "T1036.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines with a process ID and /INJECTRUNNING followed by a DLL path."
+suspicious = "Any parent other than AppVClient.exe; DLL in a user-writable folder or on a share."
+carry = "Target PID, DLL path, parent, user."
+basis = "ref:sigma:4f73421b-5a0b-4bbf-a892-5a7fb99bea66"
+
+[[steps]]
+platform = "Windows"
+look = "The /HMODULE form, which alters a binary's import table instead of a live process."
+suspicious = "A system or application file rewritten by mavinject."
+carry = "Modified file, added DLL, hashes."
+basis = "analytic:AN1207"
+
+[[steps]]
+platform = "Windows"
+look = "Binaries whose original file name is mavinject32.exe or mavinject64.exe but are named otherwise."
+suspicious = "Any renamed or relocated copy."
+carry = "Path, hash, writer."
+basis = "ref:sigma:e6474a1b-5390-49cd-ab41-8d88655f7394"
+
+[[steps]]
+platform = "Windows"
+look = "Resolve the PID to the target process; process access from mavinject and the DLL load in the target."
+suspicious = "Targets such as browsers, explorer, security agents or lsass.exe; an unsigned load."
+carry = "Target image, DLL hash."
+basis = "analytic:AN1207"
+
+[[steps]]
+platform = "Windows"
+look = "The target process after the load: children, connections, file writes."
+suspicious = "New behaviour that process does not normally show."
+carry = "Commands, destinations."
+basis = "analytic:AN1207"
+
+[disposition]
+confirm = "mavinject injected an unsanctioned DLL, particularly into a sensitive process."
+refute = "App-V on this host launched it with a published package's DLL."
+open = "The target or DLL is gone. Dump the process if still running and search for the DLL name elsewhere."

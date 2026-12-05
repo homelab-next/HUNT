@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran code through mmc.exe by having it open a crafted or user-staged .msc console or activate a chosen component."
+benign = "Administrators open system consoles (such as gpedit.msc or services.msc) from System32 many times a day, and some products ship their own .msc in program folders. Consoles saved by administrators on admin workstations recur there. Check origin, content and children."
+blind = "Actions taken inside a console by clicking leave little. A console that runs script in-process may spawn nothing. Remote use of the MMC application object over DCOM is covered by T1021.003."
+next = ["T1204.002", "T1548.002", "T1021.003", "T1059.001", "T1566.001", "T1546.015"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "mmc.exe command lines: path of each .msc, with /a or -Embedding; stack paths."
+suspicious = "A console from Downloads, Temp, AppData, mail cache, archive or share, or a look-alike folder such as C:\\Windows \\System32 with a space."
+carry = "Path, hash, parent, user."
+basis = "ref:splunk:ac30858b-7c25-4f0a-a7fa-bef036e49dc3"
+
+[[steps]]
+platform = "Windows"
+look = "New .msc files, their names and content."
+suspicious = "A downloaded file dressed as a document, reversed-text characters in the name, or embedded script, URLs or command tasks."
+carry = "File, origin, embedded commands."
+basis = "ref:sigma:9cfe4b27-1e56-48b4-b7a8-d46851c91a44"
+
+[[steps]]
+platform = "Windows"
+look = "Script engine libraries (vbscript.dll, jscript.dll, jscript9.dll) loaded by mmc.exe, and access to apds.dll where audited."
+suspicious = "Either soon after opening an untrusted console (a known script execution path)."
+carry = "Console file, loaded modules."
+basis = "ref:sigma:a9c73e8b-3b2d-4c45-8ef2-5f9a9c9998ad"
+
+[[steps]]
+platform = "Windows"
+look = "Unsigned or user-path libraries loaded by mmc.exe, and CLSID registrations it newly activates."
+suspicious = "A per-user snap-in registration or DLL planted to be picked up by an elevated console."
+carry = "DLL, CLSID, who wrote them."
+basis = "ref:splunk:7f04349c-e30d-11eb-bc7f-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Children of mmc.exe."
+suspicious = "cmd, PowerShell, script hosts, rundll32 or mshta, especially from an elevated or -Embedding instance."
+carry = "Command lines, integrity level, remote logon if any."
+basis = "ref:splunk:f6601940-4c74-11ec-b9b7-3e22fbd008af"
+
+[[steps]]
+platform = "Windows"
+look = "Connections and downloads by mmc.exe."
+suspicious = "Outside destinations from a console that manages only the local host."
+carry = "Destination, files."
+basis = "analytic:AN0622"
+
+[disposition]
+confirm = "An untrusted console or component made mmc.exe execute commands, load planted code or fetch content."
+refute = "A system or vendor console, unchanged, used by an administrator for its purpose."
+open = "The console is unavailable. Recover it and correlate with how the user received it."

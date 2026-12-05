@@ -1,0 +1,50 @@
+{
+ "technique": "T1218.014",
+ "references": [
+  {
+   "id": "sigma:9cfe4b27-1e56-48b4-b7a8-d46851c91a44",
+   "source": "SigmaHQ/sigma",
+   "name": "MMC Executing Files with Reversed Extensions Using RTLO Abuse",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mmc_rlo_abuse_pattern.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a9c73e8b-3b2d-4c45-8ef2-5f9a9c9998ad",
+   "source": "SigmaHQ/sigma",
+   "name": "MMC Loading Script Engines DLLs",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_win_mmc_loads_script_engine_dll.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:7f04349c-e30d-11eb-bc7f-acde48001122",
+   "source": "splunk/security_content",
+   "name": "UAC Bypass MMC Load Unsigned Dll",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/uac_bypass_mmc_load_unsigned_dll.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:ac30858b-7c25-4f0a-a7fa-bef036e49dc3",
+   "source": "splunk/security_content",
+   "name": "Windows Execution of Microsoft MSC File In Suspicious Path",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_execution_of_microsoft_msc_file_in_suspicious_path.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:f6601940-4c74-11ec-b9b7-3e22fbd008af",
+   "source": "splunk/security_content",
+   "name": "Mmc LOLBAS Execution Process Spawn",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/mmc_lolbas_execution_process_spawn.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
