@@ -25,6 +25,7 @@ from pathlib import Path, PurePosixPath
 
 from . import yamlish
 from .build import ID_FILE
+from .checks import GUID
 from .model import load_attack
 
 CACHE = Path(__file__).parent.parent / ".cache"
@@ -32,7 +33,11 @@ CACHE = Path(__file__).parent.parent / ".cache"
 MEMBER_CAP = 1_000_000            # bytes of one file read
 DOWNLOAD_CAP = 600_000_000        # bytes of one tarball
 UNPACKED_CAP = 5_000_000_000      # bytes one tarball may declare in all
-DESCRIPTION, LOGIC, NOTES, COMMAND, TESTS = 2000, 8000, 3000, 2000, 40
+DESCRIPTION, LOGIC, NOTES, COMMAND = 2000, 8000, 3000, 2000
+# an atomic test's: every test is kept, as a test case names one by its GUID
+ATOMIC_TESTS, ATOMIC_COMMAND, ARGUMENT = 500, 8000, 2000
+# what read_tarball counts of the atomic tests themselves
+TEST_COUNTS = ("tests", "tests_with_guid", "tests_unreadable", "tests_left_out", "clipped")
 
 _ID = re.compile(r"T\d{4}(?:\.\d{3})?")
 
@@ -96,7 +101,7 @@ def _reference(source, ident, title, **more):
     return {**base, **more}
 
 
-def _sigma(path, text):
+def _sigma(path, text, stats):
     doc = _Fields(text)
     if doc.get("status") in ("deprecated", "unsupported"):
         return None
@@ -112,7 +117,7 @@ def _sigma(path, text):
     return ref, numbers
 
 
-def _splunk(path, text):
+def _splunk(path, text, stats):
     doc = _Fields(text)
     if doc.get("status") in ("deprecated", "removed"):
         return None
@@ -131,17 +136,61 @@ def _splunk(path, text):
     return ref, numbers
 
 
-def _atomic(path, text):
+def _mapping(value):
+    if value in (None, ""):
+        return {}
+    if not isinstance(value, dict):
+        raise yamlish.Unreadable("expected a mapping")
+    return value
+
+
+def _atomic_test(test):
+    """(what is kept of one test, how many of its texts were cut)."""
+    cut = []
+
+    def long(value, cap=ATOMIC_COMMAND):
+        kept = _str(value, cap)
+        cut.extend([1] if value and len(value.strip()) > cap else [])
+        return kept
+
+    executor = test.get("executor")
+    executor = executor if isinstance(executor, dict) else {}
+    guid = _str(test.get("auto_generated_guid"), 100)
+    elevation = _str(executor.get("elevation_required"), 20).lower()
+    if elevation not in ("", "true", "false"):
+        raise yamlish.Unreadable("elevation_required is neither true nor false")
+    kept = {
+        "guid": guid.lower() if GUID.fullmatch(guid) else "",
+        "name": _str(test.get("name"), 300), "description": _str(test.get("description"), 600),
+        "platforms": _strings(test.get("supported_platforms")),
+        "executor": _str(executor.get("name"), 50),
+        "elevation_required": elevation == "true",
+        "arguments": {_str(name, 100): long(_mapping(spec).get("default"), ARGUMENT)
+                      for name, spec in _mapping(test.get("input_arguments")).items()},
+        "command": long(executor.get("command") or executor.get("steps")),
+        "cleanup_command": long(executor.get("cleanup_command")),
+        # what must be there first, in words: the commands that check or fetch it are not kept
+        "dependencies": [_str(d.get("description"), 600) for d in _mappings(test.get("dependencies"))],
+    }
+    return kept, len(cut)
+
+
+def _atomic(path, text, stats):
     doc = _Fields(text)
     number = _str(doc.get("attack_technique"), 20)
+    found = _mappings(doc.get("atomic_tests"))
+    stats["tests_left_out"] += max(0, len(found) - ATOMIC_TESTS)
     tests = []
-    for test in _mappings(doc.get("atomic_tests"))[:TESTS]:
-        executor = test.get("executor")
-        executor = executor if isinstance(executor, dict) else {}
-        tests.append({"name": _str(test.get("name"), 300), "description": _str(test.get("description"), 600),
-                      "platforms": _strings(test.get("supported_platforms")),
-                      "executor": _str(executor.get("name"), 50),
-                      "command": _str(executor.get("command") or executor.get("steps"), COMMAND)})
+    for test in found[:ATOMIC_TESTS]:
+        try:
+            kept, cut = _atomic_test(test)
+        except yamlish.Unreadable:
+            stats["tests_unreadable"] += 1
+            continue
+        tests.append(kept)
+        stats["tests"] += 1
+        stats["tests_with_guid"] += bool(kept["guid"])
+        stats["clipped"] += cut
     if not tests:
         return None
     name = _str(doc.get("display_name"), 300)
@@ -150,7 +199,7 @@ def _atomic(path, text):
     return ref, [number]
 
 
-def _car(path, text):
+def _car(path, text, stats):
     doc = _Fields(text)
     numbers = []
     for entry in _mappings(doc.get("coverage")):
@@ -166,7 +215,7 @@ def _car(path, text):
     return ref, numbers
 
 
-def _hearth(path, text):
+def _hearth(path, text, stats):
     parts = re.split(r"(?m)^---[ \t]*$", text.replace("\r\n", "\n"), maxsplit=2)
     if len(parts) != 3 or parts[0].strip():
         raise yamlish.Unreadable("no front matter")
@@ -211,6 +260,8 @@ def read_tarball(path, source, known, cap=MEMBER_CAP):
     refs, unknown, seen = {}, set(), set()
     stats = {"files": 0, "parsed": 0, "skipped": 0, "too_large": 0, "left_out": 0, "unmapped": 0, "references": 0,
              "commit": None}
+    if source == "atomic":
+        stats.update(dict.fromkeys(TEST_COUNTS, 0))
     total = 0
     # "r|gz": one pass, as a stream; members are read, never extracted
     with tarfile.open(path, "r|gz") as tar:
@@ -230,7 +281,7 @@ def read_tarball(path, source, known, cap=MEMBER_CAP):
                 continue
             data = tar.extractfile(member).read(cap)
             try:
-                found = spec["read"](inside, data.decode("utf-8"))
+                found = spec["read"](inside, data.decode("utf-8"), stats)
             except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
                 stats["skipped"] += 1
                 continue
@@ -357,6 +408,10 @@ def main(argv=None):
         print(f"{source}: {stats['commit']} {stats['files']} files, {stats['skipped']} skipped, "
               f"{stats['too_large']} too large, {stats['left_out']} left out, {stats['unmapped']} without a known "
               f"technique, {stats['references']} references, {len(stats['unknown_ids'])} unknown IDs")
+        if "tests" in stats:
+            print(f"{source} tests: {stats['tests']} kept, {stats['tests_with_guid']} with a GUID, "
+                  f"{stats['tests_unreadable']} unreadable, {stats['tests_left_out']} left out, "
+                  f"{stats['clipped']} texts cut")
     print(json.dumps(meta["coverage"], indent=1))
     return 0
 

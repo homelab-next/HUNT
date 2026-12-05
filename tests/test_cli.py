@@ -1,11 +1,13 @@
 import contextlib
 import hashlib
 import io
+import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from attackhunt import checks, cli
 from attackhunt.library import DATA, Library
@@ -112,6 +114,44 @@ class HashTest(Base):
         got, out, err = self.hunt("hash", "T1059.001")
         self.assertEqual((got, out), (1, ""))
         self.assertIn("rejected", err)
+
+
+A_GUID, B_GUID = "11111111-aaaa-bbbb-cccc-000000000001", "22222222-aaaa-bbbb-cccc-000000000002"
+
+
+class TestcasesListTest(Base):
+    def setUp(self):
+        super().setUp()
+        self.refs = self.data.parent / "refs"
+        patch = mock.patch.object(checks, "REFS", self.refs)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def harvested(self, *tests, number="T1053.005"):
+        self.refs.mkdir(exist_ok=True)
+        references = [{"id": f"atomic:{number}", "source": "atomic", "tests": list(tests)}]
+        (self.refs / f"{number}.json").write_text(json.dumps({"technique": number, "references": references}),
+                                                  encoding="utf-8")
+
+    def test_the_guids_and_names_and_nothing_else(self):
+        self.harvested({"guid": A_GUID, "name": "First", "command": "SECRET-COMMAND", "platforms": ["windows"]},
+                       {"guid": "", "name": "No guid", "command": "c"},
+                       {"guid": B_GUID, "name": "Odd\x1b[2J\nname", "command": "c"})
+        code, out, err = self.hunt("testcases", "--list", "T1053.005")
+        self.assertEqual((code, out), (0, f"{A_GUID} First\n{B_GUID} Odd [2J name\n"), err)
+
+    def test_none_for_a_technique(self):
+        self.refs.mkdir()
+        code, out, err = self.hunt("testcases", "--list", "T1053.005")
+        self.assertEqual((code, out), (0, ""), err)
+        self.assertIn("no atomic test", err)
+
+    def test_what_cannot_be_listed(self):
+        for number, needle in (("T1053.005", "harvest"), ("t1053.005", "nearest valid ID")):
+            with self.subTest(number=number):
+                code, out, err = self.hunt("testcases", "--list", number)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn(needle, err)
 
 
 class ListAndCheckTest(Base):

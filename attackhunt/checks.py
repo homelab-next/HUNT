@@ -37,6 +37,8 @@ _DENIED = [(term, re.compile(r"(?<![a-z0-9])" + re.escape(term) + (r"(?![a-z0-9]
 REF_BASIS = re.compile(r"ref:(sigma|splunk|atomic|car|hearth):[A-Za-z0-9._-]+")
 # where the harvested references are, when this copy has been harvested
 REFS = Path(__file__).parent.parent / ".cache" / "refs"
+# an Atomic Red Team test's auto_generated_guid
+GUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 
 # one entry of data/credits/<ID>.json (credits.py writes them); author and commit may be empty, no other may
 CREDIT_KEYS = ("id", "source", "name", "author", "licence", "url", "commit")
@@ -84,18 +86,34 @@ def _without_refs(data):
         if isinstance(step, dict) else step for step in steps]}
 
 
-def reference_ids(refs, number):
-    """The ids a basis of this technique may name, or None when nothing has been harvested into refs."""
+def _harvested(refs, number, wanted):
+    """wanted(the technique's references): [] when it has none, None when nothing has been harvested into refs."""
     if not Path(refs).is_dir():
         return None
     path = Path(refs, f"{number}.json")
     if not path.is_file():
-        return set()
+        return []
     try:
-        found = json.loads(path.read_text(encoding="utf-8"))["references"]
-        return {r["id"] for r in found}
+        return wanted(json.loads(path.read_text(encoding="utf-8"))["references"])
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
-        return set()
+        return []
+
+
+def reference_ids(refs, number):
+    """The ids a basis of this technique may name, or None when nothing has been harvested into refs."""
+    found = _harvested(refs, number, lambda references: [r["id"] for r in references])
+    return None if found is None else set(found)
+
+
+def atomic_tests(refs, number):
+    """The technique's harvested atomic tests that have a GUID, as {GUID: test}, or None when nothing has been
+    harvested into refs."""
+    def by_guid(references):
+        return [(t["guid"], t) for r in references if r["source"] == "atomic" for t in r["tests"]
+                if GUID.fullmatch(t.get("guid", ""))]
+
+    found = _harvested(refs, number, by_guid)
+    return None if found is None else dict(found)
 
 
 def _unknown(table, keys, where, out):

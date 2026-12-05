@@ -75,12 +75,41 @@ atomic_tests:
       description: an argument
       type: string
       default: "x"
+    target:
+      description: |
+        where to write
+      type: path
+      default: '%TEMP%\\out file.txt'
+    count:
+      type: integer
+      default: 7
+    script:
+      type: string
+      default: |
+        line one
+        line two
+    nothing:
+      type: string
+  dependency_executor_name: powershell
+  dependencies:
+  - description: |
+      The tool must be
+      on the host.
+    prereq_command: |
+      Test-Path "#{target}"
+    get_prereq_command: |
+      Write-Host "fetch it"
+  - description: A second one
+    prereq_command: 'exit 0'
   executor:
     command: |
       powershell.exe -enc #{arg}
 
       echo done
+    cleanup_command: |
+      del #{target} >nul 2>&1
     name: command_prompt
+    elevation_required: true
 - name: Manual one
   description: >
     Folded
@@ -255,6 +284,65 @@ class SourcesTest(Base):
 
     def test_the_sources_are_these_five(self):
         self.assertEqual(sorted(harvest.SOURCES), ["atomic", "car", "hearth", "sigma", "splunk"])
+
+
+GUID = "33333333-aaaa-bbbb-cccc-000000000003"
+
+
+def atomic(*tests):
+    return {"atomics/T1059.001/T1059.001.yaml": "attack_technique: T1059.001\ndisplay_name: P\natomic_tests:\n"
+            + "".join(tests)}
+
+
+def one_test(name, guid=GUID, more="", command="echo hi"):
+    return (f"- name: {name}\n" + (f"  auto_generated_guid: {guid}\n" if guid else "")
+            + f"  supported_platforms: [windows]\n{more}  executor:\n    name: sh\n    command: {command}\n")
+
+
+class AtomicTestsTest(Base):
+    def tests_of(self, files=None):
+        refs, stats = self.read("atomic", files)
+        return refs.get("T1059.001", [{}])[0].get("tests", []), stats
+
+    def test_what_a_test_case_pins_is_kept(self):
+        tests, _ = self.tests_of()
+        first, manual = tests
+        self.assertEqual(first.get("guid"), GUID)
+        self.assertEqual(first.get("elevation_required"), True)
+        self.assertEqual(first.get("arguments"), {"arg": "x", "target": "%TEMP%\\out file.txt", "count": "7",
+                                                  "script": "line one\nline two", "nothing": ""})
+        self.assertEqual(first.get("cleanup_command"), "del #{target} >nul 2>&1")
+        self.assertEqual(first.get("dependencies"), ["The tool must be\non the host.", "A second one"])
+        self.assertNotIn("fetch it", json.dumps(first))
+        self.assertEqual((manual.get("guid"), manual.get("elevation_required"), manual.get("arguments"),
+                          manual.get("cleanup_command"), manual.get("dependencies")), ("", False, {}, "", []))
+
+    def test_the_tests_are_counted_and_so_is_what_is_not_read(self):
+        files = atomic(one_test("good"), one_test("no guid", guid=None), one_test("bad guid", guid="1234"),
+                       one_test("odd arguments", more="  input_arguments: none at all\n"),
+                       one_test("odd default", more="  input_arguments:\n    a:\n      default:\n      - b\n"))
+        tests, stats = self.tests_of(files)
+        self.assertEqual([t["name"] for t in tests], ["good", "no guid", "bad guid"])
+        self.assertEqual([t.get("guid") for t in tests], [GUID, "", ""])
+        self.assertEqual((stats.get("tests"), stats.get("tests_with_guid"), stats.get("tests_unreadable"),
+                          stats.get("skipped")), (3, 1, 2, 0))
+
+    def test_a_file_with_no_readable_test_still_counts_them(self):
+        refs, stats = self.read("atomic", atomic(one_test("odd", more="  dependencies: words\n")))
+        self.assertEqual(refs, {})
+        self.assertEqual((stats.get("tests_unreadable"), stats.get("left_out")), (1, 1))
+
+    def test_every_test_of_a_long_file_is_kept_and_a_long_command_is_counted(self):
+        files = atomic(*(one_test(f"t{n}", guid=f"{n:08d}-aaaa-bbbb-cccc-000000000003") for n in range(120)),
+                       one_test("long", command="x" * 9000))
+        tests, stats = self.tests_of(files)
+        self.assertEqual(len(tests), 121)
+        self.assertEqual((stats.get("tests_left_out"), stats.get("clipped")), (0, 1))
+        self.assertTrue(tests[-1]["command"].endswith("[cut]"))
+
+    def test_a_command_of_several_thousand_characters_is_not_cut(self):
+        tests, stats = self.tests_of(atomic(one_test("longish", command="x" * 5000)))
+        self.assertEqual((len(tests[0]["command"]), stats.get("clipped")), (5000, 0))
 
 
 class TarballTest(Base):

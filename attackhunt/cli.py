@@ -1,5 +1,5 @@
 """The hunt command: get one plan or one part of it, list techniques, list the evasion gaps, check the written files,
-print the hashes for a record.
+print the hashes for a record, list the public tests a test case can name.
 
 Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
 """
@@ -69,6 +69,21 @@ def hashes(library, args):
     return 0
 
 
+def testcases(library, args):
+    """The harvested atomic tests of a technique: GUID and name, never the command."""
+    number = library.technique(args.list).id
+    found = checks.atomic_tests(checks.REFS, number)
+    if found is None:
+        raise ValueError("no harvested references here: run python3 -m attackhunt.harvest")
+    for guid, test in found.items():
+        # someone else's text, printed to a terminal
+        name = "".join(c if c.isprintable() else " " for c in str(test.get("name", "")))
+        print(f"{guid} {' '.join(name.split())}")
+    if not found:
+        print(f"hunt: no atomic test with a GUID is harvested for {number}", file=sys.stderr)
+    return 0
+
+
 def gaps(library):
     """Every gap across the plans, grouped by the data that would be needed."""
     found, rejected = library.gaps()
@@ -98,6 +113,8 @@ def parser():
         many.add_argument(f"--{name}")
     commands.add_parser("check", help="check the written files")
     commands.add_parser("gaps", help="every recorded evasion gap, grouped by the data needed")
+    cases = commands.add_parser("testcases", help="the public tests a test case can name")
+    cases.add_argument("--list", required=True, metavar="ID", help="a technique's harvested test GUIDs and names")
     of = commands.add_parser("hash", help="the hashes a review or test record names")
     of.add_argument("id")
     of.add_argument("--binding", help="also the hash of the binding a test run went through")
@@ -118,6 +135,8 @@ def main(argv=None):
             return hashes(library, args)
         if args.command == "gaps":
             return gaps(library)
+        if args.command == "testcases":
+            return testcases(library, args)
         for number in library.list(args.tactic, args.evidence, args.platform, args.status):
             print(f"{number} {library.name_of(number)}")
         return 0

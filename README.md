@@ -86,7 +86,9 @@ python3 -m attackhunt.harvest --downloads DIR      # keeps the tarballs, and use
 
 Per technique, `.cache/refs/<ID>.json` holds what public repositories say: title, description, platforms, detection
 logic, false positives, how-to notes, atomic tests, source URL, author and licence. `.cache/_meta.json` records each
-repository's commit, tarball SHA-256, skipped files and the coverage. **`.cache/` is ignored by git and is never
+repository's commit, tarball SHA-256, skipped files and the coverage; for the atomic tests also how many were kept,
+had a GUID or could not be read. `python3 -m attackhunt testcases --list <ID>` prints a technique's test GUIDs and
+names. HUNT never runs a harvested command. **`.cache/` is ignored by git and is never
 committed**: it is other people's text, and it holds addresses that the repository's checks refuse.
 
 | source id | repository | licence |
