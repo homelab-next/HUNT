@@ -181,6 +181,20 @@ basis says truthfully what the step rests on, exactly one of:
     return head + body + disposition
 
 
+# what keeps a plan from being generic or invented; critique.py attacks along the same lines
+RULES = (
+    "Thresholds: say every threshold relative to the local baseline (what this host, account or group normally does, "
+    "over a stated period). A number may appear only beside that, labelled as an example to be tuned.",
+    "Name no artefact, event ID, path, field or command that is not in the material above, unless it is well "
+    "established and the step that names it has basis \"writer\". When unsure that it exists, say what to look for "
+    "in plain words.",
+    "Separate this technique from its sibling techniques and its parent: say what shows it is this one and not "
+    "another. A step that reads the same under a sibling is wrong.",
+    "No filler: no sentence that would fit any technique (monitor for suspicious activity, investigate further, "
+    "correlate with other logs), and no retelling of MITRE's description.",
+)
+
+
 def build_prompt(library, number, cache, budget=BUDGET):
     """(the messages, the ids of the references shown)."""
     skeleton = library.skeletons[number]
@@ -192,6 +206,10 @@ def build_prompt(library, number, cache, budget=BUDGET):
              _cut(skeleton["description"], 2500)]
     if skeleton["parent"]:
         parts.append(f"parent: {skeleton['parent']} {library.name_of(skeleton['parent'])}")
+    siblings = [s for s in library.skeletons.get(skeleton["parent"], {}).get("subtechniques", []) if s != number]
+    if siblings:
+        parts.append("## sibling techniques (not this one)")
+        parts += [f"{s} {library.name_of(s)}" for s in siblings]
     if skeleton["subtechniques"]:
         parts.append("## sub-techniques")
         parts += [f"{s} {library.name_of(s)} [{', '.join(library.platforms_of(s))}]" for s in skeleton["subtechniques"]]
@@ -236,7 +254,8 @@ def build_prompt(library, number, cache, budget=BUDGET):
               "Name evidence, never a product, SIEM or vendor field: operating-system artefacts, event IDs and "
               "attacker tools are fine. These terms are refused anywhere in the text: " + ", ".join(checks.DENIED),
               "The references use product names and query languages: say what they look for in plain words.",
-              "Write no IP address and no user's home folder path from the references."]
+              "Write no IP address and no user's home folder path from the references.",
+              *(RULES if kind != "external" else RULES[-1:])]
     if text:
         parts += ["## references (public detections, tests and hunts for this technique)", text]
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(parts)}], shown

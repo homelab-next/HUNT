@@ -99,11 +99,12 @@ python3 -m attackhunt.draft T1059.001 --base-url http://localhost:8080/v1 --mode
 ```
 
 The endpoint is any OpenAI-compatible `/chat/completions`; no key is sent, no proxy is used, no redirect is followed.
-The prompt holds MITRE's skeleton, the evidence modules, the references (ranked, trimmed to `--budget` characters) and
-the plan format with its rules. The answer is checked as `check` would check it, and asked again with the errors at
-most twice. `DIR/<ID>.toml` is written only when it passes, with the model as `author`, and `DIR/credits/<ID>.json` with it; `DIR/<ID>.json` records time,
-tokens, retries and check failures either way. `DIR` may not be inside a data folder. A passing draft is only
-`drafted`: the checks cannot tell whether a step really rests on its basis, so review does.
+The prompt holds MITRE's skeleton, the sibling techniques, the evidence modules, the references (ranked, trimmed to
+`--budget` characters), the plan format with its rules, and rules against bare-number thresholds, invented artefacts,
+sibling confusion and filler. The answer is checked as `check` would check it, and asked again with the errors at most
+twice. `DIR/<ID>.toml` is written only when it passes, with the model as `author`, and `DIR/credits/<ID>.json` with
+it; `DIR/<ID>.json` records time, tokens, retries and check failures either way. `DIR` may not be inside a data folder.
+A passing draft is only `drafted`: the checks cannot tell whether a step really rests on its basis, so review does.
 
 A plan that rests on a reference carries that source's licence terms; the basis names which one.
 

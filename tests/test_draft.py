@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from attackhunt import draft
+from attackhunt.library import Library
 from support import MODULE, PLAN, TRIAGE, make_data
 
 SIGMA_ID = "sigma:11111111-aaaa-bbbb-cccc-000000000001"
@@ -194,6 +195,27 @@ class DraftTest(Base):
             code = draft.main(["T1059.001", "--base-url", "file:///etc", "--model", "m", "--out", str(self.out)])
         self.assertEqual(code, 2)
         self.assertIn("http", err2.getvalue())
+
+
+class PromptTest(unittest.TestCase):
+    def prompt(self, number):
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Library(make_data(tmp, modules={"process-creation": MODULE}))
+            return draft.build_prompt(library, number, Path(tmp) / "none")[0][-1]["content"]
+
+    def test_the_rules_against_generic_and_invented_content(self):
+        prompt = self.prompt("T1059.001")
+        for needle in ("relative to the local baseline", "labelled as an example",
+                       "event ID, path, field or command that is not in the material above",
+                       "well established", "basis \"writer\"", "from its sibling techniques", "No filler"):
+            self.assertIn(needle, prompt)
+
+    def test_the_siblings_are_named(self):
+        prompt = self.prompt("T1136.001")
+        self.assertIn("## sibling techniques", prompt)
+        for number in ("T1136.002", "T1136.003"):
+            self.assertIn(number, prompt.partition("## sibling techniques")[2].partition("##")[0])
+        self.assertNotIn("## sibling techniques", self.prompt("T1136"))
 
 
 class PartsTest(unittest.TestCase):
