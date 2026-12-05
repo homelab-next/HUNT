@@ -33,10 +33,10 @@ class DescribeTest(unittest.TestCase):
                          ("library-describe/1", 1, "hunt", __version__))
         self.assertEqual(said.get("title"), "Hunt plans for MITRE ATT&CK techniques")
 
-    def test_the_status_words_are_the_library_s_and_rejected(self):
+    def test_the_status_words_are_the_library_s(self):
         words = [entry["word"] for entry in describe.build()["vocab"]["status"]]
         self.assertEqual(len(words), len(set(words)))
-        self.assertEqual(set(words), set(status.STATUSES) | {"rejected"})
+        self.assertEqual(set(words), set(status.STATUSES))
         entries = describe.build()["vocab"]["status"]
         self.assertEqual({e["word"]: e["tier"] for e in entries},
                          {"not-covered": "none", "skeleton": "none", "external": "none", "rejected": "none",
@@ -44,6 +44,11 @@ class DescribeTest(unittest.TestCase):
         ranks = [contract.TIERS.index(e["tier"]) for e in entries]
         self.assertEqual(ranks, sorted(ranks))   # weakest first
         self.assertTrue(all(e["means"] and "\n" not in e["means"] for e in entries))
+
+    def test_a_new_word_with_nothing_usable_there_is_looked_at_by_who_matches_the_catalogue(self):
+        # Strat2Task counts a match on one of these as weak (its model.WEAK); a new one must be added there first
+        weak = {"not-covered", "skeleton", "external", "rejected"}
+        self.assertEqual({word for word, tier, _ in describe.STATUS if tier == "none"}, weak)
 
     def test_the_other_words(self):
         vocab = describe.build()["vocab"]

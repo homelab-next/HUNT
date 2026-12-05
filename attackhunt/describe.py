@@ -6,7 +6,7 @@ It reads no data folder, so it is public and the same wherever it is asked.
 from . import __version__, contract
 from .model import DISPOSITIONS, HUNT_SECTIONS, SECTIONS
 
-# weakest first: (word, tier, what it means); the words are status.py's, and "rejected"
+# weakest first: (word, tier, what it means); the words are status.py's
 STATUS = (
     ("not-covered", "none", "the technique lists the platform, and no analytic of MITRE's names it"),
     ("skeleton", "none", "MITRE's structure only: no hunt is written for the platform"),
