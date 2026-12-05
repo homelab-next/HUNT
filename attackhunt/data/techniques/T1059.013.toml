@@ -61,3 +61,21 @@ basis = "analytic:AN0233"
 confirm = "A caller with no business reason created, built or entered containers and ran commands that collect data, add access or reach the host."
 refute = "The caller, image and commands match a pipeline, orchestrator or acknowledged debugging session."
 open = "The caller is a shared token or the daemon socket with no identity. Trace which process or host held it and rotate it."
+
+[[evasion]]
+defeats = 1
+how = "The daemon or cluster API is called by a program or SDK directly, so no client command line appears."
+still_seen = "Where API or audit logging or container events are kept, the create, start and exec operations themselves with their caller."
+module = "container-start"
+
+[[evasion]]
+defeats = 4
+how = "An image already present or one from the approved registry is used, and the work is done inside it at run time."
+still_seen = "Where in-container process records are collected, processes that the image's normal workload never starts."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "A pipeline's or orchestrator's own identity is used from the host where it normally runs."
+gap = true
+needs = "Job definitions and run records of that pipeline, to match each API operation to a run."

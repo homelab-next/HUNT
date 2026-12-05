@@ -65,3 +65,21 @@ basis = "writer"
 confirm = "A script or compiled binary nobody owns runs from a writable location and injects, persists, downloads, records or connects out."
 refute = "Script content and origin match an owned automation or a signed product."
 open = "A compiled or encoded script cannot be read. Extract or detonate it and hunt its hash and file names elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "The script is compiled into a renamed, packed or altered executable, so neither interpreter name, arguments nor a script file appear."
+still_seen = "Where file creation and process records are kept, a new rare executable in a writable folder that persists, accesses other processes or connects out."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "No other process is injected: the script itself downloads, records or collects."
+still_seen = "Where network and file records are kept, outbound connections or growing output files from the interpreter or compiled binary."
+module = "file-creation"
+
+[[evasion]]
+defeats = 6
+how = "The script only drives other programs by keystrokes and clicks, so the actions appear to be the user's own."
+gap = true
+needs = "Endpoint records of synthetic input, or screen and session recording."

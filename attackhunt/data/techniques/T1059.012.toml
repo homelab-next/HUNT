@@ -60,3 +60,21 @@ basis = "writer"
 confirm = "An unexplained session runs hypervisor commands that stop VMs, weaken logging or firewall, add access or stage files."
 refute = "Account, source and command set match a ticket, a named management tool or a support case."
 open = "Commands are known but the session's origin or account owner is not. Check authentication records and keep the host's logs forwarded."
+
+[[evasion]]
+defeats = "all"
+how = "The same actions are done through the management API, host client or vCenter, so nothing appears in the shell log."
+gap = true
+needs = "vCenter and host agent task and event records, forwarded off the host, with caller account and source."
+
+[[evasion]]
+defeats = 1
+how = "A valid administrator account is used from a management host already in use, inside working or maintenance hours."
+still_seen = "Where shell and authentication logs are forwarded, a command set that matches no ticket, tool run or that account's earlier sessions."
+module = "command-execution"
+
+[[evasion]]
+defeats = 4
+how = "Local logs are removed or lost after the work, and remote forwarding is stopped first."
+still_seen = "Where forwarding was configured, the commands received before it stopped and the silence from that host afterwards."
+module = "command-execution"

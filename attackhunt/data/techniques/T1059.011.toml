@@ -92,3 +92,21 @@ basis = "analytic:AN0281"
 confirm = "Lua code that no owner or package explains performs execution, collection, persistence or network control."
 refute = "The script and interpreter match an installed product or a developer's own work, and their actions fit its purpose."
 open = "Only a Lua library load or bytecode file is seen, with no readable script. Recover the file or process memory and watch the host process."
+
+[[evasion]]
+defeats = 1
+how = "Lua is embedded in or statically linked into a program under another name, so no interpreter run is seen."
+still_seen = "Where file and process records are kept, a new rare program in a writable folder with its connections, children or persistence."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Scripts are delivered as bytecode, encrypted, or held only in memory."
+still_seen = "Where file creation is recorded, the host program and any Lua DLL or data file written beside it, from an unusual writer."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "An existing service or device that already embeds Lua runs new code from memory or its own data store, with no file change and no child process."
+gap = true
+needs = "Runtime script logging from that service or device, or memory capture."

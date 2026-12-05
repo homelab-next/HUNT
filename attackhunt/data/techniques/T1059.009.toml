@@ -65,3 +65,27 @@ basis = "analytic:AN0215"
 confirm = "API calls by an identity its owner does not recognise, or from a place or client with no purpose, that probe or change resources."
 refute = "Owner or pipeline accounts for the calls, source and client, and changes match approved configuration."
 open = "Calls are unusual but harmless so far, or the identity is shared. Rotate or restrict the credential and trace how it was issued."
+
+[[evasion]]
+defeats = 1
+how = "The caller sets the client string and tooling to match what the identity or pipeline normally shows."
+still_seen = "Where control-plane logging is retained, source network, session issue and call set that differ from that identity's history."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 2
+how = "Calls are made from the victim's own workload or pipeline with its own credentials, so the source address is the expected one."
+gap = true
+needs = "Process and command records from that instance or runner, to show what made the calls."
+
+[[evasion]]
+defeats = 3
+how = "Discovery is slow, narrow or limited to read calls the provider does not log by default."
+gap = true
+needs = "Data-access and read audit logging enabled for the services concerned."
+
+[[evasion]]
+defeats = 4
+how = "Access is added by changing an existing role, trust or key holder in place of creating new, obvious identities."
+still_seen = "Where management events are retained, modification of trust, policy or credentials on an existing identity by a caller that does not normally do it."
+module = "cloud-service-modification"
