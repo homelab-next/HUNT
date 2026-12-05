@@ -87,3 +87,27 @@ basis = "analytic:AN0444"
 confirm = "An account with no service role requested an unusual set of service tickets, backed by enumeration or tooling on its host, or a targeted account is later misused."
 refute = "The requester is an application, scanner or assessment confirmed by its owner, and its request pattern matches its history or ticket."
 open = "Request anomalies exist but the source host has no process records. Check that host, and rotate long random passwords on the targeted accounts."
+
+[[evasion]]
+defeats = 1
+how = "Only one or two chosen services are requested, spread over a long time, so no burst or count stands out."
+still_seen = "Where service ticket auditing is on and history is long enough, a first request by this account for a dormant or privileged service account, or any request for a decoy."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 2
+how = "Tickets are requested with AES, so there is no encryption downgrade."
+still_seen = "Where service ticket auditing is on, the requester's set of services still departs from its own history."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 4
+how = "Accounts are listed and tickets requested from an unmanaged machine or with custom code, leaving no known command or script text."
+still_seen = "The controller's ticket requests, with the client address and requesting account, where that auditing is on."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = "all"
+how = "A single ticket is requested for a service the account already uses, with its usual encryption type, from its usual host."
+gap = true
+needs = "Process or memory records on the requesting host showing the ticket being exported."

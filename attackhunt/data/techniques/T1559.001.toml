@@ -73,3 +73,21 @@ basis = "analytic:AN0628"
 confirm = "An untrusted script or binary activated a COM object that ran commands or loaded code with no business purpose."
 refute = "Caller, class and server belong to installed software with matching signatures and prevalence."
 open = "A server process behaves oddly but its client is unknown. Capture the CLSID, loaded modules and recent logon activity."
+
+[[evasion]]
+defeats = 1
+how = "The object is chosen so that the server starting the program, such as the desktop shell, normally has such children."
+still_seen = "Where script block logging is on and the client is a script, the text creating the object shortly before the child starts."
+module = "script-execution"
+
+[[evasion]]
+defeats = 2
+how = "A compiled program activates the object, or an already installed signed component does the work in process, so there is no script text or odd module."
+gap = true
+needs = "Activation records naming the client process, class identifier and method called."
+
+[[evasion]]
+defeats = 4
+how = "Network traffic is made by a different server program than the surrogate or registration utility."
+still_seen = "Where connections are recorded per process, an office or automation server reaching a destination new for it."
+module = "network-connection-creation"

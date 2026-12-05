@@ -83,3 +83,21 @@ basis = "analytic:AN0070"
 confirm = "A cache was taken by someone other than its owner, or its ticket was used from a host or session the owner does not control."
 refute = "Reads are by the owner's own programs or a known system service and tickets are used only where expected."
 open = "A read is seen but not any use. End the owner's sessions, reissue credentials and watch domain controller requests for that principal."
+
+[[evasion]]
+defeats = 1
+how = "A privileged user first becomes the cache owner, so the reader and the owner match."
+still_seen = "Where authentication or command records are retained, another account switching to the owner shortly before the cache is used or copied."
+module = "command-execution"
+
+[[evasion]]
+defeats = 1
+how = "Tickets are taken from the kernel keyring, a process's memory or a credential service, not by reading a cache file."
+gap = true
+needs = "Auditing of keyring and process memory access, and of requests to the credential cache service by client process."
+
+[[evasion]]
+defeats = 4
+how = "The ticket is used only on the host it was taken from, so controller records show the usual address."
+still_seen = "Where file access auditing is on, the earlier read of the cache by another user or an unrelated program."
+module = "file-access"

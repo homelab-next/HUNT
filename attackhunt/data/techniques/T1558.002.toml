@@ -80,3 +80,21 @@ basis = "writer"
 confirm = "A service accepted Kerberos access that no controller issued a ticket for, or with rights the account does not have."
 refute = "A matching ticket request is found on some controller, and claims agree with the directory."
 open = "Logs are incomplete. Inspect cached tickets on the source, and rotate the service account password if its hash may be exposed."
+
+[[evasion]]
+defeats = 1
+how = "The forged ticket names an account that really requested a ticket for the same service recently, so a matching request exists."
+still_seen = "Where controller and service host logs are retained and the ticket is used from another machine, the logon's source address differs from the address on the request."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 2
+how = "The ticket claims only the memberships the account really has, or an account that already holds the needed rights."
+still_seen = "Where logs from all controllers are complete, the logon still has no ticket request behind it."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The ticket is used against a service that records no Windows logon, such as an application or database with its own logging."
+gap = true
+needs = "Authentication records from the application itself, naming the principal and client address."

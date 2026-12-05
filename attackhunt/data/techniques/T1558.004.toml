@@ -75,3 +75,27 @@ basis = "writer"
 confirm = "A requester with no reason asked for replies for pre-authentication-free accounts, with enumeration or tooling, or those accounts were then misused."
 refute = "Requests come from the account's own known client, or from a confirmed assessment."
 open = "The source cannot be examined. Give the accounts long random passwords, require pre-authentication and watch their logons."
+
+[[evasion]]
+defeats = 1
+how = "One account is requested at a time with AES, so there is no downgrade and no source asking for several accounts."
+still_seen = "Where authentication service auditing is on and history is retained, a request without pre-authentication from an address that account never used."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 3
+how = "An account that already had pre-authentication off is chosen, so no setting is changed."
+still_seen = "The request without pre-authentication on the controller, where that auditing is on."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 4
+how = "Accounts are found and requested from an unmanaged machine or with custom code, leaving no script or command text."
+still_seen = "The controller's requests and any unknown-principal failures from the same address, where that auditing is on."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = "all"
+how = "The request is sent from the account's own usual host, so it looks like its normal sign-in."
+gap = true
+needs = "Process or network records on that host tying the Kerberos request to the program that sent it."
