@@ -1,0 +1,120 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added roles or permissions to a cloud identity they control (user, workload or outside principal) to keep or raise their access to the tenant or account."
+benign = "Joiners, movers and project work change roles daily, through a request system or infrastructure-as-code pipeline run by a known identity. Privileged access tooling grants and removes roles on a timer. Installing an approved integration needs admin consent and creates a cross-tenant trust. Provider-managed service roles appear when a new service is switched on. Check the ticket, the pipeline commit, who holds the target and whether the grant expired as planned."
+blind = "Rights gained through nested group membership, resource-side policies or inheritance from a higher scope may show no role change on the identity. Grants made before retention appear only in a current-state listing. A pipeline altered at source looks like normal automation. Product-specific admin roles inside a service are often logged only by that service, if at all."
+next = ["T1136.003", "T1098.001", "T1098.002", "T1078.004", "T1484.002", "T1528"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "group-modification"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-creation"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "group-modification"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "SaaS"
+why = "Role and permission changes in each application are the only record of the grant."
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Directory audit: Add member to role, and eligible or time-bound assignments. Take actor, target, role, scope and client address; compare with who normally grants that role."
+suspicious = "A highly privileged role given by an actor who never grants it, to a new, guest, dormant or personal-looking account; self-assignment; permanent assignment where time-bound is the rule."
+carry = "Actor, target, role, scope, address, time."
+basis = "ref:splunk:a28f0bc3-3400-4a6e-a2da-89b9e95f0d2a"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Workload identities: Add app role assignment, admin consent, and applications or service principals appearing as the actor or target of a directory role change."
+suspicious = "An application granted the right to manage roles, users or all mail or files; a service principal assigning a role to itself or its own application."
+carry = "Application ID, owner, permissions, credentials added to it."
+basis = "ref:hearth:H392"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Before the grant: the actor's sign-ins (new address, device, failed or repeated second factor) and whether actor or target was just created or reset."
+suspicious = "Grant made within hours of a first-seen sign-in, credential reset or account creation."
+carry = "Sign-in details, account ages, session identifiers."
+basis = "analytic:AN0772"
+
+[[steps]]
+platform = "IaaS"
+look = "IAM changes: AttachUserPolicy, AttachRolePolicy, PutUserPolicy, PutRolePolicy, CreatePolicyVersion, SetDefaultPolicyVersion, AddUserToGroup, or the equivalent role binding writes on other clouds."
+suspicious = "Administrator or wildcard rights; a policy edited in place to widen it; changes by a principal outside the pipeline or from a new address; denied attempts followed by a success."
+carry = "Actor, access key or session, policy difference, source."
+basis = "analytic:AN0771"
+
+[[steps]]
+platform = "IaaS"
+look = "Who may assume roles: CreateRole and UpdateAssumeRolePolicy trust documents, and bindings naming accounts, users or domains outside the organisation."
+suspicious = "Trust of an unknown external account or any principal, without conditions; later use of that role from outside."
+carry = "Trust document, external ID, assume events."
+basis = "ref:splunk:6b7f646b-5ddc-48c9-baa3-fd66ac202c18"
+
+[[steps]]
+platform = "Office Suite"
+look = "Suite audit: admin role assignments (Add member to role, Add-RoleGroupMember, New-ManagementRoleAssignment) and delegated mailbox or site rights (Add-MailboxPermission, Set-Mailbox)."
+suspicious = "Search, impersonation or full mailbox rights, or a suite administrator role, granted to an account with no support function, especially outside working hours."
+carry = "Actor, target, right, affected mailboxes or sites, address."
+basis = "analytic:AN0773"
+
+[[steps]]
+platform = "SaaS"
+look = "Each application's audit trail for role or permission changes, new owners and outside collaborators. Compare the administrator list with an earlier copy."
+suspicious = "A new owner or administrator nobody requested, a personal address invited with high rights, or an administrator that is not in the central directory."
+carry = "Application, actor, grantee, time."
+basis = "evidence:user-account-modification"
+
+[disposition]
+confirm = "A privileged grant nobody requested, made by or for an identity whose sign-ins or origin do not fit, or a trust to an outside party that no agreement covers."
+refute = "A change request, pipeline commit or access tool activation matches actor, target, role and time, and the role fits the holder's job."
+open = "The grant looks unplanned but the owner of the actor or target cannot be reached. Remove or suspend the right pending an answer, and review what the identity did with it."

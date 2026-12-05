@@ -1,0 +1,139 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone uploaded our data to a cloud storage service to take it out, using a sync or transfer tool, a script or the service's web interface."
+benign = "Sanctioned sync clients and backup agents upload all day: known signed binary, company tenant or bucket, same hosts and users over months. Developers and data teams use command-line storage tools in their pipelines. Users upload attachments or share files with partners through the browser. A first sync or laptop replacement moves large volumes once. Separate by tool, destination account or tenant, who owns the files and the user's own history."
+blind = "The same domain serves company and personal accounts, and encrypted traffic hides which; the tool's configuration or a decrypting proxy is needed. File reads are logged only where auditing is set on the folder. Uploads from unmanaged devices or from the cloud side itself are not seen. Renamed tools and slow uploads fit under volume baselines."
+next = ["T1567.001", "T1567", "T1560.001", "T1074.001", "T1048", "T1537"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Transfer tools: rclone (also renamed; check description 'Rsync for cloud storage' and verbs copy, sync, config with --config or --no-check-certificate), azcopy, MEGA clients, curl -T or -F."
+suspicious = "A tool new to the host, run from ProgramData, Temp or a user folder, by an administrator or service account, with a source on file shares."
+carry = "Command line, source paths, remote name, binary hash."
+basis = "ref:sigma:e37db05d-d1f9-49c8-b464-cee1a4b11638"
+
+[[steps]]
+platform = "Windows"
+look = "Tool traces: rclone.conf (often under a user's .config\\rclone) or other storage tool settings, and scheduled tasks or scripts that call them."
+suspicious = "A configuration naming a remote of a provider the company does not use, or credentials for an account that is not ours."
+carry = "Remote type and account, file times, who wrote it."
+basis = "ref:sigma:34986307-b7f4-49be-92f3-e7a4d01ac5db"
+
+[[steps]]
+platform = "Windows"
+look = "Per process and host, names looked up and connections to storage and file-sharing services, with bytes sent from flow or proxy records; compare with 30 days of that host and the estate."
+suspicious = "A process that is neither browser nor sanctioned client reaching them (powershell, an office program, an unknown binary); upload far above the host's own peak."
+carry = "Process, domain, bytes out, start and end."
+basis = "analytic:AN1571"
+
+[[steps]]
+platform = "Windows"
+look = "Before the upload: archives written (zip, rar, 7z) and bulk reads of sensitive folders (4663 where auditing is on)."
+suspicious = "Many files read or packed shortly before the transfer, often with a password on the archive, then the archive deleted."
+carry = "Archive names, sizes, file lists, account."
+basis = "analytic:AN1571"
+
+[[steps]]
+platform = "Linux"
+look = "Shell and execve records for rclone, curl -T or -X PUT, storage command-line clients, and tar or gzip just before; large outbound HTTPS flows from servers."
+suspicious = "Compression of database dumps, home or project folders followed by upload to a service the server has never used, often from cron or a new script."
+carry = "Commands, uid, files, destination, bytes."
+basis = "analytic:AN1572"
+
+[[steps]]
+platform = "macOS"
+look = "Exec events for curl, rclone or sync clients, reads of Desktop, Documents and Downloads or project folders, and outbound connections to storage APIs."
+suspicious = "A script or unsigned app reading many documents then uploading; a sync client signed into a second, personal account or newly installed."
+carry = "Process, account, folders, destination."
+basis = "analytic:AN1573"
+
+[[steps]]
+platform = "ESXi"
+look = "Datastore file reads and copies in host shell and service logs, and flows from the hypervisor management address to the Internet."
+suspicious = "Disk images or configuration files read outside a backup window, with sustained outbound HTTPS from a host that should have none."
+carry = "Host, files, destination, bytes, login used."
+basis = "analytic:AN1574"
+
+[disposition]
+confirm = "Files the user or host has no reason to export went to a storage account that is not the company's, or by a tool and configuration nobody can account for."
+refute = "Tool, destination account and schedule match a sanctioned backup, sync or data exchange, confirmed by its owner, and the files fit that purpose."
+open = "Volume to a storage service is shown but not the account or content. Collect the tool configuration, archives and proxy detail, and ask the user and data owner."

@@ -1,0 +1,129 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone who has a password, or can start a sign-in or reset, is sending repeated second factor requests to a user until one is approved."
+benign = "A user retrying a slow or failing sign-in, a mail or VPN client that reconnects in a loop with a stale token, poor phone reception and a new phone all give several prompts or time-outs. Penetration tests do it on purpose. These come from the user's usual device and address and the user can explain them. Denials with a first-seen source or client are the ones that matter. Ask the user directly."
+blind = "One prompt approved at once leaves no burst. Text and voice factors may be logged only by the carrier or factor service. Real-time phishing that relays a code is a different technique. A user who ignores prompts may leave only time-outs. Without the factor service's log, only the sign-in result is known."
+next = ["T1111", "T1110.003", "T1556.006", "T1098.005", "T1078.004", "T1566.004", "T1539"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+why = "Sign-in results are where prompts and their outcomes show for suite accounts."
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Per user, count prompts sent, denied, timed out and failed within a short window (for example 10 minutes) against that user's normal rate; also over a whole day for slow runs."
+suspicious = "A burst of denials or time-outs, prompts at hours the user sleeps, or one prompt every so often for hours from an unfamiliar client."
+carry = "User, times, factor type, requesting address and app."
+basis = "analytic:AN0449"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Compare where the sign-in came from with where the approval came from (address, device, location). Interrupted sign-ins (such as result 500121 or 50074) show the password was accepted."
+suspicious = "Request from a hosting, proxy or first-seen network, approved on the user's phone elsewhere; an approval after repeated denials."
+carry = "Session ID, both addresses, device, result."
+basis = "ref:splunk:8085b79b-9b85-4e67-ad63-351c9e9a5e9a"
+
+[[steps]]
+platform = "Identity Provider"
+look = "After any approval, and after self-service password resets: new factor or passkey registered, factor removed, new device, application consent."
+suspicious = "A new authenticator or unfamiliar device model enrolled soon after a prompt flood; it persists after the password is changed."
+carry = "Enrolment time, device, address, sessions to revoke."
+basis = "ref:hearth:H502"
+
+[[steps]]
+platform = "Office Suite"
+look = "Suite sign-in records for the user around the burst, then mailbox and file activity of the approved session."
+suspicious = "Many failed strong authentication results followed by success, then rule creation, bulk downloads or access from the requesting address."
+carry = "Session, actions taken, items accessed."
+basis = "evidence:user-account-authentication"
+
+[[steps]]
+platform = "SaaS"
+look = "Application and single sign-on logs of challenges issued and their outcomes; spread across users from one source."
+suspicious = "Challenges repeatedly denied or expired, or one source causing prompts for many users."
+carry = "Source, user list, outcomes."
+basis = "analytic:AN0453"
+
+[[steps]]
+platform = "IaaS"
+look = "Console sign-in and role assumption records with failed second factor for the same user."
+suspicious = "Repeated factor failures from one address, then success, or a different factor device than before."
+carry = "Principal, address, factor, later API calls."
+basis = "analytic:AN0450"
+
+[[steps]]
+platform = "Windows"
+look = "Where Windows logons or gateways call the second factor service, match 4625 and gateway records with prompts for the same account."
+suspicious = "A source that fails and succeeds on the password repeatedly, each success raising a prompt; service accounts triggering prompts."
+carry = "Source, account, protocol, outcome."
+basis = "analytic:AN0451"
+
+[[steps]]
+platform = "Linux"
+look = "PAM and syslog records of repeated authentication that invokes the second factor module, per user and source (pam_unix, pam_google_authenticator or similar)."
+suspicious = "Many invocations in a short interval from one source with no completed session, or a completed one after many."
+carry = "User, host, source, count, outcome."
+basis = "analytic:AN0452"
+
+[[steps]]
+platform = "macOS"
+look = "Unified log records of the authorisation service and identity integration requesting factor tokens, matched to interactive logins."
+suspicious = "Repeated token or push requests with no completed interactive login, or while the Mac is locked and unattended."
+carry = "Mac, user, process, times."
+basis = "analytic:AN0454"
+
+[disposition]
+confirm = "Prompts the user did not start, from a source that is not theirs; an approval, new factor or session following them confirms the account is lost."
+refute = "The user started the attempts, source and device are theirs, and a client fault or enrolment explains the repetition."
+open = "Unexplained prompts with no approval. The password must be assumed known: reset it, revoke sessions and check for the same source against other users."

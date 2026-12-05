@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is using a stolen or misused domain account (user, administrator or service) to log on to systems the owner does not use or in ways the owner would not."
+benign = "Administrators and helpdesk touch many hosts; scanners, backup, deployment and monitoring accounts log on everywhere on a schedule. New roles, projects, travel and replaced laptops create first-seen pairs. VPN pools and jump hosts make sources look shared or distant. Stale credentials in services and phones cause repeated failures. Compare each account with its own history and its role's peers, and look for a ticket."
+blind = "A stolen credential used from the owner's own machine, in working hours, on systems they normally use is indistinguishable. Forged or replayed tickets and hashes belong to other techniques and may need their own checks. Logons on unmonitored members show only the domain controller's ticket or validation record. Gateways hide the true source."
+next = ["T1110.003", "T1550.002", "T1550.003", "T1558.003", "T1021.001", "T1021.002", "T1003"]
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "4624 on hosts, and 4768, 4769, 4776 on domain controllers. Build each account's usual source hosts, targets, logon types and hours over 30 days or more."
+suspicious = "First-seen source for a privileged or service account; many new targets in a short window compared with its history; a source name outside the naming standard."
+carry = "Account, sources, targets, types, times."
+basis = "analytic:AN0590"
+
+[[steps]]
+platform = "Windows"
+look = "Wrong type for the account: service accounts with type 2 or 10; administrator accounts logging on to ordinary workstations; one account interactive on several hosts at once."
+suspicious = "Interactive use of an account meant only for a service; simultaneous sessions from places one person cannot be."
+carry = "Both sessions, logon IDs, source details."
+basis = "ref:car:CAR-2013-02-012"
+
+[[steps]]
+platform = "Windows"
+look = "Failures around the success: 4625, 4771, 4776 with errors, lockouts (4740). Then match remote access gateway sign-ins by the same account."
+suspicious = "Failures across many accounts then one success from the same source; success from outside after a run of failures or of second factor prompts."
+carry = "Source, accounts tried, gateway session."
+basis = "analytic:AN0590"
+
+[[steps]]
+platform = "Windows"
+look = "After logon: processes and connections of the session, especially discovery of the domain, admin share access and remote execution."
+suspicious = "Activity that does not fit the owner's job, such as a finance user running directory queries."
+carry = "Commands, onward hosts, further accounts."
+basis = "analytic:AN0590"
+
+[[steps]]
+platform = "Linux"
+look = "sssd or winbind, sshd, PAM and sudo records for domain users and groups."
+suspicious = "A domain account first seen on this server, used with password where keys or Kerberos are normal, sudo straight after, or a service account opening a shell."
+carry = "Account, source, method, sudo commands."
+basis = "analytic:AN0591"
+
+[[steps]]
+platform = "macOS"
+look = "Authentication records in the unified log for network or mobile directory accounts, locally and over remote login."
+suspicious = "A directory user on a Mac that is not theirs, an administrator account used remotely, or logins at hours the account never works."
+carry = "Account, Mac, method, source."
+basis = "analytic:AN0592"
+
+[[steps]]
+platform = "ESXi"
+look = "hostd.log and vpxd.log logins by domain users; changes to the directory groups that grant hypervisor administration."
+suspicious = "A domain account new to the virtualisation layer, or added to an admin group just before logging in, followed by shell enablement or VM operations."
+carry = "Account, source, group change, actions."
+basis = "analytic:AN0593"
+
+[disposition]
+confirm = "Logons the account owner denies or cannot have made, from a source or to targets with no work reason, particularly followed by discovery or further movement."
+refute = "Owner or service owner confirms it, with ticket or role change, from an expected source, and the session's activity matches the stated purpose."
+open = "The source is a gateway, shared or unmonitored host, or the owner is unreachable. Trace the source's own records, and reset or restrict the account if privileged."

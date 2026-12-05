@@ -1,0 +1,41 @@
+{
+ "technique": "T1621",
+ "references": [
+  {
+   "id": "hearth:H502",
+   "source": "THORCollective/HEARTH",
+   "name": "A passkey enrolled right after an MFA push flood, on a device model the tenant has never seen — and still signing in after the password reset",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H502.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:5496ff55-42ec-4369-81cb-00f417029e25",
+   "source": "SigmaHQ/sigma",
+   "name": "Multifactor Authentication Interrupted",
+   "author": "AlertIQ",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/azure/signin_logs/azure_mfa_interrupted.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:8085b79b-9b85-4e67-ad63-351c9e9a5e9a",
+   "source": "splunk/security_content",
+   "name": "Okta Mismatch Between Source and Response for Verify Push Request",
+   "author": "John Murphy and Jordan Ruocco, Okta, Michael Haag, Bhavin Patel, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/application/okta_mismatch_between_source_and_response_for_verify_push_request.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:d0895c20-de71-4fd2-b56c-3fcdb888eba1",
+   "source": "splunk/security_content",
+   "name": "Azure AD Multiple Denied MFA Requests For User",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/azure_ad_multiple_denied_mfa_requests_for_user.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone logged on with a local account (built-in administrator, support, service or created account) to get in, raise privilege or move between hosts that share its password."
+benign = "Break-glass and deployment use of the local administrator, imaging and build steps, backup or monitoring agents with local service accounts, and kiosks that log on automatically all use local accounts. Check for a ticket, a password retrieval from the local password manager, and the usual source host. A failed logon or two before success is typical of typing a rotated password. Scanners test default accounts on a schedule."
+blind = "Each host records only its own local logons, so unmonitored hosts hide use. A correct password used from the usual place at the usual hour looks normal. Local accounts of appliances, containers and hypervisors are not covered here. Console access with physical presence may carry no source. Offline password resets leave no reset record on the host."
+next = ["T1110.001", "T1550.002", "T1136.001", "T1021.001", "T1021.002", "T1021.004", "T1078.001"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "4624 where the account domain is the host's own name (4776 on that host for NTLM). Per account and host list logon type, source and hour against 30 days or more."
+suspicious = "Types 3 or 10 from a workstation or unknown address; a local account never used before; interactive logon by a service account; hours it is never used."
+carry = "Account, host, type, source, logon ID."
+basis = "analytic:AN1137"
+
+[[steps]]
+platform = "Windows"
+look = "The same local account name across hosts: successes and 4625 failures from one source."
+suspicious = "One source reaching many hosts with the same local name in a short time (a shared password or its hash); NTLM network logons by the built-in administrator."
+carry = "Source host, list of targets, results."
+basis = "ref:car:CAR-2013-02-012"
+
+[[steps]]
+platform = "Windows"
+look = "Privilege and account state: 4672 with these logons, 4648 naming a local account; 4720, 4722, 4724, 4732 and 4726 around them."
+suspicious = "An account created, enabled, reset or made administrator shortly before use, or deleted shortly after; a disabled built-in account enabled."
+carry = "Who changed it, when, from which logon."
+basis = "ref:splunk:b25f6f62-0782-43c1-b403-083231ffd97d"
+
+[[steps]]
+platform = "Windows"
+look = "What the session ran: processes carrying its logon ID."
+suspicious = "Discovery, credential dumping, service installs or remote connections from an account kept for support."
+carry = "Commands, hashes, onward targets."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "sshd and login records for accounts defined in /etc/passwd; su and sudo afterwards. Check password and key changes and shells given to system accounts."
+suspicious = "Login by a system or application account that should have no shell; failure then success within seconds; a first-seen source or key; new authorized_keys or UID 0 account."
+carry = "Account, source, method, commands."
+basis = "analytic:AN1138"
+
+[[steps]]
+platform = "macOS"
+look = "loginwindow, sshd and screen sharing records for local accounts; account creation and changes with dscl, sysadminctl, dseditgroup or dsenableroot."
+suspicious = "A hidden or rarely used account logging in, remote login by an account used only at the console, root enabled, an account added to the admin group before use."
+carry = "Account, method, source, changing process."
+basis = "analytic:AN1139"
+
+[disposition]
+confirm = "A local account was used from a source, host or hour that no owner or process explains, or was prepared just before use and followed by attacker-like actions."
+refute = "The support or service owner confirms the use, with ticket or password checkout, from the expected source, and the actions match it."
+open = "Only the logon record exists and the account is shared between staff. Rotate its password, restrict its network logon and watch for further use."
