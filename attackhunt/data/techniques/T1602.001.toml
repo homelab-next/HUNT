@@ -64,3 +64,21 @@ basis = "ref:hearth:H235"
 confirm = "A source outside the managers walked device data and got answers, or a manager walked far beyond its normal scope without reason."
 refute = "The source is an approved manager or scanner and the versions, objects and timing are usual."
 open = "Requests from an odd source with unclear replies, or a possibly spoofed address. Check reply flows and the device's access list."
+
+[[evasion]]
+defeats = 2
+how = "Only chosen objects are requested, slowly, instead of walking the tree."
+still_seen = "Reads of routing, neighbour or user objects that this source never asked for, where unencrypted SNMP content is captured."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 3
+how = "A known valid community string or account is used, so there are no failures."
+still_seen = "Answered requests from a source that is not on the manager list, where flows or connections to UDP 161 are recorded."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The queries come from the real manager, with its credential and its usual object set."
+gap = true
+needs = "Process and logon records on the management server showing who ran the queries."

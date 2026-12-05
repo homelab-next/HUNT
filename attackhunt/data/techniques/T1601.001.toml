@@ -64,3 +64,21 @@ basis = "writer"
 confirm = "An image or memory region differs from the vendor's release with no approved patch, or debug writes happened without a support case."
 refute = "Hashes taken independently match the vendor values and every transfer and command is accounted for."
 open = "Checks rely on the device itself, or memory was lost. Capture memory before reload and compare with an identical unit."
+
+[[evasion]]
+defeats = 1
+how = "The image is placed over the console or boot monitor, so no network transfer exists."
+still_seen = "The reload and any boot target change in logs sent off the device, with no change record to explain them."
+module = "command-execution"
+
+[[evasion]]
+defeats = 3
+how = "The running system is altered by exploiting it, with no debug command and no file written."
+gap = true
+needs = "A memory capture or vendor integrity measurement of the running system, taken before any reload."
+
+[[evasion]]
+defeats = 4
+how = "The patched system returns the vendor's expected hash for itself and for copies read through it."
+gap = true
+needs = "A flash read or hardware attestation that does not depend on the running operating system."

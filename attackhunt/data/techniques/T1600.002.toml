@@ -26,7 +26,7 @@ platform = "Network Devices"
 
 [[steps]]
 platform = "Network Devices"
-look = "Commands that switch off hardware crypto (for example no crypto engine enable; the exact form depends on the platform)."
+look = "Commands that switch off hardware crypto (for example no crypto engine accelerator; the exact form depends on the platform)."
 suspicious = "Such a command outside maintenance, by an account or source that does not normally administer crypto."
 carry = "Device, command, account, source address, time."
 basis = "analytic:AN1360"
@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "The engine was disabled or bypassed by a command or image change that no one approved and no fault explains."
 refute = "A documented defect, hardware failure or change accounts for software encryption."
 open = "Engine unused with no command or fault found. Verify the image and compare with an identical device."
+
+[[evasion]]
+defeats = 1
+how = "The engine is bypassed by a changed image or memory patch rather than a disabling command."
+still_seen = "A processor load or throughput step on the device with similar traffic, where polled; weak, and only enough to pick the device for image checks."
+module = "host-status"
+
+[[evasion]]
+defeats = 2
+how = "The disabling line is kept out of the saved configuration and reversed afterwards."
+still_seen = "The commands that disabled and restored it, where command accounting is sent off the device."
+module = "command-execution"
+
+[[evasion]]
+defeats = "all"
+how = "A modified image skips the hardware while reporting it active, on a lightly loaded device."
+gap = true
+needs = "An image or flash read independent of the running system, compared with the vendor release."

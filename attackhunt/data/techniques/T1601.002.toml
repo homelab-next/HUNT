@@ -64,3 +64,21 @@ basis = "writer"
 confirm = "An older release was loaded or staged with no approved reason, particularly one with known weaknesses."
 refute = "A change record covers the rollback, or the hardware was replaced and is scheduled for upgrade."
 open = "Version dropped but who did it is unknown. Preserve logs and configuration and compare with the image server's records."
+
+[[evasion]]
+defeats = 2
+how = "An older image already on flash is selected, so nothing is transferred."
+still_seen = "The boot target change and the version reported after reload, compared with the device's previous value."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "No reload is forced: the older boot target waits for the next planned restart or power event."
+still_seen = "Running and saved boot settings that point at an older file than the approved one, where configurations are collected."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "A tampered older image reports the current version string."
+gap = true
+needs = "An image hash taken independently of the running system and compared with the vendor's value for the claimed version."

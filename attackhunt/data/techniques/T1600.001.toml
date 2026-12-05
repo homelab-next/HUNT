@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "Strength dropped without an approved reason, or sessions negotiate weaker values than policy after an unexplained change."
 refute = "Parameters match the baseline, or the weakening is a documented, scoped compatibility change."
 open = "Weak negotiation with unchanged configuration. Check what the peer offers, then verify the image."
+
+[[evasion]]
+defeats = 1
+how = "Keys or proposals are changed by loading or editing the configuration, not by typing the key or crypto commands."
+still_seen = "The configuration difference against the saved baseline, where configurations are collected and the device reports them truthfully."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Weaker values are allowed for a single peer and removed again before the next configuration backup."
+still_seen = "A weaker suite agreed with that peer during the window, where negotiations are captured off the device."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = "all"
+how = "A modified image shortens effective key length while every parameter and command output still shows the old strength."
+gap = true
+needs = "An image or flash read taken independently of the running system and compared with the vendor release, or off-device analysis of the key exchange."
