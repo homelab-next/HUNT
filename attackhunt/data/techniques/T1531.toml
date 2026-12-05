@@ -18,13 +18,13 @@ platform = "Windows"
 id = "command-execution"
 need = "helpful"
 platform = "Windows"
-why = "cmdlets that change accounts?"
+why = "command and script records show the cmdlets that change accounts"
 
 [[evidence]]
 id = "user-account-deletion"
 need = "helpful"
 platform = "Windows"
-why = "deletions have their own events?"
+why = "account deletions are recorded as events of their own"
 
 [[evidence]]
 id = "process-creation"
@@ -137,3 +137,27 @@ basis = "writer"
 confirm = "Removal or change of accounts that no request explains, by an actor or source with no such duty, above all when administrators, backup or recovery accounts are hit or destruction follows."
 refute = "Every affected account maps to a leaver, clean-up or response ticket, the actor and source are the usual ones, and recovery accounts still work."
 open = "The actor is shared automation or a real administrator whose account may be stolen. Confirm out of band, trace how that session signed in, and keep checking for further removals."
+
+[[evasion]]
+defeats = 2
+how = "Accounts are changed through directory or system APIs or a management console, with no command on a monitored host."
+still_seen = "Where account management auditing is on, the reset, disable and delete events with the acting account."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 1
+how = "Only the few accounts that matter are changed, slowly, so no burst crosses a count threshold."
+still_seen = "Each change to an administrator, backup or recovery account, matched against a request."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 6
+how = "Accounts are left intact and access is cut by changing sign-in policy, federation or recovery settings instead."
+still_seen = "Where identity audit is retained, policy and authentication setting changes followed by failed sign-ins of legitimate administrators."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "The account files are untouched and login is blocked through the remote access or authentication configuration."
+still_seen = "Where file changes are recorded, writes to the SSH server or PAM configuration, followed by refused logins."
+module = "file-modification"

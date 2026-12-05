@@ -53,7 +53,7 @@ platform = "macOS"
 id = "application-log-content"
 need = "helpful"
 platform = "macOS"
-why = "mail server records show who sent what?"
+why = "mail server records show who sent what to whom"
 
 [[steps]]
 platform = "Office Suite"
@@ -108,3 +108,27 @@ basis = "analytic:AN0149"
 confirm = "The sender denies the messages, or they came from a session the sender did not make, and they carry a harvesting page or a payload."
 refute = "The sender confirms the message and its purpose, the session is their usual one, and links and attachments check clean."
 open = "The sender confirms nothing or the content is gone. Retrieve a recipient's copy, check recipients' later sign-ins, and look for hiding or forwarding rules."
+
+[[evasion]]
+defeats = 1
+how = "A few individually written messages, or replies inside real threads, go to chosen colleagues."
+gap = true
+needs = "Message content or link and attachment analysis for internal mail, and recipients' reports."
+
+[[evasion]]
+defeats = 1
+how = "The lure is a share of a file kept on the organisation's own service, so no outside link or attachment is in the message."
+still_seen = "Where sharing audit is on, a new file shared widely by the sender, then who opened it and what it links to."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Messages are sent from the user's own device and live session, so sign-in records show nothing new."
+still_seen = "Message trace still shows the unusual recipients, subject and links against the sender's history."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "The lure goes by a channel with no retained records, such as encrypted chat or a voice call."
+gap = true
+needs = "Records from that channel or a report from a recipient."

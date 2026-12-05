@@ -85,3 +85,21 @@ basis = "analytic:AN1330"
 confirm = "An identity, app or anonymous source read data it does not normally touch, from an unexplained source."
 refute = "The owner of the data or integration explains identity, source, objects and volume."
 open = "Access changed or listing seen but no read records. Enable object logging, restrict access and treat exposed data as possibly taken."
+
+[[evasion]]
+defeats = 1
+how = "Objects are read slowly, in amounts within the identity's usual volume, by an identity that already reads that bucket."
+gap = true
+needs = "Per-object access logging with a baseline of which objects each identity normally reads."
+
+[[evasion]]
+defeats = 2
+how = "Reads come from compute inside the same provider or from the victim's own network, so the address looks ordinary."
+still_seen = "Where object access is logged, the credential used from a resource or session it was not issued to, or objects it never read."
+module = "cloud-storage-access"
+
+[[evasion]]
+defeats = 3
+how = "No exposure is changed: an already public object or previously issued signed link is used."
+still_seen = "Where access logging is on, anonymous or signed requests for data that should have no outside readers."
+module = "cloud-storage-access"

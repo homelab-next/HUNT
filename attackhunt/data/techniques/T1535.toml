@@ -67,3 +67,27 @@ basis = "analytic:AN0690"
 confirm = "Resources in an unused region that no owner claims, created by credentials used from an unusual source or by a principal that does not deploy."
 refute = "An owner and change record cover the region, and the principal, source and pipeline match normal deployment."
 open = "Resources exist but creation records are missing. Inventory the region, check cost data for the start date, and review the account's credentials."
+
+[[evasion]]
+defeats = 1
+how = "Services other than the usual compute and storage calls are used, so a search for those names misses them."
+still_seen = "Where audit logging covers all regions, any resource-changing call in a region outside the list."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 3
+how = "No probing precedes the creation: the region is chosen in advance and resources are made directly."
+still_seen = "The creation call itself, with its region, principal and source, where that region is logged."
+module = "instance-creation"
+
+[[evasion]]
+defeats = 4
+how = "Resources are removed after use, so a live inventory finds nothing."
+still_seen = "Creation and deletion records within retention, and the billing record for that region."
+module = "instance-deletion"
+
+[[evasion]]
+defeats = "all"
+how = "The region is one where audit logging and monitoring were never enabled or have been turned off."
+gap = true
+needs = "Billing detail and a full inventory of every region."

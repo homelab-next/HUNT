@@ -107,3 +107,33 @@ basis = "analytic:AN1542"
 confirm = "A shutdown nobody planned, by an unusual account or process, especially across many hosts or after destructive or defence-disabling activity."
 refute = "The initiator and time match maintenance, an update or a user's own action."
 open = "Hosts went down with no requesting record. Check hypervisor, power and crash data and preserve disks before restarting again."
+
+[[evasion]]
+defeats = 2
+how = "The host is crashed or powered down by low-level means, so no requesting process is recorded."
+still_seen = "If the host comes back, an unexpected shutdown or bugcheck record with no hardware or power history to explain it."
+module = "host-status"
+
+[[evasion]]
+defeats = 1
+how = "The restart is requested through the system API by a program, so no shutdown command appears."
+still_seen = "Where the API records its request, event 1074 names the calling process and user."
+module = "host-status"
+
+[[evasion]]
+defeats = 6
+how = "Virtual machines are powered off through the management server or host API, not the shell."
+still_seen = "Host and management server event logs of power operations and the session that made them, where retained."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Power is cut from the hypervisor, cloud console or power controller, outside the guest or device."
+gap = true
+needs = "Audit records of the hypervisor, provider, management controller and power equipment."
+
+[[evasion]]
+defeats = 7
+how = "The device is restarted through a management interface other than the command line."
+still_seen = "The device's boot record and stated reload reason, and a break in its uptime."
+module = "host-status"
