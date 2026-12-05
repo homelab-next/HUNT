@@ -68,3 +68,27 @@ basis = "analytic:AN0060"
 confirm = "Added lines run an unrecognised program, download or hijack a command, written by a session or service with no reason to."
 refute = "The lines come from a package, installer or the owner's own configuration and their targets verify."
 open = "The file changed but earlier content is unknown. Compare with backups and ask the owner."
+
+[[evasion]]
+defeats = 1
+how = "The added code goes into a file that a startup file already sources, leaving the listed files unchanged."
+still_seen = "Where file monitoring covers sourced files, the write and the added lines."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The shell is redirected to read startup files from another place through an environment setting."
+still_seen = "Where those files are monitored, the change that sets the variable, in a system or user file."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The added line imitates a toolchain initialisation and runs a local file, with no download or encoding visible."
+still_seen = "Where process records are kept, the same program starting at each new shell."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The code only defines aliases or functions, or acts after a delay, so nothing extra starts at login."
+still_seen = "Where file content is retained, the definitions in the startup file that shadow common commands."
+module = "file-modification"

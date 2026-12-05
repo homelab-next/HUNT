@@ -73,3 +73,27 @@ basis = "analytic:AN1039"
 confirm = "A trap in a startup file or session runs an unrecognised program or download with no scripting purpose."
 refute = "The handler is cleanup or integration code from a known script or tool."
 open = "Only a child process pattern is seen. Inspect startup files, the live shell's traps and history."
+
+[[evasion]]
+defeats = 1
+how = "The trap is set by typing into a shell that is already running, so no file changes and no process is created."
+gap = true
+needs = "Shell auditing that records builtins, or inspection of the live shell"
+
+[[evasion]]
+defeats = 1
+how = "The handler sits in a sourced file or is assembled at run time, so a search for trap lines misses it."
+still_seen = "Where process records are kept, the program the handler starts when the shell exits or is interrupted."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "zsh hook functions such as precmd or zshexit are used instead of trap or TRAP-named functions."
+still_seen = "Where startup files are monitored, the added function definition."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "The handler uses only shell builtins, so no process appears at exit or interrupt."
+still_seen = "Where the handler is kept in a monitored file, the write that added it."
+module = "file-modification"

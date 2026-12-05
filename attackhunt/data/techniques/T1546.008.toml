@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "An accessibility file or debugger value points to something else, or a shell ran as SYSTEM from the logon screen."
 refute = "Files are the signed Microsoft originals, no debugger is set, and any assistive tool is approved."
 open = "A change was reverted. Rely on timeline, ownership changes and logon-screen process history."
+
+[[evasion]]
+defeats = 4
+how = "The replacement behaves like the accessibility tool and opens a shell or other function only on a hidden trigger."
+still_seen = "On file inspection, a hash, signer or original name that does not match the Microsoft file."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 1
+how = "An assistive technology registration is added or altered, so no listed file or debugger value changes."
+still_seen = "Where registry auditing covers accessibility registrations, the new or changed entry and its program path."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "The original file is put back after use, so later inspection of hashes finds it clean."
+still_seen = "Where process records are retained, a shell or tool started from the logon screen as SYSTEM."
+module = "process-creation"

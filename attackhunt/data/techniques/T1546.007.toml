@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "An unsigned or unexplained DLL is registered, or netsh loads it and then spawns processes or connects out."
 refute = "The helper belongs to Windows or an installed signed product."
 open = "The DLL is gone. Recover it from backups or other hosts, and look for what runs netsh at boot or logon."
+
+[[evasion]]
+defeats = 2
+how = "The value is written to the registry directly, without netsh add helper."
+still_seen = "Where registry auditing covers the Netsh key, the new value and its writer."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 1
+how = "An already registered helper DLL is replaced on disk, so the key does not change."
+still_seen = "Where file monitoring covers the helper files, the write and a hash that differs from peers."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "No new trigger is made; the helper waits for netsh runs by users or existing management scripts."
+still_seen = "Where module loads are collected, netsh loading a rare or newly changed DLL."
+module = "module-load"

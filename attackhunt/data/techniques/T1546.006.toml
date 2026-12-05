@@ -64,3 +64,27 @@ basis = "writer"
 confirm = "A binary differs from the vendor's copy by an added load command pointing to an unexplained library."
 refute = "The binary's signature and hash match the vendor release, or the owner built it."
 open = "The library is gone or no vendor copy exists. Reinstall a copy to compare and recover the file."
+
+[[evasion]]
+defeats = 3
+how = "No load command is added; a library the program already loads is replaced instead."
+still_seen = "Where file monitoring covers bundles, the write to the library and a hash that differs from the vendor copy."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The patched program is re-signed with another valid developer identity, so verification passes."
+still_seen = "On signature inspection, a signing identity different from the vendor's."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 1
+how = "A patched copy of the application is placed elsewhere and launch points are aimed at it, leaving the original intact."
+still_seen = "Where process records are kept, a known application running from an unusual path."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "The binary is edited on another machine and copied in, so no editing or signing command runs here."
+still_seen = "Where file monitoring is retained, the replacement of the installed executable and the process that wrote it."
+module = "file-modification"
