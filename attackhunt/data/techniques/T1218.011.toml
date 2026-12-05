@@ -63,3 +63,21 @@ basis = "ref:sigma:cdc8da7d-c303-42f8-b08c-b4ab47230263"
 confirm = "rundll32 ran a file or script that no installed product accounts for, or went on to connect, inject, dump or spawn as an attack tool would."
 refute = "The DLL is signed by the expected vendor, sits in its install folder, matches the same call on other hosts and does nothing beyond the product's function."
 open = "The command line is odd but the DLL is gone or was not hashed. Recover it from disk or backup and review network and child activity of that process."
+
+[[evasion]]
+defeats = 1
+how = "The DLL takes a plausible name and export in a program-like folder."
+still_seen = "A DLL and export pair rare across the estate, and where recorded the process that wrote the file."
+module = "file-creation"
+
+[[evasion]]
+defeats = 5
+how = "Work is moved into another process, or the DLL waits, so the rundll32 instance itself looks quiet."
+still_seen = "Where process access is recorded, rundll32 opening other processes."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "Code is placed behind a normal export of a library in a trusted location, so the command line matches ordinary use."
+gap = true
+needs = "Module hash and signature records compared with known-good versions"

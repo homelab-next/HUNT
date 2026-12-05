@@ -80,3 +80,21 @@ basis = "analytic:AN1028"
 confirm = "Either tool processed an unexplained assembly, or ran bare and then behaved like another program."
 refute = "A known product or developer build accounts for the assembly and parent."
 open = "The assembly is gone and no effect shows. Check file and compiler history and other hosts."
+
+[[evasion]]
+defeats = 1
+how = "The assembly sits in a build or program folder with a normal name and the tool is run from an installer-like parent."
+still_seen = "A first-seen assembly hash on this host and, where recorded, its recent write by an unrelated process."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "The registration code does its work in-process and starts nothing."
+still_seen = "Where recorded, the tool's own connections, module loads and file writes."
+module = "module-load"
+
+[[evasion]]
+defeats = 6
+how = "Registration is made to fail or is undone, leaving no COM class entries."
+gap = true
+needs = "The assembly file, or in-memory .NET runtime telemetry"

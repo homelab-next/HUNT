@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "regsvr32 fetched or loaded code nobody installed, from a remote or user-writable source, with an unexplained parent, child or connection."
 refute = "The file is a signed component of known software, registered by its installer or an administrator, seen across peers."
 open = "The target is gone. Search by name and hash elsewhere, check the writer and retrieve web or proxy records for the URL."
+
+[[evasion]]
+defeats = 1
+how = "The scriptlet or DLL is saved locally first under an innocent extension, so no URL is on the command line."
+still_seen = "Where file creation is recorded, the earlier write of the target; the regsvr32 run naming a rare or user-writable file."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "Code stays inside regsvr32 or injects into another process, so there is no child or direct connection."
+still_seen = "Unsigned or script engine libraries loaded by regsvr32, where module loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "The library is signed or placed in a trusted-looking folder under a vendor-like name."
+still_seen = "A hash or signer that few hosts have, and who wrote the file, where file creation is recorded."
+module = "file-creation"

@@ -64,3 +64,21 @@ basis = "ref:sigma:8e3c7994-131e-4ba5-b6ea-804d49113a26"
 confirm = "odbcconf loaded an unexplained DLL or one that then spawned or connected."
 refute = "The DLL is a signed database driver registered by its installer."
 open = "Only the response file name is known. Recover it and the DLL from disk or other hosts."
+
+[[evasion]]
+defeats = 1
+how = "The action is moved into a response file with an innocent name, so REGSVR is not on the command line."
+still_seen = "The odbcconf.exe run with a file argument, and the libraries it then loads where module loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "The library does its work inside odbcconf.exe with no child or connection."
+still_seen = "A user-path or unsigned module loaded by odbcconf.exe, where module loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 3
+how = "The driver is registered by writing the ODBC registry entries and loaded later by an ordinary database application."
+still_seen = "Where registry auditing covers ODBCINST.INI, a new driver entry pointing at an unusual DLL."
+module = "windows-registry-key-modification"
