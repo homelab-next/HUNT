@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user or program copied data to a USB-connected device to take it out or carry it across an air gap."
+benign = "Approved encrypted drives, backups, imaging media and phones charging are normal. Tell them apart by device serial against the asset list, the user's history, and whether files were written or only the device mounted."
+blind = "Mobile devices using media transfer protocols may not appear as drives. Reads at the source without object auditing are unrecorded. What happens to the device afterwards is outside view."
+next = ["T1074.001", "T1560.001", "T1005", "T1091", "T1025"]
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Device attach records (6416 where PnP auditing is on, USBSTOR registry entries, setupapi.dev.log) with serial, user and time."
+suspicious = "A serial new to the organisation, one device on several sensitive hosts, or attach at odd times or around a departure."
+carry = "Serial, vendor, drive letter, user, host."
+basis = "analytic:AN0616"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to the removable volume (file creation, 4663 with removable storage auditing) and source file reads in the same window."
+suspicious = "Volume or file count far above the user's norm; archives, mail stores or design and customer data."
+carry = "File names, sizes, writing process."
+basis = "ref:hearth:H183"
+
+[[steps]]
+platform = "Windows"
+look = "Staging and copy commands around the attach: archivers, robocopy, xcopy targeting the new drive letter."
+suspicious = "Scripted or hidden copy, or collection starting by itself on insertion."
+carry = "Command lines, parent, archive names."
+basis = "analytic:AN0616"
+
+[[steps]]
+platform = "Linux"
+look = "Block device mounts under /media, /mnt or /run/media, then access to sensitive directories and bulk copy."
+suspicious = "cp, rsync, dd or tar to the mount by a user who does not normally use media."
+carry = "Device identifiers, user, commands, volume."
+basis = "analytic:AN0617"
+
+[[steps]]
+platform = "macOS"
+look = "External volume mounts under /Volumes, then copies from user, sensitive or cloud-synced folders by Finder, Terminal or scripts."
+suspicious = "Large or targeted copy soon after mount."
+carry = "Volume name, files, process."
+basis = "analytic:AN0618"
+
+[disposition]
+confirm = "Unissued or unexpected media received sensitive or bulk data and the user has no approved reason."
+refute = "The device and transfer match an approval or routine duty."
+open = "Attach is seen without file records. Recover the device or review local shortcut and recent-file artefacts."

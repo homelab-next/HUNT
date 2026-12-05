@@ -1,0 +1,14 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Data left the organisation on a physical medium that someone connected to a system and carried away."
+benign = "Staff use removable drives for presentations, field work, backups and air-gapped transfers under policy. Check the device against the issued list and the files against the user's role."
+blind = "Photographs of screens, printouts, disks removed from machines and offline imaging leave no host record. Hosts without device or file auditing show only that something was plugged in."
+next = ["T1005", "T1074.001", "T1560.001", "T1091", "T1200"]
+
+[[triage]]
+if = "the medium is a USB-connected device (flash drive, external disk, phone or other storage). Optical or other media have no sub-technique: hunt the same way for device attach and bulk writes under this technique"
+then = "T1052.001"
+
+[disposition]
+confirm = "Sensitive or unusual data was written to a medium that nobody authorised."
+refute = "The device is issued and the transfer approved."
+open = "A device was attached but writes are not recorded. Examine the device or file system timestamps."

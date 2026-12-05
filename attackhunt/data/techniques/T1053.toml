@@ -1,0 +1,30 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A scheduler was used to run code later, repeatedly or with other rights, for execution, persistence or escalation."
+benign = "Backups, updaters, maintenance and automation make up most jobs. Match the job to a package, deployment or ticket, and compare its command, account and schedule with peers."
+blind = "Jobs created and removed between collections, and edits to scheduler files without file auditing, can be missed. In-process timers inside a program are not schedulers."
+next = ["T1543", "T1037", "T1546", "T1059", "T1070"]
+
+[[triage]]
+if = "one-time execution queued with at (Windows at.exe, or at and atd on Unix-like systems)"
+then = "T1053.002"
+
+[[triage]]
+if = "a crontab, cron.d or periodic cron directory entry"
+then = "T1053.003"
+
+[[triage]]
+if = "Windows Task Scheduler: schtasks, ScheduledTasks cmdlets, 4698 or task files"
+then = "T1053.005"
+
+[[triage]]
+if = "a systemd .timer unit activating a service (Linux)"
+then = "T1053.006"
+
+[[triage]]
+if = "a container orchestrator job or cron job object (for example a Kubernetes CronJob)"
+then = "T1053.007"
+
+[disposition]
+confirm = "A job nobody owns runs an unexplained command."
+refute = "A package, deployment or administrator accounts for the job and its command."
+open = "The job or its target is gone. Rebuild from scheduler logs and compare other hosts."
