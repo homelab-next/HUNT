@@ -84,3 +84,21 @@ basis = "ref:atomic:T1497.001"
 confirm = "An unrecognised process looks for virtualisation or analysis traces and then exits at once or goes on to fetch, drop or persist."
 refute = "The queries belong to known inventory or install software seen alike across hosts."
 open = "Only the query is recorded, from an interpreter with no script. Recover the script and what the parent did next."
+
+[[evasion]]
+defeats = 1
+how = "The properties are read by direct programming interfaces or processor instructions, not by commands or scripts."
+gap = true
+needs = "API-level tracing or analysis of the sample."
+
+[[evasion]]
+defeats = 2
+how = "Checks are few and spaced out, so no cluster of queries forms."
+still_seen = "Where process records are kept, the unknown program itself and what it later started."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The program continues harmlessly or waits instead of exiting when it dislikes the host, so behaviour looks uneventful."
+gap = true
+needs = "Detonation on both physical and virtual systems, or code analysis."

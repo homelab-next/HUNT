@@ -77,3 +77,21 @@ basis = "analytic:AN1184"
 confirm = "A suspect file or program reads user-activity signs or requires interaction, and only then drops, fetches or executes."
 refute = "The reader is installed software with an explainable use of idle time or recent files."
 open = "Telemetry shows delay or gap but no check. Detonate the sample with and without simulated user activity and compare."
+
+[[evasion]]
+defeats = 1
+how = "Input, idle time and window state are checked in-process, with nothing logged."
+gap = true
+needs = "API-level tracing or analysis of the sample."
+
+[[evasion]]
+defeats = 2
+how = "A document waits for an interaction an automated sandbox is unlikely to give, so scanning calls it clean."
+still_seen = "On a real user's host with process records, any child process started from the document application."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Signs of use are taken from ordinary-looking sources rather than browser history or recent items."
+gap = true
+needs = "File access auditing across the profile, or code analysis."

@@ -77,3 +77,27 @@ basis = "writer"
 confirm = "An identity or source with no business using the service sent messages or ran models at the organisation's cost."
 refute = "The owner shows the campaign or project that explains the identity, source, volume and any enablement."
 open = "Spend or quota rose but call records do not name the identity or source. Turn on invocation logging, rotate the keys and watch."
+
+[[evasion]]
+defeats = 1
+how = "Use stays small and in regions and models already in use, under spend alerts."
+still_seen = "Where per-call logs are kept, calls by a key or identity from a source network it has not used."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "No listing or test calls are made first; the key goes straight to use."
+still_seen = "Where per-call logs are kept, first use of the service by that identity."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "The service is driven through a hijacked application of ours, with its own identity and network address."
+gap = true
+needs = "Application request logs tying each service call to an end user, and recorded content."
+
+[[evasion]]
+defeats = 6
+how = "Invocation or delivery logging is turned off so the content cannot be read."
+still_seen = "Where management events are logged, the logging change itself and who made it."
+module = "cloud-service-modification"

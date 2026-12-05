@@ -89,3 +89,27 @@ basis = "analytic:AN0972"
 confirm = "One-way high-rate traffic to one target well above baseline, with no business purpose, from an identified process or arriving with loss of service."
 refute = "A planned test or transfer accounts for source, target, time and volume."
 open = "Volume is seen but not the sending process, or inbound sources are spoofed. Capture on the next burst and involve the provider."
+
+[[evasion]]
+defeats = 1
+how = "Each of our hosts sends only a little, as part of a large distributed flood."
+still_seen = "Where flows are collected unsampled, many hosts newly sending to the same destination in the same window."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 3
+how = "Packets mimic ordinary protocols, ports and sizes."
+still_seen = "Where flows are kept, completion and reply ratios and source mix unlike the same hours before."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 3
+how = "Short bursts fall between samples or are averaged away."
+gap = true
+needs = "Unsampled flow or packet counters at fine time resolution, or the provider's records."
+
+[[evasion]]
+defeats = "all"
+how = "Source addresses are forged, so inbound records do not identify the senders."
+gap = true
+needs = "Upstream provider tracing of where the traffic enters the network."
