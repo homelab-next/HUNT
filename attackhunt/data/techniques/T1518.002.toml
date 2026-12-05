@@ -78,3 +78,21 @@ basis = "writer"
 confirm = "An unexpected account or process searches for backup products, jobs or repositories, particularly with later access to them."
 refute = "A backup, inventory or administration task accounts for the query, account and host."
 open = "An isolated query. Ask the account owner, and watch backup servers and credentials for use."
+
+[[evasion]]
+defeats = 1
+how = "Services or processes are listed without naming any backup product, and the output is searched elsewhere."
+still_seen = "The bare listing in process records, with an unusual parent or account and other discovery around it."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Backup details are read through APIs or the registry in one process, or from a console or documents."
+gap = true
+needs = "API or registry read records on hosts, and access records for backup consoles and the documents that describe backup."
+
+[[evasion]]
+defeats = 5
+how = "The follow-up comes much later, from another host or with credentials found elsewhere, so nothing links it to the query."
+still_seen = "Where backup servers keep logon records, logons by accounts or from sources that never reached them before."
+module = "logon-session-creation"

@@ -94,3 +94,21 @@ basis = "writer"
 confirm = "An unexpected process or account searches for security products, especially before tampering, injection or new tooling."
 refute = "Known management software or an administrator's task explains the query and its scope."
 open = "A query with no clear parent or follow-up. Watch the host for defence tampering and ask the account owner."
+
+[[evasion]]
+defeats = 1
+how = "Products are checked through APIs, direct registry or file system reads from inside one process, with no query tool started."
+gap = true
+needs = "Records of the calls or reads a process makes (API tracing, registry and file read auditing) for the security product keys, folders and services."
+
+[[evasion]]
+defeats = 1
+how = "Everything is listed without any product name in the command line and the matching is done elsewhere."
+still_seen = "Process records still show the bare listing; judge its parent, account and the other discovery commands around it."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Processes and services are read directly from the system's own files by a shell or script, with no listing or search program run."
+gap = true
+needs = "Script content or file read records for the process information and service folders."

@@ -90,3 +90,21 @@ basis = "analytic:AN1130"
 confirm = "An identity lists services broadly in a way unlike its history, from a new source or with enumeration tooling, especially followed by secrets, keys or logging changes."
 refute = "A known scanner, deployment or administrator accounts for identity, source and calls."
 open = "Calls fit the role but the source is unfamiliar. Confirm with the owner and check the sign-in that issued the session."
+
+[[evasion]]
+defeats = 1
+how = "Only the few services of interest are listed, slowly, with an identity whose role already covers them."
+gap = true
+needs = "Read-event logging for those services and a record of what the identity's owner actually did."
+
+[[evasion]]
+defeats = 3
+how = "All calls come from one network, or from a compromised workload inside the tenant, so addresses look consistent."
+still_seen = "Where read calls are logged, operations that identity or workload has never made before, such as listing logging and security services."
+module = "cloud-service-enumeration"
+
+[[evasion]]
+defeats = 4
+how = "A common client name is presented instead of a tool's default one."
+still_seen = "Where directory reads are logged, the number and variety of object types one caller reads."
+module = "cloud-service-enumeration"

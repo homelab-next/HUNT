@@ -75,3 +75,27 @@ basis = "analytic:AN0947"
 confirm = "An image or tag was changed outside the pipeline and contains code, accounts or startup items nobody added, or workloads from it misbehave."
 refute = "Digest and contents trace to a reviewed source and a recorded build."
 open = "Provenance is missing. Rebuild from source and compare layers or disk contents; hold deployments from the image."
+
+[[evasion]]
+defeats = 1
+how = "The push uses the build system's own identity and a new tag, so no release tag is visibly overwritten by a person."
+still_seen = "Registry records of a push with no matching build run or source commit, or from an address the build system does not use."
+module = "image-creation"
+
+[[evasion]]
+defeats = 2
+how = "The code enters through a build input, such as a base image, dependency or build script, so the pipeline produces the layer and nothing is added afterwards."
+gap = true
+needs = "Content comparison of the image with a rebuild from reviewed source and pinned inputs."
+
+[[evasion]]
+defeats = 4
+how = "The golden instance or template is altered and the usual image job then captures it under the normal identity and name."
+still_seen = "Where the source instance keeps logs, interactive sessions or changes on it that the build does not make, before the capture."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 6
+how = "The implant stays dormant until a date, an outside signal or a certain environment, so new instances behave as expected."
+gap = true
+needs = "Offline inspection of the image's disk or layers against the approved build."

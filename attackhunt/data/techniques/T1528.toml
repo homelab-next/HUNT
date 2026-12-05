@@ -103,3 +103,27 @@ basis = "ref:hearth:H445"
 confirm = "A token or grant obtained without the owner's intent, or used from a place or client the identity does not use, with access to data or changes that follow."
 refute = "The owner or administrator confirms the app and grant, or the calls come from the workload itself with its normal operations."
 open = "Use is odd but the origin of the token is unknown. Revoke or rotate it, then search the workload, pipeline or user's device for how it could have been read."
+
+[[evasion]]
+defeats = 1
+how = "The token is used from inside the same pod or cluster network, so source address and identity look right."
+still_seen = "Where cluster API audit is on, verbs and resources that service account never used, such as reading secrets."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Instance or pipeline credentials are used on the resource that was issued them, with a common client string."
+still_seen = "Cloud audit shows operations the workload has never performed, where those calls are logged."
+module = "cloud-service-enumeration"
+
+[[evasion]]
+defeats = 3
+how = "No new application is consented: a widely trusted or already approved client is used, for example through a device code lure."
+still_seen = "Where sign-in records include the flow used, a device code sign-in by a user who never uses it, from an unexpected address."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 6
+how = "The token reads a few chosen items through an app and network the owner already uses."
+gap = true
+needs = "Item-level access records and confirmation from the owner of which reads were theirs."
