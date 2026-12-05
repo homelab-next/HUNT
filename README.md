@@ -257,6 +257,22 @@ No section's text is in it, and no private thing: it takes no rules overlay (`HU
 names or binding. The same data gives the same bytes. When something fails `check` the snapshot is still written,
 without what is rejected, the IDs go to stderr and the exit is 3 (served, with something left out).
 
+## For programs
+
+Another program (a GUI, an agent, another library) reads HUNT as JSON, without parsing its text:
+
+```sh
+python3 -m attackhunt describe --json                          # what HUNT emits: schemas, commands, tools, words
+python3 -m attackhunt get T1003.001 --section steps --platform windows --json
+python3 -m attackhunt list --tactic persistence --json
+python3 -m attackhunt catalogue --json > ../hunt.json         # every item, with its hashes
+```
+
+`--json` on `get`, `list`, `gaps`, `hash` and `outcome check` prints one `library-answer/1`, a refusal too, and so does
+a command line that cannot be read. The [MCP server](#mcp-server-the-plans-for-an-agent)'s tools (`hunt_describe`,
+`hunt_get`, `hunt_list`, `hunt_find`, `hunt_gaps`, `hunt_outcome`) give the same objects as `structuredContent`. The
+shapes, exit codes and compatibility rules are in `docs/contract.md`.
+
 ## Regenerating the skeletons
 
 The files under `attackhunt/data/attack/` are generated from MITRE's ATT&CK Enterprise 20.1 STIX file. Do not edit

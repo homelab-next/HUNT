@@ -25,10 +25,16 @@ detection:
 """
 
 
-def section():
+def section(title="Start here"):
     text = (REPO / "README.md").read_text(encoding="utf-8")
-    found = re.search(r"(?ms)^## Start here$(.*?)(?=^## )", text)
+    found = re.search(rf"(?ms)^## {title}$(.*?)(?=^## )", text)
     return found[1] if found else ""
+
+
+def commands_of(said):
+    found = [line.split("  #")[0].strip()
+             for block in re.findall(r"(?ms)^```sh\n(.*?)^```", said) for line in block.splitlines()]
+    return [c for c in found if c and not c.startswith("#") and not c.startswith(SKIPPED)]
 
 
 class ReadmeTest(unittest.TestCase):
@@ -41,10 +47,22 @@ class ReadmeTest(unittest.TestCase):
             self.assertIn(needle, said)
 
     def test_every_command_runs(self):
-        commands = [line.split("  #")[0].strip()
-                    for block in re.findall(r"(?ms)^```sh\n(.*?)^```", section()) for line in block.splitlines()]
-        commands = [c for c in commands if c and not c.startswith("#") and not c.startswith(SKIPPED)]
+        commands = commands_of(section())
         self.assertGreater(len(commands), 10)
+        self.run_all(commands)
+
+    def test_what_the_section_for_programs_names(self):
+        said = section("For programs")
+        self.assertTrue(said, "the README has no 'For programs' section")
+        for needle in ("describe --json", "--json", "catalogue --json", "hunt_describe", "hunt_get", "docs/contract.md"):
+            self.assertIn(needle, said)
+
+    def test_every_command_for_programs_runs(self):
+        commands = commands_of(section("For programs"))
+        self.assertGreaterEqual(len(commands), 3)
+        self.run_all(commands)
+
+    def run_all(self, commands):
         with tempfile.TemporaryDirectory() as temporary:
             copy = Path(temporary) / "HUNT"
             shutil.copytree(REPO / "attackhunt", copy / "attackhunt", ignore=shutil.ignore_patterns("__pycache__"))
