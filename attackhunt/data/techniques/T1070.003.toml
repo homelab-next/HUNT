@@ -45,6 +45,11 @@ need = "required"
 platform = "Windows"
 
 [[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
 id = "file-deletion"
 need = "required"
 platform = "ESXi"
@@ -89,7 +94,7 @@ basis = "ref:splunk:a203040e-f8fd-49bb-8424-d2fabf277322"
 
 [[steps]]
 platform = "Windows"
-look = "History switched off in session: Set-PSReadlineOption -HistorySaveStyle SaveNothing, Remove-Module psreadline, an AddToHistoryHandler returning false, Clear-History."
+look = "History switched off in session: Set-PSReadlineOption -HistorySaveStyle SaveNothing, Remove-Module psreadline, an AddToHistoryHandler returning false. Clear-History empties only the session list, not the PSReadLine file."
 suspicious = "Issued early in a session, before other commands, or added to a profile script."
 carry = "Script block text, profile file changes, what ran next."
 basis = "ref:hearth:H268"

@@ -15,6 +15,11 @@ need = "helpful"
 platform = "Windows"
 
 [[evidence]]
+id = "group-enumeration"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
 id = "process-creation"
 need = "required"
 platform = "Linux"
@@ -40,7 +45,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "Collection tooling: SharpHound-like command lines or its zip and JSON output, or accesschk run against groups and services."
+look = "Collection tooling: SharpHound-like command lines or its zip and JSON output."
 suspicious = "A collector binary, its output files, or local group collection across many hosts that nobody scheduled."
 carry = "Binary hash, output files, account, targets."
 basis = "ref:sigma:f376c8a7-a2d0-4ddc-aa0c-16c17236d962"
