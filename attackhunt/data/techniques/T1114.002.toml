@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used credentials, a token, an application or an admin right to read or export mail from a mail server or cloud mailbox that is not theirs to read."
+benign = "Mobile and desktop clients, archiving, journaling, security and migration applications, delegates and shared mailboxes, and legal discovery read mail all day. They use known application IDs, stable addresses and have consent or tickets. Travel and new devices change addresses."
+blind = "Without mailbox item auditing reads are invisible. A stolen token used from the user's own device or network looks normal. Items synced once are then read offline. On-premises servers may log only the connection."
+next = ["T1078.004", "T1528", "T1550.001", "T1098.002", "T1110.003", "T1114.003"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail item access records (MailItemsAccessed or equivalent) by application ID and client string, over API protocols such as Graph and web services."
+suspicious = "An application new to the tenant or to this user, reading many items or many mailboxes."
+carry = "Application ID, client string, address, mailboxes, times."
+basis = "ref:splunk:7cd853e9-d370-412f-965d-a2bcff2a2908"
+
+[[steps]]
+platform = "Office Suite"
+look = "Sign-ins preceding the access: address, client, user agent and sign-in flow, against each user's history."
+suspicious = "Scripting agents, hosting-provider addresses, device code or legacy protocol sign-ins that the user never used."
+carry = "Session and token identifiers, address, user agent."
+basis = "analytic:AN0132"
+
+[[steps]]
+platform = "Office Suite"
+look = "Grants that open mailboxes: application consent or added mail permissions, Add-MailboxPermission, delegate or folder permission changes."
+suspicious = "Full access given to a user or app with no request, or a folder shared with everyone, shortly before reads."
+carry = "Grantor, grantee, rights, time."
+basis = "ref:hearth:H122"
+
+[[steps]]
+platform = "Office Suite"
+look = "Tenant-wide searches and exports: content search created and exported records, mailbox search queries."
+suspicious = "Keywords such as password, invoice or wire, a search by someone without a discovery role, or an export with no case."
+carry = "Actor, query, scope, export."
+basis = "ref:splunk:2ce9f31d-ab4f-4179-b2b7-c77a9652e1d8"
+
+[[steps]]
+platform = "Windows"
+look = "On mail servers: export and permission cmdlets (New-MailboxExportRequest, Add-MailboxPermission) and the export files."
+suspicious = "Run by an account outside mail administration, to an unusual share, with the request removed afterwards."
+carry = "Command, account, source host, output path."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On endpoints: scripts or tools signing in to remote mailboxes and searching them (for example MailSniper functions)."
+suspicious = "Invoke-SelfSearch or Invoke-GlobalMailSearch in script logs, or a script host connecting to mail endpoints."
+carry = "Script, user, target mailboxes."
+basis = "writer"
+
+[disposition]
+confirm = "A mailbox was read, searched or exported by an address, application or account that its owner and the mail administrators cannot account for."
+refute = "The client or application is approved, its consent and scope are recorded, and the owner or ticket explains the access."
+open = "An odd sign-in without item records, or an unknown application with unclear owner. Revoke or watch its tokens and review consent."

@@ -1,0 +1,43 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is collecting mail they should not have: from files on a computer, from the mail server or service, or by having it forwarded."
+benign = "Mail migration, archiving, legal discovery, backup and security scanning read many mailboxes; users make their own rules and export their own mail. Match the actor and scope to a request or an approved service."
+blind = "Mail read through a legitimate client session looks like the user. Mailbox read auditing may be absent or limited. Mail copied on a server or device outside monitoring leaves nothing."
+next = ["T1114.001", "T1114.002", "T1114.003", "T1078", "T1560", "T1567"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+why = "mailbox audit records are where collection appears"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Office Suite"
+
+[[triage]]
+if = "a process on the user's computer touches mail stores: .ost or .pst files (also mbox or Maildir folders, Mail's library), or automates the installed mail client. Carry: process, user, files, where copies went"
+then = "T1114.001"
+
+[[triage]]
+if = "mail is read or exported over the network from a server or cloud mailbox: new or odd sign-ins, API or app access, delegate or permission grants, mailbox searches or export requests. Carry: actor, application ID, address, mailboxes, time"
+then = "T1114.002"
+
+[[triage]]
+if = "mail leaves by itself: an inbox rule, mailbox forwarding setting, transport rule, .forward or procmail file, or client filter sends or redirects copies. Carry: rule, target address, who set it and when"
+then = "T1114.003"
+
+[disposition]
+confirm = "Mail was read, exported or forwarded by an actor with no business reason, shown by one of the sub-technique hunts."
+refute = "The access, export or rule matches the owner's own action or an approved service and request."
+open = "Signs of access with no clear method. Run all three sub-technique hunts for the mailbox."

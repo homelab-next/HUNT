@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set a rule or setting that sends or redirects a user's or the organisation's mail to a destination they control."
+benign = "Users forward to a personal or colleague address, assistants redirect for leave, ticketing systems use redirect rules and administrators add transport rules for journaling or disclaimers. Check the target domain, who created it, from where, and whether the owner knows. Hidden or blank rule names and delete-after-forward are not normal habits."
+blind = "Rules hidden by changing their properties may not show in clients or ordinary listings. Rules older than retention appear only by listing every mailbox. Server-side compromise can copy mail with no rule at all."
+next = ["T1114.002", "T1564.008", "T1078.004", "T1098", "T1534", "T1020"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Office Suite"
+look = "Inbox rule changes (New-InboxRule, Set-InboxRule, UpdateInboxRules) with ForwardTo, RedirectTo, ForwardAsAttachmentTo or delete and mark-read actions."
+suspicious = "External target, keyword conditions such as invoice or password, a name of punctuation only, or deletion of the original."
+carry = "Mailbox, rule, target, client address, session."
+basis = "ref:splunk:68469fd0-1315-44ba-b7e4-e92847bb76d6"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mailbox-level forwarding: Set-Mailbox with ForwardingAddress or ForwardingSmtpAddress; out-of-domain forwarding events."
+suspicious = "Set by someone other than the owner or mail team, or the same target on several mailboxes."
+carry = "Actor, mailboxes, target."
+basis = "ref:splunk:0b6bc75c-05d1-4101-9fc3-97e706168f24"
+
+[[steps]]
+platform = "Office Suite"
+look = "Organisation rules: new or changed transport or content compliance rules that add blind copy, copy or redirect."
+suspicious = "An external recipient or a keyword filter for strategic terms, by a rarely used admin account."
+carry = "Rule name, actor, recipient, conditions."
+basis = "ref:splunk:289ed0a1-4c78-4a43-9321-44ea2e089c14"
+
+[[steps]]
+platform = "Office Suite"
+look = "Effect: delivered mail marked auto-forwarded and message traces to external recipients; compare with a listing of all rules."
+suspicious = "Steady copies to one outside address with no visible rule."
+carry = "Recipient, first and last seen, volume."
+basis = "analytic:AN1312"
+
+[[steps]]
+platform = "Windows"
+look = "The same cmdlets in PowerShell script and command logs on admin hosts and servers."
+suspicious = "Run by an unexpected account, scripted over many mailboxes."
+carry = "Script, account, source host."
+basis = "ref:sigma:0c7686d5-c74e-4292-b224-2a08e956ebc4"
+
+[[steps]]
+platform = "macOS"
+look = "Changes to Mail rule property lists (such as SyncedRules.plist) and osascript driving Mail."
+suspicious = "Written by a process other than Mail, or a new forward action."
+carry = "File, writer, rule target."
+basis = "analytic:AN1590"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to ~/.forward, .procmailrc or Thunderbird's msgFilterRules.dat."
+suspicious = "A new external address or pipe to a program, written by a shell, script or another user."
+carry = "File content, writer, owner."
+basis = "analytic:AN1592"
+
+[disposition]
+confirm = "A rule or setting forwards mail to an address the owner and administrators do not recognise, or was made in a session the owner did not make."
+refute = "The owner or a ticket accounts for the rule and the destination is a known address."
+open = "A forwarding rule exists with no creation record or the owner is unreachable. Disable it and review the account's sign-ins."

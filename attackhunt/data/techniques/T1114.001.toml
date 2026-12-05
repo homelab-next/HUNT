@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process copied or read a user's local Outlook data files, or drove the Outlook client, to take their mail."
+benign = "Outlook itself, search indexing, antivirus, backup, profile migration and archiving tools open .ost and .pst files. Users archive to .pst and move it with them. Add-ins and mail-merge scripts automate Outlook. Compare the process, its signer, schedule and destination with the fleet."
+blind = "Mail read from memory or by an add-in inside Outlook leaves no file access by a new process. File access auditing is often off for profile folders. Copies taken through a backup or volume snapshot may not name the file."
+next = ["T1114.002", "T1560", "T1005", "T1003", "T1041", "T1534"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Reads of .ost and .pst under AppData\\Local\\Microsoft\\Outlook and Documents\\Outlook Files by processes other than Outlook."
+suspicious = "A shell, script host, copy or compression tool, unknown binary, or a different user's account reading them."
+carry = "Process, account, file, logon source."
+basis = "analytic:AN0130"
+
+[[steps]]
+platform = "Windows"
+look = "Searches for mail files: command lines or scripts naming *.pst or *.ost with recursion across profiles or shares."
+suspicious = "Enumeration across several users' profiles, from a remote session or just before copying."
+carry = "Command line, account, hosts searched."
+basis = "analytic:AN0130"
+
+[[steps]]
+platform = "Windows"
+look = ".pst, .ost or message exports created outside the usual Outlook folders."
+suspicious = "Written to Temp, ProgramData, a share, removable media or an archive, by something other than the user's mail client."
+carry = "Path, writer, size, later moves."
+basis = "ref:splunk:8d52cf03-ba25-4101-aa78-07994aed4f74"
+
+[[steps]]
+platform = "Windows"
+look = "Scripted Outlook access: script block logs or processes using the Outlook COM object (Outlook.Application), including Get-Inbox style scripts."
+suspicious = "PowerShell or a script host reading folders and writing CSV or text, hidden or unattended."
+carry = "Script, parent chain, output file."
+basis = "ref:atomic:T1114.001"
+
+[[steps]]
+platform = "Windows"
+look = "Staging and exit by the same account or process tree: compression of mail files, then uploads or copies off the host."
+suspicious = "Large archives shortly after the access and a destination new for this host."
+carry = "Archive, destination, volume."
+basis = "analytic:AN0130"
+
+[disposition]
+confirm = "A process that is not the mail client or a sanctioned tool copied mail files or exported messages, and the user does not claim it."
+refute = "The access is the mail client, indexing, backup or a user's own archive or approved migration."
+open = "A mail file was copied by an administrator or tool with no ticket, or only script text exists. Trace where the copy went."

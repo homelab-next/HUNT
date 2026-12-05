@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone captured or relayed a second factor (smart card use, hardware token code and PIN, or a one-time code on this host) to authenticate as its owner."
+benign = "Password managers, hotkey tools, accessibility software, remote support and smart card middleware read keyboard input or use the card. They are signed, installed on many hosts and match inventory. Users working over remote desktop with card redirection produce card logons from another host: check it is their own device. Token software updates itself."
+blind = "Interception by SMS provider compromise, SIM swap, a phishing relay page or a stolen token seed leaves nothing on the host. Keyboard polling through ordinary APIs is rarely logged. Hardware keyloggers are invisible. Only the later sign-in may show the theft."
+next = ["T1056.001", "T1621", "T1557", "T1078", "T1539"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Smart card logons and card use: 4768 pre-authentication by certificate on domain controllers, 4624 on hosts. Compare the source host with where the user and card physically are."
+suspicious = "Card authentication from a host while its owner works elsewhere, at hours they never work, or through a session nobody started at the keyboard."
+carry = "Account, certificate serial, source host, logon ID, time."
+basis = "analytic:AN0687"
+
+[[steps]]
+platform = "Windows"
+look = "Capture on the host: processes opening token or card middleware processes, new keyboard filter entries in the registry (keyboard class UpperFilters), unsigned input drivers or hook DLLs."
+suspicious = "An unsigned or rare process reading a token application, or a new filter or hook installed outside software deployment."
+carry = "Process path, hash, installer, host, user."
+basis = "analytic:AN0687"
+
+[[steps]]
+platform = "Windows"
+look = "Reads of browser passkey or sync stores (for example passkey_enclave_state and the sync LevelDB in the Chrome profile) by processes that are not the browser."
+suspicious = "A targeted read of those files by an unsigned or rare process, not a whole-profile backup or scan."
+carry = "Process, signer, files read, user."
+basis = "ref:hearth:H261"
+
+[[steps]]
+platform = "Linux"
+look = "Opens of /dev/input/event* and module loads (insmod, modprobe) by processes outside the display server and input services."
+suspicious = "A process from a temporary or home folder, or a shell-launched script, reading input devices; a new unsigned module hooking the keyboard."
+carry = "Process, user, module file and hash, parent chain."
+basis = "analytic:AN0688"
+
+[[steps]]
+platform = "macOS"
+look = "Processes granted or using Input Monitoring or Accessibility rights, and event taps or HID polling by them."
+suspicious = "A rare, unsigned or recently written program with input rights, especially one launched at login with no window."
+carry = "Binary path, signature, how it got the right, persistence entry."
+basis = "analytic:AN0689"
+
+[[steps]]
+platform = "Windows"
+look = "Follow the factor: sign-ins by the same user in the minutes after capture activity, from the identity provider or VPN logs, against the user's usual source and client."
+suspicious = "A one-time code or token accepted from a new address or client while the user is active elsewhere."
+carry = "Source address, client, application, session identifiers."
+basis = "writer"
+
+[disposition]
+confirm = "Input capture or card use tied to a process nobody installed, followed by a sign-in with the same user's factor that the user did not make."
+refute = "The input-reading or card-using process is inventoried software and the sign-ins match the user's own devices, times and statements."
+open = "Capture code is present but no use of a factor is seen, or a sign-in is odd but no host artefact exists. Have the token or card reissued and trace the identity provider's records."

@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process nobody expects took pictures of a user's screen to read what they were working on."
+benign = "Snipping and screenshot tools started by the user, meeting and screen sharing clients, remote support, accessibility software, UI test automation and employee monitoring all capture the screen. They run from installed paths, at times the user or a ticket explains. Problem Steps Recorder is used by helpdesk. Compare the tool, parent and where the image goes with the host's history."
+blind = "Capture through APIs inside an existing process or a remote access tool leaves no command line. Images held in memory and sent directly create no file. Photographs of the screen cannot be seen. Module loads of graphics libraries are too common to mean anything alone."
+next = ["T1125", "T1115", "T1056.001", "T1560", "T1041"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Script block logs and command lines using CopyFromScreen or Graphics.FromImage with Drawing.Bitmap."
+suspicious = "The code runs hidden, in a loop or on a timer, or comes from an encoded or downloaded script."
+carry = "Full script, parent chain, user, output folder."
+basis = "ref:splunk:5e0b1936-8f99-4399-8ee2-9edc5b32e170"
+
+[[steps]]
+platform = "Windows"
+look = "psr.exe started with /start and /output, especially with /gui 0 or /sc."
+suspicious = "No window and a saved archive in a temporary folder, started by a script or remote session rather than the user."
+carry = "Command line, parent, output file."
+basis = "ref:atomic:T1113"
+
+[[steps]]
+platform = "Windows"
+look = "Image files (png, jpg, bmp) created in AppData or Temp by programs that are not browsers, editors or capture tools. Count per process over time."
+suspicious = "Many images at regular intervals, numbered or timestamped names, or an unsigned writer."
+carry = "Writer process and hash, folder, interval."
+basis = "ref:splunk:f6f904c4-1ac0-11ec-806b-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Rare processes loading screen and drawing libraries (for example System.Drawing in a script host), stacked against the fleet."
+suspicious = "A shell, office child or program from a writable folder loading them, then writing files or connecting out."
+carry = "Process, library, later files and destinations."
+basis = "analytic:AN0980"
+
+[[steps]]
+platform = "macOS"
+look = "screencapture executions with their parent; also processes holding the Screen Recording permission."
+suspicious = "Parent is a script, launch agent, interpreter or remote shell; -x (no sound) with output in a hidden or temporary folder."
+carry = "Command line, parent chain, files, persistence entry."
+basis = "analytic:AN0981"
+
+[[steps]]
+platform = "Linux"
+look = "xwd -root, import -window root and similar capture tools in process or execve records."
+suspicious = "Started by cron, a service account, an SSH session pointing DISPLAY at another user's desktop, or a script that loops."
+carry = "Command line, user, DISPLAY value, output files."
+basis = "analytic:AN0982"
+
+[[steps]]
+platform = "Windows"
+look = "Staging and exit: archives or uploads that follow the image writes by the same process tree."
+suspicious = "Images compressed, deleted after sending, or posted to a destination the host has not used before."
+carry = "Destination, volume, archive name."
+basis = "writer"
+
+[disposition]
+confirm = "A script, hidden or remote process captured the screen, saved or sent the images, and no user or tool owner accounts for it."
+refute = "The capture traces to a user action or an approved sharing, support, testing or monitoring product."
+open = "Images exist but their writer is unknown, or only a library load is seen. Open the images and search the host for the process that made them."
