@@ -59,7 +59,7 @@ basis = "analytic:AN1294"
 [[steps]]
 platform = "Windows"
 look = "Check that sessions behave as the protocol says: parse the handshake and records on ports claiming TLS or another standard service."
-suspicious = "A TLS-like hello followed by non-TLS records, no certificate exchange where one must occur, or fixed bytes where fresh random values belong."
+suspicious = "A TLS-like hello followed by non-TLS records, no certificate exchange in a full TLS 1.2 or earlier handshake (TLS 1.3 hides it; resumption sends none), or fixed bytes where fresh random values belong."
 carry = "Capture, client fingerprint, destination."
 basis = "writer"
 
@@ -88,3 +88,21 @@ basis = "analytic:AN1297"
 confirm = "Traffic claims an identity that the server, handshake or sending process contradicts, and the sender is not an accountable application."
 refute = "The mismatch is explained by a proxy, test tool, known product or internal service with its own certificate."
 open = "The destination or process is unknown but the protocol looks well formed. Check destination age and ownership and watch the process."
+
+[[evasion]]
+defeats = 2
+how = "Use a standard protocol library, so handshake and records are fully correct."
+still_seen = "Where server name, address and certificate are visible, an operator-owned server still does not belong to the identity it imitates."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 1
+how = "Relay through a real third-party service, so name, address and certificate are all genuine."
+still_seen = "Where per-process connections are recorded, which program contacts the service; one that has no reason to use it stands out against other hosts."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "Use the genuine browser or client as the transport, so user agent and fingerprint match."
+still_seen = "Where process starts are recorded, that browser or client is started by an unusual parent or with unusual arguments. An extension or injected code may leave no new start."
+module = "process-creation"

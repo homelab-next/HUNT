@@ -87,3 +87,27 @@ basis = "writer"
 confirm = "A process with no sanctioned reason read lsass.exe memory or wrote a dump of it, or the registry was set up to produce one, and the reader, command or file cannot be tied to a product or support case."
 refute = "The reader is an installed product, signed, seen on many hosts with the same mask and trace, or the dump matches a lsass.exe crash or an approved support request with the file accounted for."
 open = "Only an access record with a mask that permits reading and an unfamiliar source, with no file or command. Collect the source binary, check its signer and spread, and watch the exposed accounts."
+
+[[evasion]]
+defeats = 2
+how = "Use own or renamed code to dump, with no recognisable tool command line."
+still_seen = "Where process handle access is collected, the open of lsass.exe with its source image and access mask."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "Read a clone or snapshot of lsass.exe, so no handle on the original asks for memory read."
+still_seen = "Where handle records of every access mask are kept (not only those with 0x10), an unfamiliar source opening lsass.exe with process-creation rights (bit 0x80)."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "Read from inside a process that normally reads lsass.exe, or through a kernel driver."
+gap = true
+needs = "A memory image of the host or kernel-level memory access telemetry"
+
+[[evasion]]
+defeats = 3
+how = "Disguise the dump, or send it off the host without writing a file."
+still_seen = "Where handle access is collected, the read of lsass.exe is recorded whatever happens to the output."
+module = "process-access"

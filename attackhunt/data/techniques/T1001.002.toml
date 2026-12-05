@@ -115,3 +115,21 @@ basis = "analytic:AN0654"
 confirm = "Hidden content is extracted from a file that was transferred, or a script or program is found reading commands out of, or writing data into, carrier files and exchanging them with an outside host."
 refute = "The media tool use and transfers belong to a known application or the user's work, and the files hold nothing beyond their format."
 open = "A file has trailing or unexplained data that cannot be decoded. Keep it, find the program that reads it, and watch the destination."
+
+[[evasion]]
+defeats = 4
+how = "Hide data in pixel or sample values, or inside ordinary-looking metadata, so type, size and end marker all agree."
+gap = true
+needs = "The original carrier for comparison, or statistical analysis of the sample values of retained files"
+
+[[evasion]]
+defeats = 2
+how = "Embed and extract inside a compiled program in memory, with no script text or telling command line."
+still_seen = "Where per-process connections are recorded, a program with no media role fetching from or sending to a host its peers do not use."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Keep carriers in memory, or let an application that normally handles media create and upload them."
+gap = true
+needs = "Decrypted web traffic with the transferred file bodies, retained for analysis"

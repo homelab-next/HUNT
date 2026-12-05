@@ -106,3 +106,21 @@ basis = "analytic:AN0033"
 confirm = "Captured or decrypted payloads show filler that must be removed to reveal commands or data, from a process with no accountable purpose; or the binary or script is found adding it."
 refute = "The padding is a documented part of a known protocol or product and the process, signer and destination agree."
 open = "Sizes and timing are odd but no content is available. Collect packets and the process's file and examine both."
+
+[[evasion]]
+defeats = 1
+how = "Keep padded traffic small and shaped like the carrying program's normal sessions, so volume, ratio and interval do not stand out."
+still_seen = "Where payloads are captured and readable, repeated filler around a constant core is still there whatever the size and timing look like."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "Put the padding inside a further encryption layer, or format it as plausible protocol fields."
+gap = true
+needs = "Plaintext at the endpoint before the inner encryption (memory or API capture), or the program itself for analysis of how it builds messages"
+
+[[evasion]]
+defeats = 3
+how = "Run in a program that already communicates, by a load route that involves no recorded handle to another process."
+still_seen = "Where per-process connections are recorded and compared across hosts, a destination that this program uses nowhere else."
+module = "network-connection-creation"

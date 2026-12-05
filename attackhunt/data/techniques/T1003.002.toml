@@ -87,3 +87,21 @@ basis = "writer"
 confirm = "Hives were copied or read by a process and account with no backup or support purpose, particularly with staging, transfer, deletion or later local account logons."
 refute = "The activity is the backup, imaging or collection tool on its schedule or a ticketed task, writing to its own protected store."
 open = "Only a shadow copy or an unexplained hive file is found. Identify who created it from other records and treat local passwords as exposed until explained."
+
+[[evasion]]
+defeats = 1
+how = "Save or read the hives through the registry interfaces from own code, with no export command."
+still_seen = "Where file creations are collected and the result is written to disk, a new file with the registry hive header."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "Parse the values in memory, writing no hive file."
+still_seen = "Where an audit rule is set on the SAM key, an open of it by a process other than system components."
+module = "windows-registry-key-access"
+
+[[evasion]]
+defeats = "all"
+how = "Take the hives from a virtual disk, disk image or backup, away from the running host."
+gap = true
+needs = "Access, export and restore records of the hypervisor, storage and backup systems that hold the host's disks"
