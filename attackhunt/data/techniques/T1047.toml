@@ -95,3 +95,27 @@ basis = "writer"
 confirm = "WMI started a command or made a change that no tool or administrator owns, from a source or account without that role, or followed by discovery, tool transfer or further movement."
 refute = "The source is a known management server, the account its service account, the command part of that product's recurring set, or an administrator confirms it with a ticket."
 open = "A WmiPrvSE child with no logon or source record. Check the source side of likely administrators and collect the host's WMI and process logs before they roll over."
+
+[[evasion]]
+defeats = 1
+how = "WMI is used to create or change a service or task, so the command is not a child of WmiPrvSE.exe."
+still_seen = "Where service and task creation are recorded, the new entry, its command and the network logon just before it."
+module = "service-creation"
+
+[[evasion]]
+defeats = 2
+how = "Output is not written to a share or uses another channel and naming, so the familiar redirect pattern is absent."
+still_seen = "The command still starts under WmiPrvSE.exe, where process creation is collected."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "A custom program or non-Windows tool calls WMI directly, leaving no wmic or cmdlet text on the source."
+still_seen = "On the target, where logons and connections are recorded, the network logon and RPC or WinRM connection preceding the activity."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Only queries or property and registry changes are made through WMI, starting no process."
+gap = true
+needs = "WMI activity tracing of remote operations on the target, or auditing of the objects changed."

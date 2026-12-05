@@ -46,3 +46,21 @@ basis = "analytic:AN1197"
 confirm = "A recent or unexplained item exists with an executable nobody installed, whether or not it has run."
 refute = "An installer record and signed vendor program explain the item and its age."
 open = "Origin is unclear. Collect the whole directory and check whether anything executed from it."
+
+[[evasion]]
+defeats = 1
+how = "An old, genuine-looking item is reused: its script or program is changed and no new folder appears."
+still_seen = "Where file changes are recorded, writes inside the item; compare content and hashes with the original installer."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The item's script looks like the vendor's and the change is in a program it calls from elsewhere."
+still_seen = "Where hashes and signatures are collected, a called program that is unsigned or differs from the vendor's release."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 3
+how = "The files are placed by an installer package or program, so no copy or permission command is logged."
+still_seen = "Where file creation is recorded, the new entries under the StartupItems folder and their writer."
+module = "file-creation"

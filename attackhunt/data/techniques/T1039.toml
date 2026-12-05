@@ -83,3 +83,33 @@ basis = "analytic:AN1147"
 confirm = "An account or process read files it has no reason to, in unusual breadth, then staged, archived or sent them, and the owner does not claim it."
 refute = "A backup, migration or user task accounts for the source, volume and folders."
 open = "Reads are seen but no copy or onward movement. Check the host for archives and outbound transfers."
+
+[[evasion]]
+defeats = 1
+how = "Files are read slowly, a few selected ones at a time, so no period shows a sharp rise."
+still_seen = "Where share auditing is retained, the long-window count of distinct files and folders new to that account."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 2
+how = "Copying is done through the file manager or a program's own calls, with no copy command."
+still_seen = "Where share auditing is on, the server's read records for the account and source."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 3
+how = "Share content is archived or sent straight onward without leaving loose copies on the host."
+still_seen = "Where flows are recorded, outbound volume from the reading host after the share reads."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 1
+how = "Collection runs on the file server itself from the local disk, so no share access is recorded."
+still_seen = "Where object access auditing covers the data on the server, bulk local reads by an unusual process or account."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "The usual user's account reads only folders it normally uses, at its normal pace."
+gap = true
+needs = "Content classification or decoy files, with access records, to tell wanted data from routine work."

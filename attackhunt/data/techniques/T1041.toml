@@ -169,3 +169,27 @@ basis = "writer"
 confirm = "A channel identified as attacker-controlled carried outbound data beyond its control traffic, ideally matched to files read or archived on the host just before."
 refute = "The destination and program are a known service and the upload matches a user action or scheduled job with the expected files."
 open = "Upload-heavy traffic to an unexplained destination with no file evidence, or a confirmed implant with no measurable jump. Record the volume as an upper bound on loss and keep investigating the host."
+
+[[evasion]]
+defeats = 1
+how = "Data is released slowly over weeks so no interval jumps above the session's own history."
+still_seen = "Where flow records are kept long enough, the cumulative outbound total and out-to-in ratio for that destination."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 3
+how = "The implant reads and uploads with its own code, so no script or command record shows an upload."
+still_seen = "Where flows are attributed to processes, the outbound volume from the implant's process."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "Data is packed and encrypted in memory, so no archive or staging file appears."
+still_seen = "Where read auditing covers the data, the process reading many files before the upload."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "Only small, high-value items are sent, within the size of ordinary check-ins."
+gap = true
+needs = "Decrypted payload content, or read auditing on the secrets themselves."

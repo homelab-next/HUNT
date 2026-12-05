@@ -107,3 +107,33 @@ basis = "writer"
 confirm = "Capture or mirroring nobody authorised, particularly with files moved away or credentials from the segment used afterwards."
 refute = "The operator, host and window match a troubleshooting ticket or a deployed sensor, and the output stayed where expected."
 open = "A tool or driver is present but whether it captured, or what, is unknown. Look for output files and interface messages and ask the host owner."
+
+[[evasion]]
+defeats = 1
+how = "A custom program reads traffic through raw sockets, with no known capture tool or new driver."
+gap = true
+needs = "API or kernel telemetry of raw socket and receive-all use by process."
+
+[[evasion]]
+defeats = 3
+how = "A capture program is renamed and does not put the interface in promiscuous mode."
+still_seen = "Where socket system calls or capabilities are audited, packet or raw sockets opened by an unexpected executable."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 7
+how = "The capture is streamed off the host as it is taken, leaving no capture file to follow."
+still_seen = "Where flows are recorded, sustained outbound traffic from the capturing host to a destination it does not normally use."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 6
+how = "A device capture or mirror is set up briefly and removed before configuration is compared."
+still_seen = "Where command accounting is sent off the device and retained, both the setup and the removal."
+module = "command-execution"
+
+[[evasion]]
+defeats = "all"
+how = "Traffic is copied by a physical tap or an attacker's device on the segment."
+gap = true
+needs = "Physical inspection records, switch port and link monitoring, or network access control events."
