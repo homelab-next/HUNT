@@ -1,0 +1,59 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Command and control traffic is encoded to hide its content, either with a standard scheme or a changed or private one."
+benign = "Web, mail and API traffic uses Base64, hex, gzip and MIME constantly, including tokens, cookies and attachments. Telemetry agents send compressed or opaque blobs. Encoding alone is not evidence: tie it to a process, destination and pattern."
+blind = "Encrypted channels hide the encoding without inspection at the endpoint or proxy. Short, rare messages stay below any volume baseline."
+next = ["T1132.001", "T1132.002", "T1071", "T1573", "T1001", "T1041"]
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+why = "ties the traffic to the program that encodes it"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "the strings decode cleanly with a published scheme (Base64, hex, URL or MIME encoding, gzip), or the host ran a standard encoder before sending. Carry: process, destination, decoded sample"
+then = "T1132.001"
+
+[[triage]]
+if = "long opaque strings fail standard decoding, use an altered alphabet or symbol set, or code holds its own translation table. Carry: sample, process, destination, table or key if found"
+then = "T1132.002"
+
+[disposition]
+confirm = "A process nobody expects exchanges encoded commands or data with a destination that has no business use."
+refute = "The encoded content decodes to ordinary protocol or product data from a known program."
+open = "Content cannot be decoded or the process is unknown. Capture more traffic and examine the program."

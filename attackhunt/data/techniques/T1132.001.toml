@@ -1,0 +1,122 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program is exchanging command and control data encoded with a standard scheme such as Base64, hex, MIME or gzip."
+benign = "Basic authentication headers, session tokens, mail attachments, update and telemetry clients and management scripts using encoded commands all decode to normal content. Decode a sample: product data from a known program to its vendor differs from command text or host details sent by a script to a new destination."
+blind = "TLS hides bodies and headers without decryption. Encrypted data under the encoding does not become readable. Encoding done inside a program leaves no command."
+next = ["T1132.002", "T1573", "T1071.001", "T1071.004", "T1048", "T1140"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Script and command logs that decode or encode then talk to the network: FromBase64String with gzip streams (often beginning H4sI), encoded PowerShell, certutil -encode."
+suspicious = "Decoded content is executed, or encoded output is sent, by a script from an office child or writable folder."
+carry = "Script, decoded text, destination."
+basis = "ref:sigma:d75d6b6b-adb9-48f7-824b-ac2e786efe1f"
+
+[[steps]]
+platform = "Windows"
+look = "HTTP requests whose bodies, cookies, headers or URIs hold long Base64 or hex where the application would not."
+suspicious = "Regular posts with encoded bodies to a rare destination, or the encoded part changing while the rest is fixed."
+carry = "Destination, URI, sample, interval."
+basis = "ref:splunk:0590881d-7b81-48dd-9674-1f23f7db5d40"
+
+[[steps]]
+platform = "Windows"
+look = "Connections of processes with a high sent-to-received ratio or beaconing, joined to their encoder activity."
+suspicious = "A process that never talked out before, sending far above its own baseline."
+carry = "Process, bytes, destination."
+basis = "analytic:AN0345"
+
+[[steps]]
+platform = "Linux"
+look = "base64, xxd -p, od or openssl enc piped to curl, wget, socat or /dev/tcp, and the resulting traffic."
+suspicious = "Cron, web or service account running the pipeline; hostnames or file content in decoded output."
+carry = "Command, files read, destination."
+basis = "analytic:AN0346"
+
+[[steps]]
+platform = "macOS"
+look = "base64, xxd or openssl run before curl or scripted POSTs."
+suspicious = "Launched by a launch agent or downloaded app; decoded body shows system or user data."
+carry = "Parent chain, destination, sample."
+basis = "analytic:AN0347"
+
+[[steps]]
+platform = "ESXi"
+look = "ESXi shell history for openssl or base64 on datastore or configuration files, then flows from the host to non-management addresses."
+suspicious = "Encoding after an unusual SSH login, followed by outbound volume the host never had."
+carry = "Account, commands, files, destination."
+basis = "analytic:AN0348"
+
+[disposition]
+confirm = "Decoded traffic holds commands, results or host data exchanged with a destination that no owner explains."
+refute = "Decoded samples are expected protocol or product content from a known program."
+open = "Traffic is encoded but undecodable or encrypted, or the sending process is unknown. Tie it to a process first."

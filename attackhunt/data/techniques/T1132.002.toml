@@ -1,0 +1,122 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program is exchanging command and control data in an altered or private encoding, such as a shuffled Base64 alphabet or its own symbol mapping."
+benign = "Products use their own serialisation, URL-safe Base64 variants, Base32 or Base85, compression and binary formats that look random. Identify the program and format first; vendor destinations with the same traffic across the fleet are usually that."
+blind = "Without readable content only shape and timing remain. A custom scheme that imitates words or normal parameters passes entropy tests. The table inside a compiled program needs file analysis."
+next = ["T1132.001", "T1573", "T1001", "T1071.001", "T1071.004", "T1027"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Request bodies, cookies and DNS labels scored by symbol set size and evenness against that destination and application's baseline; test standard decoders."
+suspicious = "Long strings with a stable unusual alphabet that no standard decoder accepts, posted to a rare destination."
+carry = "Samples, alphabet, destination, client."
+basis = "ref:hearth:M052"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts holding long alphabet strings, character substitution tables or XOR and base conversion loops before network calls."
+suspicious = "Table plus encode loop plus web request in a script nobody owns."
+carry = "Script, table, destination."
+basis = "analytic:AN0927"
+
+[[steps]]
+platform = "Windows"
+look = "Flows from the process: fixed-size or periodic posts, lopsided volume, content type that does not parse."
+suspicious = "Declared JSON or form data that does not parse, at regular intervals."
+carry = "Process, sizes, interval."
+basis = "analytic:AN0927"
+
+[[steps]]
+platform = "Linux"
+look = "tr, sed or awk mapping pipelines, or interpreter encode loops, ahead of outbound traffic; opaque tokens in DNS or HTTP."
+suspicious = "Run by a service account or cron against files, then sent out."
+carry = "Command or script, files, destination."
+basis = "analytic:AN0928"
+
+[[steps]]
+platform = "macOS"
+look = "Unknown programs or scripts producing opaque tokens and periodic posts."
+suspicious = "New, unsigned program with beacon-like requests of non-standard text."
+carry = "Binary, hash, samples."
+basis = "analytic:AN0929"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and host logs with long opaque strings or encode scripts, and host flows to non-management addresses."
+suspicious = "Any new script that transforms data and sends it from a hypervisor."
+carry = "Script, account, destination."
+basis = "analytic:AN0930"
+
+[disposition]
+confirm = "A program with its own translation scheme sends data or takes commands from a destination that has no business explanation."
+refute = "The format is a documented one used by a known product to its usual destination."
+open = "Strings are opaque and the program unexamined. Analyse the binary or script for the table and keep capturing."
