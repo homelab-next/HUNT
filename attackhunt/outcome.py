@@ -42,7 +42,7 @@ def template(library, number, platform):
     lines = [
         "# A hunt's result. Fill in the empty values, one host to a file, then check it with: hunt outcome check",
         "# disposition: confirm, refute or open, as the plan's disposition section says. host is needed for all three.",
-        "# time: UTC, as YYYY-MM-DDTHH:MM:SSZ, or left empty. Keep each key on its own line.",
+        "# time: UTC, as YYYY-MM-DDTHH:MM:SSZ, or left empty. Keep each key on its own line, no three quotes.",
         "# In a step, carried holds the values it told you to carry. Remove the steps you did not run.",
         f'schema = "{SCHEMA}"',
         f"technique = {_quoted(technique.id)}",
@@ -92,7 +92,7 @@ def _line(lines, pattern, after=0):
 
 
 def _carry_problems(carry, lines, out):
-    """[carry], and the lines CLEAR's reader looks for and cites."""
+    """[carry], and its lines that CLEAR's reader looks for and cites."""
     if not isinstance(carry, dict):
         carry = {}
     _unknown(carry, CARRY_KEYS, " in [carry]", out)
@@ -113,9 +113,14 @@ def _carry_problems(carry, lines, out):
         out.append(f"[carry] time must be a UTC time, a text of at most {TIME_CAP} characters, or empty")
     elif time != "" and not (table and _line(lines, r"\s*time\s*=", table)):
         out.append("[carry] time must be on a line of its own under [carry]")
+
+
+def _cited_problems(found, lines, out):
+    """CLEAR cites the first line that reads as technique = and as disposition =: it must say the parsed value."""
     for key in ("technique", "disposition"):
-        if not _line(lines, rf"\s*{key}\s*="):
-            out.append(f"{key} must be on a line of its own")
+        line, value = _line(lines, rf"\s*{key}\s*="), found.get(key)
+        if not line or (isinstance(value, str) and value not in lines[line - 1]):
+            out.append(f"{key} must be on a line of its own, written as it is, and no earlier line may read like it")
 
 
 def _step_problems(steps, technique, platform, out):
@@ -150,8 +155,8 @@ def _step_problems(steps, technique, platform, out):
             out.append(f"{where}: carried must be a list of at most {MAX_CARRIED} texts, each at most {TEXT_CAP} "
                        "printable characters")
         note = entry.get("note", "")
-        if not isinstance(note, str) or len(note) > TEXT_CAP:
-            out.append(f"{where}: note must be a text of at most {TEXT_CAP} characters")
+        if not _text(note):
+            out.append(f"{where}: note must be a text of at most {TEXT_CAP} printable characters")
 
 
 def check(library, path):
@@ -181,12 +186,16 @@ def examine(library, path):
         return [f"not readable TOML: {str(error)[:200]}"], [], None
     out, notes = [], []
     _unknown(found, KEYS, "", out)
+    # a line inside such a string would be cited as if it were the record's own
+    if any('"""' in line or "'''" in line for line in lines):
+        out.append("a multi-line string (three quotes) is not taken: every value is on its own line")
     # the reader knows the file by these very bytes
     if found.get("schema") != SCHEMA or SCHEMA.encode() not in raw:
         out.append(f'schema must be "{SCHEMA}"')
     if found.get("disposition") not in DISPOSITIONS:
         out.append(f"disposition must be one of: {', '.join(DISPOSITIONS)}")
     _carry_problems(found.get("carry"), lines, out)
+    _cited_problems(found, lines, out)
 
     number, platform, technique = found.get("technique"), found.get("platform"), None
     if not isinstance(number, str) or number not in library.skeletons:

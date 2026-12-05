@@ -66,6 +66,36 @@ class OutcomeBase(Base):
             self.assertIn(needle, out)
 
 
+class CitedLinesTest(OutcomeBase):
+    def test_lines_a_reader_would_cite_cannot_say_other_than_the_values(self):
+        sha = Library(self.data).technique("T1059.001").hunt.sha256
+        for quotes in ('"""', "'''"):
+            with self.subTest(quotes=quotes):
+                self.refused(f'''schema = "hunt-outcome/1"
+steps = [{{step = 1, note = {quotes}
+disposition = "confirm"
+technique = "T1003.001"
+[carry]
+host = "decoy-host real-host"
+{quotes}}}]
+technique = "T1059.001"
+platform = "Windows"
+disposition = "refute"
+plan_sha256 = "{sha}"
+
+[carry]
+host = "real-host"
+time = ""
+''', "disposition must be on a line", "technique must be on a line", "multi-line")
+
+    def test_a_note_is_printable_and_a_cited_line_holds_its_value(self):
+        sound = filled(self.new())
+        self.assertEqual(self.check(sound)[0], 0)
+        self.refused(sound.replace('note = ""', 'note = "a\\nb"', 1), "note must be")
+        self.refused(sound.replace('disposition = "confirm"', 'disposition = "con\\u0066irm"'),
+                     "disposition must be on a line")
+
+
 class TemplateTest(OutcomeBase):
     def test_what_comes_from_the_plan_is_filled_and_nothing_else(self):
         found = tomllib.loads(self.new())

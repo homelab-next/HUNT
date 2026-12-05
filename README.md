@@ -177,7 +177,9 @@ CLEAR makes findings from `technique`, `platform`, `disposition` and `[carry]` o
 reads their text as source material, so an address in `carried` has to be accounted for in its record.
 
 `check` reads a plain file of at most 100,000 bytes and refuses unknown keys, a step or evidence id the plan does not
-have, and what CLEAR's reader would drop (for example a key that is not on a line of its own). An outcome of an older
+have, and what CLEAR's reader would drop (for example a key that is not on a line of its own). It also refuses
+anything that would let a line CLEAR cites say other than the record does: multi-line strings (three quotes), a `note`
+or `carried` value that is not printable, and a first `technique =` or `disposition =` line without the value. An outcome of an older
 plan is reported as `stale:` and is not a failure. Exit 0 sound, 1 problems, 2 a file it cannot read. It checks the
 form, never whether the result is true.
 
