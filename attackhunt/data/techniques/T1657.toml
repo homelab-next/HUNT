@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Money or assets were diverted, or payment demanded, through altered payment details, fraudulent instructions or access to financial systems and wallets."
+benign = "Suppliers do change banks, staff change payroll accounts, finance exports ledgers at period end, and urgent executive payments happen. Verify by a known phone number or in person, never by replying to the message that asked. Compare with the approval workflow."
+blind = "Fraud run wholly from outside mailboxes leaves only the delivered message. Phone and chat social engineering, personal accounts and on-chain transfers are outside host logs. Bank statements may be the first and only sign."
+next = ["T1114.003", "T1564.008", "T1534", "T1566", "T1486", "T1567"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Office Suite"
+look = "Inbound mail on payments: Reply-To domain differing from From, young or look-alike domains, impersonated executive or vendor names, new bank details in attachments."
+suspicious = "A changed account plus urgency or secrecy, even when sender authentication passes."
+carry = "Headers, domains, recipients, requested account."
+basis = "ref:hearth:M047"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mailboxes of finance staff and executives: inbox and forwarding rules, sign-ins from new sources, edited invoice templates or documents."
+suspicious = "Rules hiding mail about invoices or banks, or invoice files whose account numbers changed."
+carry = "Rule, document versions, source address."
+basis = "analytic:AN1365"
+
+[[steps]]
+platform = "SaaS"
+look = "Finance, payroll and HR application audit: vendor or employee bank detail changes, new payees, approval rule changes, transfers, mass exports, MFA turned off."
+suspicious = "Change then payment by the same person, outside hours, from a new device, or approval bypassed."
+carry = "Records changed, old and new account, actor, amounts."
+basis = "analytic:AN1364"
+
+[[steps]]
+platform = "Windows"
+look = "Logons and processes on hosts used for banking and payment systems."
+suspicious = "Remote access tools, unfamiliar remote logons or new browser extensions on a payment workstation before an odd transaction."
+carry = "Host, account, tool, session times."
+basis = "analytic:AN1361"
+
+[[steps]]
+platform = "Windows"
+look = "Processes watching or rewriting clipboard contents, or reading cryptocurrency wallet files."
+suspicious = "An unknown binary replacing copied wallet addresses or collecting wallet data."
+carry = "Process, hash, addresses seen."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Payment application and server logs; commands reading payment batch files, wallet keys or credentials, and outbound curl or wget."
+suspicious = "Batch files edited after approval, or keys and transaction data sent out."
+carry = "File, command, destination."
+basis = "analytic:AN1362"
+
+[[steps]]
+platform = "macOS"
+look = "Access to wallet data, browser extension data or keychain items for financial accounts by scripts or unsigned apps."
+suspicious = "osascript or an unfamiliar app collecting them, followed by upload."
+carry = "Process, items accessed, destination."
+basis = "analytic:AN1363"
+
+[disposition]
+confirm = "A payment, payee or bank detail was created or changed on the strength of a deceptive or unauthorised action, or funds left without a valid approval."
+refute = "The payee confirms through independently known contact details and the approval trail is complete."
+open = "Details changed but nothing is paid yet, or the requester cannot be verified. Hold the payment and ask finance and the bank."

@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Content was altered or inserted in transit, so a request to a legitimate server returned attacker material that the host used or ran."
+benign = "Captive portals, filtering proxies, content delivery networks serving regional variants, and internet providers' notice pages all rewrite or differ legitimately. Auto-updaters download and run files all day. Compare signer and hash with the vendor's, from a second network path."
+blind = "Injection upstream of your sensors looks like the real server. Without packet capture the response content is gone. Encrypted, validated transfers resist it, so absence of plaintext limits but does not rule it out where an endpoint or certificate is compromised. An injected response may be served once to one target."
+next = ["T1557", "T1189", "T1105", "T1584.008", "T1195.002", "T1204.002"]
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Executables or scripts written by browsers or updating applications and then run, with the URL and server address they came from."
+suspicious = "A file from a trusted name that is unsigned, differently signed or unlike the same download elsewhere."
+carry = "URL, resolved address, hash, signer, process tree."
+basis = "analytic:AN0992"
+
+[[steps]]
+platform = "Windows"
+look = "Plaintext HTTP fetches of updates or configuration, and the DNS answers for those names."
+suspicious = "An answer pointing to an address the vendor does not use, followed by new files in the application's folder."
+carry = "Resolver, answer, response body, files written."
+basis = "ref:hearth:H454"
+
+[[steps]]
+platform = "Windows"
+look = "Packet captures: two differing replies to one DNS query or TCP sequence range, odd TTL jumps, unexpected redirects or added script."
+suspicious = "A fast forged reply racing the real one, or markup present only for some clients."
+carry = "Both payloads, path details, time."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "curl, wget or package fetches saving scripts or binaries, especially into /tmp or /var/tmp, then executing them."
+suspicious = "Content type or hash not what the URL should give, over plaintext, then run."
+carry = "Command, URL, response, hash."
+basis = "analytic:AN0993"
+
+[[steps]]
+platform = "macOS"
+look = "Files dropped to Downloads or Library caches by browsers or updaters and run shortly after; children of Safari that start scripts."
+suspicious = "Unsigned or unnotarised payload from a normally trusted source."
+carry = "Path, origin URL, signing, process tree."
+basis = "analytic:AN0994"
+
+[[steps]]
+platform = "macOS"
+look = "Response content for the affected destinations from proxy or capture, compared with a fetch from another network."
+suspicious = "Differences that appear only on one path or for one target."
+carry = "Samples, hashes, network segment, upstream provider."
+basis = "ref:atomic:T1659"
+
+[disposition]
+confirm = "A response from a legitimate destination carried content its owner did not serve, and the host saved or executed it."
+refute = "The file matches the vendor's published hash or signature, or the difference is a known proxy or delivery network behaviour."
+open = "No capture or file remains. Keep resolver and connection records, and test the same request from the affected network."

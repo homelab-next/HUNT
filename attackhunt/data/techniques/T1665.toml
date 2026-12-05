@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Command and control or attack infrastructure is disguised or filtered, so that its true location or content is hidden from defenders."
+benign = "Content delivery networks, URL shorteners, VPNs, residential internet users, geo-restricted sites and bot protection all hide origins or vary answers. New domains appear daily. Weigh with what the host or account did, not the network trait alone."
+blind = "The attacker's filtering happens on their own servers and is only inferred by comparing answers. Registration data is often redacted. Proxies in the victim's own region look ordinary. Encrypted DNS and traffic hide names and content."
+next = ["T1090", "T1568", "T1071.001", "T1583", "T1584", "T1078"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "domain-registration"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "response-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "response-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "domain-registration"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Connections and DNS for young, rare domains, redirect chains and look-alike or schema-abusing URLs, with the requesting process."
+suspicious = "A few hosts contacting a newly registered domain from an unusual process; a displayed host differing from the real one."
+carry = "Domain, registration age, process, hosts."
+basis = "analytic:AN1148"
+
+[[steps]]
+platform = "Windows"
+look = "Fetch the suspect URL from differing vantage points and user agents, with care and from analysis infrastructure."
+suspicious = "Benign page to scanners but a payload or redirect to a victim-like client: filtering by agent, address or region."
+carry = "Both responses, conditions that changed them."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "On your own web servers: rewrite rules, proxy settings, iptables or nftables that redirect or drop by user agent or source range."
+suspicious = "Rules nobody added through change control, sending responders or scanners elsewhere while others get content."
+carry = "Rule, writer, time, forwarding destination."
+basis = "analytic:AN1149"
+
+[[steps]]
+platform = "macOS"
+look = "Proxy, DNS and packet filter settings changes and the responses received afterwards."
+suspicious = "An unexplained proxy or resolver, or a trusted name resolving somewhere new."
+carry = "Setting, process that set it, destinations."
+basis = "analytic:AN1150"
+
+[[steps]]
+platform = "Network Devices"
+look = "Sessions and account sign-ins arriving from commercial VPN, proxy or hosting ranges chosen to match users' country; tunnels to unfamiliar peers."
+suspicious = "Location fits but network type, device or impossible overlap with the user's real session does not."
+carry = "Addresses, network owner, sessions, accounts."
+basis = "analytic:AN1151"
+
+[[steps]]
+platform = "ESXi"
+look = "Guest and host DNS and traffic to rare domains."
+suspicious = "A management interface or host resolving or contacting domains it never needed."
+carry = "Host, guest, domain, first seen."
+basis = "analytic:AN1152"
+
+[disposition]
+confirm = "Traffic or configuration shows deliberate disguise or selective response, linked to a suspicious process, account or destination."
+refute = "The destination or configuration belongs to a known service or an approved filtering rule with an owner."
+open = "A destination looks evasive but nothing links it to malicious activity. Keep watching it and its clients."

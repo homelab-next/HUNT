@@ -1,0 +1,95 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed power or shutdown behaviour so a host stays awake, unlocked or hard to restart and their code keeps running."
+benign = "Management policy sets power plans on servers, kiosks and build hosts; users and meeting, media and backup software block sleep; laptop images disable hibernation to save disk. Compare the value and actor with what policy sets on peer hosts."
+blind = "Programs holding a wake request through an API leave no configuration change. Graphical settings changes may show no command. Network devices have no analytic here and are not covered. A host that never slept anyway gives nothing to see."
+next = ["T1496", "T1543", "T1053.005", "T1529", "T1070.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "helpful"
+platform = "Linux"
+why = "Removed shutdown or reboot binaries show only as file deletions"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "powercfg with /change or /x timeouts set to 0, /setacvalueindex, /setdcvalueindex, /hibernate off, /requestsoverride, or -attributes unhiding lock timeout settings."
+suspicious = "Run by a script, installer of unknown origin or remote session, several timeouts zeroed together."
+carry = "Command lines, parent, user, host."
+basis = "ref:atomic:T1653"
+
+[[steps]]
+platform = "Windows"
+look = "Registry and file permission changes affecting shutdown: HiberbootEnabled under Session Manager\\Power; ACL changes or ownership taken of shutdown.exe."
+suspicious = "Execute denied or the file altered so the host cannot be restarted normally."
+carry = "Who changed it, old permissions, other files touched."
+basis = "ref:atomic:T1653"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl mask of sleep.target, suspend.target, hibernate.target or hybrid-sleep.target."
+suspicious = "Masked by a service or web account, a downloaded script, or on hosts where nobody else does this."
+carry = "Command, user, parent, time."
+basis = "ref:sigma:c172b7b5-f3a1-4af2-90b7-822c63df86cb"
+
+[[steps]]
+platform = "Linux"
+look = "Edits to /etc/systemd/sleep.conf or logind.conf, long-lived systemd-inhibit processes."
+suspicious = "Sleep disabled or an inhibitor wrapping an unfamiliar binary."
+carry = "Diff, wrapped command, writer."
+basis = "analytic:AN1175"
+
+[[steps]]
+platform = "Linux"
+look = "Deletion, rename or replacement of shutdown, reboot, poweroff or halt commands."
+suspicious = "Any removal outside a package operation; treat as likely malicious and find what else that process did."
+carry = "Paths, deleting process, hashes of replacements."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "pmset changing sleep, disablesleep, standby or hibernatemode; caffeinate running long."
+suspicious = "Run by a script or unsigned app, or caffeinate tied to an unfamiliar process."
+carry = "Command, parent, wrapped process."
+basis = "analytic:AN1176"
+
+[[steps]]
+platform = "macOS"
+look = "Changes to com.apple.PowerManagement.plist in /Library/Preferences/SystemConfiguration."
+suspicious = "Rewritten outside a settings change or management profile."
+carry = "Old and new values, writer, time."
+basis = "analytic:AN1176"
+
+[disposition]
+confirm = "Sleep, lock or restart was disabled by an unexplained process, on a host also showing other unexplained software or activity."
+refute = "The setting matches management policy, a user's own choice or a known application's need."
+open = "The setting is unusual but its author unknown. Look for long-running processes started around the change."

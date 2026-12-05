@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone read, searched or exported system, security or service logs to learn about users, hosts, defences or the response to their activity."
+benign = "Administrators read logs when troubleshooting; collectors, monitoring agents and rotation jobs read them constantly; support bundles export many at once. Look for who normally does it, whether output leaves by the usual path, and what else the session did."
+blind = "Event viewer and API reads create little telemetry. Reads of log files need file access auditing. Logs queried inside a central platform show only in that platform's own audit. Reading is hard to separate from administration."
+next = ["T1087", "T1018", "T1685", "T1005", "T1074.001", "T1567"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "wevtutil qe or epl, Get-WinEvent, Get-EventLog, wmic ntevent and Win32_NTLogEvent queries, especially of Security, PowerShell or remote desktop channels."
+suspicious = "Filtering for logon events, user names or addresses; export to a temporary folder; remote parent or non-administrator."
+carry = "Command, channel, filter, output path, user."
+basis = "ref:splunk:dc167f8b-3f9d-4460-9c98-8b6e703fd628"
+
+[[steps]]
+platform = "Windows"
+look = "Copies or archives of .evtx files, or CollectGuestLogs.exe run by hand on a cloud virtual machine."
+suspicious = "Log files staged or compressed by a process that is not a backup or support agent."
+carry = "Archive path, process, later transfers."
+basis = "analytic:AN0705"
+
+[[steps]]
+platform = "Linux"
+look = "cat, grep, less, tail or journalctl over /var/log/auth.log, secure and many other logs; last and lastlog; tar of /var/log."
+suspicious = "By a web or service account, bulk reads in minutes, or searches for passwords, addresses or responder accounts."
+carry = "Command, user, session source, output."
+basis = "analytic:AN0706"
+
+[[steps]]
+platform = "Linux"
+look = "Long-running follow of authentication or audit logs."
+suspicious = "tail -f or journalctl -f from a session that otherwise shows intrusion behaviour: watching for responders."
+carry = "Session, start time, what the watched log showed."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "log show, log stream or log collect with predicates; reads of /var/log files."
+suspicious = "Run by a script or unusual user, filtering for authentication or security processes, or archive copied elsewhere."
+carry = "Predicate, parent, output."
+basis = "analytic:AN0707"
+
+[[steps]]
+platform = "IaaS"
+look = "Log read and export API calls such as GetLogEvents or FilterLogEvents, and guest log collection across instances."
+suspicious = "A first-time principal reading many log groups or exporting them out of the account."
+carry = "Principal, source, groups, destination."
+basis = "analytic:AN0708"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell or API reads of hostd.log, vpxa.log, vmkernel.log, auth.log or shell.log; diagnostic bundle generation."
+suspicious = "By an account that does not maintain the host, after a shell or SSH was newly enabled."
+carry = "Account, source, files read."
+basis = "analytic:AN0709"
+
+[disposition]
+confirm = "An account or process with no operational reason searched or exported logs, especially authentication logs or many hosts' logs, and kept or moved the output."
+refute = "A known operator, collector or support task did it in its usual way."
+open = "Reading is seen without intent. Follow the output file and the account's next logons."
