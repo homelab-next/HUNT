@@ -1,0 +1,32 @@
+{
+ "technique": "T1114.003",
+ "references": [
+  {
+   "id": "sigma:0c7686d5-c74e-4292-b224-2a08e956ebc4",
+   "source": "SigmaHQ/sigma",
+   "name": "Mail Forwarding/Redirecting Activity Via ExchangePowerShell Cmdlet",
+   "author": "Nasreddine Bencherchali (Nextron Systems), Marco Pedrinazzi (@pedrinazziM) (InTheCyber)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/powershell/powershell_script/posh_ps_email_forwarding_activity.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:0b6bc75c-05d1-4101-9fc3-97e706168f24",
+   "source": "splunk/security_content",
+   "name": "O365 Mailbox Email Forwarding Enabled",
+   "author": "Patrick Bareiss, Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/o365_mailbox_email_forwarding_enabled.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:68469fd0-1315-44ba-b7e4-e92847bb76d6",
+   "source": "splunk/security_content",
+   "name": "O365 New Email Forwarding Rule Created",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/o365_new_email_forwarding_rule_created.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

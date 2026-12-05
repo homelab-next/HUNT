@@ -73,14 +73,14 @@ platform = "Office Suite"
 look = "Organisation rules: new or changed transport or content compliance rules that add blind copy, copy or redirect."
 suspicious = "An external recipient or a keyword filter for strategic terms, by a rarely used admin account."
 carry = "Rule name, actor, recipient, conditions."
-basis = "ref:splunk:289ed0a1-4c78-4a43-9321-44ea2e089c14"
+basis = "writer"
 
 [[steps]]
 platform = "Office Suite"
 look = "Effect: delivered mail marked auto-forwarded and message traces to external recipients; compare with a listing of all rules."
 suspicious = "Steady copies to one outside address with no visible rule."
 carry = "Recipient, first and last seen, volume."
-basis = "analytic:AN1312"
+basis = "analytic:AN1591"
 
 [[steps]]
 platform = "Windows"
