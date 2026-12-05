@@ -50,7 +50,7 @@ basis = "ref:sigma:8c0eca51-0f88-4db2-9183-fdfb10c703f9"
 
 [[steps]]
 platform = "Windows"
-look = "Servicing or boot components replaced with older ones: pending.xml pointers changed, EFI partition mounted (mountvol /s) outside updating."
+look = "Servicing or boot components replaced with older ones: changes to the PendingXmlIdentifier or PoqexecCmdline registry values by a process outside WinSxS, and the EFI partition mounted (mountvol with /s) outside updating."
 suspicious = "A non-update process altering the pending update list or boot files."
 carry = "Writer, files, versions."
 basis = "ref:splunk:d984fca1-ba3a-4f89-aa58-800e235fdf53"

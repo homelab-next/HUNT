@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone changed shell or command line settings so that the commands they typed next would not be recorded."
 benign = "Profiles shipped by distributions set HISTCONTROL=ignoreboth. Automation and container build scripts unset HISTFILE to keep secrets out of history, repeatedly from the same job. Administrators do so before typing a password. Look for a human session that changes it and then does sensitive things."
-blind = "Variables changed inside a shell are built-ins and leave no process record. A leading space or a different shell hides commands without any visible change. History settings say nothing about other logging. Erasing existing history is a separate technique."
+blind = "Variables changed inside a shell are built-ins and leave no process record. Where the shell already ignores commands starting with a space, that prefix hides them with no visible change, and so can switching to a different shell. History settings say nothing about other logging. Erasing existing history is a separate technique."
 next = ["T1070.003", "T1685", "T1059.004", "T1059.001", "T1059.008"]
 
 [[evidence]]
@@ -41,21 +41,21 @@ platform = "Network Devices"
 
 [[steps]]
 platform = "Linux"
-look = "unset HISTFILE, HISTFILE=/dev/null, HISTSIZE or HISTFILESIZE of 0, HISTCONTROL changes, set +o history, in command lines and in profile and rc files."
+look = "unset HISTFILE, HISTFILE=/dev/null, HISTSIZE or HISTFILESIZE of 0, HISTCONTROL or HISTIGNORE changes, set +o history, in command lines and in profile and rc files."
 suspicious = "Added to a profile of root or a service account, or typed right after a remote logon; a history file linked to /dev/null."
 carry = "User, session source, file changed, later process activity."
 basis = "analytic:AN1555"
 
 [[steps]]
 platform = "Linux"
-look = "Active interactive sessions with processes launched but history files that never grow."
+look = "Finished interactive sessions that launched processes but added nothing to the history file. Check after the session ends, as bash by default writes the file only on exit."
 suspicious = "A user with many commands in process records and nothing written to history, unlike their past sessions."
 carry = "Session times, history size and times, commands seen."
 basis = "writer"
 
 [[steps]]
 platform = "macOS"
-look = "The same HIST variables in shell sessions and .zshrc, .zprofile or .bash_profile."
+look = "In zsh, HISTFILE unset or set to /dev/null, SAVEHIST=0 or the HIST_IGNORE_SPACE option turned on; in bash, the same variables as on Linux (HISTCONTROL does not affect zsh). Check sessions and .zshenv, .zshrc, .zprofile or .bash_profile."
 suspicious = "Edits by a script or app rather than the user's editor, or history sent to /dev/null."
 carry = "File, writer, user."
 basis = "analytic:AN1556"

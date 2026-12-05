@@ -47,6 +47,13 @@ suspicious = "A script, archive tool or unsigned installer writing them, followe
 carry = "File, writer, content diff, later child processes."
 basis = "ref:hearth:H463"
 
+[[steps]]
+platform = "Windows"
+look = "Commands started by a coding agent or assistant process after it read outside content such as a web page, repository file or issue, set against what the user asked."
+suspicious = "Downloads, uploads, credential reads or security setting changes that the task did not call for."
+carry = "Agent process, user, command lines, content read, time."
+basis = "writer"
+
 [disposition]
 confirm = "An agent acted outside the task after reading content containing instructions for it, and that action was not asked for or approved by the user."
 refute = "The user requested or approved the action, or the text in the content did not influence it."
