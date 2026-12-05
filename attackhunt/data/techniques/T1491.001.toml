@@ -91,3 +91,27 @@ basis = "analytic:AN0232"
 confirm = "Unapproved message content set by an unexpected process or account; treat as a late sign of intrusion and scope for encryption and theft."
 refute = "Text and image match policy, branding or the user's own choice."
 open = "Content is odd but harmless in tone and the writer unknown. Check other hosts for the same file or string."
+
+[[evasion]]
+defeats = 1
+how = "The wallpaper or notice is pushed through Group Policy, so the writer looks legitimate."
+still_seen = "Where directory change auditing is on, the policy change and its editor, with no matching ticket."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 1
+how = "The desktop is changed by an interface call that leaves no recorded registry write."
+still_seen = "Where file creation is recorded, the same new image file appearing on many hosts."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "Internal page content is altered inside an application's database, so no web file changes."
+gap = true
+needs = "Application or database change auditing, or comparison of served pages."
+
+[[evasion]]
+defeats = "all"
+how = "The message is withheld until encryption or destruction is finished, so it gives no early warning."
+still_seen = "Where process records are retained, the earlier service stops and recovery tampering covered by the impact hunts."
+module = "process-creation"

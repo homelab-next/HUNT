@@ -85,3 +85,27 @@ basis = "ref:hearth:H273"
 confirm = "Recovery data or features were removed by an actor with no backup duty, or together with other attack activity. Protect remaining copies."
 refute = "Pruning by the backup product or a ticketed cleanup, with current restore points intact."
 open = "Deletion by a legitimate administrative identity without a record. Confirm out of band and verify what can still be restored."
+
+[[evasion]]
+defeats = 1
+how = "Shadow copies are removed through programming interfaces, with no utility or script record."
+gap = true
+needs = "API-level tracing of the deleting process, or a regularly collected inventory of recovery points."
+
+[[evasion]]
+defeats = "all"
+how = "Deletion is done in the backup product's own console or interface with stolen administrator credentials."
+still_seen = "Where the product's audit log is collected, job, retention or deletion changes by an unusual account or address."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "Retention is shortened or schedules thinned instead of deleting, so recovery points age out later."
+still_seen = "Where management events are logged, the policy or schedule change and the identity behind it."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 4
+how = "Snapshots are removed through central management or at the storage layer, without commands on the host."
+gap = true
+needs = "Management server task events and storage array audit logs."

@@ -39,6 +39,12 @@ id = "service-metadata"
 need = "helpful"
 platform = "ESXi"
 
+[[evidence]]
+id = "instance-stop"
+need = "required"
+platform = "IaaS"
+why = "stopping cloud instances is recorded by the provider"
+
 [[steps]]
 platform = "Windows"
 look = "sc stop, delete or config start= disabled; net stop; Stop-Service; Set-Service; taskkill /f; WMI service calls. Count targets per session and host."
@@ -74,7 +80,38 @@ suspicious = "Many VMs powered off from a shell session rather than central mana
 carry = "Account, source address, VM list, next commands."
 basis = "analytic:AN0064"
 
+[[steps]]
+platform = "IaaS"
+look = "Management events stopping or deallocating instances, scaling workloads to zero or disabling managed services. Count resources per identity."
+suspicious = "Many resources stopped by one identity outside schedule or change window, or from an unfamiliar address."
+carry = "Identity, address, resources, order of calls."
+basis = "writer"
+
 [disposition]
 confirm = "Services or machines were stopped or disabled by an actor with no task, especially in bulk and followed by encryption, deletion or recovery tampering."
 refute = "The stops match a change, patch or backup job and the services returned as planned."
 open = "A stop with no known actor. Restore the service, check crash records and the host's sessions around that time."
+
+[[evasion]]
+defeats = 1
+how = "Services are stopped through interfaces or a driver, with no service control command line."
+still_seen = "Where the system log is retained and records them, state, start type or unexpected termination entries for the targets."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Stops are spread over time and hosts so no burst forms."
+still_seen = "Where command lines are retained, each stop or disable of a backup, database or security service by an unusual account."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "A process is suspended or made unable to work instead of stopped, so it still appears to run."
+gap = true
+needs = "Process state and application-level health checks of the protected services."
+
+[[evasion]]
+defeats = 5
+how = "Machines are powered off through central management, with no shell session on the host."
+still_seen = "Where management server events are collected, power-off tasks by an unusual account or source, across many machines."
+module = "application-log-content"

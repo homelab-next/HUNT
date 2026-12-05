@@ -107,3 +107,33 @@ basis = "analytic:AN0606"
 confirm = "Files or objects are unreadable under keys we do not control, or a process is mass rewriting them with a ransom note or recovery destruction. Isolate at once."
 refute = "Contents are readable or recoverable with our own keys and the activity belongs to an identified backup, encryption or migration job."
 open = "A burst of changes with unclear content. Open sample files, check entropy and the process; do not wait if more files are changing."
+
+[[evasion]]
+defeats = 1
+how = "Only parts of each file are encrypted and names are kept, so there is no new extension."
+still_seen = "Where file auditing is on, one process writing to far more files than its history."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Encryption is paced slowly or split across processes to stay under volume baselines."
+still_seen = "If decoy files are deployed and audited, any modification of them."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Files are encrypted over shares from a machine we do not monitor."
+still_seen = "Where share access auditing is on at the file server, one source and account writing across many files and folders."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 3
+how = "Nothing is deleted or stopped beforehand, so there is no preparation to see."
+still_seen = "The bulk file writes and notes themselves (steps 1, 4, 5), where file auditing is on."
+module = "file-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Data is encrypted beneath the guest, by the hypervisor or storage layer, where no file process is visible."
+gap = true
+needs = "Hypervisor and storage array audit logs, and integrity or entropy checks of stored data."

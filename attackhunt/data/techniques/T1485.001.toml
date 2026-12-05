@@ -11,7 +11,7 @@ platform = "IaaS"
 
 [[steps]]
 platform = "IaaS"
-look = "Lifecycle changes: PutBucketLifecycle, PutLifecycleConfiguration, SetBucketLifecycle, storage.buckets.update with lifecycle rules. List actor and bucket against history."
+look = "Lifecycle changes: PutBucketLifecycle, PutLifecycleConfiguration, SetBucketLifecycle, storage.buckets.update with lifecycle rules, Azure managementPolicies/write. List actor and bucket against history."
 suspicious = "An identity or source address that never managed lifecycle; console or CLI use where infrastructure code is normal."
 carry = "Bucket, actor, access key, address, user agent, time."
 basis = "analytic:AN0117"
@@ -41,3 +41,27 @@ basis = "writer"
 confirm = "A rule nobody requested would expire or has expired data that must be kept, or it targets logs or backups after unusual access."
 refute = "The rule matches a retention policy or code change, set by the usual identity on suitable data."
 open = "Owner of the bucket unknown. Suspend the rule if possible while you find them, and check for data already removed."
+
+[[evasion]]
+defeats = 2
+how = "The expiry age is set to look like an ordinary retention period, so that old data is removed without looking urgent."
+still_seen = "Where management event logging is on, the rule change by an identity or address that does not usually manage lifecycle."
+module = "cloud-storage-modification"
+
+[[evasion]]
+defeats = 1
+how = "The rule is set with the identity and tooling that normally manage storage."
+still_seen = "Where change logging and code history are both kept, a lifecycle change with no matching commit or pipeline run."
+module = "cloud-storage-modification"
+
+[[evasion]]
+defeats = 3
+how = "Changes are spread over days and several identities so no sweep stands out."
+still_seen = "Each recorded rule change, reviewed against the declared configuration regardless of timing."
+module = "cloud-storage-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Management logging for the account is turned off or absent when the rule is set, so the change is never logged."
+gap = true
+needs = "A periodically collected inventory of lifecycle rules with change history."
