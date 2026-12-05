@@ -100,3 +100,33 @@ basis = "analytic:AN1302"
 confirm = "Shared content was altered by an unexplained actor and carries code or a redirect, particularly if others have run it."
 refute = "The change is an owner's recorded update and the content is clean."
 open = "The file is suspect but unproven. Quarantine a copy, list who opened it and check those hosts."
+
+[[evasion]]
+defeats = 1
+how = "An existing shared file is altered and keeps its name, type and appearance, so no odd new file appears."
+still_seen = "Where share write auditing is on, the write to that file with account and source; a hash differing from a retained earlier copy."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 1
+how = "The change is made with the usual maintainer's account."
+still_seen = "A source host or hour that this maintainer has not written from, in share access records where auditing is on."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 2
+how = "The planted code is loaded by a trusted program on the client, such as a library beside it, so no process starts from the share path."
+still_seen = "Where module load recording is enabled, an unsigned or new library loaded from a share path."
+module = "module-load"
+
+[[evasion]]
+defeats = 6
+how = "The document only gains a reference to remote content that is changed later, so the shared file itself carries no code."
+still_seen = "Where connection records exist on clients, the office application contacting the remote address when the document is opened."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 5
+how = "The altered file is opened only on devices you do not monitor, such as personal or partner machines."
+gap = true
+needs = "Endpoint execution records from the devices that downloaded or synced the file."

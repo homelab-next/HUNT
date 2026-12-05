@@ -122,3 +122,33 @@ basis = "analytic:AN1506"
 confirm = "The owner or application team denies the session or key use, or it comes from infrastructure with no explanation and goes on to add credentials, raise privilege or take data."
 refute = "The owner confirms device, place and task, or the source and calls match a registered integration or deployment pipeline and its change record."
 open = "Source is a shared VPN or cloud range and the owner cannot be reached, or action logs were not enabled. Revoke sessions if risk is high, and keep watching the account and key."
+
+[[evasion]]
+defeats = 1
+how = "A stolen session or token is reused, so no new interactive sign-in or MFA result appears."
+still_seen = "Where non-interactive sign-in or session records are kept, one session or token identifier used from different addresses or clients."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The sign-in comes through egress near the user's usual location with a familiar-looking client string."
+still_seen = "Where device identity is recorded, a sign-in from a device that is unregistered or never seen for that user."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 3
+how = "Stolen keys are used from addresses inside the same cloud provider, so the network looks like normal workload traffic."
+still_seen = "API actions and services new for that principal, and for workload roles a source address that is not the workload's own."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 2
+how = "Nothing is added or changed in the directory; the session only reads data."
+still_seen = "Where data read logging is enabled, read and download volume or breadth beyond the account's history."
+module = "cloud-storage-access"
+
+[[evasion]]
+defeats = "all"
+how = "A token is replayed through the owner's own device or egress and used for the owner's usual kind of work."
+gap = true
+needs = "Endpoint records from the owner's device showing token theft or remote control, and data access logging to review what was read."

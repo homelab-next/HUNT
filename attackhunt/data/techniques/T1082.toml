@@ -112,3 +112,33 @@ basis = "analytic:AN1457"
 confirm = "The queries come from a process, account or session with no inventory or support reason, in a burst, and are followed by tool download, privilege or evasion activity matched to the answers."
 refute = "The caller is a known management product or installer, or the operator confirms the work, and the same pattern recurs across hosts or earlier weeks."
 open = "Only single queries or the caller is gone. Keep the host and account under watch and read what ran before and after."
+
+[[evasion]]
+defeats = 1
+how = "A program reads the facts through system calls, the registry or management interfaces without starting any discovery command."
+gap = true
+needs = "API or management query tracing on the host; registry read auditing where the facts come from the registry."
+
+[[evasion]]
+defeats = 1
+how = "Single queries are spaced over hours or days, so no burst forms."
+still_seen = "The distinct discovery commands per parent and account counted over a longer window, where process records are retained."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The shell or program reads system information files directly instead of running discovery tools."
+gap = true
+needs = "Read auditing on the files holding system and virtualisation facts, with the reading process."
+
+[[evasion]]
+defeats = 7
+how = "Device details are collected through a management protocol instead of the command line, so command accounting shows nothing."
+still_seen = "Where flow records cover the management network, management protocol requests to many devices from a source that is not a monitoring server."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 6
+how = "Machine details are read through a provider inventory or resource search service rather than the usual describe calls."
+still_seen = "Where read events are logged, other inventory or search calls by an identity or address that never made them."
+module = "cloud-service-enumeration"

@@ -110,3 +110,27 @@ basis = "analytic:AN1044"
 confirm = "A process or account with no reason to do so enumerates broadly or searches for sensitive names, and collects, archives or sends what it found."
 refute = "The walk matches a backup, index, scan or build job with the same identity and schedule as before, or the user confirms the task."
 open = "Enumeration is seen but not its purpose. Watch for reads, staging and archives by the same process tree and account."
+
+[[evasion]]
+defeats = 1
+how = "Folders are listed by code inside a running process, so no listing command is created."
+still_seen = "Where read auditing is set on the folders concerned, one process or account touching many of them."
+module = "file-access"
+
+[[evasion]]
+defeats = 2
+how = "The walk is slow and limited to a few folders at a time, staying near the account's usual rate."
+still_seen = "Distinct folders and shares per account summed over days, including ones it never opened before, where auditing is on."
+module = "file-access"
+
+[[evasion]]
+defeats = 3
+how = "The search is done with shell globbing and built-ins or inside a script interpreter, so find and grep never run."
+still_seen = "Where audit watches cover the target folders, directory and file reads by that shell or interpreter."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "Listing is done by an approved application or the user's own tools over folders that account normally uses."
+gap = true
+needs = "Per-file read records with the reading process, and a baseline of what each account opens."

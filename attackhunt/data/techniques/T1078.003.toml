@@ -110,3 +110,27 @@ basis = "analytic:AN1139"
 confirm = "A local account was used from a source, host or hour that no owner or process explains, or was prepared just before use and followed by attacker-like actions."
 refute = "The support or service owner confirms the use, with ticket or password checkout, from the expected source, and the actions match it."
 open = "Only the logon record exists and the account is shared between staff. Rotate its password, restrict its network logon and watch for further use."
+
+[[evasion]]
+defeats = 2
+how = "The shared password is tried on one or two hosts at a time, spread over days."
+still_seen = "The same local account name from the same source host across targets, aggregated over weeks where each host's logons are retained."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 3
+how = "An existing account and its current password are used, so no creation, reset or group change surrounds the logon."
+still_seen = "A logon type, source or hour that this account has not used before on that host."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 4
+how = "Work is done by reading or copying files over the session, so no process carries its logon ID."
+still_seen = "Where share auditing is on, shares and files reached by that logon ID or account and source address."
+module = "network-share-access"
+
+[[evasion]]
+defeats = "all"
+how = "The correct password is used from the usual support host at the usual hour for tasks like the normal ones."
+gap = true
+needs = "A record linking each use to a person and reason, such as password checkout or administration host session records."
