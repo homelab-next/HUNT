@@ -107,3 +107,21 @@ basis = "analytic:AN0395"
 confirm = "The deleted items were attacker tools, outputs or evidence, or deletion follows other suspect activity by the same process, session or account."
 refute = "The files and deleter belong to an installer, build, rotation or cleanup job that behaves this way regularly."
 open = "File names are known but content and origin are not. Try to recover from file system records, shadow copies or backups, and search other hosts for the same names."
+
+[[evasion]]
+defeats = 2
+how = "Files are deleted by API calls from the tool itself or an interpreter, so no delete command appears."
+still_seen = "Where file deletion is recorded for the path, the deletion with the responsible process."
+module = "file-deletion"
+
+[[evasion]]
+defeats = 1
+how = "Files are emptied, overwritten or renamed instead of deleted, or written to paths where deletion is not recorded."
+still_seen = "Where creation and execution records are kept, the file's first appearance and run, with a different hash or no file there now."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Payloads live only in memory or on memory-backed storage and vanish with the process or restart."
+gap = true
+needs = "Memory capture or in-memory execution telemetry taken while the process lives."

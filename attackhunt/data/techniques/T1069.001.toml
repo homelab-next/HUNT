@@ -63,3 +63,21 @@ basis = "ref:sigma:89bb1f97-c7b9-40e8-b52b-7d6afbd67276"
 confirm = "A process or account with no administrative reason listed privileged local groups, with other discovery or later use of those members."
 refute = "Parent and user belong to a known agent, installer or administrator doing a recorded task."
 open = "Only an enumeration event naming a generic process exists. Find that process's origin and command line, or its remote caller."
+
+[[evasion]]
+defeats = 1
+how = "Groups are read through native or directory-service APIs from a program, so no command or cmdlet appears."
+still_seen = "Where the Windows group enumeration audit is enabled, 4798 or 4799 naming an unusual process or account."
+module = "group-enumeration"
+
+[[evasion]]
+defeats = 2
+how = "The query runs under an agent or service identity, or inside a process that already reads groups routinely."
+gap = true
+needs = "Per-process records of API or remote calls, to separate the added query from the agent's own."
+
+[[evasion]]
+defeats = 4
+how = "The group files are read by a built-in or an already running program, with no new command."
+gap = true
+needs = "File read auditing on the group and sudoers files, with the reading process."

@@ -15,8 +15,18 @@ need = "required"
 platform = "Linux"
 
 [[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
 id = "process-creation"
 need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
 platform = "macOS"
 
 [[evidence]]
@@ -51,7 +61,7 @@ platform = "Linux"
 
 [[steps]]
 platform = "Linux"
-look = "history -c, rm, truncate, shred or redirects to shell history files; ln -sf /dev/null; chattr +i; unset HISTFILE, HISTSIZE=0, set +o history, including lines added to profile files."
+look = "history -c, rm, truncate, shred or redirects to shell history files; ln -sf /dev/null; chattr +i; unset HISTFILE, HISTSIZE=0, set +o history, including lines added to profile files. Built-ins (history, unset, set) start no process: they need command records."
 suspicious = "Any of these in a remote or service-account session, or soon after logon or privilege gain."
 carry = "Command line, user, session source, time."
 basis = "ref:sigma:fdc88d25-96fb-4b7c-9633-c0e417fdbd4e"
@@ -109,3 +119,27 @@ basis = "ref:sigma:ceb407f6-8277-439b-951f-e4210e3ed956"
 confirm = "History was removed or disabled by a session that also did unexplained work."
 refute = "The setting is standard configuration, or the user's action is explained and no other activity is suspicious."
 open = "History is empty or short but nothing records why. Compare with file times, backups and the session's process records."
+
+[[evasion]]
+defeats = 1
+how = "Commands are kept out of history from the start, or history is cleared with built-ins that start no process."
+gap = true
+needs = "Shell command auditing or terminal input logging independent of the history file."
+
+[[evasion]]
+defeats = 5
+how = "PowerShell is run in a way that keeps no history file, or through another host program, with nothing deleted."
+still_seen = "Where script block logging is enabled, the command text of that session."
+module = "command-execution"
+
+[[evasion]]
+defeats = 2
+how = "Only selected lines are removed or the file is replaced with a plausible older copy, so it is neither empty nor missing."
+still_seen = "Where session or command records are forwarded, commands recorded there that the history file lacks."
+module = "command-execution"
+
+[[evasion]]
+defeats = 8
+how = "Remote logging or accounting is turned off before the clearing commands."
+still_seen = "Where command accounting reached a remote server, the command that turned it off and the silence after it."
+module = "command-execution"

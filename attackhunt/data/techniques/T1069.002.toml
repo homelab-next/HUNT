@@ -75,3 +75,21 @@ basis = "analytic:AN1027"
 confirm = "An account or host with no directory role pulled privileged or wholesale group data, then used or targeted what it found."
 refute = "The query matches a known application, audit or administrator task from its usual source."
 open = "Only directory-side traffic from a source with no process records. Identify the host and process and watch for use of listed accounts."
+
+[[evasion]]
+defeats = 1
+how = "A program queries the directory over LDAP or web services itself, under any name, so no group command or cmdlet appears."
+still_seen = "Where connection records carry the process, a first-seen process or host connecting to 389, 636 or 9389 on a controller."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "Queries are slow, narrow and made from a management host or process that already talks to the directory."
+gap = true
+needs = "Directory query logging on controllers with caller, filter and result count."
+
+[[evasion]]
+defeats = 3
+how = "A renamed or in-memory collector is used and results are not written under recognisable file names."
+still_seen = "Where directory search logging is enabled, broad filters and large group result sets from one account and source."
+module = "network-traffic-content"

@@ -57,7 +57,7 @@ platform = "Containers"
 
 [[steps]]
 platform = "Windows"
-look = "Parent to child integrity jumps: a medium or low integrity or service account process whose child runs as SYSTEM, including from spoolsv, error reporting, installer or consent processes."
+look = "Parent to child integrity jumps: a medium or low integrity or service account process whose child runs as SYSTEM, including from error reporting, installer or consent processes. Also odd children of services already SYSTEM, such as spoolsv, where no jump shows."
 suspicious = "A shell or user-writable binary as SYSTEM under such a parent, or a pair never seen in 30 days or more."
 carry = "Lineage, users, integrity levels, hashes, time."
 basis = "analytic:AN1419"
@@ -108,3 +108,27 @@ basis = "analytic:AN1422"
 confirm = "Rights rose with no legitimate mechanism, tied to an unknown or vulnerable component, a crash or exploit artefact, followed by use of those rights."
 refute = "The elevation follows from documented product behaviour, configuration or an authorised test, with signed or packaged files."
 open = "An unexplained elevation but no exploit trace. Preserve binaries, memory and crash data, check patch level, and consider misconfiguration paths."
+
+[[evasion]]
+defeats = 1
+how = "Rights are gained inside the exploiting process or by token theft, with no elevated child of an unusual parent."
+still_seen = "Where logon and process records are kept, later actions by that process or account that need rights it did not have, such as new services or access to protected processes."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The driver is a signed one not on published lists, or is renamed, and is removed after use."
+still_seen = "Where driver loads and service installs are retained, a first-seen driver hash or kernel service on that hardware model, even if the file is gone."
+module = "driver-load"
+
+[[evasion]]
+defeats = 4
+how = "The exploit changes the process's own credentials in memory and continues without starting a new program."
+gap = true
+needs = "Kernel-level credential change or system call telemetry."
+
+[[evasion]]
+defeats = "all"
+how = "An unknown or unreported flaw is used cleanly, with no crash or log message, and what follows looks like ordinary administration."
+gap = true
+needs = "Exploit-specific telemetry or memory forensics taken before the host restarts."
