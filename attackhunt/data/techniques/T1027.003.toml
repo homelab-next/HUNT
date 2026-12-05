@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone hid code, configuration or stolen data inside image, audio, video or text media, to bring it in or take it out unnoticed."
-benign = "Design, media and research work involves scripts reading and rewriting images; thumbnailers and metadata tools open them constantly. Asset build steps concatenate files. A script reading pictures is normal; a script reading a picture and then executing what came out is not."
+benign = "Design, media and research work involves scripts reading and rewriting images; thumbnailers and metadata tools open them constantly. Asset build steps rewrite media. A script reading pictures is normal; a script reading a picture and then executing what came out is not."
 blind = "Well-made steganography cannot be detected from the file alone without the original or the extraction code. Extraction inside one process leaves no command. Encrypted web traffic hides uploaded images."
 next = ["T1027.009", "T1140", "T1059.001", "T1105", "T1041"]
 
@@ -63,21 +63,21 @@ basis = "analytic:AN0331"
 
 [[steps]]
 platform = "Windows"
-look = "findstr or find pointed at a file to pull marked lines out of it; copy /b joining an archive or binary onto an image."
-suspicious = "Text extracted from a picture or shortcut into a script, or a picture built from picture plus archive."
+look = "findstr or find pointed at a file to pull marked lines out of it."
+suspicious = "Text extracted from a picture or shortcut into a script."
 carry = "Command line, input and output files, parent."
 basis = "ref:sigma:33339be3-148b-4e16-af56-ad16ec6c7e7b"
 
 [[steps]]
 platform = "Windows"
-look = "Media files with the wrong header or large data after the image end marker, especially recently downloaded or in odd folders."
-suspicious = "A picture with an executable, archive or script appended, or a size far above its dimensions."
+look = "Media files with the wrong header or a size far above what their dimensions or length explain, especially recently downloaded or in odd folders."
+suspicious = "Such a file that a script or unknown program then reads. A payload simply appended after the end marker is T1027.009: hunt it there."
 carry = "File hash, source address, which process opened it."
 basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "steghide embed or extract; cat of an image and a zip into one file; unzip run on a .jpg or .png."
+look = "steghide embed or extract."
 suspicious = "Any of these on a server, or on files about to be sent out or just fetched."
 carry = "Command, files, passphrase if on the command line, user."
 basis = "ref:sigma:a5a827d9-1bbe-4952-9293-c59d897eb41b"

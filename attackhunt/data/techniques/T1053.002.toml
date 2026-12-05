@@ -47,7 +47,7 @@ platform = "macOS"
 [[steps]]
 platform = "Windows"
 look = "at.exe executions and uses of the WMI Win32_ScheduledJob class; command lines naming a remote host or the /interactive and /every options."
-suspicious = "Any new use on a current system; a remote target; the interactive option, which sought a SYSTEM session on old versions."
+suspicious = "Any new use on a current system; a remote target; the interactive option, which asks for the job to interact with the logged-on user's desktop. Check separately which account the job runs as."
 carry = "Command line, user, parent, target host, scheduled command."
 basis = "ref:splunk:4be54858-432f-11ec-8209-3e22fbd008af"
 

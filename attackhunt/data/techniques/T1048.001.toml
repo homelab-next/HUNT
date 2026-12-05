@@ -83,7 +83,7 @@ basis = "analytic:AN1391"
 [[steps]]
 platform = "ESXi"
 look = "Outbound flows from management addresses with large volume, and shell commands using openssl before them."
-suspicious = "Hypervisor sending data outward at all, other than to known backup and management peers."
+suspicious = "Unusual outbound volume to a destination that is not a known backup, management, update, name or time peer, especially after openssl or archiving of datastore files."
 carry = "Flow endpoints and bytes, commands, datastore files read."
 basis = "analytic:AN1392"
 
@@ -108,8 +108,8 @@ module = "network-traffic-flow"
 [[evasion]]
 defeats = 1
 how = "Data is encrypted well before it is sent, or by a different process, breaking the link within one process tree."
-still_seen = "Where file creation is recorded, the encrypted or password archive, and its later read by the sending program."
-module = "file-creation"
+still_seen = "Where file access is audited, the sending program reading an encrypted or password archive that another process made."
+module = "file-access"
 
 [[evasion]]
 defeats = 5

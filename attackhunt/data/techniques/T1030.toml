@@ -80,7 +80,7 @@ basis = "ref:atomic:T1030"
 
 [[steps]]
 platform = "Linux"
-look = "split, or dd with block and count options, producing numbered pieces, followed by transfer."
+look = "split producing numbered pieces, or dd run repeatedly with block, skip and count options writing separate pieces, followed by transfer."
 suspicious = "Pieces of an archive or database dump in temporary folders, on a host with no such job."
 carry = "Command, pieces, parent, account."
 basis = "ref:sigma:2dad0cba-c62a-4a4f-949f-5f6ecd619769"

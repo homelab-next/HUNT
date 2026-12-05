@@ -36,8 +36,8 @@ basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "Process modification records: prctl name changes and writes to own memory shortly after start, where collected."
-suspicious = "A recently written or unpackaged binary renaming itself just after launch, then opening sockets."
+look = "Process modification records: writes to the process's own argument memory shortly after start, where collected. A prctl name change alters only the short comm name, not the arguments: use it as context."
+suspicious = "A recently written or unpackaged binary overwriting its arguments just after launch, then opening sockets. Count it only where the argument memory is shown to have changed."
 carry = "Executable, calls seen, network peers or raw sockets."
 basis = "analytic:AN0466"
 

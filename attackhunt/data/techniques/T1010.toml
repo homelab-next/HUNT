@@ -81,8 +81,8 @@ needs = "API call telemetry for window enumeration and title reads on the endpoi
 [[evasion]]
 defeats = 2
 how = "Build the program elsewhere and bring it in, so nothing is compiled on the host."
-still_seen = "Where process starts are collected, a first-seen binary running from a user or temporary folder. It does not show that windows were listed."
-module = "process-creation"
+gap = true
+needs = "API call telemetry showing which program enumerated windows or read their titles"
 
 [[evasion]]
 defeats = 3

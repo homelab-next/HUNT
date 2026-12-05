@@ -69,7 +69,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "Files created under /dev/shm, /run/shm, /run or /var/lock that are ELF, scripts or encoded text."
+look = "Files under /dev/shm, /run/shm or /run (/var/lock only if it resolves to a memory-backed file system) that are ELF, scripts or encoded text."
 suspicious = "Executable or high-entropy content there, written by a web or service process."
 carry = "File, hash, writer, permissions."
 basis = "analytic:AN0974"

@@ -154,7 +154,7 @@ basis = "analytic:AN0990"
 [[steps]]
 platform = "ESXi"
 look = "Flows leaving the host's management addresses, against the short list of expected peers, and shell records of files read or packed beforehand."
-suspicious = "The hypervisor talking to an external address at all, or moving large volumes, such as guest disk or configuration files, over a session it opened earlier."
+suspicious = "An external address that is not an expected name, time, update, backup or management peer, or unusual volume or timing, such as guest disk or configuration files, over a session it opened earlier."
 carry = "Destination, volume, files, logged-on account."
 basis = "analytic:AN0991"
 

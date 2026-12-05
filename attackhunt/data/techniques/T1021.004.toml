@@ -1,8 +1,20 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone with a valid password or key logged on over SSH from one machine to another to move through the network and run commands there."
 benign = "Administrators, configuration management, deployment pipelines, backups and monitoring use SSH constantly: the same source, account and key to the same target group, on a schedule, running fixed commands. Developers forward ports and copy files. A new jump host or rebuilt automation server creates first-seen pairs: confirm with the change record. Internet-facing hosts get endless failed logons that never succeed."
-blind = "Commands typed inside a session are unseen without process or shell auditing, and history files can be disabled or edited. A stolen key used from its owner's usual host looks routine. Hijacked agent sockets or shared connections make no new authentication. Ephemeral hosts may lose logs. Windows SSH servers and clients are not covered by this plan's steps."
+blind = "Commands typed inside a session are unseen without process or shell auditing, and history files can be disabled or edited. A stolen key used from its owner's usual host looks routine. Hijacked agent sockets or shared connections make no new authentication. Ephemeral hosts may lose logs. Windows steps need the OpenSSH server and client logs and process records; other SSH products log in their own way."
 next = ["T1098.004", "T1552.004", "T1563.001", "T1110", "T1572", "T1070.003"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+why = "accepted SSH logons on a Windows server are the movement itself"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+why = "shows what ran inside a session and which clients connected onward"
 
 [[evidence]]
 id = "logon-session-creation"
@@ -102,6 +114,20 @@ look = "Port 22 flows to hypervisor management addresses from anything outside t
 suspicious = "A user workstation, appliance or guest connecting, or the same source visiting several hypervisors in turn."
 carry = "Source host, all targets, times; hunt the source."
 basis = "analytic:AN1640"
+
+[[steps]]
+platform = "Windows"
+look = "Accepted and failed logons in the OpenSSH server's log (OpenSSH/Operational channel): account, source, method and key. Check whether the server was newly installed or started."
+suspicious = "First-seen source, account and target; password where keys are normal; success after many failures; an SSH server on a host not meant to have one."
+carry = "Source, account, key, target, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Processes started under sshd.exe or its session processes, and outbound ssh.exe, scp.exe, sftp.exe or other SSH client runs on source hosts."
+suspicious = "Discovery or credential commands soon after logon, files copied in then run, -L, -R or -D forwarding, or a user who never used SSH."
+carry = "Command lines, parent chain, user, onward targets."
+basis = "writer"
 
 [disposition]
 confirm = "A session the account owner or automation owner cannot explain, from a new source or key, especially when followed by privilege escalation, tool transfer or further SSH."

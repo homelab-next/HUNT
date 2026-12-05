@@ -57,7 +57,7 @@ platform = "Containers"
 look = "What the runs did: pod and container creation on each schedule, outbound connections, API calls made with the pod's service account, node placement."
 suspicious = "Connections to unfamiliar outside hosts, sustained CPU use, reads of secrets or creation of further workloads from the pod."
 carry = "Destinations, API calls, nodes touched."
-basis = "analytic:AN0582"
+basis = "writer"
 
 [disposition]
 confirm = "A scheduled workload no team or pipeline claims, running an unrecognised image or command, or using privileges or secrets it has no need for."

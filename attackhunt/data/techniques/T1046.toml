@@ -37,6 +37,12 @@ platform = "macOS"
 [[evidence]]
 id = "network-connection-creation"
 need = "required"
+platform = "macOS"
+why = "ordinary TCP and UDP probes of chosen targets show in connection records, not in service discovery traffic"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
 platform = "Containers"
 
 [[evidence]]
@@ -82,8 +88,8 @@ basis = "ref:sigma:3e102cd9-a70d-4a7a-9508-403963092f31"
 
 [[steps]]
 platform = "macOS"
-look = "dns-sd browsing, nc or nmap runs, and unusual mDNS query volume from one Mac."
-suspicious = "Enumeration of many service types or remote login and file sharing services from a script."
+look = "dns-sd browsing, nc or nmap runs, unusual mDNS query volume from one Mac, and per process the distinct TCP or UDP destinations and ports in a short window."
+suspicious = "Enumeration of many service types or remote login and file sharing services from a script, or one process walking ports or addresses."
 carry = "Process, queries, follow-on connections."
 basis = "analytic:AN1059"
 

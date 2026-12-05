@@ -46,8 +46,8 @@ platform = "macOS"
 
 [[steps]]
 platform = "Windows"
-look = "On file servers, 5140 and 5145 per account and source: distinct shares and files read against that account's baseline."
-suspicious = "A sharp rise, reading across departments, or interest in mail stores, dumps, backups, key and remote desktop files."
+look = "On file servers, per account and source against baseline: shares accessed (5140) and files checked with read rights requested (5145). Neither proves a read; confirm with 4663 where object access is audited."
+suspicious = "A sharp rise, access across departments, or interest in mail stores, dumps, backups, key and remote desktop files."
 carry = "Account, source, shares, file list, period."
 basis = "ref:sigma:91c945bc-2ad1-4799-a591-4d00198a1215"
 
@@ -93,7 +93,7 @@ module = "network-share-access"
 [[evasion]]
 defeats = 2
 how = "Copying is done through the file manager or a program's own calls, with no copy command."
-still_seen = "Where share auditing is on, the server's read records for the account and source."
+still_seen = "Where share auditing is on, the server's share access check records for the account and source."
 module = "network-share-access"
 
 [[evasion]]

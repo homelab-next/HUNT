@@ -41,7 +41,7 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "On controllers: ntdsutil or dsdbutil with ifm, create full, snapshot or mount; activate instance ntds (also abbreviated ac i ntds); PowerShell Get-ADDBAccount. Match renamed copies by original file name, and read the arguments even when the program name is unfamiliar."
+look = "On controllers: ntdsutil with ifm and create full; ntdsutil or dsdbutil with snapshot, create or mount; activate instance ntds (also abbreviated ac i ntds); PowerShell Get-ADDBAccount. Match renamed copies by original file name, and read the arguments even when the program name is unfamiliar."
 suspicious = "Any run outside a planned promotion or maintenance, output in Temp, PerfLogs, ProgramData or a share."
 carry = "Command, account, output folder, session source."
 basis = "ref:sigma:a58353df-af43-4753-bad0-cd83ef35eef5"

@@ -113,5 +113,5 @@ needs = "File read auditing and API telemetry for the neighbour cache, hosts fil
 [[evasion]]
 defeats = 2
 how = "Query the directory with own code from a host with no process collection."
-still_seen = "Where controller logons are retained, the querying account authenticating from that source; the query itself is not shown."
-module = "logon-session-creation"
+gap = true
+needs = "Directory query records on domain controllers that tie each computer query to its account and source address."
