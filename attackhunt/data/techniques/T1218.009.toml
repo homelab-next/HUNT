@@ -36,7 +36,7 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "regsvcs.exe and regasm.exe command lines: assembly path, extension, /U."
+look = "regsvcs.exe and regasm.exe command lines: assembly path, extension, /U. Match renamed copies by original file name and note copies run from outside the .NET Framework folders."
 suspicious = "Assembly in Temp, AppData, Public or similar, or without a .dll or .exe extension; /U on something never registered."
 carry = "Command, assembly, hash, parent, user."
 basis = "ref:sigma:cc368ed0-2411-45dc-a222-510ace303cb2"

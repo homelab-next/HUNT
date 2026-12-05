@@ -41,8 +41,8 @@ basis = "ref:splunk:91c79f14-5b41-11eb-ae93-0242ac130002"
 
 [[steps]]
 platform = "Windows"
-look = "HTA execution from Temp, Downloads, AppData, Public, archives, or files with other extensions passed to mshta."
-suspicious = "A recently downloaded or written file, a double extension, or content hidden inside another file type."
+look = "HTA execution from Temp, Downloads, AppData, Public, archives, or files with other extensions or alternate data streams (path:stream) passed to mshta. Include renamed copies by original file name."
+suspicious = "A recently downloaded or written file, a double extension, content hidden inside another file type or in a stream, or a copy of mshta outside the system folders."
 carry = "File, hash, origin, writer."
 basis = "ref:sigma:cc7abbd0-762b-41e3-8a26-57ad50d2eea3"
 

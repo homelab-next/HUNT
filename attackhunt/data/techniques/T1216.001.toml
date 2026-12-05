@@ -32,7 +32,7 @@ why = "Shows copies of the script and dropped scriptlets"
 
 [[steps]]
 platform = "Windows"
-look = "cscript.exe or wscript.exe command lines naming pubprn.vbs with an argument starting script:."
+look = "cscript.exe or wscript.exe command lines naming pubprn.vbs with an argument starting script:, and the same argument given to a differently named .vbs, which may be a renamed copy."
 suspicious = "Any script: argument; the first argument is then only filler such as localhost."
 carry = "Full command line, scriptlet URL or path, user, host."
 basis = "ref:sigma:1fb76ab8-fa60-4b01-bddd-71e89bf555da"

@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone made a trusted Electron or Chromium-based application run their commands or code, by launch arguments or altered application resources."
-benign = "These applications start many helper processes with switches such as --type=renderer, and updaters rewrite app.asar. Editors and developer tools legitimately start shells and interpreters. Compare with the same application and version on other hosts and with its update times."
+benign = "These applications start many helper processes with switches such as --type=renderer, and updaters rewrite app.asar. Editors and developer tools legitimately start shells and interpreters. Test automation and browser developers may pass debugging, sandbox or launcher switches: expect developer or test accounts and hosts, a known framework as parent and a launcher pointing at a profiling tool they own. Compare with the same application and version on other hosts and with its update times."
 blind = "Script run inside the application's own process leaves no child. Changes in memory or in loaded web content are not seen. Debugging attachment may go unrecorded."
 next = ["T1554", "T1574", "T1059.007", "T1204.002", "T1547.001", "T1539"]
 
@@ -61,8 +61,8 @@ platform = "macOS"
 
 [[steps]]
 platform = "Windows"
-look = "Chromium or Electron launches with --gpu-launcher, --utility-cmd-prefix, --renderer-cmd-prefix, --inspect or remote debugging switches."
-suspicious = "A command supplied as a launcher value, or debugging switched on by a non-developer's process."
+look = "Chromium or Electron launches with --gpu-launcher, --utility-cmd-prefix, --renderer-cmd-prefix, --browser-subprocess-path, --inspect or remote debugging switches, often beside --no-sandbox or --disable-gpu-sandbox. Include signed vendor hosts such as msedge.exe, msedge_proxy.exe, msedgewebview2.exe and Teams."
+suspicious = "A command or program path supplied as a launcher value, sometimes ending by killing the application to stop repeat runs; started by a script or shell rather than the user or updater; debugging switched on by a non-developer's process."
 carry = "Full command line, parent, user."
 basis = "analytic:AN0071"
 

@@ -26,8 +26,8 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "control.exe, or rundll32 with shell32.dll Control_RunDLL (or Control_RunDLLAsUser), naming a .cpl; stack the paths."
-suspicious = "A .cpl outside System32 and program folders, in a user-writable folder, or on a share."
+look = "control.exe, or rundll32 with shell32.dll Control_RunDLL (or Control_RunDLLAsUser), naming a .cpl or a file stream (path:stream) holding a DLL; stack the paths."
+suspicious = "A .cpl outside System32 and program folders, in a user-writable folder, on a share, or hidden in an alternate data stream."
 carry = "Path, hash, parent, user."
 basis = "ref:splunk:10423ac4-10c9-11ec-8dc4-acde48001122"
 
