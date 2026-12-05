@@ -1,0 +1,55 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used hypervisor guest operations to run commands or move files inside virtual machines without a network logon to them."
+benign = "Backup tools quiesce applications through guest scripts, provisioning and configuration automation run guest commands, and administrators use PowerCLI for repair. They come from known service accounts and servers on a schedule. Compare account, source, guests and command."
+blind = "Host or management logs may record the operation without the command or its output. Guest tools activity looks like normal agent behaviour. Direct shell-level abuse of a compromised host may bypass management logs."
+next = ["T1673", "T1059.012", "T1078", "T1005", "T1003.001", "T1021.004"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "ESXi"
+why = "Guest process records show what was run when host logs give only the operation"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "ESXi"
+why = "Ties the management session to its source"
+
+[[steps]]
+platform = "ESXi"
+look = "Management and host logs: StartProgramInGuest, InitiateFileTransferFromGuest or ToGuest, ListProcessesInGuest, ListFilesInGuest."
+suspicious = "An account or client that never uses them, many guests in sequence, or out of hours."
+carry = "Account, source, guest, operation, time."
+basis = "analytic:AN0646"
+
+[[steps]]
+platform = "ESXi"
+look = "Inside guests: children of vmtoolsd (vmtoolsd.exe on Windows)."
+suspicious = "Shells, PowerShell, discovery, credential dumping or downloads spawned by the tools service."
+carry = "Command lines, user, output files."
+basis = "writer"
+
+[[steps]]
+platform = "ESXi"
+look = "Management session before the calls: logons, API clients, role changes, SSH enabled on hosts."
+suspicious = "New source address or a rarely used administrator account."
+carry = "Session, address, privileges granted."
+basis = "writer"
+
+[[steps]]
+platform = "ESXi"
+look = "Files staged or collected through guest transfer, seen in guest file records."
+suspicious = "Tools arriving or dumps leaving with no network transfer to explain them."
+carry = "Paths, hashes, times."
+basis = "writer"
+
+[disposition]
+confirm = "Guest operations ran from an unexpected account or source and executed or transferred something that is not an approved task."
+refute = "The calls belong to backup, automation or a documented administrator action."
+open = "Operation seen, content unknown. Examine the guest around that time and review which guest credentials were used."

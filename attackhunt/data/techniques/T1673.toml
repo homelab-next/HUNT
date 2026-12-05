@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed virtual machines on a host or management layer to pick targets, often before stopping or encrypting them."
+benign = "Administrators, backup, monitoring and inventory tools list machines on schedules from known accounts and servers. Developers list their own local machines. Judge account, source and what follows, particularly power-off or snapshot removal."
+blind = "Graphical console and API browsing may not log reads. ESXi shell history is lost unless logs are forwarded. A single listing command is ordinary administration."
+next = ["T1489", "T1486", "T1490", "T1675", "T1685", "T1021.004"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "ESXi"
+look = "esxcli vm process list or vim-cmd vmsvc/getallvms in shell logs."
+suspicious = "From a newly enabled SSH or shell session, an unfamiliar source or at odd hours."
+carry = "Account, source address, host, command."
+basis = "ref:splunk:5643cdc9-a0be-4123-860b-f13da0bf4fcb"
+
+[[steps]]
+platform = "ESXi"
+look = "Termination that follows listing: esxcli vm process kill, forced kills of VM processes, bulk power-off."
+suspicious = "All machines stopped in quick succession, often by a loop over the list."
+carry = "Machines affected, times; escalate at once."
+basis = "ref:splunk:cfe094b4-0737-4a33-9d63-e0562ce2b883"
+
+[[steps]]
+platform = "Linux"
+look = "virsh list --all, VBoxManage list vms, qemu-img info across disk images."
+suspicious = "By a non-virtualisation account or a script that also searches disks or stops guests."
+carry = "Command, parent, user."
+basis = "analytic:AN0573"
+
+[[steps]]
+platform = "Windows"
+look = "Get-VM, vmrun list, VBoxManage list."
+suspicious = "From a remote session or unknown parent on a host whose users do not manage virtual machines."
+carry = "Command line, parent, logon."
+basis = "analytic:AN0574"
+
+[[steps]]
+platform = "macOS"
+look = "VBoxManage list or prlctl list."
+suspicious = "Spawned by an unsigned application or downloaded script."
+carry = "Command, parent, signing."
+basis = "analytic:AN0575"
+
+[disposition]
+confirm = "An unexpected account or process enumerated virtual machines and went on to touch them or the hypervisor."
+refute = "A known administrator or tool listed them in its usual way with nothing unusual after."
+open = "Listing only. Check how the session began and watch for shutdowns, snapshot deletion or datastore writes."

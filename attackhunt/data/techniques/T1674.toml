@@ -1,0 +1,81 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Keystrokes were synthesised by software or a USB device to run commands or drive applications as the logged-on user."
+benign = "Accessibility tools, macro utilities, UI test automation, password managers and remote support all send input. Real new keyboards, docks and scanners enumerate as input devices. Check the device owner, the program's signer and whether a person was at the console."
+blind = "Injected input is indistinguishable in process telemetry from typing. Actions inside a graphical application or browser may create no process. USB events need device auditing. Wireless dongle injection adds no new device."
+next = ["T1200", "T1091", "T1059.001", "T1204.004", "T1185", "T1056"]
+
+[[evidence]]
+id = "drive-creation"
+need = "helpful"
+platform = "Windows"
+why = "Only the storage side of a composite device shows here"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "New keyboard-class devices (6416 where PnP auditing is on) and what starts within seconds."
+suspicious = "A keyboard appearing on a machine that has one, then a shell or Run dialog command."
+carry = "Device IDs, time, user, commands."
+basis = "analytic:AN1567"
+
+[[steps]]
+platform = "Windows"
+look = "Run dialog history (Explorer\\RunMRU) and shells started by explorer.exe with long, hidden or download commands."
+suspicious = "A whole command entered faster than typing allows, or while the user was away."
+carry = "Command, time, device or process present."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Programs or scripts using keystroke simulation: SendKeys in script blocks; SendInput or keybd_event in traces."
+suspicious = "An unknown process injecting into a browser or opening developer tools, with clipboard use."
+carry = "Process, target window, clipboard contents."
+basis = "analytic:AN1567"
+
+[[steps]]
+platform = "Linux"
+look = "Kernel messages for new USB input devices; xdotool, ydotool or uinput use; shells right after."
+suspicious = "A new HID followed by terminal commands, or input tools run by a background service."
+carry = "Device IDs, commands, parent."
+basis = "analytic:AN1568"
+
+[[steps]]
+platform = "macOS"
+look = "New USB devices (system_profiler or I/O registry); osascript System Events keystroke commands; accessibility permission grants."
+suspicious = "A script typing into Terminal or dialogs, or a new app asking for control permission then doing so."
+carry = "Script, app, permission time, device."
+basis = "analytic:AN1569"
+
+[disposition]
+confirm = "Commands or interface actions were produced by a device or program rather than the user, without authorisation."
+refute = "The input source is an identified, sanctioned tool or peripheral and the actions match its purpose."
+open = "Odd commands appear but no source. Ask the user, and recover the device or inspect processes in the session."

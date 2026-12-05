@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone made a build pipeline run their code, through its configuration, a file it executes or an untrusted pull request, to take secrets or alter outputs."
+benign = "Developers change workflows and build scripts daily; forks send ordinary pull requests; new pipeline steps legitimately read secrets and upload artefacts; deployment jobs assume cloud roles. Look for review state, author history, trigger type and whether the destination is expected."
+blind = "Run logs and runs can be deleted and expire. Malicious code in a dependency or test file needs code review, not audit logs. Self-hosted runner activity needs host telemetry. Secrets may be encoded past log masking."
+next = ["T1552.001", "T1528", "T1195.002", "T1098.001", "T1567", "T1078.004"]
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "SaaS"
+look = "Changes to workflow definitions and to scripts, makefiles and tests they call; new branches with a single added workflow."
+suspicious = "Environment or secrets printed or encoded, outside uploads, or the same file pushed to many repositories."
+carry = "Repository, commit, author, token used."
+basis = "ref:hearth:H442"
+
+[[steps]]
+platform = "SaaS"
+look = "Pull requests from forks, and workflows on pull_request_target that check out the proposed code; branch names or titles reaching shell commands."
+suspicious = "A first-time outside contributor whose change runs with secrets before review."
+carry = "Request, trigger, run ID, secrets in scope."
+basis = "analytic:AN1473"
+
+[[steps]]
+platform = "SaaS"
+look = "Run history and audit: runs completed then deleted, logs downloaded by API."
+suspicious = "Deletion soon after completion, repeated across repositories."
+carry = "Run IDs, actor, source address."
+basis = "ref:hearth:H442"
+
+[[steps]]
+platform = "SaaS"
+look = "Cloud federation by pipeline identity: role assumption from pull request or short-lived branch subjects, then identity changes."
+suspicious = "Key creation, trust policy edits or role chaining a build never performed before."
+carry = "Subject claim, role session, calls."
+basis = "ref:hearth:H488"
+
+[[steps]]
+platform = "SaaS"
+look = "Job output: runner commands and connections, artefacts and published packages."
+suspicious = "Unfamiliar downloads or destinations, or artefacts differing from a clean rebuild."
+carry = "Commands, destinations, artefact hashes."
+basis = "analytic:AN1473"
+
+[disposition]
+confirm = "A pipeline executed unreviewed or hostile instructions, or exposed secrets or produced tampered artefacts."
+refute = "The change was reviewed and made by its known author, and the job did only what the change describes."
+open = "The run or branch is gone or intent unclear. Rotate the secrets that job could read and preserve audit records."
