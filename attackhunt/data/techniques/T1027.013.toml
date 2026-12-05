@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone stored a payload, configuration or log encrypted or encoded on a host and decoded it only when it was used."
+benign = "Password managers, backup and database software, game assets and licence files are high-entropy by design. Deployment scripts carry base64 blobs such as certificates. Check which program writes and reads the file and what follows decoding."
+blind = "An unread encrypted file shows nothing. Decryption inside a process has no event. Keys held only by the attacker leave content unreadable."
+next = ["T1140", "T1620", "T1055", "T1027.015", "T1574.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Rare high-entropy or base64 text files in system, ProgramData, Temp or profile folders, and the process that opens them."
+suspicious = "An opaque file with a misleading extension or leading dot, read by an unsigned program or by a signed program from an odd folder."
+carry = "File, hash, writer, reader."
+basis = "ref:hearth:H418"
+
+[[steps]]
+platform = "Windows"
+look = "Groups of files in one folder: a signed program, a library beside it and an opaque data file."
+suspicious = "A copied vendor program loading an unsigned library that then reads the blob."
+carry = "All three hashes, folder, launch method."
+basis = "ref:hearth:H505"
+
+[[steps]]
+platform = "Windows"
+look = "Password-protected self-extracting archives run, especially with silent and password switches."
+suspicious = "Self-extracting RAR launched with -p and silent options, followed by execution of what came out."
+carry = "Command line, password, extracted files."
+basis = "ref:splunk:4ab6862b-ce88-4223-96c0-f6da2cffb898"
+
+[[steps]]
+platform = "Windows"
+look = "After a process reads such a file: injection, new modules or memory-only code."
+suspicious = "Access to another process or unbacked execution soon after the read."
+carry = "Process chain, targets, destinations."
+basis = "analytic:AN0237"
+
+[[steps]]
+platform = "Linux"
+look = "base64, openssl enc, gpg or scripted XOR decoding piped into an interpreter or memory, often after a download."
+suspicious = "Decoded output executed without being saved."
+carry = "Command, source file or address, key."
+basis = "analytic:AN0238"
+
+[[steps]]
+platform = "macOS"
+look = "base64 -D, openssl or python decoding whose output is run by osascript or a shell."
+suspicious = "The chain begins at a download or launch item."
+carry = "Command, input, decoded output."
+basis = "analytic:AN0239"
+
+[disposition]
+confirm = "The file decodes to malicious content, or a process decodes it and then acts maliciously."
+refute = "The writing and reading software is known and the file is its normal data."
+open = "It cannot be decrypted. Find the key or capture memory while the reader runs."

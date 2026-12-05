@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program carries dead or useless instructions that change its look and slow analysis without changing what it does."
+benign = "Compilers emit padding and no-operation bytes for alignment; large frameworks hold much unused code. Games and protected commercial software add junk on purpose. This is a trait found while analysing a suspect file, not a signal on its own."
+blind = "Host logs do not show code structure. Well-written junk looks like real logic. Needs the file and a person or tool to disassemble it."
+next = ["T1027.001", "T1027.002", "T1027.015", "T1620", "T1055"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Rare, unsigned executables from temporary or user paths whose size is large for their behaviour. Collect them."
+suspicious = "Dropped by a document, script or download and executed soon."
+carry = "Hash, origin, parent."
+basis = "analytic:AN0913"
+
+[[steps]]
+platform = "Windows"
+look = "Disassemble: long no-operation runs, jumps over unused blocks, calculations whose results are never used, many near-identical functions."
+suspicious = "Junk concentrated around the few routines that do real work, unlike compiler padding."
+carry = "Code locations, patterns, similar samples."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What it does at run time, including access to other processes."
+suspicious = "Behaviour such as injection that the visible code volume obscures."
+carry = "Targets, children, destinations."
+basis = "analytic:AN0913"
+
+[[steps]]
+platform = "Linux"
+look = "New ELF files of unusual size or entropy that run quickly after being written, or use ptrace on others."
+suspicious = "Unpackaged binary on a server with those traits."
+carry = "Hash, writer, targets."
+basis = "analytic:AN0914"
+
+[[steps]]
+platform = "macOS"
+look = "New large Mach-O files in temporary folders and their later actions."
+suspicious = "Unsigned, then process access or privilege changes."
+carry = "Hash, origin, actions."
+basis = "analytic:AN0915"
+
+[disposition]
+confirm = "Analysis shows deliberate junk code in a file whose behaviour is malicious."
+refute = "The file is a known signed product or ordinary compiler output."
+open = "The code is not yet analysed. Run it in isolation and search for related samples."

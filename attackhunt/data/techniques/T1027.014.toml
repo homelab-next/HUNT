@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware changes its own code between copies or runs, so the same function shows up under many different hashes."
+benign = "Updaters replace binaries at version changes, just-in-time runtimes modify memory, licensing protectors rewrite code and build systems produce fresh hashes constantly. Look for change without an update, installer or build to explain it."
+blind = "Mutation held only in memory changes nothing on disk. Without hashes over time the change cannot be seen. Per-victim variants made on a server look like unrelated files."
+next = ["T1027.002", "T1027.013", "T1055", "T1547.001", "T1036.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Hash history by path: the same executable path or persistence entry showing different hashes across runs."
+suspicious = "A rare unsigned file that changes hash between executions with no installer or updater process."
+carry = "Path, hash list, times, writing process."
+basis = "analytic:AN0919"
+
+[[steps]]
+platform = "Windows"
+look = "Behaviour grouping: many one-off hashes across hosts sharing name pattern, size range, command line or destinations."
+suspicious = "Each host has its own hash of what otherwise behaves identically."
+carry = "Hashes, shared traits, hosts."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "A process rewriting its own image on disk, writing a changed copy of itself, or making its memory writable and executable repeatedly."
+suspicious = "Self-copy followed by execution of the copy and removal of the original."
+carry = "Parent and child hashes, paths."
+basis = "analytic:AN0919"
+
+[[steps]]
+platform = "Linux"
+look = "ELF files or scripts rewritten by the process that runs them, then chmod +x and execution again."
+suspicious = "Cron or service targets whose content differs after every run."
+carry = "File versions, writer, schedule."
+basis = "analytic:AN0920"
+
+[[steps]]
+platform = "macOS"
+look = "Mach-O files, dylibs or scripts modified or re-created across runs, with signature broken or replaced each time."
+suspicious = "Repeated ad hoc re-signing of a rare file."
+carry = "Versions, signature state, process."
+basis = "analytic:AN0921"
+
+[disposition]
+confirm = "Successive versions come from the code itself and its behaviour is malicious."
+refute = "Changes line up with updates, builds or a documented protector from a known publisher."
+open = "Several variants but no proof of self-change. Compare their code and watch the path."

@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone compressed or layered archives around a payload to hide its content from inspection, then unpacked and ran it."
+benign = "Archives are everywhere: software downloads, log rotation, backups, packages and users' attachments. Self-extracting installers run their contents. Weigh source, password protection, nesting, and execution of the content from a temporary folder."
+blind = "Password-protected content cannot be inspected. Built-in file manager extraction may run no separate process. Compression of collected data for removal is archiving for collection (T1560), a different aim."
+next = ["T1140", "T1204.002", "T1566.001", "T1560", "T1553.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Archives arriving by mail or download: password protected, nested, or an unusual format; what is inside."
+suspicious = "A script, shortcut or executable inside, password given in the message, or archive inside archive."
+carry = "Hash, sender or address, contents."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Structural oddity: more than one end of central directory record in a ZIP, or tools that list different contents."
+suspicious = "Concatenated archives where one reader shows a harmless file and another shows a program."
+carry = "Both listings, file, recipient."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Execution from extraction paths: temporary folders of the archive tool, or a self-extracting file that runs a child at once."
+suspicious = "Program run from inside an archive that then persists or connects."
+carry = "Process chain, extracted hashes."
+basis = "analytic:AN0782"
+
+[[steps]]
+platform = "Linux"
+look = "gzip, tar, unzip or 7z in sequence followed by execution from /tmp or /dev/shm."
+suspicious = "Unpacked ELF run by a web, service or remote session account."
+carry = "Commands, files, origin."
+basis = "analytic:AN0783"
+
+[[steps]]
+platform = "Linux"
+look = "Scripts that decompress to a pipe and feed an interpreter."
+suspicious = "gunzip or zcat output run directly."
+carry = "Command, source, account."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "ditto, unzip, xar or pkgutil extracting to unusual paths, then chmod +x and a launch."
+suspicious = "Extraction from a downloaded file into hidden or temporary folders."
+carry = "Archive origin, extracted files, launched process."
+basis = "analytic:AN0784"
+
+[disposition]
+confirm = "Unpacked content is malicious, or the archive was built to show different content to inspectors."
+refute = "A known publisher or user workflow explains the archive and nothing odd ran from it."
+open = "The password is unknown. Search the message and command lines for it and watch the recipient's host."
