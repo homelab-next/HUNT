@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone targeted a third-party password manager, taking its vault file or reading its process memory, to obtain the stored passwords."
+benign = "Users open their own vaults with the manager and its browser extension; sync, backup and indexing tools copy vault files. Security agents read memory broadly. Compare the reading program's signer and history with the manager's normal companions."
+blind = "A copied vault is cracked off-host. Keystroke or clipboard capture of the master password and abuse of the unlocked application look like the user. Web vaults reached through the browser leave no local file."
+next = ["T1056.001", "T1115", "T1110.002", "T1078", "T1539"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Searches for vault files and manager installations: commands or scripts looking for .kdbx, .opvault and similar names across profiles and shares."
+suspicious = "A disk-wide or multi-user search, then copying what was found."
+carry = "Command, files found and copied."
+basis = "ref:splunk:a3b3bc96-1c4f-4eba-8218-027cac739a48"
+
+[[steps]]
+platform = "Windows"
+look = "Remote threads, injection, memory reads or dumps targeting KeePass or other manager processes."
+suspicious = "Any access from a program that is not the manager or a known security agent."
+carry = "Source process, hash, dump file."
+basis = "ref:sigma:77564cc2-7382-438b-a7f6-395c2ae53b9a"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to the manager's own configuration, plugins or triggers, and its command line client run by scripts."
+suspicious = "A new export rule or plugin, or a vault export written to disk."
+carry = "Changed file, export path."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "find or grep runs for vault extensions and manager directories; reads of those files and of a pass store."
+suspicious = "A root or service account reading users' vaults, or one process reading many."
+carry = "Process, files, destination."
+basis = "ref:splunk:784241aa-85a5-4782-a503-d071bd3446f9"
+
+[[steps]]
+platform = "Linux"
+look = "Debuggers or memory reads against manager processes."
+suspicious = "gdb, strace or /proc memory reads by another process."
+carry = "Command, login user."
+basis = "analytic:AN1642"
+
+[[steps]]
+platform = "macOS"
+look = "Vault and cache files of managers read by processes other than the manager, and tools attaching to it."
+suspicious = "A script or unsigned binary copying them."
+carry = "Process, signer, archive."
+basis = "analytic:AN1643"
+
+[[steps]]
+platform = "macOS"
+look = "On any platform, whether one process also reads browser, key and cloud credential files in a short window, then connects out."
+suspicious = "Several unrelated secret families swept together."
+carry = "Everything read, destination."
+basis = "ref:hearth:M062"
+
+[disposition]
+confirm = "A vault or manager memory was taken by something with no relation to it, or stored accounts are then used from new sources."
+refute = "The access is the manager itself, a known sync or backup, or the user's own export."
+open = "A copy was made but its fate is unknown. Assume offline guessing; assess master password strength and rotate important entries."

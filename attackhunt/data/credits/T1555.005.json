@@ -1,0 +1,41 @@
+{
+ "technique": "T1555.005",
+ "references": [
+  {
+   "id": "hearth:M062",
+   "source": "THORCollective/HEARTH",
+   "name": "Scoring credential-store breadth — one process reaching across unrelated secret families in a single short window",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M062.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:77564cc2-7382-438b-a7f6-395c2ae53b9a",
+   "source": "SigmaHQ/sigma",
+   "name": "Remote Thread Created In KeePass.EXE",
+   "author": "Timon Hackenjos",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/create_remote_thread/create_remote_thread_win_keepass.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:784241aa-85a5-4782-a503-d071bd3446f9",
+   "source": "splunk/security_content",
+   "name": "Linux Auditd Find Credentials From Password Managers",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_auditd_find_credentials_from_password_managers.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:a3b3bc96-1c4f-4eba-8218-027cac739a48",
+   "source": "splunk/security_content",
+   "name": "Windows Password Managers Discovery",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_password_managers_discovery.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

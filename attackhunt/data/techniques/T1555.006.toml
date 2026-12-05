@@ -1,0 +1,68 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with cloud access listed a secrets management service and retrieved secret values they have no workload or role need for."
+benign = "Applications, deployment pipelines, rotation jobs and infrastructure tools read secrets constantly, and posture scanners list them (usually without reading values). Each identity normally reads the same few secrets from the same network. New deployments change this: check the release record."
+blind = "Secret read logging is optional on some platforms; if off, only management calls appear. A compromised workload reading its own secrets from its own address looks normal. Cached values and environment variables are taken without any call."
+next = ["T1078.004", "T1098.001", "T1550.001", "T1580", "T1552.005"]
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "IaaS"
+why = "Vault data access logs record which secret was read."
+
+[[steps]]
+platform = "IaaS"
+look = "Secret value reads per identity (such as GetSecretValue, SecretGet, access of a secret version): count of distinct secrets against that identity's history."
+suspicious = "A first-time reader, or a jump in distinct secrets, including secrets of unrelated applications."
+carry = "Identity, secret names, address, user agent, times."
+basis = "ref:hearth:M016"
+
+[[steps]]
+platform = "IaaS"
+look = "Batch and listing calls (ListSecrets, BatchGetSecretValue, vault list operations) followed by reads, in every region."
+suspicious = "List then read-all in a short burst, or regions the account does not use; denied calls mixed in."
+carry = "Call sequence, regions, errors."
+basis = "ref:splunk:93646bda-291b-4a59-a926-19f08e26f7cd"
+
+[[steps]]
+platform = "IaaS"
+look = "Where the credential was used from: compare source address with the instance or service that owns the role or principal."
+suspicious = "A workload credential used outside its workload or its network, or from anonymising or residential networks."
+carry = "Access key or session, addresses, issuing host."
+basis = "ref:hearth:H474"
+
+[[steps]]
+platform = "IaaS"
+look = "Calls that release keys indirectly: listing storage account keys, parameter reads with decryption."
+suspicious = "A principal that never did so enumerating many resources' keys."
+carry = "Resources whose keys must be rotated."
+basis = "ref:hearth:H339"
+
+[[steps]]
+platform = "IaaS"
+look = "Access widened just before: policy or role grants on the vault, new access keys, changed logging."
+suspicious = "A self-grant followed by reads."
+carry = "Grant, actor, changes to reverse."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Use of the retrieved secrets in their target systems afterwards."
+suspicious = "Database, API or account logins from the reader's address."
+carry = "Systems reached; rotate."
+basis = "writer"
+
+[disposition]
+confirm = "Secrets were read by an identity or source with no need, or a retrieved secret is used elsewhere."
+refute = "The reader is the secret's application or pipeline from its usual place, or a recorded change covers it."
+open = "A broad automation identity read unusually much. Trace the job that ran; rotate if it cannot be shown."

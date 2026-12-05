@@ -1,0 +1,74 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed, read or exported Windows Credential Manager entries, or their vault files, to obtain saved passwords."
+benign = "Windows components, browsers, office and sync clients read their own saved entries constantly. Support staff run cmdkey /list when troubleshooting, and logon scripts use cmdkey to add entries. Migration tools back up vaults. Adding differs from listing or reading."
+blind = "Code in the user's own session calling the credential interfaces leaves little. Credential read events need the matching audit policy. Vault files and protection keys copied off the host are decrypted unseen."
+next = ["T1078", "T1021.001", "T1003.001", "T1555.003", "T1021.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+why = "Auditing on vault and protection folders shows direct readers."
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+why = "Unusual programs loading the vault client library."
+
+[[steps]]
+platform = "Windows"
+look = "vaultcmd with /list or /listcreds:, and cmdkey /list, with parent and session."
+suspicious = "Run by a script, service or remote session, or beside other discovery commands."
+carry = "Command, user, parent, output file."
+basis = "ref:sigma:58f50261-c53b-4c88-bd12-1d71f12eda4c"
+
+[[steps]]
+platform = "Windows"
+look = "rundll32 loading keymgr with KRShowKeyMgr, which opens the stored credential dialog with backup option."
+suspicious = "Started from a shell or script, particularly in an elevated or remote session."
+carry = "Command, user, any backup file written."
+basis = "ref:sigma:a4694263-59a8-4608-a3a0-6f8d3a51664c"
+
+[[steps]]
+platform = "Windows"
+look = "Security events where audited: 5379 (credentials read), 5381 and 5382 (vault listed, read), 5376 (backup), grouped by process."
+suspicious = "Many targets read by an unfamiliar process, or a backup nobody asked for."
+carry = "Process ID, target names, logon ID."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "vaultcli.dll loaded by programs in temporary, public or other user-writable paths, and PowerShell calling credential enumeration functions."
+suspicious = "A rare unsigned loader."
+carry = "Hash, path, user."
+basis = "ref:splunk:c0d89118-3f89-4cd7-8140-1f39e7210681"
+
+[[steps]]
+platform = "Windows"
+look = "Access to Credentials and Vault folders under user and system profiles, and to DPAPI master keys under Microsoft\\Protect."
+suspicious = "A non-system program reading or copying .vcrd, .vpol, credential or key files, or another user's."
+carry = "Process, files, archive or transfer."
+basis = "ref:sigma:46612ae6-86be-4802-bc07-39b59feb1309"
+
+[[steps]]
+platform = "Windows"
+look = "Logons and connections using the accounts or sites saved in that vault, after the access."
+suspicious = "A saved remote desktop or share account appearing from a new source."
+carry = "Accounts to rotate and targets reached."
+basis = "writer"
+
+[disposition]
+confirm = "Vault contents were listed, read or copied by a process or person with no reason, or a saved credential is then misused."
+refute = "The owning application or a support task the user confirms explains the access."
+open = "Only a listing is seen. Identify what was saved there and watch those accounts; rotate sensitive ones."

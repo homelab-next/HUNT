@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered how authentication is done, on a host, device, directory or identity service, to capture credentials or get in without them."
+benign = "Identity teams change policies, enrol and reset multi-factor methods, and install single sign-on agents, password filters or PAM modules. Each should match a change record, a known product and an actor who normally does it."
+blind = "In-memory patches vanish on reboot and leave no configuration change. Changes made before logging began show only against a known good baseline. Vendor-side changes may not be in your logs."
+next = ["T1078", "T1003", "T1098", "T1550", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "IaaS"
+
+[[triage]]
+if = "a domain controller's authentication process is patched in memory (a master password works for many accounts)."
+then = "T1556.001"
+
+[[triage]]
+if = "a DLL is added to the LSA notification packages and receives new passwords."
+then = "T1556.002"
+
+[[triage]]
+if = "PAM configuration or modules change on Linux or macOS."
+then = "T1556.003"
+
+[[triage]]
+if = "a router, switch or firewall operating system image or its authentication is altered."
+then = "T1556.004"
+
+[[triage]]
+if = "passwords are set to be stored with reversible encryption, per account or by policy."
+then = "T1556.005"
+
+[[triage]]
+if = "multi-factor authentication is disabled, bypassed or its methods altered."
+then = "T1556.006"
+
+[[triage]]
+if = "the link between on-premises and cloud identity is altered: sync or pass-through agents, federation trust."
+then = "T1556.007"
+
+[[triage]]
+if = "a network provider DLL is registered under a service's NetworkProvider key to receive logon passwords."
+then = "T1556.008"
+
+[[triage]]
+if = "cloud conditional access or sign-in policies are weakened or given exclusions."
+then = "T1556.009"
+
+[disposition]
+confirm = "An authentication component or policy changed with no approved reason, or logons show it being used."
+refute = "A change record and known product or administrator account for it, and the content matches what was approved."
+open = "The component differs from baseline with unknown origin. Preserve a copy, compare with a clean source and watch authentications."

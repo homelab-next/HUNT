@@ -1,0 +1,41 @@
+{
+ "technique": "T1555.004",
+ "references": [
+  {
+   "id": "sigma:46612ae6-86be-4802-bc07-39b59feb1309",
+   "source": "SigmaHQ/sigma",
+   "name": "Access To Windows DPAPI Master Keys By Uncommon Applications",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_access/file_access_win_susp_dpapi_master_key_access.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:58f50261-c53b-4c88-bd12-1d71f12eda4c",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Credential Manager Access via VaultCmd",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_vaultcmd_list_creds.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a4694263-59a8-4608-a3a0-6f8d3a51664c",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Key Manager Access",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_rundll32_keymgr.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:c0d89118-3f89-4cd7-8140-1f39e7210681",
+   "source": "splunk/security_content",
+   "name": "Windows Credentials Access via VaultCli Module",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_credentials_access_via_vaultcli_module.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
