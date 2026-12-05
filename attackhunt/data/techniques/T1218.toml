@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a trusted, signed or system binary to run code or fetch content that would otherwise be blocked or noticed."
+benign = "Installers, management agents, drivers and administrators use these binaries daily. Stack binary, argument shape, parent and target file across hosts; a repeated vendor pattern with signed targets is usual."
+blind = "Binaries without a sub-technique, including Linux and macOS system tools, are easy to miss. Without command lines or module loads the proxied content is unknown."
+next = ["T1216", "T1127", "T1105", "T1204.002", "T1036.003", "T1055.001"]
+
+[[triage]]
+if = "hh.exe opens a .chm file or help address. Carry: file or URL, children"
+then = "T1218.001"
+
+[[triage]]
+if = "control.exe, or rundll32 with Control_RunDLL, loads a .cpl; or a new Control Panel CPLs registry value appears. Carry: cpl path and hash"
+then = "T1218.002"
+
+[[triage]]
+if = "cmstp.exe is given an .inf profile. Carry: INF content, children"
+then = "T1218.003"
+
+[[triage]]
+if = "InstallUtil.exe from a .NET framework folder is given an assembly. Carry: assembly, switches"
+then = "T1218.004"
+
+[[triage]]
+if = "mshta.exe runs an HTA, URL or inline script. Carry: content source, children"
+then = "T1218.005"
+
+[[triage]]
+if = "msiexec.exe installs from a URL or odd path, or calls a DLL. Carry: package, source"
+then = "T1218.007"
+
+[[triage]]
+if = "odbcconf.exe runs REGSVR or a response file. Carry: DLL, file"
+then = "T1218.008"
+
+[[triage]]
+if = "regsvcs.exe or regasm.exe is given a .NET assembly. Carry: assembly, switches"
+then = "T1218.009"
+
+[[triage]]
+if = "regsvr32.exe registers a DLL or runs a remote scriptlet. Carry: target, URL"
+then = "T1218.010"
+
+[[triage]]
+if = "rundll32.exe calls a DLL export or inline script (other than a Control Panel item). Carry: DLL, export"
+then = "T1218.011"
+
+[[triage]]
+if = "verclsid.exe is run with a CLSID outside normal shell checks. Carry: CLSID, registered server"
+then = "T1218.012"
+
+[[triage]]
+if = "mavinject.exe injects into a process ID. Carry: target process, DLL"
+then = "T1218.013"
+
+[[triage]]
+if = "mmc.exe opens an unusual .msc console. Carry: console file, children"
+then = "T1218.014"
+
+[[triage]]
+if = "an Electron or Chromium-based application is started with launcher switches or has altered app resources; this one also covers Linux and macOS. Other signed or distribution binaries that run commands fit none: record binary, argument and child under the parent"
+then = "T1218.015"
+
+[disposition]
+confirm = "A trusted binary ran or fetched unapproved content, with an unexplained parent, child or connection."
+refute = "Signed targets, a known installer or administrator and the same pattern on peer hosts explain it."
+open = "The target is gone. Search its name and hash elsewhere and recover it from disk or web records."

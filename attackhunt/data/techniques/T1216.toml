@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran their code through a Microsoft-signed script so that a trusted file appears to be doing the work."
+benign = "Printer deployment and application virtualisation use these scripts: management parent, local arguments, the same on many hosts. Developers run signed build scripts from their toolkits."
+blind = "Only two scripts have their own plans here; other signed scripts that can proxy execution need the same questions: who ran it, with what argument, what ran next. Signed programs (not scripts) are T1218."
+next = ["T1216.001", "T1216.002", "T1218", "T1059.005", "T1059.001", "T1127"]
+
+[[triage]]
+if = "cscript or wscript runs pubprn.vbs, especially with a second argument beginning script: pointing to a URL or file. Effects appear in the script host itself (scriptlet engine loaded, network connection). Carry: command line, URL, parent, user"
+then = "T1216.001"
+
+[[triage]]
+if = "the script is SyncAppvPublishingServer.vbs, with a quoted argument containing a semicolon and PowerShell code, and powershell.exe appears under the script host. Carry: full argument, child command line, parent, user. For any other signed script (for example a developer shell script given a tool path), hunt the same argument-to-child chain"
+then = "T1216.002"
+
+[disposition]
+confirm = "A signed script was given a remote scriptlet or injected command and something it should not start or load followed."
+refute = "The script ran with its documented arguments from a known deployment or developer."
+open = "Arguments are missing. Recover them from script and process records or the launching file."

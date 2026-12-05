@@ -1,0 +1,41 @@
+{
+ "technique": "T1217",
+ "references": [
+  {
+   "id": "atomic:T1217",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Browser Information Discovery",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1217/T1217.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H453",
+   "source": "THORCollective/HEARTH",
+   "name": "A single-pass harvester reads every installed browser's credential store, then sweeps Desktop, Documents, Downloads, removable media and mapped drives for private-key and VPN file types before deleting itself",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H453.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:a1dfd976-4852-41d4-9507-dc6590a3ccd0",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious File Access to Browser Credential Storage",
+   "author": "frack113, X__Junior (Nextron Systems), Swachchhanda Shrawan Poudel (Nextron Systems), Parth-FourCore",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/file/file_access/file_access_win_susp_process_access_browser_cred_files.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e0565f5d-d420-4e02-8a68-ac00d864f9cf",
+   "source": "SigmaHQ/sigma",
+   "name": "Automated Collection Bookmarks Using Get-ChildItem PowerShell",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_get_childitem_bookmarks.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

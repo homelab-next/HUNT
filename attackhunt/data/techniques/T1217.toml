@@ -1,0 +1,124 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed or copied browser bookmarks, history or profile data to learn about the user and internal systems."
+benign = "Browsers themselves, sync, backup, endpoint scanning, migration and profile management tools read these files. Test frameworks keep their own browser copies. Support staff copy bookmarks when moving a user. Tell apart by the reading program's signer and path, whether it touches one browser or all, and where output goes."
+blind = "File reads are often not audited. In-process access by injected code looks like the browser. Copying a whole profile over a file share may only show on the server. Decrypting saved passwords is T1555.003 and cookie theft T1539."
+next = ["T1555.003", "T1539", "T1083", "T1005", "T1560.001", "T1552.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Non-browser processes reading Bookmarks or History under Chromium profile folders, or places.sqlite under Firefox profiles."
+suspicious = "A script host, shell or unsigned program, more than one browser, or other users' profiles."
+carry = "Process, files, user, parent."
+basis = "ref:sigma:a1dfd976-4852-41d4-9507-dc6590a3ccd0"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines and script blocks that search for those names: Get-ChildItem -Recurse -Filter Bookmarks, dir /s, where.exe, findstr."
+suspicious = "A recursive search across user profiles for browser files."
+carry = "Command, scope, output file."
+basis = "ref:sigma:e0565f5d-d420-4e02-8a68-ac00d864f9cf"
+
+[[steps]]
+platform = "Windows"
+look = "Copies of browser databases elsewhere, or exports to text, then archives."
+suspicious = "History or places.sqlite copied to a temporary folder, or queried with a database tool."
+carry = "Destination, archive, later transfer."
+basis = "analytic:AN0037"
+
+[[steps]]
+platform = "Linux"
+look = "find, cat, sqlite3 or cp against ~/.mozilla, ~/.config/google-chrome, ~/.config/chromium or ~/.var/app browser data."
+suspicious = "A search for places.sqlite or History across home directories, by root or a service account."
+carry = "Command, user, files, output."
+basis = "ref:atomic:T1217"
+
+[[steps]]
+platform = "Linux"
+look = "Reads of those files by processes other than the browser, and their children and connections."
+suspicious = "An interpreter or unfamiliar binary walking several profiles."
+carry = "Binary, hash, parent, destination."
+basis = "analytic:AN0038"
+
+[[steps]]
+platform = "macOS"
+look = "Access to ~/Library/Safari (History.db, Bookmarks.plist) and ~/Library/Application Support/Google/Chrome or Firefox by shells, scripts or unsigned programs."
+suspicious = "sqlite3, plutil, cp or osascript on these files, or a new program prompting for disk access."
+carry = "Process, signer, files, user."
+basis = "analytic:AN0039"
+
+[[steps]]
+platform = "Windows"
+look = "One process reading several browsers' stores and then documents or key files."
+suspicious = "A short-lived unsigned program doing both, then deleting itself: a harvester, so widen to credential theft."
+carry = "Hash, all paths read, network traffic."
+basis = "ref:hearth:H453"
+
+[disposition]
+confirm = "An unexplained process or user gathered browser data, particularly across profiles, with copies or transfer."
+refute = "A known sync, backup, scanning or migration product accounts for the reader."
+open = "A name search appears with no read evidence. Look for output files and follow-on use of internal sites it would reveal."
