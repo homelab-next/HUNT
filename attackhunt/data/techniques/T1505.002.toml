@@ -1,0 +1,95 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered or altered a mail transport agent or filter so their code sees or acts on messages passing through the server."
+benign = "Anti-spam, signature, journaling, archiving and data-protection products register agents and milters: vendor-signed, installed with a change record and present on all mail servers of that role. Administrators edit transport scripts for routing."
+blind = "An implant that hooks already-loaded agents adds no registration. Behaviour keyed to certain senders or recipients may not show until triggered. Management logging can be disabled. Client rules and server-side forwarding are other techniques."
+next = ["T1114.002", "T1114.003", "T1190", "T1505.004", "T1078"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Exchange management log and command lines for Install-, Enable-, Disable- or Set-TransportAgent (event 1 success, 6 failure)."
+suspicious = "Install outside change windows, an unfamiliar account, an assembly path outside the product's folders."
+carry = "Agent name, factory, assembly path, account."
+basis = "ref:sigma:4fe151c2-ecf9-4fae-95ae-b88ec9c2fca6"
+
+[[steps]]
+platform = "Windows"
+look = "Get-TransportAgent on every mail server and agents.config under the transport role folder; compare across servers."
+suspicious = "An agent on one server only, a bland or product-imitating name, an unexpected priority."
+carry = "Assembly, hash, signature, config times."
+basis = "analytic:AN0472"
+
+[[steps]]
+platform = "Windows"
+look = "EdgeTransport.exe and the transport service: DLLs loaded, new files written near them, child processes, odd staging files."
+suspicious = "Unsigned or recently created modules, a shell child, accumulating encrypted or archive files."
+carry = "Module hashes, staged files, time of first load."
+basis = "ref:hearth:H467"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to Postfix main.cf and master.cf (smtpd_milters, non_smtpd_milters, content_filter, pipe entries), sendmail milter lines, Exim transport filters or run expansions."
+suspicious = "A new filter, socket or script path added by hand, or pointing to a temporary or hidden location."
+carry = "Diff, editor account, session source."
+basis = "analytic:AN0473"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started by the mail service accounts and filter or milter binaries, with their package ownership and connections."
+suspicious = "An unpackaged binary, a shell child on message delivery, or outbound connections to non-mail hosts."
+carry = "Binary, hash, destinations, triggering message."
+basis = "analytic:AN0473"
+
+[disposition]
+confirm = "An agent or filter nobody owns is in the mail path, or a known one was replaced."
+refute = "Name, path, signer and install time match a deployed product."
+open = "Configuration looks normal but mail behaviour or the transport process does not. Inspect loaded modules and staged files."

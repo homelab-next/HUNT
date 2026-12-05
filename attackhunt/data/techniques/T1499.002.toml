@@ -1,0 +1,113 @@
+author = "claude-sonnet-5-5"
+hypothesis = "High volumes of protocol requests or handshakes are exhausting a network service (web, DNS, TLS) so that real clients cannot use it."
+benign = "Marketing events, crawlers, retry storms after an outage, monitoring and load tests raise request rates. Real users load pages and assets in a human mix and complete sessions; a broken client repeats from known addresses with one user agent after a release. Large proxies put many users behind one address."
+blind = "Filtering services upstream hide true sources unless forwarded addresses are logged. Renegotiation and held-open connections may not appear in access logs. Distributed senders each stay below per-source limits. Targeting one costly function is T1499.003."
+next = ["T1499.003", "T1499.001", "T1498.001", "T1190", "T1583.005"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "IaaS"
+why = "request logs show what was sent"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Web access and HTTPERR logs: requests per source, URL and user agent against baseline; queue-full or rejected entries; DNS server query rate."
+suspicious = "One or a few sources, or one client fingerprint across many, sending a rate no user could; queue limits reached."
+carry = "Sources, user agents, URLs, time window."
+basis = "analytic:AN0489"
+
+[[steps]]
+platform = "Windows"
+look = "Connections to the service port and handshakes per source, with worker process CPU and memory."
+suspicious = "Many TLS handshakes or renegotiations with little data, or connections held open and idle until the pool is full."
+carry = "Source set, connection counts, resource curve."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Access and error logs and flows for Apache, Nginx and the like: rate per source, worker or connection limit messages, segmentation faults."
+suspicious = "MaxRequestWorkers or worker_connections exhaustion with a matching flood; slow, partial requests accumulating."
+carry = "Sources, request pattern, error lines."
+basis = "analytic:AN0490"
+
+[[steps]]
+platform = "macOS"
+look = "Inbound HTTP and TLS connections to hosted services against host CPU."
+suspicious = "A connection flood coinciding with unresponsiveness, from sources not normally clients."
+carry = "Service, sources, times."
+basis = "analytic:AN0491"
+
+[[steps]]
+platform = "IaaS"
+look = "Flows and load balancer logs: request volume to the service from instances, yours or outside, and any autoscaling or cost jump."
+suspicious = "One instance or small set driving most requests, or scaling and compute spend rising without more completed business transactions."
+carry = "Sources, target, scaling events."
+basis = "analytic:AN0492"
+
+[[steps]]
+platform = "IaaS"
+look = "If a source is your own instance: its processes, the identity that created it and egress rule changes."
+suspicious = "A new or altered instance running a request generator against another service."
+carry = "Instance, creator identity, tool."
+basis = "analytic:AN0492"
+
+[disposition]
+confirm = "Request or handshake volume well above baseline, from sources behaving unlike clients, with workers or connections exhausted."
+refute = "The surge is a known crawler, test, campaign or faulty client and stops when that is addressed."
+open = "Load without readable logs. Raise logging, capture at the next burst and compare source mix."

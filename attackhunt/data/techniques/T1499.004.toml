@@ -1,0 +1,115 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is sending input or running an exploit that crashes an application or the system, repeatedly or at chosen times, to keep it unavailable."
+benign = "Software defects, bad updates, faulty memory or drivers and resource shortage crash services too. They follow a release or hardware fault, hit under ordinary traffic and have no common sender. Vulnerability scanners can crash fragile services during an announced scan."
+blind = "Crash logs rarely hold the input. Encrypted requests need server-side logging or a dump. Automatic restarts can hide crashes from users and monitoring. Exploitation for code execution that happens to crash is T1190, T1203 or T1068."
+next = ["T1190", "T1489", "T1068", "T1499.003", "T1485"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+why = "named by the analytic and shows a planted crash tool"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-termination"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-stop"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Application Error 1000, service terminations 7031 and 7034, IIS worker failures and app pool disable (WAS 5011, 5002), bugchecks. Stack by faulting module and exception."
+suspicious = "Bursts of the same fault on one or several exposed hosts, no change preceding."
+carry = "Process, module, version, exception, times."
+basis = "analytic:AN0850"
+
+[[steps]]
+platform = "Windows"
+look = "Application log events from provider Microsoft-Windows-Audit-CVE, event 1."
+suspicious = "Any such event: software reported an attempt to exploit a known flaw."
+carry = "CVE number, process, time."
+basis = "ref:sigma:48d91a3a-2363-43ba-a456-ca71ac3da5c2"
+
+[[steps]]
+platform = "Linux"
+look = "Web server error logs for worker segmentation fault or core dump messages (Apache exit signal Segmentation Fault, nginx worker exited on signal)."
+suspicious = "Repeated worker crashes following requests from the same sources or the same odd request."
+carry = "Request, source, signal, core file."
+basis = "ref:sigma:59ec40bb-322e-40ab-808d-84fa690d7e56"
+
+[[steps]]
+platform = "Linux"
+look = "Abnormal-end records with signals such as 6, 7 or 11, followed by restarts of the same executable; systemd journal."
+suspicious = "A tight crash and restart loop on a network-facing service."
+carry = "Executable, count, restart limit reached, user."
+basis = "ref:splunk:528a6791-3772-46de-9b7e-2f98c9ca6a8f"
+
+[[steps]]
+platform = "Linux"
+look = "Requests or packets received just before each crash, on Windows and cloud hosts too, compared across crashes."
+suspicious = "The same malformed input, path or source preceding every crash."
+carry = "Payload, source, CVE match."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Crash reports and unified log for repeated process exits, and the file or request opened just before."
+suspicious = "One file or input crashing an application again and again, or a restart cycle of a service."
+carry = "Crash reports, input file, its origin."
+basis = "analytic:AN0852"
+
+[[steps]]
+platform = "IaaS"
+look = "Container, service and instance restarts and terminations with application logs and the traffic before them."
+suspicious = "Crash loops across replicas right after similar requests."
+carry = "Workload, version, request, source."
+basis = "analytic:AN0853"
+
+[disposition]
+confirm = "Crashes line up with a particular sender, input or exploit, or the dump shows a known flaw being triggered."
+refute = "The fault reproduces without outside input and a patch, configuration or hardware cause explains it."
+open = "Repeated crashes with no input kept. Keep dumps, capture traffic to the service and check the version against advisories."

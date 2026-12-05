@@ -1,0 +1,23 @@
+{
+ "technique": "T1505.002",
+ "references": [
+  {
+   "id": "hearth:H467",
+   "source": "THORCollective/HEARTH",
+   "name": "Email collection inside the Exchange transport service with no registered transport agent, because the implant wraps the handlers of the agents already loaded in EdgeTransport.exe and stages filtered messages as encrypted files on disk",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H467.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:4fe151c2-ecf9-4fae-95ae-b88ec9c2fca6",
+   "source": "SigmaHQ/sigma",
+   "name": "MSExchange Transport Agent Installation - Builtin",
+   "author": "Tobias Michalski (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/msexchange/win_exchange_transportagent.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

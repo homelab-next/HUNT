@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added code or a component to a server application or platform so that it runs inside it and gives them lasting access."
+benign = "Vendors and administrators install extensions, plugins and updates: signed or from the vendor's package, matching a change record and the same across like servers. Developers deploy procedures and modules through release pipelines."
+blind = "Components loaded only in memory, or hooked into existing ones, leave no new registration. Application configuration and audit logs are often not collected. Components older than retention appear only by listing and comparing with a clean install."
+next = ["T1190", "T1078", "T1059", "T1543", "T1554"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Network Devices"
+why = "configuration and web server logs show added components"
+
+[[triage]]
+if = "a database server holds new or changed procedures, assemblies, functions or startup routines, or the database process starts commands"
+then = "T1505.001"
+
+[[triage]]
+if = "a mail server's message pipeline gained or changed an agent, filter or milter"
+then = "T1505.002"
+
+[[triage]]
+if = "a script or page file in a web-served folder that executes what requests send; the web server process spawns shells"
+then = "T1505.003"
+
+[[triage]]
+if = "an IIS native or managed module or ISAPI extension or filter was added to the web server's configuration"
+then = "T1505.004"
+
+[[triage]]
+if = "the Remote Desktop service DLL or its ServiceDll registry value changed"
+then = "T1505.005"
+
+[[triage]]
+if = "an ESXi host has a new, forced or unsigned installation bundle"
+then = "T1505.006"
+
+[disposition]
+confirm = "A component nobody owns is registered or modified in a server, especially one that runs commands, reads traffic or connects out."
+refute = "The component, version and installer match a product or release with a record."
+open = "The component exists with no install record. Check signature or package ownership and analyse the file."

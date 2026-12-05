@@ -1,0 +1,100 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Repeated use of an expensive application function is exhausting CPU, memory or back-end capacity and denying the application."
+benign = "Reporting runs, month-end exports, search indexing, API integrations with bad paging and retries, and a release that made a query slow all look alike. Check the caller is a known integration, the deployment history, and whether cost per request changed for everyone."
+blind = "Applications that do not log the function, parameters or duration hide the cause. Few requests do not stand out in volume monitoring. Work queued for later raises load after the requester has gone. Plain request floods are T1499.002."
+next = ["T1499.002", "T1499.004", "T1190", "T1078", "T1110"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "required"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Application and web logs: time taken and count per endpoint and caller; worker recycles and hangs against CPU and memory."
+suspicious = "One caller or session accounting for most processing time, the same heavy action repeated, app pool recycles that follow."
+carry = "Endpoint, parameters, account, source."
+basis = "analytic:AN1165"
+
+[[steps]]
+platform = "Windows"
+look = "Parameters of the slow requests: page size, date range, wildcard or nested input, upload size, report options."
+suspicious = "Values far outside what the interface offers, such as huge ranges or deeply nested documents."
+carry = "Sample requests, to reproduce and limit."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Back-end logs (web, script runtime, database, mail): slow queries, errors, spawned process counts, tied to requests."
+suspicious = "Slow-query or memory-limit errors and many child processes driven by few requesters."
+carry = "Query or script, caller, process tree."
+basis = "analytic:AN1166"
+
+[[steps]]
+platform = "macOS"
+look = "Unified log spin and crash reports for the application, and what triggered each."
+suspicious = "The same workflow repeatedly triggered by one caller or script before each hang."
+carry = "Reports, trigger, caller."
+basis = "analytic:AN1167"
+
+[[steps]]
+platform = "IaaS"
+look = "Application logs, 5xx rate, latency, autoscaling events and database load, grouped by route and caller identity."
+suspicious = "Scaling or failures driven by one route while overall request count is near normal."
+carry = "Route, API key or user, source, cost."
+basis = "analytic:AN1168"
+
+[disposition]
+confirm = "A caller repeatedly invokes a costly operation, or crafts parameters that make it costly, and load and failures follow."
+refute = "Load comes from legitimate scheduled or business use, or from a code regression affecting all callers."
+open = "Resource spikes with no request detail. Add duration and parameter logging and profile the next spike."

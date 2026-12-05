@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or changed database stored procedures, assemblies or functions to keep a way to run code or commands through the database server."
+benign = "Database administrators and release pipelines create procedures daily, and some products enable CLR or run startup procedures for maintenance. Match the login, host, time and object to a release or product install. Vendor jobs that call operating-system commands do so with the same command on a schedule."
+blind = "Without database auditing, object creation and execution are invisible; only configuration messages and child processes show. Procedures can be encrypted. Code that only changes data runs no process. Databases not monitored need direct inspection of their catalogues."
+next = ["T1190", "T1059.003", "T1078", "T1505.003", "T1003"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+why = "records configuration and startup procedure messages"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+why = "database logs record statements and functions"
+
+[[steps]]
+platform = "Windows"
+look = "SQL Server Application log 15457: changes to xp_cmdshell, clr enabled, clr strict security, Ole Automation Procedures."
+suspicious = "A dangerous option turned on, sometimes off again minutes later, outside maintenance."
+carry = "Instance, old and new value, session login and source from database logs."
+basis = "ref:splunk:5eb76fe2-a869-4865-8c4c-8cff424b18b1"
+
+[[steps]]
+platform = "Windows"
+look = "Startup procedures: Application log 17135 at service start, and procedures flagged to run at startup."
+suspicious = "A startup procedure nobody added knowingly, especially one that calls the shell or looks like a system name."
+carry = "Procedure name, body, creation date, owner."
+basis = "ref:splunk:7bec7c5c-2262-4adb-ba56-c8028512bc58"
+
+[[steps]]
+platform = "Windows"
+look = "Application log 8128: DLLs loaded for extended procedures."
+suspicious = "A DLL or procedure not normally used on this instance, especially one from outside the install folder."
+carry = "DLL, procedure, time, login."
+basis = "ref:splunk:182ba99f-2dde-4cdb-8e5c-e3b1e251cb10"
+
+[[steps]]
+platform = "Windows"
+look = "sqlservr.exe starting cmd.exe, powershell.exe or other tools."
+suspicious = "Discovery, download or account commands as children, or a first-ever shell child."
+carry = "Command line, service account, follow-on files."
+basis = "ref:splunk:d33aac9f-030c-4830-8701-0c2dd75bb6cb"
+
+[[steps]]
+platform = "Windows"
+look = "Object listing and audit: procedures, triggers and CLR assemblies created or altered (sys.procedures, sys.assemblies)."
+suspicious = "Assemblies with unrestricted permission, long encoded literals, or objects dated outside releases."
+carry = "Object definitions, assembly bytes, creator."
+basis = "analytic:AN0511"
+
+[[steps]]
+platform = "Linux"
+look = "Database processes spawning shells; statements creating functions from shared libraries or using COPY ... PROGRAM; new extensions or libraries in the plugin folder."
+suspicious = "A function bound to a newly written library, or the database account running a shell."
+carry = "Function, library hash, login, command."
+basis = "analytic:AN0512"
+
+[disposition]
+confirm = "An unrequested object runs commands or loads code, or a startup procedure or enabled feature has no owner."
+refute = "The object is in the application's source or vendor package and the change has a record."
+open = "A feature was enabled or a child seen but the object is unknown. List procedures, assemblies and startup flags and compare with a clean copy."
