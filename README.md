@@ -123,6 +123,17 @@ passes the same checks and retry loop. `DIR2/<ID>.toml` is that v2 (author: the 
 defects and what was done with each. It is **not a review**: no record is written, "fixed" is the writer's own claim,
 and the plan stays `drafted`.
 
+## Many at once
+
+```sh
+python3 -m attackhunt.batch --all-missing --base-url URL --model NAME --out DIR --critique --workers 8
+```
+
+`--ids FILE` (one ID a line) instead of `--all-missing` (every technique with no written plan). Drafts go to `DIR`,
+second versions to `DIR/v2`, and `DIR/summary.json` is rewritten after every ID. Run again with the same `DIR`, it
+skips what is there and checks clean, and criticises again a draft that has changed. After `--max-errors` (3) server
+errors in a row it starts nothing new and exits 3. It never writes into a data folder.
+
 ## Status
 
 One per technique and platform, computed from the files: `external`; `not-covered` (the technique lists the platform
