@@ -97,3 +97,27 @@ basis = "writer"
 confirm = "A file from an external or unexplained source was opened and led to execution, download, persistence or connections that no business purpose explains."
 refute = "The file and its source are known to the user and owner, the signer is expected, and the children are normal for that application across the fleet."
 open = "A file arrived and was opened but nothing further is recorded, or the file is gone. Retrieve a copy from mail, proxy or other recipients and detonate it safely."
+
+[[evasion]]
+defeats = 1
+how = "The opened file has a program started through a system service or scheduler, so it is not a child of the document application."
+still_seen = "Files written and tasks or broker-started processes appearing within moments of the document being opened by the same user."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The file arrives by a route or container that leaves no origin mark."
+still_seen = "Its creation by the archiver, mail or chat client, or from a mounted image or removable drive, before execution."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The lure is a signed, legitimate program placed beside a hostile library, so the launched file itself looks clean."
+still_seen = "Where module loads are recorded, that program loading an unsigned or rare library from the same user-writable folder."
+module = "module-load"
+
+[[evasion]]
+defeats = "all"
+how = "Code runs only inside the document or viewer process and creates no child or dropped file."
+gap = true
+needs = "Memory or script-level telemetry from that application, and the delivered document for analysis."

@@ -83,3 +83,21 @@ basis = "writer"
 confirm = "A newly installed package is a look-alike or reported malicious and its install or use spawned downloads, credential reads or persistence."
 refute = "The package is the intended, established one and its scripts do only build work."
 open = "The package is gone from the registry and no copy is cached. Recover it from local caches or lock files."
+
+[[evasion]]
+defeats = 2
+how = "The package does nothing at install and runs only when imported, or only on hosts that match a condition."
+gap = true
+needs = "The retained package contents, and runtime process and network records of the application importing it."
+
+[[evasion]]
+defeats = 1
+how = "The name is a plausible new library, or a trusted package's account is taken over, so name checks pass."
+still_seen = "Install records and lock files showing a version change or first appearance, to compare publisher history and release age."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 3
+how = "The install code stays inside the interpreter and uses no shell or separate downloader."
+still_seen = "Files written outside the package directory and connections by the interpreter to hosts that are not registries."
+module = "file-creation"

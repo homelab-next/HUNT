@@ -122,3 +122,27 @@ basis = "writer"
 confirm = "A user-launched command fetched or decoded code from an untrusted source, particularly after visiting a fake check or error page."
 refute = "A known vendor command run by someone whose job covers it, with only expected results."
 open = "A suspicious Run history entry with no execution record. Treat as run unless shown otherwise."
+
+[[evasion]]
+defeats = 1
+how = "The user is told to paste into an already open terminal, a different dialog or tool, so Explorer is not the parent."
+still_seen = "Interpreter and download process records or script block logs under the user's session, whatever the parent, after a visit to an unfamiliar page."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The paste goes somewhere that keeps no Run or address history, or the pasted command clears it."
+still_seen = "Where registry changes are recorded, deletion of those values; otherwise the process the command started."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "The command is typed into an already running shell and uses only shell built-ins to fetch and run, adding little to process records."
+gap = true
+needs = "Shell command auditing or history with timestamps; outbound connections attributed to the shell."
+
+[[evasion]]
+defeats = 5
+how = "The command does not use base64 or a visible pipe to a shell, or runs from a script editor instead of a terminal."
+still_seen = "New processes, password prompts and LaunchAgent files appearing right after the browsing session."
+module = "file-creation"

@@ -107,3 +107,27 @@ basis = "writer"
 confirm = "A link from an unexpected sender or new domain is followed by a download that ran, or by suspicious children of the browser."
 refute = "The destination is a known service and no unexpected file ran."
 open = "A visit to a suspect page with nothing after it. Check the user's downloads and credential use."
+
+[[evasion]]
+defeats = 1
+how = "The link points to a trusted file-sharing or cloud service, or arrives by a channel whose messages are not logged (personal mail, text, QR code on a phone)."
+still_seen = "Proxy or DNS and file creation records on the managed host for the download that followed, even without the message."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The page assembles the file in the browser or delivers it in a container, so the origin mark or source address may be missing."
+still_seen = "A new executable, script or disk image written by the browser, followed by its mounting or execution."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The user opens the file later, so the program starts under the desktop shell and well outside the minutes after the click."
+still_seen = "Execution of the downloaded path or hash at any later time, matched back to the file creation record."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The link is opened on a personal or unmanaged device, or leads only to a page that takes credentials."
+gap = true
+needs = "Mail or chat click records and identity sign-in logs for the user afterwards."

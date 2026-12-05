@@ -100,3 +100,21 @@ basis = "writer"
 confirm = "An unapproved or look-alike image was run and behaves beyond its purpose: miner, downloader, credential access or unexplained traffic."
 refute = "Image source and digest are approved and runtime behaviour matches the application."
 open = "An unknown image with no observed behaviour. Keep it isolated and inspect its layers and startup entries."
+
+[[evasion]]
+defeats = 1
+how = "The image is re-pushed into an internal or approved registry under a familiar name and tag."
+still_seen = "The digest differs from the one the build pipeline produced, visible in creation records that keep digests and in the registry's push history."
+module = "image-creation"
+
+[[evasion]]
+defeats = 2
+how = "Nothing unusual runs at start; the hostile code acts later or only on a trigger."
+still_seen = "Processes and connections over the workload's whole life that the image's purpose does not explain."
+module = "container-start"
+
+[[evasion]]
+defeats = "all"
+how = "The backdoor is inside the expected application binary and communicates only like the application."
+gap = true
+needs = "Image layer comparison with a rebuild from known source."
