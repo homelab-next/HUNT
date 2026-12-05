@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone holding password hashes or protected files is cracking them to recover passwords, possibly on your systems, and then using the results."
+benign = "Authorised password audits and penetration tests run hashcat or John the Ripper on dedicated hosts with a written scope. Forensic and recovery staff crack their own files. GPU load alone is mining, rendering or machine learning. Check the owner, the scope, and where the hash file came from."
+blind = "Most cracking happens on the attacker's own machines and leaves nothing: then only the earlier theft and the later sign-ins are visible. Renamed or custom crackers evade name checks. A correct recovered password signs in like its owner."
+next = ["T1003", "T1558.003", "T1558.004", "T1555", "T1078", "T1110.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "hashcat, john or renamed copies: hash mode and attack options such as -m and -a, --show, wordlist and rule files, potfiles."
+suspicious = "Run on an ordinary workstation or server, from temporary or user folders; arguments of this shape under another file name."
+carry = "Command line, hash file, wordlist, user."
+basis = "ref:sigma:39b31e81-5f5f-4898-9c0e-2160cfc0f9bf"
+
+[[steps]]
+platform = "Windows"
+look = "Files holding hashes or tickets (dumps, ntds copies, exported tickets) and the processes reading them; sustained GPU or CPU load by that process."
+suspicious = "A dump created and then read by an unsigned program, or staged for transfer off the host instead of cracked there."
+carry = "File paths, creator, readers, destinations."
+basis = "analytic:AN0292"
+
+[[steps]]
+platform = "Linux"
+look = "Reads or copies of /etc/shadow, unshadow, john or hashcat runs and their output files."
+suspicious = "Copies of shadow outside backup tools, or cracking binaries in temporary folders or unexpected accounts."
+carry = "Command, user, files, time."
+basis = "analytic:AN0293"
+
+[[steps]]
+platform = "macOS"
+look = "Cracking binaries or scripts, and access to local user records holding password data (dslocal plists)."
+suspicious = "An unsigned or interpreted tool reading them or taking wordlists."
+carry = "Process, parent, files."
+basis = "analytic:AN0294"
+
+[[steps]]
+platform = "Identity Provider"
+look = "For accounts whose hashes may be exposed: first successful sign-ins after the theft, with no preceding failures."
+suspicious = "A dormant or service account signing in again, or from a new address, device or client."
+carry = "Account, source, time since theft."
+basis = "analytic:AN0295"
+
+[[steps]]
+platform = "Network Devices"
+look = "Device configuration copies, then successful logins using local accounts found in them."
+suspicious = "A local or fallback account that is normally idle logging in from a non-management source."
+carry = "Device, account, source, commands."
+basis = "analytic:AN0296"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail and office sign-ins by exposed accounts over legacy or password-only protocols."
+suspicious = "First use of such a protocol or client by that account."
+carry = "Account, protocol, address."
+basis = "writer"
+
+[disposition]
+confirm = "A cracking run on hashes with no authorised scope, or accounts whose hashes were taken being used from unfamiliar sources."
+refute = "The run is a scoped audit by the named team on their host and hash set, or sign-ins are the owners' usual."
+open = "Hashes were exposed but no use is seen. Treat the passwords as recoverable, reset them and watch those accounts."

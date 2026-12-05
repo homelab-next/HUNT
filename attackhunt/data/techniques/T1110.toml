@@ -1,0 +1,51 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is trying to obtain account access by guessing, spraying, replaying or cracking passwords."
+benign = "Stale stored passwords, user typos, scanners with credential lists and gateways that pool many users produce failures. Trace the source and compare with its own history before judging volume."
+blind = "Failure auditing off, applications and devices that send no records, slow attempts inside normal noise, and cracking done on the attacker's own machines are unseen."
+next = ["T1110.001", "T1110.002", "T1110.003", "T1110.004", "T1078", "T1003"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[triage]]
+if = "many different passwords tried against one or few accounts: repeated failures per account, often until lockout. Carry: source, account, count, any success"
+then = "T1110.001"
+
+[[triage]]
+if = "hashes or protected files were taken and are being turned into passwords offline: cracking tools or wordlists on a host, or no failures at all before first use of dumped accounts. Carry: hash source, tool, accounts"
+then = "T1110.002"
+
+[[triage]]
+if = "one or a few passwords tried across many accounts: many users, one to three failures each, from a source or client signature. Carry: source, account list, successes"
+then = "T1110.003"
+
+[[triage]]
+if = "username and password pairs from elsewhere replayed: many accounts, many unknown names, about one try each, often from many addresses with a higher success rate than guessing. Carry: addresses, client signature, accounts that succeeded"
+then = "T1110.004"
+
+[disposition]
+confirm = "Attempts no system or user explains, especially with a success or right-password result from the same source."
+refute = "The attempts trace to a named service, scanner or user with a stale or mistyped password."
+open = "The source is hidden or records incomplete. Watch the targeted accounts and keep their list."

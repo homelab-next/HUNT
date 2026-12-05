@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware uses one command-and-control server to start a foothold and a separate, unrelated one for later, fuller control."
+benign = "Installers, updaters and launchers download from one host and then talk to another (content network, then vendor service), and agents enrol at one address before reporting to a tenant. These are signed, repeat across many hosts and the destinations share a vendor. Suspect an unsigned chain, unrelated infrastructure and a second process with its own destination."
+blind = "Stages may be days apart, share a cloud front, or run inside one process, so no process hand-off or second address appears. Without process-to-connection records only flows remain. A second stage that never activates is unseen."
+next = ["T1105", "T1008", "T1071", "T1102.001", "T1055", "T1568"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Process trees where a parent connects out, writes or injects, and a child or target process connects to a different destination soon after."
+suspicious = "Both destinations rare; the second from a system process that does not normally go out, or a freshly written file."
+carry = "Both processes, hashes, destinations, gap."
+basis = "analytic:AN0637"
+
+[[steps]]
+platform = "Windows"
+look = "Hosts that reached the first destination: list new destinations they started contacting in the following days."
+suspicious = "The same new second address on several of them, or the first going quiet as the second starts."
+carry = "Host list, both addresses, first and last times."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "curl or wget to a staging address, a file or memory-only run, then another process opening a connection elsewhere."
+suspicious = "Execution from /tmp or /dev/shm, then a long-lived session from the new process."
+carry = "Command chain, file hash, both peers."
+basis = "analytic:AN0638"
+
+[[steps]]
+platform = "macOS"
+look = "Downloader or app contacting a staging domain, followed by a shell or remote access process connecting to a second server."
+suspicious = "A new launch item for the second program."
+carry = "Both binaries, signer, plist, destinations."
+basis = "analytic:AN0639"
+
+[[steps]]
+platform = "ESXi"
+look = "Hypervisor shell or API download, then a spawned process or scheduled script connecting to a second outside address."
+suspicious = "Any two outside peers in sequence from a management address."
+carry = "Session source, files, both peers."
+basis = "analytic:AN0640"
+
+[[steps]]
+platform = "Windows"
+look = "Compare the second channel's traits: rare high ports, bare addresses, unusual certificate subjects."
+suspicious = "Such traits from a process whose first contact looked ordinary."
+carry = "Port, certificate, address owner."
+basis = "ref:hearth:M031"
+
+[disposition]
+confirm = "A first program's traffic leads to a second program or injected process talking to unrelated infrastructure, and neither has a legitimate explanation."
+refute = "Both stages and destinations belong to a known installer or agent with the same behaviour elsewhere."
+open = "The second destination cannot be tied to the first process. Collect both binaries and memory and search other hosts for either destination."
