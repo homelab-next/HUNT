@@ -117,3 +117,27 @@ basis = "analytic:AN0593"
 confirm = "Logons the account owner denies or cannot have made, from a source or to targets with no work reason, particularly followed by discovery or further movement."
 refute = "Owner or service owner confirms it, with ticket or role change, from an expected source, and the session's activity matches the stated purpose."
 open = "The source is a gateway, shared or unmonitored host, or the owner is unreachable. Trace the source's own records, and reset or restrict the account if privileged."
+
+[[evasion]]
+defeats = 2
+how = "The account is used only for network logons and remote execution, never interactively, so its logon type looks ordinary."
+still_seen = "Targets and source hosts new for that account against its history."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 3
+how = "A password, hash or ticket already known to be good is used, so there is no run of failures or lockout before the success."
+still_seen = "First-seen source and target pairs for the account in successful logon and ticket records."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The account is used from its owner's usual workstation and only against systems it already uses."
+still_seen = "Where command lines are recorded on those systems, activity in the session that does not fit the owner's job."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The attacker works through the owner's own machine and session, in working hours, doing what the owner normally does."
+gap = true
+needs = "Endpoint records on the owner's machine showing remote control or who drove the session, plus the owner's own account of what they did."

@@ -42,7 +42,7 @@ platform = "Network Devices"
 
 [[steps]]
 platform = "Windows"
-look = "4624 and 4625 for the built-in Administrator (SID ending -500) and Guest (-501), by logon type and source, whatever their current name."
+look = "4624 for the built-in Administrator (SID ending -500) and Guest (-501), whatever their current name, and 4625 by name (failures usually carry no account SID); by logon type and source."
 suspicious = "Network or remote interactive logons from workstations, any Guest logon, one password working on many hosts."
 carry = "Host, source, logon type, logon ID."
 basis = "analytic:AN1283"
@@ -93,3 +93,27 @@ basis = "analytic:AN1287"
 confirm = "A default account was enabled or used from a source nobody can account for."
 refute = "Use matches a recorded maintenance or break-glass event and its source."
 open = "Shared account with no person attached. Reconstruct from the source host and rotate the credential."
+
+[[evasion]]
+defeats = 3
+how = "The attacker's own key is added to root or an image default account, so later logins use a key and show no password guessing."
+still_seen = "The first appearance of that key fingerprint in sshd accept records, where those are retained."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The account is used only from a host that normally administers the target, after taking over that host."
+still_seen = "Where logons on the administration host are recorded, an unexplained session on it overlapping the default account's use."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 5
+how = "Existing access keys of the root account are used by API, so no console sign-in appears."
+still_seen = "Where management audit logging is on, API calls made by the root identity, with key ID and source address."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = "all"
+how = "A known default or shared password is used from an expected management source in a maintenance window."
+gap = true
+needs = "A record tying each use of the shared account to a person: password checkout or jump host session records."

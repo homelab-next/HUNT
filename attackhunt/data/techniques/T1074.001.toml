@@ -95,3 +95,27 @@ basis = "ref:hearth:H497"
 confirm = "A bundle of data from unrelated or sensitive locations was built by unexplained activity."
 refute = "The creator is a known tool or user and sources match its task."
 open = "The archive is encrypted or deleted and sources unknown. Recover it if possible and trace later transfers by size."
+
+[[evasion]]
+defeats = 1
+how = "The archive is built in an ordinary application, log or project folder instead of the usual writable staging places."
+still_seen = "Where command lines are recorded, the archiving command with its source and output paths, wherever the output goes."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The bundle is built by code inside a process, so no archiving tool or command line appears."
+still_seen = "Where file creation is recorded for that folder, a large new file written by a process that does not normally produce one."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The staged data is encrypted with no recognisable header, so a type check finds no archive."
+still_seen = "The writer, size and growth of an opaque file, compared with what that process and folder normally hold, where file creation is recorded."
+module = "file-creation"
+
+[[evasion]]
+defeats = 6
+how = "Disks or files are copied through the management interface rather than the hypervisor shell."
+still_seen = "Where management task events are retained, snapshot and datastore copy tasks with account and source address, outside backup jobs."
+module = "snapshot-creation"

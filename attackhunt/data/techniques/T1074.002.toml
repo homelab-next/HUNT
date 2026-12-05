@@ -110,3 +110,27 @@ basis = "analytic:AN0198"
 confirm = "One system or storage location received data from several unrelated sources through unexplained access, followed or likely to be followed by outward transfer."
 refute = "The collector is a documented backup, migration or pipeline."
 open = "The inflow is clear but its purpose or owner is not. Preserve the point, restrict outbound access and ask the data owners."
+
+[[evasion]]
+defeats = 1
+how = "Data is brought in a little at a time over weeks, so no short window shows a large inflow."
+still_seen = "Where share access auditing is retained, the same account or collector reading from several sources, summed over the whole period."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 1
+how = "A documented backup or migration host and identity is used as the collector."
+still_seen = "Source paths or hosts that its job definition does not include, in share access records where auditing is on."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 2
+how = "The collected files are sent on without being archived on the collector."
+still_seen = "Where flow records cover the collector, outbound volume or destinations new for it following the inflow."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 6
+how = "Objects are copied straight to storage in an account you do not log, so nothing fills up in your own."
+still_seen = "Where data access logging is on for the source storage, bulk reads or copies by one identity with their destination or source address."
+module = "cloud-storage-access"

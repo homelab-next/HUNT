@@ -102,3 +102,27 @@ basis = "analytic:AN0627"
 confirm = "A job, package or policy that no owner created or approved, or approved tooling driven from an unexplained account or host, with harmful or unfamiliar actions on endpoints."
 refute = "The job maps to a change, its author confirms it, the content matches the reviewed version and the targets are as planned."
 open = "Endpoints show odd agent children but no console record. Treat the console and its administrators as suspect and preserve server logs and package stores before they rotate."
+
+[[evasion]]
+defeats = 2
+how = "An approved script or package is edited in place, so the agent starts the same command name as always."
+still_seen = "Where the console keeps and retains edit history, the content change with its author and address. On endpoints that record file writes, a new hash for a script or package with an old name."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "An interactive shell or file transfer built into the management tool is used, so no script, package or policy is created or edited."
+still_seen = "Where endpoint process auditing is on, commands and files appearing under the agent's processes with no matching job; the console's remote session record where it keeps one."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The job, package or assignment is deleted after it has run, so the console no longer shows what produced the activity."
+still_seen = "Where console audit records or agent job logs are kept apart from the job list and retained, the create, run and delete entries."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "The payload goes to a few chosen hosts and imitates routine naming, so nothing appears on many hosts at once."
+still_seen = "The console's record of who created a narrow assignment, from where, and whether a change covers it."
+module = "application-log-content"
