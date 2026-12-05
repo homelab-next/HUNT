@@ -125,3 +125,27 @@ basis = "ref:atomic:T1546.018"
 confirm = "A startup hook holds code unrelated to its package or nobody recognises, and Python processes act on it."
 refute = "Every hook line is explained by an installed, known package or a local configuration and does only path or instrumentation setup."
 open = "A hook runs code from a file that is missing or obfuscated and unread. Recover it before deciding."
+
+[[evasion]]
+defeats = 2
+how = "The hook line only imports a plausibly named module, and the code lives in that module."
+still_seen = "Where file records are kept, the module's creation by the same writer as the hook."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The hook sits in a site folder reached through an environment setting or path file, outside the usual locations."
+still_seen = "Where process records are kept, the same unexplained child or script path under Python parents."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The code acts only under a chosen program or condition, so unrelated Python runs show nothing."
+still_seen = "On a sweep of hook files, the condition and code in the file."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "The code runs inside the interpreter and starts no child process."
+still_seen = "Where connections are recorded and it talks out, destinations unrelated to the Python program running."
+module = "network-connection-creation"

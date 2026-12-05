@@ -33,10 +33,10 @@ basis = "analytic:AN1056"
 
 [[steps]]
 platform = "Linux"
-look = "Read rules for RUN, PROGRAM and IMPORT{program} keys; check package ownership and verify package files."
+look = "Read rules for RUN, PROGRAM, IMPORT{program} and SYSTEMD_WANTS keys; check package ownership and verify package files."
 suspicious = "Unowned or modified rule naming a file in /tmp, /dev/shm, a home folder or a hidden path; shell with -c; matches on very common devices such as null or random."
 carry = "Rule file, match and action keys, target program and hash."
-basis = "analytic:AN1056"
+basis = "writer"
 
 [[steps]]
 platform = "Linux"
@@ -63,3 +63,27 @@ basis = "writer"
 confirm = "A rule no package or administrator owns runs a program or script, or systemd-udevd spawns something unrelated to device handling."
 refute = "Each rule that runs something is package-owned and unmodified, or belongs to a documented local configuration."
 open = "The rule names a missing program, or was removed after an event. Recover the files and find the writer."
+
+[[evasion]]
+defeats = 3
+how = "The rule asks systemd to start a unit, so the program is not a child of udevd."
+still_seen = "Where file monitoring is in place, the rule naming the unit and the unit file itself."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The rule stays as shipped and the program or script it calls is altered."
+still_seen = "Where file monitoring or package verification covers it, the changed program."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "No reload or trigger is typed; the rule waits to be picked up for a later device event."
+still_seen = "Where file monitoring is retained, the earlier write to the rules directory."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The program is handed to a job scheduler or service manager, so its lineage does not lead back to udev."
+still_seen = "Where process records are kept, the scheduling or detaching command run as a child of udevd."
+module = "process-creation"

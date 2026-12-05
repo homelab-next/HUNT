@@ -116,3 +116,27 @@ basis = "analytic:AN0939"
 confirm = "A package's script or custom action did something unrelated to the product, such as fetching and running code or adding hidden persistence."
 refute = "The package matches the publisher's own copy, and its scripts and effects are what that product needs."
 open = "The package is gone and the effects are ambiguous. Obtain it from cache, download history or another host."
+
+[[evasion]]
+defeats = 1
+how = "The custom action does its work inside the installer process, with no shell or script host child."
+still_seen = "Where file records are kept, files written by msiexec outside the product's folder."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The install scripts are clean and the code is in the installed program, which runs later."
+still_seen = "Where process records are kept, the product's program behaving unlike the publisher's copy when it runs."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "The package is deleted after installation, so it cannot be extracted and compared."
+still_seen = "Where install logs are retained, the package name, time and invoking user."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "What the package leaves behind is placed in a product-like folder under a plausible name."
+still_seen = "Where service or autorun records are kept, the new entry with a hash and signer foreign to the product."
+module = "service-creation"

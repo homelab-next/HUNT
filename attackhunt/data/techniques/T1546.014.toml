@@ -56,3 +56,21 @@ basis = "analytic:AN1534"
 confirm = "A rule nobody owns exists with a run-command action, or emond starts a program that no administrator can explain."
 refute = "The only rules are the shipped sample or a documented administrative rule, unchanged, and emond starts nothing else."
 open = "A client file or rule was created and removed and its content is lost, or the host cannot be listed."
+
+[[evasion]]
+defeats = 1
+how = "The rules directory is changed in the emond configuration and the rule is kept elsewhere."
+still_seen = "Where file monitoring covers the configuration, its modification."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "The rule is removed after it has run, so a listing shows only the shipped files."
+still_seen = "Where file records are retained, the creation and removal of the rule and queue files."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "The rule's command runs a system tool with an ordinary-looking name and arguments."
+still_seen = "Where process records are kept, any child of /sbin/emond on a host with no approved rule."
+module = "process-creation"

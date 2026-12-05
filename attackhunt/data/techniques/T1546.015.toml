@@ -82,3 +82,27 @@ basis = "ref:car:CAR-2020-09-002"
 confirm = "A class override shadowing a system or common object loads an unknown file or script that no installed software accounts for."
 refute = "The entry belongs to an installed, signed product, was written by its installer, and appears the same way on its other installations."
 open = "The server file is missing or the class is unknown and unused. Preserve the key and hive, search for the file elsewhere and watch for the load."
+
+[[evasion]]
+defeats = 1
+how = "A library is planted where an existing class entry points to a missing file, with no registry change."
+still_seen = "Where file monitoring is in place, the new file at a registered server path."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "The class keys are written by a program through the registry interface, with no reg or PowerShell command."
+still_seen = "Where registry auditing covers class keys, the write and the writing process."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 5
+how = "The library is signed or named like the original and forwards calls to it, so the host behaves normally."
+still_seen = "Where module loads carry paths and hashes, a class served from a different file than on peers."
+module = "module-load"
+
+[[evasion]]
+defeats = 6
+how = "The code stays inside the host process and makes no child or injection."
+still_seen = "Where connections are recorded and it talks out, network use by a host process that normally has none."
+module = "network-connection-creation"
