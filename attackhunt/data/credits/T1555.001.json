@@ -1,0 +1,41 @@
+{
+ "technique": "T1555.001",
+ "references": [
+  {
+   "id": "hearth:H436",
+   "source": "THORCollective/HEARTH",
+   "name": "A trojanized macOS application scripting the login keychain for the credentials of an AI coding assistant, not the browser or the SSH key",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H436.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H441",
+   "source": "THORCollective/HEARTH",
+   "name": "macOS ClickFix chain: Terminal-born fake System Preferences prompt, login Keychain validation, and Apple-named LaunchAgent",
+   "author": "Joshua Strickland",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H441.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H444",
+   "source": "THORCollective/HEARTH",
+   "name": "DPRK job-lure payload on a developer Mac sweeps multiple credential families, then the stolen AWS SSO session is replayed from a new network against secrets, signing, or deploy APIs",
+   "author": "Joshua Strickland",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H444.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:b120b587-a4c2-4b94-875d-99c9807d6955",
+   "source": "SigmaHQ/sigma",
+   "name": "Credentials from Password Stores - Keychain",
+   "author": "Tim Ismilyaev, oscd.community, Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_creds_from_keychain.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

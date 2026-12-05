@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone dumped, copied or queried a macOS keychain to obtain stored passwords, keys or tokens."
+benign = "Developers and management scripts use security for their own items, certificates and signing. Coding tools read their own stored token. Migration and backup software copy keychain files. Compare the requested item and the caller's signer with what that caller owns."
+blind = "Applications using the keychain programming interface leave no command line. A user who approves a prompt or a stolen login password makes access look normal. A copied keychain is opened off-host."
+next = ["T1056.002", "T1059.002", "T1555.003", "T1078", "T1543.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "security runs with dump-keychain, export, find-certificate, unlock-keychain, or naming login.keychain, with parent chain."
+suspicious = "Dumping all items or exporting keys, particularly from a script, temporary path or remote session."
+carry = "Command, parent, user."
+basis = "ref:sigma:b120b587-a4c2-4b94-875d-99c9807d6955"
+
+[[steps]]
+platform = "macOS"
+look = "find-generic-password and find-internet-password calls: the item or service name asked for, especially with -w, and the calling process tree."
+suspicious = "A caller asking for another application's secret, such as a browser storage key or an AI or cloud tool token."
+carry = "Item name, caller, signer."
+basis = "ref:hearth:H436"
+
+[[steps]]
+platform = "macOS"
+look = "Reads or copies of files under ~/Library/Keychains and /Library/Keychains by processes other than system security services."
+suspicious = "cp, zip, ditto or an unsigned binary taking keychain databases."
+carry = "Process, destination, archive."
+basis = "analytic:AN1112"
+
+[[steps]]
+platform = "macOS"
+look = "Password prompts made by scripts (osascript dialogs with hidden answer) and password checks or unlock-keychain shortly after."
+suspicious = "A fake system prompt followed by keychain access or a new launch agent."
+carry = "Script, how it started, persistence."
+basis = "ref:hearth:H441"
+
+[[steps]]
+platform = "macOS"
+look = "The same process tree's other reads (browser profiles, SSH keys, cloud credential files) and its outbound transfers."
+suspicious = "Several unrelated credential families swept, then an upload."
+carry = "Files, destination, volume."
+basis = "ref:hearth:H444"
+
+[disposition]
+confirm = "A process with no ownership of the items dumped, copied or queried keychain secrets, or sent keychain data out."
+refute = "The caller reads its own item, or an administrator or developer confirms the command and what followed."
+open = "The caller is legitimate software driven by an unknown script. Establish who launched it; rotate the items asked for."

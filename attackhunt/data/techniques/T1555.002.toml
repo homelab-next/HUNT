@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with root read the memory of securityd, or of a comparable keyring daemon, to recover the keys that unlock stored passwords."
+benign = "Crash reporting, debuggers used by developers on their own test machines, and security or forensic agents may attach to daemons. These are signed, known and expected on those hosts; a general debugger aimed at a credential daemon on a user machine is not."
+blind = "Memory reads are visible only if process access, ptrace or equivalent auditing is on. Kernel-level readers and memory images taken offline are not seen. System protections block much of this on current macOS, so check whether they are on."
+next = ["T1548.003", "T1068", "T1553.006", "T1555.001", "T1003.007"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "macOS"
+look = "Process access to securityd (task port requests, ptrace) by any other process."
+suspicious = "A caller that is not an Apple system component or known agent, running as root, especially unsigned or in a temporary path."
+carry = "Caller path, signer, user, how it got root."
+basis = "analytic:AN0156"
+
+[[steps]]
+platform = "macOS"
+look = "Debuggers and memory tools (lldb and the like) or custom scanners started with securityd or its process ID as the target."
+suspicious = "Run on a host with no development role, or by a script."
+carry = "Command line, parent, output files."
+basis = "analytic:AN0156"
+
+[[steps]]
+platform = "macOS"
+look = "Preconditions: root gained shortly before, and System Integrity Protection reported disabled."
+suspicious = "Privilege escalation or protection disabled then daemon access."
+carry = "Escalation method, state change time."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "gdb, gcore, strace or reads of /proc/<pid>/mem and maps where the target is a keyring or secret service daemon (for example gnome-keyring-daemon)."
+suspicious = "Any attach by root from an interactive or remote session, or a dump file of that daemon."
+carry = "Command, original login user, dump path."
+basis = "analytic:AN0157"
+
+[[steps]]
+platform = "Linux"
+look = "ptrace system call audit records against those daemons, and ptrace restriction settings being loosened first."
+suspicious = "The restriction lowered, then an attach."
+carry = "Caller, target, setting change."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "After access on either system: dump files read or moved, and use of the accounts whose secrets that keyring held."
+suspicious = "Keychain or keyring copies alongside the dump, or new sources for those accounts."
+carry = "Files, destinations, accounts to rotate."
+basis = "writer"
+
+[disposition]
+confirm = "An unauthorised process read or dumped the daemon's memory."
+refute = "The access is by a known signed system or security component, or a developer's documented debugging on a test host."
+open = "The attach was attempted or the tool unknown. Obtain the binary and treat the logged-on users' stored secrets as at risk."

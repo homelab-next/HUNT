@@ -1,0 +1,54 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone read or dumped a place that stores passwords or secrets on purpose, such as a vault or keychain, to obtain credentials."
+benign = "The owning application and operating system open their stores constantly. Backup, migration and security assessment tools read them. Applications fetch their own secrets from cloud vaults. What stands out is a different reader, or far more items than usual."
+blind = "In-process reading by injected code, copies of store files decrypted off-host and unaudited reads leave little. What was decrypted is rarely observable."
+next = ["T1078", "T1003", "T1552", "T1539", "T1021"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[triage]]
+if = "macOS keychain files are copied or items read or dumped (security dump-keychain, find-generic-password, keychain APIs)."
+then = "T1555.001"
+
+[[triage]]
+if = "a process reads the memory of securityd or a comparable credential daemon as root."
+then = "T1555.002"
+
+[[triage]]
+if = "a web browser's saved-login databases or key files are read by something other than that browser."
+then = "T1555.003"
+
+[[triage]]
+if = "Windows Credential Manager or Vault is listed or exported (vaultcmd, cmdkey /list, vault files and APIs)."
+then = "T1555.004"
+
+[[triage]]
+if = "a password manager's database, process memory or command line client is targeted."
+then = "T1555.005"
+
+[[triage]]
+if = "a cloud secrets service is listed and secret values are retrieved through its API."
+then = "T1555.006"
+
+[disposition]
+confirm = "A store was read by a process or identity with no reason to, or secrets from it are used from a new source."
+refute = "The reader is the owning application, a known backup or assessment tool, or the owner doing a stated task."
+open = "Access is seen but not what was obtained. Treat the store's contents as exposed in proportion to the doubt."
