@@ -134,3 +134,27 @@ basis = "analytic:AN0547"
 confirm = "MFA was weakened or a factor enrolled by someone the account owner and identity team do not recognise, or sign-ins without MFA or from the new factor follow from odd sources."
 refute = "The user or ticket confirms the change, identity was verified, the actor and source are usual, and enforcement elsewhere is intact."
 open = "The owner cannot be reached or the change was by a shared admin identity. Remove the new factor or exclusion, revoke sessions if risk is high, and watch."
+
+[[evasion]]
+defeats = 1
+how = "Add one more factor and remove nothing, from a source close to the user's usual one."
+still_seen = "The registration record, whose time, device and session the user cannot account for, where factor changes are audited."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 2
+how = "Leave policies untouched and add the account to a group they already exclude."
+still_seen = "The membership change to the excluded group, where group changes are audited."
+module = "group-modification"
+
+[[evasion]]
+defeats = 6
+how = "Block the host's path to the MFA service with a network or firewall rule rather than editing agent settings."
+still_seen = "The rule change, where firewall changes are recorded."
+module = "firewall-rule-modification"
+
+[[evasion]]
+defeats = 7
+how = "Replace a module the configuration already loads, leaving the PAM files as they were."
+still_seen = "A write to the module outside a package run, where file changes are monitored."
+module = "file-modification"

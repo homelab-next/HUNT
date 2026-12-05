@@ -68,3 +68,21 @@ basis = "writer"
 confirm = "A provider that no installed product accounts for is registered, or an unknown DLL is loaded by mpnotify.exe."
 refute = "Every provider in the order list resolves to a signed file from a known, installed product with matching hash across hosts."
 open = "A provider is registered but its file is gone or cannot be attributed. Preserve the keys, find what wrote them and plan password resets for users of that host."
+
+[[evasion]]
+defeats = 2
+how = "Replace the file behind an existing provider, so no registry value changes."
+still_seen = "A write to that DLL and a hash unlike peers', where file changes are monitored."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Name and sign the new provider to resemble an installed product."
+still_seen = "The new provider key with no matching installation, where registry changes are recorded."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 5
+how = "Send each captured password out at once instead of writing a local file."
+still_seen = "A network connection from mpnotify.exe, where connections are recorded per process."
+module = "network-connection-creation"

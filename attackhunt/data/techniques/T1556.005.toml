@@ -68,3 +68,27 @@ basis = "writer"
 confirm = "Reversible encryption was enabled with no application that needs it, by an unexpected actor, particularly for privileged accounts or domain-wide."
 refute = "The affected accounts and policy belong to a documented legacy service, set by the identity team, with no unexplained reads of their credentials."
 open = "The flag is old or its author unknown. Clear it, force a password change on affected accounts and watch for it returning."
+
+[[evasion]]
+defeats = 1
+how = "Enable the setting only until the target's password changes, then clear it."
+still_seen = "The set and clear changes on the account or policy, where directory change auditing is on and retained."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 2
+how = "Add target accounts to a group already covered by a legitimate fine-grained policy that permits reversible storage."
+still_seen = "The membership change to that group, where group changes are audited."
+module = "group-modification"
+
+[[evasion]]
+defeats = 4
+how = "Set the flag with directory tools other than PowerShell."
+still_seen = "The account or policy object change on the controller, where it is audited."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 5
+how = "Take the stored values from a backup or virtual disk copy of a controller instead of from a live one."
+gap = true
+needs = "Access records for domain controller backups, snapshots and virtual disks."

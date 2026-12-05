@@ -73,3 +73,27 @@ basis = "writer"
 confirm = "A condition was loosened by someone who should not or cannot explain it, and access that the old condition would have blocked followed."
 refute = "The change matches an approved request or reviewed code, the actor and source are usual, and no newly permitted access is unexplained."
 open = "The change is by a shared or automation identity with no record. Restore the previous version, revoke sessions that used the gap and trace that identity."
+
+[[evasion]]
+defeats = 1
+how = "Leave policy objects unchanged and widen what they refer to: a trusted location or an excluded group."
+still_seen = "The change to that location or group, where such changes are audited."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Meet the conditions instead of changing them, by enrolling a device or using an already trusted network."
+still_seen = "A first-seen device or registration for the account just before its successful sign-ins."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 4
+how = "Grant access by attaching or adding another policy that has no conditions, leaving the restricted one intact."
+still_seen = "The attach or new statement in the cloud management audit."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 1
+how = "Loosen a policy briefly and restore it once a session has been obtained."
+still_seen = "Both changes and the sign-in between them, within audit retention."
+module = "application-log-content"

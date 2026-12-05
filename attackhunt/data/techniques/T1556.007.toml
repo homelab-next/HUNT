@@ -112,3 +112,27 @@ basis = "analytic:AN0818"
 confirm = "A hybrid agent, federation trust or claim rule was added or altered by someone the identity team does not recognise, or agent servers load code that is not the vendor's."
 refute = "Every agent, trust, certificate and rule matches the inventory and a change, binaries are signed and unaltered, and sign-ins agree between cloud and directory records."
 open = "Records for the agent server or tenant are missing. Compare current configuration with a known-good export and treat the servers as top-tier assets until checked."
+
+[[evasion]]
+defeats = 1
+how = "Run the code only in the service's memory, loading no file from disk."
+still_seen = "Another process opening the agent or federation service with write rights, where process access is collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 3
+how = "Tamper with an existing agent server instead of registering a new agent or changing the domain."
+still_seen = "New or altered code loaded on that server, where module loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 4
+how = "Reuse passwords the agent captured, which then validate normally on both sides."
+still_seen = "Sign-ins for those users from unfamiliar sources or devices."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 6
+how = "Change claim rules on the federation server only, leaving tenant settings as they were."
+gap = true
+needs = "Configuration change auditing from the federation server, or retained snapshots of its rules."
