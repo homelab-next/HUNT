@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added malicious code or settings to an internal machine or container image so that every workload built from it is under their control."
+benign = "Build pipelines create and push images constantly, and golden-image refreshes, patching and backup jobs snapshot machines. Expect a pipeline identity, a source commit, a scan or signature and a predictable schedule. Developers pushing by hand to test registries should not feed production."
+blind = "Image contents are not shown by control-plane records. A poisoned build input produces a normal-looking pipeline image. Images changed before logging began look original. Public images pulled from outside are a supply-chain case."
+next = ["T1078.004", "T1610", "T1195.002", "T1505.003", "T1098.001"]
+
+[[evidence]]
+id = "image-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "image-modification"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "image-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "image-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-start"
+need = "required"
+platform = "IaaS"
+
+[[steps]]
+platform = "Containers"
+look = "Registry pushes: who, from where, repository and tag, digest before and after."
+suspicious = "A tag such as latest or a release tag overwritten, a push by a person or from an address outside the build system."
+carry = "Identity, digest, previous digest, time."
+basis = "analytic:AN0946"
+
+[[steps]]
+platform = "Containers"
+look = "Layer history and configuration of the new digest against the last good one; docker commit, import or manual build and push on hosts."
+suspicious = "An extra layer after the build, changed entrypoint, added keys, downloader or reverse shell, no matching source commit."
+carry = "Layer contents, hashes, destinations."
+basis = "analytic:AN0946"
+
+[[steps]]
+platform = "Containers"
+look = "Which workloads pulled the digest and what they did at start."
+suspicious = "New processes or outbound connections that the old digest never made."
+carry = "Affected clusters, pods and hosts."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Image creation, copy, import and registration, and changes to image sharing permissions."
+suspicious = "An image made by a non-pipeline identity, from a running instance with interactive use, named like the golden image, or shared to an outside account."
+carry = "Image ID, source instance, actor."
+basis = "analytic:AN0947"
+
+[[steps]]
+platform = "IaaS"
+look = "Launch templates, scaling groups and deployment code repointed to a different image."
+suspicious = "Reference changed outside the release process, shortly after the image appeared."
+carry = "Old and new image IDs, who changed it."
+basis = "analytic:AN0947"
+
+[[steps]]
+platform = "IaaS"
+look = "Instances started from the image: startup scripts, new users or keys, scheduled tasks, connections."
+suspicious = "Behaviour absent from instances of the approved image."
+carry = "Instance list, artefacts for comparison."
+basis = "analytic:AN0947"
+
+[disposition]
+confirm = "An image or tag was changed outside the pipeline and contains code, accounts or startup items nobody added, or workloads from it misbehave."
+refute = "Digest and contents trace to a reviewed source and a recorded build."
+open = "Provenance is missing. Rebuild from source and compare layers or disk contents; hold deployments from the image."

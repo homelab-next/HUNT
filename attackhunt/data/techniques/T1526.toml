@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with access to a cloud tenant or SaaS account is listing which services, applications and protections exist to plan what to do next."
+benign = "Posture and inventory scanners, cost tools, infrastructure-as-code plans and consoles list many services: fixed identity, known network, same calls on schedule. An engineer opening a console makes a burst of list calls matching their role. A new tool needs an owner and approval."
+blind = "Many read calls are not logged by default, and resource listing in some platforms leaves no audit entry. Slow enumeration stays within baseline. Data copied from earlier reconnaissance needs no calls. Provider-side logs may arrive late or be short-lived."
+next = ["T1580", "T1087.004", "T1069.003", "T1538", "T1685.002"]
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Describe, List and Get calls per identity: distinct operations, services and regions in a short window, against that identity's history."
+suspicious = "An identity suddenly touching many unrelated services or all regions, with denials mixed in."
+carry = "Identity, key, source, client string, call list."
+basis = "ref:splunk:1fdd164a-def8-4762-83a9-9ffe24e74d5a"
+
+[[steps]]
+platform = "IaaS"
+look = "The first calls of a session: who am I, permissions, projects, then security and logging services."
+suspicious = "Self-identification then listing of trails, detectors or log sinks, soon after a new key or sign-in."
+carry = "Order of calls, what was found, later changes."
+basis = "ref:hearth:H138"
+
+[[steps]]
+platform = "IaaS"
+look = "One access key or session across source networks."
+suspicious = "Many unrelated networks within minutes with one client string."
+carry = "Key to revoke, all calls made with it."
+basis = "ref:hearth:H536"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Directory API reads of applications, service principals, roles and users per caller."
+suspicious = "Many service principals or every object type read by a user or app that never did; default enumeration tool user agents such as azurehound."
+carry = "Caller, app ID, source, volume."
+basis = "ref:splunk:3f0647ce-add5-4436-8039-cbd1abe74563"
+
+[[steps]]
+platform = "Office Suite"
+look = "Admin and API records listing enabled services, integrations and OAuth applications, with the sign-in behind them."
+suspicious = "An ordinary user or new session listing tenant-wide integrations."
+carry = "Account, session, what was listed."
+basis = "analytic:AN1129"
+
+[[steps]]
+platform = "SaaS"
+look = "Queries of integrations, API settings and connected applications, and what follows."
+suspicious = "Listing by an unusual account, then a new token, webhook or app grant."
+carry = "Account, source, new grants."
+basis = "analytic:AN1130"
+
+[disposition]
+confirm = "An identity lists services broadly in a way unlike its history, from a new source or with enumeration tooling, especially followed by secrets, keys or logging changes."
+refute = "A known scanner, deployment or administrator accounts for identity, source and calls."
+open = "Calls fit the role but the source is unfamiliar. Confirm with the owner and check the sign-in that issued the session."

@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is shutting down or rebooting systems or devices to disrupt service, finish destructive work or hinder response."
+benign = "Patching, software installs, power management, administrators and users restart machines daily: a matching change window, update service or management agent as initiator, and the system comes back healthy. Crashes and power loss also restart hosts but record no requesting command."
+blind = "Power cut at the hypervisor, provider or hardware leaves only an unexpected-shutdown trace inside the guest. Hosts that never return send no late logs. Crash-forcing calls may look like faults."
+next = ["T1485", "T1561", "T1490", "T1489", "T1486"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "shutdown.exe with /s or /r (and /f, /t, /m for remote), Stop-Computer, Restart-Computer."
+suspicious = "Forced, zero-delay or remote use by an odd account, from a script, or against many hosts."
+carry = "Command, account, source, targets."
+basis = "analytic:AN1538"
+
+[[steps]]
+platform = "Windows"
+look = "System log 1074 (process and user that asked), 6006, 6008, Kernel-Power 41 and bugcheck records."
+suspicious = "1074 naming an unexpected process or user, or shutdown with no 1074 and no fault history."
+carry = "Initiator, reason text, time; fleet-wide clustering."
+basis = "analytic:AN1538"
+
+[[steps]]
+platform = "Linux"
+look = "shutdown, reboot, halt, poweroff, init 0 or 6, systemctl poweroff or reboot; last -x for history."
+suspicious = "Run by a service or newly logged-on account outside maintenance."
+carry = "User, session, parent."
+basis = "ref:sigma:4cb57c2f-1f29-41f8-893d-8bed8e1c1d2f"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /proc/sysrq-trigger or /proc/sys/kernel/sysrq."
+suspicious = "Any scripted use: it reboots without clean shutdown or normal logging."
+carry = "Process, user, preceding actions."
+basis = "ref:splunk:e1912b58-ed9c-422c-bbb0-2dbc70398345"
+
+[[steps]]
+platform = "macOS"
+look = "shutdown, reboot, halt, or osascript telling the system to shut down or restart."
+suspicious = "A background or launch item process doing it with no user at the console."
+carry = "Parent, persistence, user."
+basis = "analytic:AN1540"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and host logs: esxcli system shutdown, vim-cmd vmsvc/power.off or power.shutdown, esxcli vm process kill."
+suspicious = "Many virtual machines stopped in sequence, outside maintenance."
+carry = "Account, source, VM list; check datastores for encryption."
+basis = "analytic:AN1541"
+
+[[steps]]
+platform = "Network Devices"
+look = "reload commands in command accounting with AAA records."
+suspicious = "Reload by an unusual account or source, or after configuration was erased or changed."
+carry = "Account, source, config differences."
+basis = "analytic:AN1542"
+
+[disposition]
+confirm = "A shutdown nobody planned, by an unusual account or process, especially across many hosts or after destructive or defence-disabling activity."
+refute = "The initiator and time match maintenance, an update or a user's own action."
+open = "Hosts went down with no requesting record. Check hypervisor, power and crash data and preserve disks before restarting again."

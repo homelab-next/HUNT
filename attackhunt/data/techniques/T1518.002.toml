@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is looking for backup software, its configuration and where copies are kept, often to destroy or encrypt them next."
+benign = "Backup administrators, monitoring and inventory tools query agents, services and job status from known hosts on schedule. Installers check for an existing agent. Compliance scripts confirm that backup runs. These do not go on to search for credentials or repository paths from an odd account."
+blind = "Viewing a backup console by clicking, API calls and registry reads leave little. Knowledge may come from documents or the backup server itself. Deleting or stopping backups is T1490 or T1489."
+next = ["T1490", "T1489", "T1485", "T1486", "T1083"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "tasklist, sc query, Get-Service, reg query of uninstall and service keys, or WMI filtered for backup names (Veeam, Acronis, CrashPlan and others used locally)."
+suspicious = "Several backup vendors searched at once, from an encoded script, remote session or non-backup administrator."
+carry = "Command, parent chain, account, names sought."
+basis = "analytic:AN0240"
+
+[[steps]]
+platform = "Windows"
+look = "Searches and listings aimed at backup data and settings: backup file extensions, job configuration, repository shares; output written to a file."
+suspicious = "Recursive searches across shares for backup files, results saved to a temporary folder."
+carry = "Paths searched, output file, hosts reached."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "find, grep, ls, dpkg, rpm, systemctl or ps looking for backup agents and configurations (rsnapshot, duplicity, borg, restic, veeam) in /etc, /opt, /var and crontabs."
+suspicious = "Keyword searches for backup by a service or web account; reading backup job files that hold destinations or keys."
+carry = "Command, user, files read."
+basis = "analytic:AN0241"
+
+[[steps]]
+platform = "macOS"
+look = "tmutil destinationinfo or listbackups, launchctl listing, mdfind, find or system_profiler seeking Time Machine, Carbon Copy Cloner, Backblaze."
+suspicious = "Run by a script or unsigned application rather than the user at a terminal."
+carry = "Parent, commands, destinations revealed."
+basis = "analytic:AN0242"
+
+[[steps]]
+platform = "Windows"
+look = "Follow the answer, on any platform: connections and logons to backup servers or storage from the querying host or account."
+suspicious = "First-time access to backup infrastructure after the query."
+carry = "Targets, accounts; hunt deletion and job changes there."
+basis = "writer"
+
+[disposition]
+confirm = "An unexpected account or process searches for backup products, jobs or repositories, particularly with later access to them."
+refute = "A backup, inventory or administration task accounts for the query, account and host."
+open = "An isolated query. Ask the account owner, and watch backup servers and credentials for use."
