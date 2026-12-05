@@ -85,3 +85,21 @@ basis = "analytic:AN1273"
 confirm = "A concealed volume or container holds tools or collected data, or is used by an unexplained process."
 refute = "It matches the vendor layout, encryption or product that owns it."
 open = "Unexplained disk areas or blobs with no readable content. Image the disk for forensic analysis."
+
+[[evasion]]
+defeats = 1
+how = "The store sits in existing slack or reserved space, or inside malware's own format, with no partition or mount change."
+gap = true
+needs = "A forensic disk image or raw sector comparison against a known-good build."
+
+[[evasion]]
+defeats = 3
+how = "The container is made to resemble a database or virtual disk of installed software, in that software's folders."
+still_seen = "Where file changes are recorded, a writer that is not the owning product updating it."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "The container is mounted only while needed and then detached, so the mount table looks normal."
+still_seen = "Where command accounting is configured and retained, the earlier mount and detach commands."
+module = "command-execution"

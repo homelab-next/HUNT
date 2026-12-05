@@ -77,3 +77,27 @@ basis = "writer"
 confirm = "A stream or attribute holds code or staged data that no product accounts for, or something executed from one."
 refute = "The stream is a documented one written by the expected signed process, with content to match."
 open = "An unknown stream whose content cannot be recovered or understood. Preserve the volume, identify the writer and check peers for the same name."
+
+[[evasion]]
+defeats = 1
+how = "The stream takes a common benign name such as Zone.Identifier, so name stacking discards it."
+still_seen = "Where stream size or content is captured, an oversized or executable stream under that name."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 4
+how = "A program writes the stream through system calls, so no command line carries the colon form."
+still_seen = "Where stream creation is recorded, the stream and its writing process."
+module = "file-creation"
+
+[[evasion]]
+defeats = 5
+how = "A loader reads the stream and runs its content in memory, so no image path or argument names file:stream."
+gap = true
+needs = "File access or interface call records showing reads of named streams."
+
+[[evasion]]
+defeats = 1
+how = "Data is put in extended attributes rather than a named stream."
+gap = true
+needs = "Extended attribute enumeration across volumes with forensic tooling."

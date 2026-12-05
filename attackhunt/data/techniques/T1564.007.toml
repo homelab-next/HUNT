@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A delivered Office document runs compiled VBA code (p-code) that differs from, or lacks, the readable macro source."
 benign = "Some document generators and conversion tools leave macro projects with unusual or stale compiled data, and files saved by another Office version recompile. A harmless mismatch has p-code that does the same things as the source and comes from a known internal producer."
-blind = "Process records cannot show the mismatch: the file itself is needed. Stomped p-code runs only on a matching Office version, so a sandbox on another version may see only the decoy source. Documents deleted before collection are lost."
+blind = "Process records cannot show the mismatch: the file itself is needed. Stomped p-code runs only on a matching Office version, so a sandbox on another version may see only the decoy source. LibreOffice runs the source, not p-code. Documents deleted before collection are lost."
 next = ["T1566.001", "T1204.002", "T1059.005", "T1027"]
 
 [[evidence]]
@@ -73,3 +73,27 @@ basis = "analytic:AN0036"
 confirm = "p-code performs actions the source hides, especially downloading or executing."
 refute = "Both views agree, or the difference is inert and traced to a known producer."
 open = "The p-code cannot be decompiled reliably or the file is gone. Detonate on a matching Office version and search for the same hash elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "The document is encrypted or wrapped so that automated collection cannot parse its macro streams."
+still_seen = "If the macro starts a program, the Office application's child process after the document opens."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The source is replaced with plausible working code rather than left empty or trivial."
+still_seen = "Where the file is retained, its compiled code still shows calls that the readable source lacks."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 3
+how = "The macro works inside the Office process and starts no child."
+still_seen = "If it contacts a server and connections are recorded per process, Office reaching a new destination after the open."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The document removes itself or arrives by a path that keeps no copy."
+gap = true
+needs = "A retained copy of the document from the mail, web or file gateway."

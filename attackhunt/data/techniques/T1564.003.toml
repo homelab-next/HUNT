@@ -87,3 +87,27 @@ basis = "writer"
 confirm = "A hidden process runs unrecognised code, reaches unexplained destinations or drives the user's browser."
 refute = "The launcher and hidden program belong to a known product, test system or admin job."
 open = "Hidden execution with a legitimate binary and unclear purpose. Recover the script and watch its connections."
+
+[[evasion]]
+defeats = 1
+how = "The window is hidden by a script host or program call, with no hidden-window switch or text."
+still_seen = "Where process creation is recorded, the process, its parent chain and the script it runs."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The program runs on a separate desktop or has its window hidden after start, with no telling arguments."
+gap = true
+needs = "Window and desktop creation records showing which processes have no visible surface."
+
+[[evasion]]
+defeats = 5
+how = "The program is kept running by a user service or scheduler instead of a multiplexer or virtual display."
+still_seen = "A long-running process with no controlling terminal that the account's usual work does not explain."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 6
+how = "The application arrives with the hiding key already set, so no later plist edit occurs."
+still_seen = "Where file creation is recorded, the new bundle in a user folder, whose collected property list carries the key."
+module = "file-creation"

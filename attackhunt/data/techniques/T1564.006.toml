@@ -109,3 +109,27 @@ basis = "writer"
 confirm = "An unapproved VM with hidden execution reaches host data or the network for no business reason."
 refute = "A known user or product created the VM and its image is accounted for."
 open = "An unexplained image or guest exists. Preserve its disk and examine it offline."
+
+[[evasion]]
+defeats = 1
+how = "A renamed or user-mode emulator is used, with no driver or service to install."
+still_seen = "Where file creation is recorded, a large disk image or emulator files arriving on a host with no virtualisation role."
+module = "file-creation"
+
+[[evasion]]
+defeats = 7
+how = "The guest shares the host's network address, so its traffic seems to be the host's."
+still_seen = "Where connections are recorded per process, the emulator or hypervisor process reaching internal shares or outside addresses."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 5
+how = "The virtual machine is registered under a name that resembles real ones."
+still_seen = "Its configuration file, disks and network address with no matching provisioning record."
+module = "image-metadata"
+
+[[evasion]]
+defeats = "all"
+how = "The work is done inside a guest on an approved hypervisor, where host records show only normal virtual machine activity."
+gap = true
+needs = "Process and file monitoring inside the guest, or offline examination of its disk."
