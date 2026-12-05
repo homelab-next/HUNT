@@ -86,6 +86,19 @@ class StatusTest(Base):
     def test_reviewed(self):
         self.assertEqual(self.of(review()), "reviewed")
 
+    def test_the_author_s_own_review_under_another_spelling_does_not_count(self):
+        for name in ("Writer-Model.", "writer model", "WRITER_MODEL", "\uff57riter-model", "..."):
+            with self.subTest(name=name):
+                self.assertEqual(self.of(review(reviewer=name)), "drafted")
+
+    def test_a_fail_written_after_a_pass_wins_whatever_the_dates_say(self):
+        self.assertEqual(self.of(review(date="9999-12-31") + review("fail", date="2026-12-05")), "drafted")
+        # and a pass written after it stands again
+        self.assertEqual(self.of(review("fail", date="2026-12-05") + review(date="2026-12-06")), "reviewed")
+
+    def test_a_failed_run_written_after_a_pass_wins_whatever_the_dates_say(self):
+        self.assertEqual(self.of(review() + run(date="9999-12-31") + run(found="false")), "reviewed")
+
     def test_the_latest_review_counts(self):
         self.assertEqual(self.of(review(date="2026-12-04") + review("fail", date="2026-12-06")), "drafted")
         self.assertEqual(self.of(review("fail", date="2026-12-06") + review(date="2026-12-04")), "drafted")
@@ -293,7 +306,7 @@ class DateTest(Base):
     def test_toml_dates_and_text_dates_compare_as_dates(self):
         later_fail = review("fail").replace('"2026-12-04"', "2026-12-09")
         self.assertEqual(self.of(later_fail + review(date="2026-12-08")), "drafted")
-        self.assertEqual(self.of(review(date="2026-12-10") + later_fail), "reviewed")
+        self.assertEqual(self.of(later_fail + review(date="2026-12-10")), "reviewed")
         self.assertEqual(checks.check(self.data), [])
         self.assertEqual(checks.as_date("2026-12-04"), datetime.date(2026, 12, 4))
 

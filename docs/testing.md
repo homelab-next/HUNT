@@ -5,8 +5,11 @@ inputs. **HUNT runs nothing.** It holds the plan, the test case and the record; 
 
 ## What `tested` means (enforced by `status.py` today)
 Per technique **and platform**. All of:
-- the latest review of the plan's current hash passes, by someone other than its author;
+- the latest review of the plan's current hash passes, by someone other than its author (names compared by their
+  letters and digits only);
 - the latest test run on that platform, for the current plan hash, has `found_positive = true` and `flagged_lookalike = false`;
+- for both, "latest" is by date, except that a fail written in the record file after the last pass wins whatever the
+  dates say: add new records at the end;
 - the binding it ran through still exists, is unchanged (by hash) and covers the evidence the plan requires;
 - the platform's test case still passes its checks, is not `manual_only`, has the hash the run records, and the run's
   `guids` are its tests in its order.

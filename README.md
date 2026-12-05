@@ -528,7 +528,8 @@ data folder is never written again. `DIR/<component_id>.toml` is for a person to
 
 One per technique and platform, computed from the files: `external`; `not-covered` (the technique lists the platform
 but no analytic of its MITRE detection strategy does, whatever is written or recorded; a parent technique goes by its
-own strategy); `skeleton` (nothing written for the platform); `drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes);
+own strategy); `skeleton` (nothing written for the platform); `drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes; names are compared by their letters and digits only, and a fail written
+in the record file after the last pass wins whatever the dates say, for test runs too);
 `tested` (reviewed, and the latest test run of this version on the platform found the technique and did not flag the
 look-alike; a run counts only while its binding is there, passes `check`, is unchanged and has the evidence the hunt
 requires on the platform, and while the platform's test case is sound, unchanged and the one it ran). A plan that fails
