@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone used the JamPlus build tool to run commands written into a .jam file."
-benign = "Game and native code developers use Jam and JamPlus builds: the tool sits in a known SDK or source folder, runs from a developer shell or CI agent and starts compilers and linkers. On a host with no such developers any run deserves a look."
+benign = "Game and native code developers use Jam and JamPlus builds: the tool sits in a known SDK or source folder, runs from a developer shell or CI agent and starts compilers and linkers. Jam may run a build action through cmd.exe, so judge what that shell runs. On a host with no such developers any run deserves a look."
 blind = "A copied or renamed tool may not be recognised by name. Rules inside included files can hide the command. Actions that call compilers with attacker code look like a build."
 next = ["T1127", "T1059.003", "T1059.001", "T1553", "T1105"]
 
@@ -56,3 +56,21 @@ basis = "analytic:AN1610"
 confirm = "A jam run started non-build programs from a .jam file nobody on the team wrote."
 refute = "The .jam file is in a known repository and the children are the usual compiler tools."
 open = "The tool ran but the .jam file is missing. Recover it and check how the tool arrived."
+
+[[evasion]]
+defeats = 1
+how = "The build tool is brought in renamed, so a search by file name misses it."
+still_seen = "Where file hashes are collected and the binary is unchanged, the process record carries the same hash as known copies under any name."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The build description has another name or folder and is given to the tool as an argument, so a search for Jamfile.jam or .jam files finds nothing."
+still_seen = "Where command lines are collected, the argument naming the other file appears in the tool's process record."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The action only writes a program or script and something else starts it later, so the build tree shows no unusual child."
+still_seen = "Where file creation is collected for user-writable paths, the new program or script records the build tree as its writer."
+module = "file-creation"

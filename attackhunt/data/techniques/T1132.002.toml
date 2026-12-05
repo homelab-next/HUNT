@@ -25,6 +25,11 @@ need = "helpful"
 platform = "Windows"
 
 [[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
 id = "process-creation"
 need = "required"
 platform = "Linux"
@@ -120,3 +125,21 @@ basis = "analytic:AN0930"
 confirm = "A program with its own translation scheme sends data or takes commands from a destination that has no business explanation."
 refute = "The format is a documented one used by a known product to its usual destination."
 open = "Strings are opaque and the program unexamined. Analyse the binary or script for the table and keep capturing."
+
+[[evasion]]
+defeats = 2
+how = "The translation table lives inside a compiled program, so no script holds an alphabet or encode loop."
+still_seen = "Where content is read, the opaque strings and their stable unusual symbol set still appear in requests to the destination."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 1
+how = "The scheme maps data onto words or ordinary-looking parameter values, so symbol set and entropy scores look normal."
+gap = true
+needs = "full request content with a per-application baseline of parameter names and values"
+
+[[evasion]]
+defeats = 3
+how = "Posts are made irregular, padded and typed to match what they declare, so shape no longer stands out."
+still_seen = "Connection records still tie a process to a rare destination, where per-process connection logging is on."
+module = "network-connection-creation"

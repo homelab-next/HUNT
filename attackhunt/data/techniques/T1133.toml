@@ -139,3 +139,27 @@ basis = "analytic:AN1007"
 confirm = "An external session the account owner denies, or from infrastructure with no business reason, or an exposed unauthenticated service that ran commands or created workloads."
 refute = "Owner confirms the session, the device and network fit their history or a supplier agreement, and internal activity matches their role."
 open = "A first-seen source with a successful session but no odd follow-on and no reachable owner. Check the second factor record and device identity, reset credentials if unsure and keep watching the account."
+
+[[evasion]]
+defeats = 1
+how = "A valid account is used from a residential or mobile address in the expected country at normal hours, so location and time look right."
+still_seen = "Where the gateway logs client and device details, a first-seen device or client for that account remains."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Guessing is spread over many sources and a long period, or already stolen working credentials are used, so there is no burst of failures."
+still_seen = "The successful session still records account, source and time, to be compared with that account's history."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 4
+how = "Instead of changing the gateway, a relay or tunnel program that connects outward is run on an internal host."
+still_seen = "Where connection logging is on, that host's process holds a long-lived outbound connection to the relay."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The attacker rides the real user's device or an already authenticated session, so address, device and second factor all match."
+gap = true
+needs = "per-session device posture and action-level logs that show activity the user did not perform"

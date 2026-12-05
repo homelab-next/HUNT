@@ -105,3 +105,21 @@ basis = "analytic:AN0054"
 confirm = "A process loaded a rare module from a writable or remote path, dropped by a suspicious source, and behaviour followed from it."
 refute = "The module belongs to an installed or developed application, with matching signer, writer and spread."
 open = "The load is odd but the file is gone or shows no behaviour. Recover it and search other hosts for its hash."
+
+[[evasion]]
+defeats = 1
+how = "The module is placed in a trusted program folder or given a plausible vendor-like name, so a filter on user-writable paths passes it."
+still_seen = "Where file creation in program folders is collected, an unusual process is recorded writing the module there."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The load is delayed well after the module is written, so a short write-then-load window does not join the two."
+still_seen = "The module load is still recorded where collected, with a path and signer that can be rated for rarity whatever the delay."
+module = "module-load"
+
+[[evasion]]
+defeats = 1
+how = "The code is mapped into memory without the operating system loader, so no module load of a file is recorded."
+gap = true
+needs = "memory scanning or inspection for executable regions not backed by a loaded module"

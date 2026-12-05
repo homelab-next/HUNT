@@ -25,6 +25,11 @@ need = "helpful"
 platform = "Windows"
 
 [[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
 id = "process-creation"
 need = "required"
 platform = "Linux"
@@ -120,3 +125,27 @@ basis = "analytic:AN0348"
 confirm = "Decoded traffic holds commands, results or host data exchanged with a destination that no owner explains."
 refute = "Decoded samples are expected protocol or product content from a known program."
 open = "Traffic is encoded but undecodable or encrypted, or the sending process is unknown. Tie it to a process first."
+
+[[evasion]]
+defeats = 1
+how = "Encoding and decoding happen inside the program, so no encoder command or script text is logged."
+still_seen = "Where HTTP or DNS content is read, the encoded values still appear in requests and can be decoded and compared with the destination's history."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "Encoded data is moved from HTTP bodies and headers into DNS query names or other protocol fields."
+still_seen = "Where query names are collected, long hex or Base32-like labels under one rare domain remain visible."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 3
+how = "Data is sent in small pieces at long, irregular intervals, so volume and ratio stay near normal."
+still_seen = "Connection records still show which process contacted the rare destination, to be judged over a window of weeks."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The encoded content travels inside TLS to a widely used service."
+gap = true
+needs = "decrypted request content from an inspection point or the service's own request logs"
