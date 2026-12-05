@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed the memory of a running Linux process by writing to its /proc/<pid>/mem file, using its memory map to place the code."
+benign = "Debuggers, memory dumpers, backup of process state, performance agents and runtime tools read /proc/<pid>/maps and mem; monitoring reads maps of every process. Reading is common, writing to another process's mem is rare. A process writing its own memory happens in some runtimes."
+blind = "File watches on /proc are often unsupported or unconfigured, so opens and writes may only show through syscall records or the command line. A compiled injector leaves no telling command. Once the target restarts the change is gone. Root can disable or evade local auditing."
+next = ["T1055.008", "T1003.007", "T1055.014", "T1620", "T1070.004"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+why = "The command line is often the only record of dd or a script writing process memory"
+
+[[steps]]
+platform = "Linux"
+look = "dd with of= pointing at /proc/<pid>/mem, often with seek= and bs=1."
+suspicious = "Any such write outside a documented debugging task."
+carry = "Command line, user, target PID, input file."
+basis = "ref:sigma:4cad6c64-d6df-42d6-8dae-eb78defdc415"
+
+[[steps]]
+platform = "Linux"
+look = "Opens for writing of another process's /proc/<pid>/mem, where syscall or file auditing records them."
+suspicious = "A writer that is a shell, interpreter or unpackaged binary, targeting a daemon or another user's process."
+carry = "Writer, target, user, time."
+basis = "analytic:AN1494"
+
+[[steps]]
+platform = "Linux"
+look = "The preparation: reading /proc/<pid>/maps of one chosen process, then parsing offsets or searching libraries for instruction gadgets."
+suspicious = "A script reading maps then writing mem of the same PID within seconds."
+carry = "Script content, target, sequence."
+basis = "analytic:AN1494"
+
+[[steps]]
+platform = "Linux"
+look = "ASLR turned off: sysctl -w kernel.randomize_va_space=0 or the personality call that disables it."
+suspicious = "Disabled on a server just before access to another process."
+carry = "Who, when, parent chain."
+basis = "ref:sigma:e497a24e-9345-4a62-9803-b06d7d7cb132"
+
+[[steps]]
+platform = "Linux"
+look = "The target process: crashes, unexpected children, connections, changed mappings or stack contents."
+suspicious = "A stable service that crashes or spawns a shell after its memory was opened."
+carry = "Crash records, children, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Origin of the writer: its session, source address, privilege gain beforehand and dropped files."
+suspicious = "Root obtained shortly before, or files in /tmp or /dev/shm removed afterwards."
+carry = "Account, source, files."
+basis = "writer"
+
+[disposition]
+confirm = "A process wrote into another's memory through /proc with no debugging purpose, or the target ran foreign code afterwards."
+refute = "A known tool operated by an owner for debugging or checkpointing, with matching records."
+open = "Only reads of maps and mem are seen. Check whether the reader is dumping credentials (a different technique) and watch for writes."

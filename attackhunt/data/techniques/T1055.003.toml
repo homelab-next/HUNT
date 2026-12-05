@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone suspended an existing thread in another running process, pointed it at their code and resumed it."
+benign = "Debuggers, crash reporters, profilers, security products and runtime tools suspend threads and read or set their context. They are signed, installed, and usually suspend all threads briefly without writing executable memory into a foreign process. Judge by the whole sequence, not by a suspend alone."
+blind = "Thread context changes are rarely logged by native auditing; without interface telemetry only the handle open and the effects show. Restored contexts leave the thread looking normal afterwards. Direct system calls evade user-level hooks."
+next = ["T1055.002", "T1055.004", "T1055.012", "T1106", "T1055"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "OpenThread or process opens granting suspend, get context and set context on threads of a process the source did not create."
+suspicious = "A source with no debugging role, especially from a user-writable path or a script or office process."
+carry = "Source, target, rights, user."
+basis = "analytic:AN0822"
+
+[[steps]]
+platform = "Windows"
+look = "The ordered calls SuspendThread, VirtualAllocEx, WriteProcessMemory, SetThreadContext, ResumeThread against one remote target."
+suspicious = "Context change that moves the instruction pointer into freshly written or unbacked memory, with no new remote thread."
+carry = "Call sequence, region address, timing."
+basis = "analytic:AN0822"
+
+[[steps]]
+platform = "Windows"
+look = "Access records with call stacks from document programs into other processes, where the stack passes through unknown memory."
+suspicious = "An office program opening another process with .NET frames and unbacked addresses in the stack."
+carry = "Call trace, source document, target."
+basis = "ref:sigma:7bdde3bf-2a42-4c39-aa31-a92b3e17afac"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell script block records (4104) declaring SetThreadContext, SuspendThread or ResumeThread with memory write imports."
+suspicious = "Native thread-manipulation imports in an ad hoc or encoded script."
+carry = "Script text, user, target chosen."
+basis = "ref:splunk:3f1a2b4c-d5e6-7890-abcd-ef1234567890"
+
+[[steps]]
+platform = "Windows"
+look = "Memory and threads of the target: threads executing in private executable regions."
+suspicious = "An existing worker thread now running unbacked code."
+carry = "Thread ID, region dump, hash."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What the target did after the resume: connections, children, credential access."
+suspicious = "Activity foreign to the program starting at the time of the context change, or a crash right after it."
+carry = "Destinations, children, crash records."
+basis = "writer"
+
+[disposition]
+confirm = "An unexplained process rewrote another's memory and a thread's context, and the target then executed foreign code."
+refute = "The source is a signed debugger or protection product, used by someone who needs it or deployed fleet-wide."
+open = "Only a thread-rights handle open is seen. Collect memory of the target and the source binary before concluding."

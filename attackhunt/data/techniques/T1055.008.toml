@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used ptrace to attach to a running Linux process and change its memory or registers so it runs their code."
+benign = "Debuggers and tracers (gdb, strace, ltrace), crash handlers, profilers and some sandboxes and language runtimes use ptrace. A developer traces their own processes on a development host. Tracing a child it started is normal. Attaching and writing into a long-running daemon of another user on a server is not."
+blind = "Without syscall auditing there is no record, and rules added later see nothing earlier. process_vm_writev and /proc memory writes avoid ptrace. A kernel-level implant can hide the tracer. Statically linked injectors under any name look like unknown binaries. Containers may not report to host auditing."
+next = ["T1055.009", "T1055.014", "T1003.007", "T1574.006", "T1014"]
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Linux"
+why = "Changed memory maps show injection when syscall records are missing"
+
+[[steps]]
+platform = "Linux"
+look = "Syscall audit records for ptrace: requests attach (16) or seize (0x4206), and who the target PID was."
+suspicious = "A tracer that is not a known debugger, targets that are not its children, or targets such as sshd, login, VPN or logging daemons."
+carry = "Tracer path, user, target PID and program, time."
+basis = "analytic:AN0579"
+
+[[steps]]
+platform = "Linux"
+look = "Write requests: POKETEXT (4), POKEDATA (5) and SETREGS (13), or register-set writes."
+suspicious = "Any memory poke or register change outside an interactive debugging session on a build or development host."
+carry = "Request types, count, target."
+basis = "analytic:AN0579"
+
+[[steps]]
+platform = "Linux"
+look = "The tracer: path, ownership, parent chain, how it got there; also python or shell scripts calling ptrace."
+suspicious = "Binary in /tmp or /dev/shm, owned by no package, deleted after start, or launched by a web service or startup script."
+carry = "Hash, parent chain, files."
+basis = "ref:hearth:H432"
+
+[[steps]]
+platform = "Linux"
+look = "Targets now: /proc/<pid>/maps and status (TracerPid) for executable anonymous or deleted-file mappings and unexpected shared objects."
+suspicious = "A daemon with rwx anonymous memory or a library from a temporary or deleted path."
+carry = "Mappings, dumped regions, library hashes."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Behaviour of the target after attach: children, new sockets, credential or log file access."
+suspicious = "A daemon that starts a shell or opens connections it never made before."
+carry = "Destinations, commands."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Permissive settings: kernel.yama.ptrace_scope lowered, or a capability to trace granted to a binary."
+suspicious = "The setting set to 0 shortly before the attach, or an unexpected file with the sys_ptrace capability."
+carry = "Who changed it and when."
+basis = "writer"
+
+[disposition]
+confirm = "An unexplained process attached to another and wrote to it, and foreign code or behaviour appears in the target."
+refute = "The tracer is a packaged debugging tool run by an owner on their own process, with a stated reason."
+open = "Attach is recorded without writes, or the target has restarted. Examine the tracer binary and watch the target."

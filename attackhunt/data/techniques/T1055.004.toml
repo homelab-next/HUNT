@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone queued their code as an asynchronous procedure call to a thread of another process, often one just created suspended."
+benign = "Windows and many programs queue calls to their own threads for I/O completion. Software installers, sandboxes, security products and compatibility shims create processes suspended and prepare them before resume. What matters is a queue into a foreign process pointing at memory the source wrote, from a source without that history."
+blind = "Queuing a call is not logged natively and many collectors do not record it. No remote thread is created, so thread-creation hunts miss it. Atom table writes (AtomBombing) avoid WriteProcessMemory. A queued call only runs when the thread becomes alertable."
+next = ["T1055.003", "T1055.012", "T1055.001", "T1134.004", "T1055"]
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "QueueUserAPC, NtQueueApcThread or NtQueueApcThreadEx where the target thread belongs to another process."
+suspicious = "Source from a writable path or script host; the routine address is unbacked memory, or LoadLibrary with a DLL path just written."
+carry = "Source, target, routine address."
+basis = "analytic:AN0277"
+
+[[steps]]
+platform = "Windows"
+look = "Early Bird: a child created suspended, then allocation and write into it and an APC before ResumeThread."
+suspicious = "A parent in a temporary or profile folder, unsigned, starting a normally trusted binary with no usual arguments."
+carry = "Parent, child command line, creation flags."
+basis = "ref:hearth:H335"
+
+[[steps]]
+platform = "Windows"
+look = "Handle opens with thread set-context or process write rights, followed by queued calls to many threads of one target."
+suspicious = "Spraying calls across all threads of a process such as explorer.exe or a service host."
+carry = "Target, thread count, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Script block records (4104) importing QueueUserAPC or OpenThread together with VirtualAllocEx and WriteProcessMemory."
+suspicious = "Such imports in interactive, encoded or downloaded scripts."
+carry = "Script text, user, parent."
+basis = "ref:splunk:3f1a2b4c-d5e6-7890-abcd-ef1234567890"
+
+[[steps]]
+platform = "Windows"
+look = "The child or target afterwards: network use, children, modules; memory regions that are private and executable."
+suspicious = "A freshly started system binary connecting out or injecting onward without ever doing its normal job."
+carry = "Destinations, memory dump, hashes."
+basis = "writer"
+
+[disposition]
+confirm = "A foreign process queued a call into memory it had written in another, and that process then ran code unlike its own."
+refute = "The source is a signed installer, sandbox or protection product with that behaviour on all its hosts."
+open = "A suspended child is seen without call telemetry. Check its memory and parent binary; compare with other launches by that parent."

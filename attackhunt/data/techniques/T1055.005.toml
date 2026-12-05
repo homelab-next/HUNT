@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered thread local storage callback pointers of a process or executable so their code runs before its normal entry point."
+benign = "Many legitimate programs ship TLS callbacks: runtime libraries, protected or packed commercial software, anti-tamper and licensing wrappers. Those callbacks are in the file on disk, point inside its own image and are the same wherever that build is installed. A difference between disk and memory, or a pointer outside the image, is what counts."
+blind = "No native event records a TLS directory change. This depends on memory inspection or interface telemetry at the moment of injection. A file shipped with a malicious callback looks like any packed program. Short-lived processes may be gone before inspection."
+next = ["T1055.012", "T1055.002", "T1027.002", "T1574", "T1055"]
+
+[[evidence]]
+id = "process-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Remote writes into the headers or TLS directory area of another process, usually a child still suspended, with protection changes on those pages."
+suspicious = "VirtualProtectEx or WriteProcessMemory aimed at the image base region of a process the writer just started."
+carry = "Source, target, addresses written."
+basis = "analytic:AN1289"
+
+[[steps]]
+platform = "Windows"
+look = "The creating sequence around it: suspended process creation, section unmapping or remapping, then resume."
+suspicious = "These from an unsigned or recently dropped parent; no context change is needed when a callback does the transfer, so do not require one."
+carry = "Parent, child, command lines."
+basis = "analytic:AN1289"
+
+[[steps]]
+platform = "Windows"
+look = "Compare the TLS directory and callback array in memory with the file on disk."
+suspicious = "Callbacks present only in memory, or pointing to private memory outside any module."
+carry = "Callback addresses, region dump."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Rare executables with TLS callbacks that appeared recently: unsigned, in writable folders, with callbacks doing work before the entry point."
+suspicious = "A new, rare, unsigned file whose callback decodes or injects."
+carry = "File hash, path, origin."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Activity of the target before or right at start-up: module loads, connections and children inconsistent with the program."
+suspicious = "A system binary loading odd modules or connecting out immediately on creation."
+carry = "Modules, destinations, timing."
+basis = "writer"
+
+[disposition]
+confirm = "A process's callbacks differ from its file or point to injected memory, and the code behind them is not part of the program."
+refute = "Callbacks match the file on disk and the file is a known signed or licensed-protected build."
+open = "Memory was not captured and only the suspicious writes remain. Keep the parent sample and hunt its launches elsewhere."
