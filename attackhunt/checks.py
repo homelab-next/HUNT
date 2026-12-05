@@ -1,0 +1,247 @@
+"""Mechanical checks of the written files. A plan with a problem is not served.
+
+check(data_dir) -> list of "<file>: <problem>"; an empty list is clean.
+"""
+
+import re
+import tomllib
+from pathlib import Path
+
+from .model import DISPOSITIONS, is_external, load_attack, same
+
+# caps in characters; "step" is look, suspicious and carry together
+CAPS = {"hypothesis": 300, "step": 600, "benign": 600, "blind": 600, "disposition": 600,
+        "external": 600, "why": 600, "triage": 600, "module": 600}
+STEPS_PER_PLATFORM = 8
+
+# written text names evidence, never a security product, a SIEM or a vendor's field. Operating-system artefacts and
+# attacker tools are allowed. An entry ending in "." or "_" is a field prefix.
+DENIED = (
+    "splunk", "sourcetype", "elasticsearch", "elastic security", "elastic stack", "kibana", "logstash", "winlogbeat",
+    "opensearch", "wazuh", "qradar", "arcsight", "logrhythm", "sumo logic", "graylog", "exabeam", "securonix",
+    "datadog", "chronicle", "microsoft sentinel", "azure sentinel", "fortisiem", "insightidr",
+    "crowdstrike", "sentinelone", "carbon black", "cortex xdr", "cybereason", "tanium", "trellix", "mcafee",
+    "symantec", "sophos", "trend micro", "kaspersky", "rapid7", "palo alto", "fortinet",
+    "microsoft defender", "windows defender", "defender for endpoint", "defender for identity",
+    "defender for office", "defender for cloud", "sysmon", "osquery", "zeek", "suricata", "snort", "ocsf",
+    "deviceprocessevents", "devicenetworkevents", "devicelogonevents", "devicefileevents",
+    "data.win.", "win.eventdata.", "win.system.", "winlog.", "_source.", "data_json",
+)
+_DENIED = [(term, re.compile(r"(?<![a-z0-9])" + re.escape(term) + (r"(?![a-z0-9])" if term[-1].isalnum() else "")))
+           for term in DENIED]
+
+PLAN_KEYS = ("author", "hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind", "triage", "external")
+EVIDENCE_KEYS = ("id", "need", "platform", "why")
+STEP_KEYS = ("platform", "look", "suspicious", "carry", "basis")
+TRIAGE_KEYS = ("if", "then")
+MODULE_KEYS = ("title", "what", "attributes", "retention", "blind_spots", "benign_noise")
+
+
+def components(skeletons):
+    """The data components MITRE's analytics refer to: the names a module may have."""
+    return {e["component_id"] for s in skeletons.values() for a in s["detection"]["analytics"] for e in a["evidence"]}
+
+
+def _strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+
+
+def _denied(data):
+    found = {term for text in _strings(data) for term, pattern in _DENIED if pattern.search(text.lower())}
+    return [f"denied term {term!r}" for term in sorted(found)]
+
+
+def _unknown(table, keys, where, out):
+    out += [f"unknown key {key!r}{where}" for key in table if key not in keys]
+
+
+def _text(table, key, out, label=None, cap=None, required=True):
+    """The text under a key, checked; '' when it is not there or not text."""
+    label = label or key
+    value = table.get(key)
+    if value is None or value == "":
+        if required:
+            out.append(f"missing {label}")
+        return ""
+    if not isinstance(value, str):
+        out.append(f"{label} must be text")
+        return ""
+    if cap is not None and len(value) > cap:
+        out.append(f"{label} is {len(value)} characters, the cap is {cap}")
+    return value
+
+
+def _tables(data, key, out):
+    value = data.get(key, [])
+    if isinstance(value, list) and all(isinstance(item, dict) for item in value):
+        return value
+    out.append(f"{key} must be a list of tables")
+    return []
+
+
+def plan_problems(number, data, skeletons, modules):
+    """What is wrong with one plan. modules is the set of module ids there are."""
+    skeleton = skeletons[number]
+    out = []
+    _unknown(data, PLAN_KEYS, "", out)
+    _text(data, "author", out, cap=100)
+    out += _denied(data)
+    if is_external(skeleton["tactics"]):
+        _text(data, "external", out, cap=CAPS["external"])
+        if set(data) & set(PLAN_KEYS) - {"author", "external"}:
+            out.append("an external technique has only author and external")
+        return out
+    if "external" in data:
+        out.append("external is only for a reconnaissance or resource-development technique")
+
+    for key in ("hypothesis", "benign", "blind"):
+        _text(data, key, out, cap=CAPS[key])
+    disposition = data.get("disposition", {})
+    if not isinstance(disposition, dict):
+        out.append("disposition must be a table")
+        disposition = {}
+    _unknown(disposition, DISPOSITIONS, " in disposition", out)
+    for key in DISPOSITIONS:
+        _text(disposition, key, out, f"disposition.{key}", CAPS["disposition"])
+
+    following = data.get("next", [])
+    if not isinstance(following, list) or not all(isinstance(item, str) for item in following):
+        out.append("next must be a list of technique IDs")
+        following = []
+    out += [f"next names unknown technique {item!r}" for item in following if item not in skeletons]
+    if len(set(following)) != len(following) or number in following:
+        out.append("next must name other techniques, each once")
+
+    platforms = {p.lower() for p in skeleton["platforms"]}
+
+    def platform_of(entry, where):
+        value = _text(entry, "platform", out, f"{where} platform")
+        if value and value.lower() not in platforms:
+            out.append(f"{number} does not list platform {value!r} ({where})")
+        return value
+
+    entries, seen = _tables(data, "evidence", out), set()
+    for position, entry in enumerate(entries, 1):
+        where = f"evidence {position}"
+        _unknown(entry, EVIDENCE_KEYS, f" in {where}", out)
+        component = _text(entry, "id", out, f"{where} id")
+        platform = platform_of(entry, where)
+        _text(entry, "why", out, f"{where} why", CAPS["why"], required=False)
+        if entry.get("need") not in ("required", "helpful"):
+            out.append(f"{where}: need must be \"required\" or \"helpful\"")
+        if component and component not in modules:
+            out.append(f"unknown evidence module {component!r}")
+        if (component, platform.lower()) in seen:
+            out.append(f"{where} repeats {component!r} for {platform}")
+        seen.add((component, platform.lower()))
+        if entry.get("need") == "required" and component and platform and not entry.get("why"):
+            named = {e["component_id"] for a in skeleton["detection"]["analytics"]
+                     if any(same(platform, p) for p in a["platforms"]) for e in a["evidence"]}
+            if component not in named:
+                out.append(f"no analytic for {platform} names required evidence {component!r}; say why")
+
+    steps, triage = _tables(data, "steps", out), _tables(data, "triage", out)
+    if skeleton["subtechniques"]:
+        if "steps" in data:
+            out.append("a parent technique has triage, not steps")
+        if not triage:
+            out.append("missing triage")
+    else:
+        if "triage" in data:
+            out.append("triage is only for a technique with sub-techniques")
+        if not steps:
+            out.append("missing steps")
+        if not entries:
+            out.append("missing evidence")
+
+    analytics = {a["id"] for a in skeleton["detection"]["analytics"]}
+    count = {}
+    for position, step in enumerate(steps, 1):
+        where = f"step {position}"
+        _unknown(step, STEP_KEYS, f" in {where}", out)
+        platform = platform_of(step, where)
+        count.setdefault(platform.lower(), [platform, 0])[1] += 1
+        length = sum(len(_text(step, key, out, f"{where} {key}")) for key in ("look", "suspicious", "carry"))
+        if length > CAPS["step"]:
+            out.append(f"{where} is {length} characters, the cap is {CAPS['step']}")
+        basis = _text(step, "basis", out, f"{where} basis")
+        kind, _, value = basis.partition(":")
+        if kind == "analytic" and value:
+            if value not in analytics:
+                out.append(f"{where}: analytic {value} is not of {number}")
+        elif kind == "evidence" and value:
+            if value not in modules:
+                out.append(f"unknown evidence module {value!r}")
+        elif basis and basis != "writer":
+            out.append(f"{where}: basis must be analytic:<id>, evidence:<module> or writer")
+    out += [f"{n} steps for {platform}, the cap is {STEPS_PER_PLATFORM}"
+            for platform, n in count.values() if n > STEPS_PER_PLATFORM]
+
+    pointed = []
+    for position, entry in enumerate(triage, 1):
+        where = f"triage {position}"
+        _unknown(entry, TRIAGE_KEYS, f" in {where}", out)
+        _text(entry, "if", out, f"{where} if", CAPS["triage"])
+        then = _text(entry, "then", out, f"{where} then")
+        if then and skeleton["subtechniques"]:
+            if then not in skeleton["subtechniques"]:
+                out.append(f"{then!r} is not a sub-technique of {number}")
+            if then in pointed:
+                out.append(f"{where} repeats {then}")
+        pointed.append(then)
+    return out
+
+
+def module_problems(data):
+    out = []
+    _unknown(data, MODULE_KEYS, "", out)
+    for key in MODULE_KEYS:
+        if key != "attributes":
+            _text(data, key, out, cap=CAPS["module"])
+    attributes = data.get("attributes")
+    if not isinstance(attributes, list) or not attributes or \
+            not all(isinstance(a, str) and a and len(a) <= 100 for a in attributes):
+        out.append("attributes must be a list of plain names, each at most 100 characters")
+    return out + _denied(data)
+
+
+def load(path):
+    """(the file's content, None) or (None, the problem)."""
+    try:
+        return tomllib.loads(Path(path).read_bytes().decode("utf-8")), None
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError, RecursionError) as error:
+        return None, f"not readable TOML: {str(error)[:200]}"
+
+
+def _folder(data_dir, folder, names, wrong, problems_of):
+    out = []
+    directory = Path(data_dir, folder)
+    for path in sorted(directory.iterdir()) if directory.is_dir() else []:
+        label = f"{folder}/{path.name}"
+        if path.suffix != ".toml" or path.stem not in names:
+            out.append(f"{label}: {wrong}")
+            continue
+        data, broken = load(path)
+        out += [f"{label}: {p}" for p in ([broken] if broken else problems_of(path.stem, data))]
+    return out
+
+
+def check(data_dir):
+    data_dir = Path(data_dir)
+    skeletons = load_attack(data_dir)
+    if not skeletons:
+        return ["attack: no skeletons"]
+    modules = {p.stem for p in data_dir.glob("evidence/*.toml")}
+    return [
+        *_folder(data_dir, "evidence", components(skeletons), "not a data component of any analytic",
+                 lambda _, data: module_problems(data)),
+        *_folder(data_dir, "techniques", skeletons, "not a live technique ID",
+                 lambda number, data: plan_problems(number, data, skeletons, modules)),
+    ]

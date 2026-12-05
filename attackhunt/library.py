@@ -7,18 +7,13 @@ import difflib
 import hashlib
 import re
 import sqlite3
-import tomllib
+import weakref
 from pathlib import Path
 
+from . import checks
 from .model import Hunt, Technique, UnknownTechnique, load_attack
 
 DATA = Path(__file__).parent / "data"
-
-
-def read_toml(path):
-    """A written file as (its content, the SHA-256 of its bytes)."""
-    data = Path(path).read_bytes()
-    return tomllib.loads(data.decode("utf-8")), hashlib.sha256(data).hexdigest()
 
 
 class Library:
@@ -28,7 +23,12 @@ class Library:
         # lower case -> MITRE's spelling
         self.platforms = {p.lower(): p for s in self.skeletons.values()
                           for p in [*s["platforms"], *(p for a in s["detection"]["analytics"] for p in a["platforms"])]}
-        self.modules = {p.stem: read_toml(p)[0] for p in sorted(self.data_dir.glob("evidence/*.toml"))}
+        # a module that fails its checks is left out, so a plan that needs it is not served
+        self.modules = {}
+        for path in sorted(self.data_dir.glob("evidence/*.toml")):
+            data, broken = checks.load(path)
+            if not broken and not checks.module_problems(data):
+                self.modules[path.stem] = data
         self._index = None
 
     def name_of(self, number):
@@ -56,7 +56,11 @@ class Library:
         technique = Technique(**skeleton, library=self)
         path = self.data_dir / "techniques" / f"{number}.toml"
         if path.is_file():
-            technique.hunt = Hunt.from_dict(*read_toml(path))
+            data, broken = checks.load(path)
+            technique.rejected = [broken] if broken else \
+                checks.plan_problems(number, data, self.skeletons, set(self.modules))
+            if not technique.rejected:
+                technique.hunt = Hunt.from_dict(data, hashlib.sha256(path.read_bytes()).hexdigest())
         return technique
 
     def _build_index(self):
@@ -84,6 +88,7 @@ class Library:
     def index(self):
         if self._index is None:
             self._index = self._build_index()
+            weakref.finalize(self, self._index.close)
         return self._index
 
     def _values(self, query):

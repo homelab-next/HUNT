@@ -22,6 +22,10 @@ class UnknownPlatform(ValueError):
     pass
 
 
+class PlanRejected(ValueError):
+    pass
+
+
 def load_attack(data_dir):
     """The generated skeletons, keyed by technique ID."""
     found = {}
@@ -74,6 +78,8 @@ class Technique:
     detection: dict
     mitigations: list
     hunt: Hunt | None = None
+    # why a written plan is not served; empty when there is none or it is sound
+    rejected: list = field(default_factory=list)
     # the library the technique came from: evidence modules and the other techniques
     library: object = field(default=None, repr=False)
 
@@ -130,6 +136,10 @@ class Technique:
             return f"not covered: {self.id} does not list {platform}"
         if name == "detection":
             return self._detection(platform)
+        if self.rejected:
+            more = f" (and {len(self.rejected) - 3} more)" if len(self.rejected) > 3 else ""
+            raise PlanRejected(f"the plan of {self.id} is rejected, run hunt check: "
+                               f"{'; '.join(p[:200] for p in self.rejected[:3])}{more}")
         return self._hunt_section(name, platform)
 
     def _summary(self):
