@@ -1,0 +1,110 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An account or mailbox inside the organisation is under someone else's control and is sending lures to colleagues by mail or chat."
+benign = "Newsletters, shared mailboxes, automated notifications, e-signature and file-share invitations all send links in bulk from inside. They have a known sender and recipient list, a stable template and links to sanctioned domains, and the owner knows about them. A person forwarding a received phish to ask about it sends once, to the security or helpdesk team."
+blind = "Messages in encrypted or unlogged chat, personal mail, or voice leave nothing. Without message-trace link and attachment data you see only counts. A single, well-written message in a real thread to one colleague is very hard to tell apart. Clicks on unmanaged phones are invisible to host records."
+next = ["T1566.001", "T1566.002", "T1078.004", "T1114.003", "T1564.008", "T1204", "T1539"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "macOS"
+why = "mail server records show who sent what?"
+
+[[steps]]
+platform = "Office Suite"
+look = "Message trace for internal-to-internal mail: per sender, recipients per hour, new subjects, links and attachment types against their own history."
+suspicious = "A sudden fan-out to many or unusual colleagues (finance, administrators), the same subject or URL from a person who rarely mails them, messages then deleted from Sent."
+carry = "Sender, subject, URL, attachment hash, recipient list, send time."
+basis = "analytic:AN0147"
+
+[[steps]]
+platform = "Office Suite"
+look = "The sender's sign-ins and mailbox changes before the send: new address, device or client, MFA changes, inbox rules that move or delete replies, consented applications."
+suspicious = "A first-seen session sends the messages, or a rule hides bounces and replies minutes before."
+carry = "Session address, user agent, rule, application ID."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Chat and collaboration audit: messages and file uploads with links, new group chats, external or file-share invitations, grouped by sender."
+suspicious = "The same link or file posted to many people or channels by one user, or an account messaging people it never has."
+carry = "Sender, link or file hash, recipients, session."
+basis = "analytic:AN0150"
+
+[[steps]]
+platform = "Windows"
+look = "Mail automation on hosts: a process other than the mail client or an Office program driving Outlook through COM, or Outlook started by a script host."
+suspicious = "Contacts enumerated and messages sent by an unsigned or rare process, or while the user is away."
+carry = "Process, parent, hash, user, sent items."
+basis = "ref:hearth:H145"
+
+[[steps]]
+platform = "Windows"
+look = "On recipients: files saved from the mail or chat client, Office or browser starting a shell or script host, and credential pages visited after the message arrived."
+suspicious = "Execution or a credential prompt within a short time of delivery, on more than one recipient."
+carry = "Recipients who opened, hashes, destinations; reset their credentials and hunt them."
+basis = "analytic:AN0147"
+
+[[steps]]
+platform = "Linux"
+look = "Local mail server records for internal senders with many internal recipients; on recipients, mail clients leading to curl, wget, python or shells and files run from download folders."
+suspicious = "A service or user account that does not normally send mail doing so, or execution straight after opening."
+carry = "Sender, queue ID, recipients, command lines."
+basis = "analytic:AN0148"
+
+[[steps]]
+platform = "macOS"
+look = "Mail or chat applications followed by script execution: osascript, open of a URL, curl or a terminal descending from them; new quarantined files from messages."
+suspicious = "An attachment or link from a colleague that leads to a password dialog from a script, or a downloaded program."
+carry = "Message, file hash, process tree, destination."
+basis = "analytic:AN0149"
+
+[disposition]
+confirm = "The sender denies the messages, or they came from a session the sender did not make, and they carry a harvesting page or a payload."
+refute = "The sender confirms the message and its purpose, the session is their usual one, and links and attachments check clean."
+open = "The sender confirms nothing or the content is gone. Retrieve a recipient's copy, check recipients' later sign-ins, and look for hiding or forwarding rules."

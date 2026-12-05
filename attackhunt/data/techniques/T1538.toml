@@ -1,0 +1,100 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with a stolen cloud, identity or SaaS account is browsing the provider's web console to learn what exists."
+benign = "Administrators, auditors, finance staff and new joiners click through consoles every day. Their sign-ins come from usual devices and networks, with MFA, and match their role and working hours; billing and report views recur monthly. Console pages fire many read calls by themselves, so a burst of reads after login is normal on its own."
+blind = "Many dashboard page views create no audit entry, or only background read calls that do not show what was looked at. Screenshots and what was read on screen are invisible. A hijacked session cookie on the user's own network looks like the user."
+next = ["T1078.004", "T1539", "T1580", "T1526", "T1087.004", "T1069.003"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-storage-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "ConsoleLogin or equivalent: user, address, user agent, MFA used. Compare with the identity's history, including identities that normally use only API keys."
+suspicious = "First console login for a service-like identity, no MFA, new country or hosting-provider address, or a federated console URL minted from a key."
+carry = "Identity, session, address, user agent."
+basis = "analytic:AN0808"
+
+[[steps]]
+platform = "IaaS"
+look = "Read calls inside that console session: Describe, List and Get across many services, security findings, billing, IAM pages."
+suspicious = "A sweep over services and regions unrelated to the user's job, or security tooling and billing viewed first."
+carry = "Services and resources viewed, in order."
+basis = "analytic:AN0808"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Portal sign-ins and administrator console access: new device, location or client, then user, application, role and policy pages."
+suspicious = "A non-administrator opening administrator pages, or access right after MFA fatigue, a factor reset or a new device registration."
+carry = "Account, session ID, address, pages."
+basis = "analytic:AN0809"
+
+[[steps]]
+platform = "Office Suite"
+look = "Admin centre sign-ins and report or configuration views in the audit log."
+suspicious = "An account with a newly granted or never-used admin role reviewing users, mail flow, sharing or security settings."
+carry = "Account, role history, views, source."
+basis = "analytic:AN0810"
+
+[[steps]]
+platform = "SaaS"
+look = "Application sign-ins followed by admin, reporting or export pages."
+suspicious = "Unfamiliar address or device on a high-privilege account viewing admin dashboards, then exports."
+carry = "Account, session, pages, any download."
+basis = "analytic:AN0811"
+
+[disposition]
+confirm = "Console access the account owner denies, from an unfamiliar source, reading security, user or resource pages outside their role."
+refute = "The owner confirms the session, device and source are theirs and the pages fit their job."
+open = "Only the sign-in is recorded. Judge the sign-in itself and watch the account for later API calls, new credentials or changes."

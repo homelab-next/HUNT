@@ -1,0 +1,139 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone deleted, disabled, locked, re-credentialed or stripped rights from accounts so their legitimate users or administrators can no longer get in."
+benign = "Leaver processing, dormant-account clean-up, licence reclaim and incident responders resetting passwords do the same operations. They come from the known identity automation or helpdesk identity, match HR or ticket records, and leave administrators able to sign in. Lockouts also follow stale saved passwords on a phone, service or mapped drive: the source host is the user's own and repeats on a schedule."
+blind = "Changes made by editing account databases or offline disks may record nothing. A session revoked or a permission removed on one document site may not appear in identity audit. If the logging administrator accounts are the ones removed, later records may be unreadable to you. Mass lockouts caused by password guessing look alike until the failures are read."
+next = ["T1485", "T1486", "T1529", "T1489", "T1098", "T1078", "T1110.003"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+why = "cmdlets that change accounts?"
+
+[[evidence]]
+id = "user-account-deletion"
+need = "helpful"
+platform = "Windows"
+why = "deletions have their own events?"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-deletion"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "user-account-deletion"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "IaaS"
+why = "cloud audit holds the removal calls"
+
+[[steps]]
+platform = "Windows"
+look = "Account changes: 4724 (reset by another), 4725 (disabled), 4726 (deleted), 4740 (lockout), 4738 (changed); removals from privileged groups 4729, 4733, 4757. Domain accounts on domain controllers, local ones on the host. Count targets per actor and window against baseline."
+suspicious = "One actor hitting many accounts, or any change to administrators, backup or break-glass accounts, off hours or by a non-helpdesk identity."
+carry = "Actor, logon ID, source host, list of targets, times."
+basis = "analytic:AN0334"
+
+[[steps]]
+platform = "Windows"
+look = "Commands behind it: net user <name> <password>, /active:no or /delete; Set-ADAccountPassword, Disable-ADAccount, Remove-ADUser, Set-LocalUser, Remove-LocalUser; loops over a user list. Also logoff.exe after quser, or a forced restart, soon afterwards."
+suspicious = "A script that walks every user or every administrator, run from a shell with an unusual parent or pushed to many hosts, followed by sessions being logged off."
+carry = "Script content, parent chain, hosts reached, the new password pattern if visible."
+basis = "ref:atomic:T1531"
+
+[[steps]]
+platform = "Linux"
+look = "passwd or chpasswd against other users, usermod -L or -s, userdel, chage -E, gpasswd -d from sudo or wheel; direct writes to /etc/passwd, /etc/shadow or authorized_keys files. Tie each to the audit user id and the SSH login it came from."
+suspicious = "Several accounts locked or removed in one session, root's password changed, keys of other administrators emptied, from a login source not seen before."
+carry = "Audit user id, source address, targets, commands."
+basis = "analytic:AN0335"
+
+[[steps]]
+platform = "macOS"
+look = "sysadminctl -deleteUser or -resetPasswordFor, dscl . -delete or -passwd, removal from the admin group with dseditgroup, and the terminal or remote session that ran them."
+suspicious = "Local administrators removed or re-passworded outside device management, especially on several machines."
+carry = "Command, parent process, session user, hosts."
+basis = "analytic:AN0336"
+
+[[steps]]
+platform = "ESXi"
+look = "Host management and shell logs for esxcli system account remove or set, permission removal, and the RemoveUser method; who was signed in and from where."
+suspicious = "Accounts or the root password changed from an address that is not a management host, often just before virtual machines are powered off or encrypted."
+carry = "Session user, source address, targets, later VM operations."
+basis = "analytic:AN0337"
+
+[[steps]]
+platform = "SaaS"
+look = "Identity and application audit for deactivate, suspend, delete, password reset, MFA factor reset or removal and administrator role removal. Group by actor and window."
+suspicious = "A burst of deactivations or factor resets, other administrators removed first, or an actor signing in from a new network or client shortly before."
+carry = "Actor, client, address, targets, first action time."
+basis = "analytic:AN0338"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail and tenant audit: user disabled or deleted, password reset, Remove-Mailbox or Set-Mailbox changes that cut access, roles removed, sessions revoked. Check the actor's sign-ins around them."
+suspicious = "Global or mail administrators removed by a newly privileged or newly signed-in account, or many users blocked at once."
+carry = "Actor, sign-in details, affected users and roles."
+basis = "analytic:AN0338"
+
+[[steps]]
+platform = "IaaS"
+look = "Cloud audit for DeleteUser, DeleteLoginProfile, UpdateLoginProfile, DeactivateMFADevice, UpdateAccessKey to inactive, detached or removed policies, or the provider's equivalents."
+suspicious = "One principal removing others' console access, keys or MFA, in particular the other administrators, with its own access left intact."
+carry = "Principal, access key ID, address, targets."
+basis = "writer"
+
+[disposition]
+confirm = "Removal or change of accounts that no request explains, by an actor or source with no such duty, above all when administrators, backup or recovery accounts are hit or destruction follows."
+refute = "Every affected account maps to a leaver, clean-up or response ticket, the actor and source are the usual ones, and recovery accounts still work."
+open = "The actor is shared automation or a real administrator whose account may be stolen. Confirm out of band, trace how that session signed in, and keep checking for further removals."

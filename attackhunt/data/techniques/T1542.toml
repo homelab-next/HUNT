@@ -1,0 +1,30 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Something that runs before the operating system (firmware, component firmware, boot sectors, boot loader or device boot image) was changed to survive reinstallation."
+benign = "Vendor firmware updates, operating system servicing, bootloader packages, disk encryption setup and planned network image upgrades change the same things. They match a vendor version and hash, a change window and many hosts alike."
+blind = "Host records come from above the layer attacked and can be lied to. Many firmware and component changes leave no record; offline reading of flash or disk may be the only evidence."
+next = ["T1495", "T1601", "T1014", "T1553.006"]
+
+[[triage]]
+if = "the evidence concerns the main system firmware (BIOS or UEFI flash): vendor flash or update tools run unexpectedly, firmware version or secure boot settings differ from inventory, wpbbin.exe appears, or an implant survives a disk replacement. On network gear, an unexplained system firmware upload. Carry: host or device model, firmware version, tool, account, time"
+then = "T1542.001"
+
+[[triage]]
+if = "the evidence concerns the firmware of one component (disk, network card, management controller, GPU or similar): a firmware download command or update tool aimed at a device, a changed device firmware revision, a fault that follows the hardware into a rebuilt system. Carry: device model, serial, firmware revision, tool, account"
+then = "T1542.002"
+
+[[triage]]
+if = "the evidence concerns what is on the boot disk: raw writes to the master or volume boot record, new or changed files on the EFI system partition, boot loader, kernel or initrd altered outside package updates, boot entries added. Carry: disk, partition, file hashes, writing process, boot configuration"
+then = "T1542.003"
+
+[[triage]]
+if = "a Cisco device's ROM monitor was upgraded or replaced: upgrade rom-monitor commands, a ROM version that differs from the fleet, a reload after the transfer. Carry: device, ROM version, image file and source, session"
+then = "T1542.004"
+
+[[triage]]
+if = "a network device is set to load its operating system over the network: boot system tftp in the configuration, a boot message naming a TFTP server, TFTP transfers of images at reload. Carry: device, server address, image name and hash, who changed the configuration"
+then = "T1542.005"
+
+[disposition]
+confirm = "Boot code or firmware differs from a vendor-verified copy with no change that explains it."
+refute = "Versions, hashes and boot settings match vendor releases and an approved update."
+open = "No trusted reference copy exists. Capture the image or sectors offline and ask the vendor."

@@ -1,0 +1,69 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with cloud credentials created resources in a region this organisation does not use, to stay out of sight."
+benign = "A new project, disaster-recovery build or latency expansion legitimately opens a region: it is in a design record, made by the usual deployment pipeline with tags, and logging is set up there. Provider services and global consoles make read-only calls in every region. Infrastructure-as-code scans also enumerate all regions without creating anything."
+blind = "If audit logging is not enabled for all regions, or monitoring services are off there, creation may be unrecorded; the bill or an inventory is then the only trace. Resources deleted before you look leave only audit entries within retention. Use of an already approved region is not covered."
+next = ["T1578", "T1496", "T1078.004", "T1580", "T1685"]
+
+[[evidence]]
+id = "instance-start"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-storage-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-creation"
+need = "helpful"
+platform = "IaaS"
+why = "creation calls carry the region"
+
+[[evidence]]
+id = "instance-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Build the list of regions used over a long baseline. Then find every create or run call (RunInstances, CreateBucket, functions, volumes, clusters) in any other region."
+suspicious = "Any creation outside the list; large or accelerator instance types, many at once, or repeated failures from quota limits."
+carry = "Region, principal, access key ID, source address, resource IDs."
+basis = "ref:splunk:fa4089e2-50e3-40f7-8469-d2cc1564ca59"
+
+[[steps]]
+platform = "IaaS"
+look = "Region and visibility changes: opting in to a disabled region (EnableRegion), quota increase requests, and whether audit logging and threat monitoring cover the region."
+suspicious = "A region enabled or quota raised by a principal that never did so, or logging narrowed to some regions."
+carry = "Who, when, which setting."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "What the same principal did before: GetCallerIdentity, listing of regions and quotas, console sign-in, new keys or roles."
+suspicious = "Region-by-region probing from a new address or client, then creation within hours."
+carry = "Credential, address, user agent, all regions touched."
+basis = "analytic:AN0690"
+
+[[steps]]
+platform = "IaaS"
+look = "Take a live inventory of every region and read network flow data where it exists for the new resources."
+suspicious = "Resources with no tags or owner, instances running hot, sustained outbound traffic to few destinations (mining or relay)."
+carry = "Resource list, start times, destinations, cost."
+basis = "analytic:AN0690"
+
+[disposition]
+confirm = "Resources in an unused region that no owner claims, created by credentials used from an unusual source or by a principal that does not deploy."
+refute = "An owner and change record cover the region, and the principal, source and pipeline match normal deployment."
+open = "Resources exist but creation records are missing. Inventory the region, check cost data for the start date, and review the account's credentials."
