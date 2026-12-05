@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone walked device management information over SNMP to collect system, interface, routing and neighbour details."
+benign = "Network management and discovery systems walk large object trees from fixed addresses on a schedule; a new monitoring tool or a re-discovery after changes does a full walk. Confirm the host is a listed manager using the expected version and credentials. Misconfigured agents with stale strings cause steady failures."
+blind = "SNMP agents seldom log successful reads. Versions 1 and 2c carry no strong identity and can be spoofed. Version 3 encryption hides the objects read. Walks from a compromised manager look authorised. Flows give volume, not content."
+next = ["T1602.002", "T1040", "T1110.001", "T1018", "T1016"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+why = "reply size shows how much was returned"
+
+[[steps]]
+platform = "Network Devices"
+look = "Who talks SNMP (UDP 161) to each device. Build the list of managers, versions and object scope over 30 days or more."
+suspicious = "A new source, a workstation or outside address, or one source sweeping many devices."
+carry = "Source, devices, version, first and last seen."
+basis = "ref:hearth:B031"
+
+[[steps]]
+platform = "Network Devices"
+look = "Walk behaviour: GETNEXT and GETBULK counts, object ranges and reply bytes per source and device."
+suspicious = "Long sequential walks or whole-tree reads well above that pair's baseline, or reads of routing, neighbour, user and configuration objects by a poller that never asked."
+carry = "Object ranges, request count, reply volume, window."
+basis = "analytic:AN1249"
+
+[[steps]]
+platform = "Network Devices"
+look = "Authentication failures and community strings or user names offered."
+suspicious = "Several strings or users from one source, defaults such as public or private, or failures followed by large replies."
+carry = "Strings tried (handle as secrets), the one that worked, source."
+basis = "analytic:AN1249"
+
+[[steps]]
+platform = "Network Devices"
+look = "SNMP configuration changes: communities, users, read-write access, access lists, allowed views, trap targets."
+suspicious = "Write access or a new community added, an access list removed, or a view widened outside change work."
+carry = "Lines changed, account and source of the change."
+basis = "analytic:AN1249"
+
+[[steps]]
+platform = "Network Devices"
+look = "SetRequests and configuration-copy objects (such as the vendor config-copy MIB), then transfers started by the device."
+suspicious = "Any write from an unapproved source: this has moved from reading variables to taking or changing the configuration."
+carry = "Objects written, server address named; follow as a configuration dump."
+basis = "ref:hearth:H235"
+
+[disposition]
+confirm = "A source outside the managers walked device data and got answers, or a manager walked far beyond its normal scope without reason."
+refute = "The source is an approved manager or scanner and the versions, objects and timing are usual."
+open = "Requests from an odd source with unclear replies, or a possibly spoofed address. Check reply flows and the device's access list."

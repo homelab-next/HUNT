@@ -1,0 +1,34 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone pulled configuration or management data from network devices or their management repositories to map the network and harvest secrets."
+benign = "Monitoring systems poll devices every few minutes and backup jobs copy configurations nightly, from fixed hosts to fixed servers. Inventory and compliance scans add bursts. Compare source, protocol, objects asked for and destination with the approved managers before judging volume."
+blind = "Reads often are not logged on the device. Spoofed source addresses mislead on connectionless protocols. Theft from a compromised management server looks like its normal work. Encrypted management sessions hide the content."
+next = ["T1602.001", "T1602.002", "T1040", "T1552", "T1078"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+why = "reply volume shows whether data left"
+
+[[triage]]
+if = "the access is SNMP reading management variables: get-next or bulk walks over many object identifiers, community string failures or guesses, from a source that is not a manager. Carry: source, device, version, community or user, object ranges, reply volume"
+then = "T1602.001"
+
+[[triage]]
+if = "the whole configuration file was taken: show or copy of running or startup configuration, a write to SNMP config-copy objects, Smart Install requests, or a file transfer from the device. Carry: device, method, destination, file name, account, secrets inside"
+then = "T1602.002"
+
+[disposition]
+confirm = "An unapproved source retrieved configuration or large management data, or a device sent its configuration somewhere new."
+refute = "Source, account, protocol, schedule and destination match an approved manager or backup job."
+open = "Requests are seen but not whether they were answered. Check replies in flows and rotate exposed secrets if likely."

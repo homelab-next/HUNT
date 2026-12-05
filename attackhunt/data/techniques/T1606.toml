@@ -1,0 +1,33 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone manufactured a web credential (cookie, assertion, token) with a stolen or self-made secret and used it to reach a service without logging in."
+benign = "Long-lived sessions, token refresh, service integrations, log gaps and proxies make sessions appear without a nearby login. Automation requests temporary cloud credentials constantly. Look at the full token lifetime back and at the identity's normal clients before calling a credential forged."
+blind = "A well-forged credential is accepted as genuine, so the evidence is mostly the missing issuance. That needs complete issuer logs. Offline forging leaves nothing, and applications often do not log session or token identifiers."
+next = ["T1552.004", "T1550.004", "T1550.001", "T1539", "T1528", "T1484.002"]
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "web-credential-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[triage]]
+if = "the forged item is an application's session cookie: sessions with no login behind them, cookie values made from a stolen application key, cookie stores written or requests carrying hand-built cookies. Carry: user, application, session ID, source address, user agent"
+then = "T1606.001"
+
+[[triage]]
+if = "the forged item is a SAML assertion: federated sign-ins with no matching identity provider issuance, odd issuer, lifetime or claims, or access to the token-signing key or federation trust settings. Carry: assertion ID, issuer, user, claims, application, address"
+then = "T1606.002"
+
+[disposition]
+confirm = "A credential is accepted that the issuer has no record of issuing, or its claims or lifetime cannot be produced by the legitimate issuer."
+refute = "The issuance is found, with a normal login, client and claims."
+open = "Issuer logs are incomplete. Treat the signing secret as suspect if its host or store was accessed, and widen collection. Other forged tokens (temporary cloud keys, pre-authentication keys) stay under this technique."

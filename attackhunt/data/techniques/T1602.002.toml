@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone retrieved a network device's full configuration file, with its addressing, rules and credential material, to use against the network."
+benign = "Configuration backup and compliance jobs pull or receive configurations on a schedule from known hosts; engineers display configuration while troubleshooting and copy it before changes. Match source, account, destination server and time to those jobs and tickets."
+blind = "Display commands may not be logged without command accounting. A copy over an encrypted session hides content. A stolen backup server or repository gives the same files without touching a device. Old configurations stay useful to the thief for a long time."
+next = ["T1602.001", "T1552", "T1110.002", "T1078", "T1556.004"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Commands that dump or move configuration: show running-config or startup-config, copy running-config to a remote target, export commands."
+suspicious = "An account or source that does not do this, the same command across many devices in minutes, or output redirected off the device."
+carry = "Device, account, source, command, destination."
+basis = "analytic:AN0647"
+
+[[steps]]
+platform = "Network Devices"
+look = "Logins to devices before the retrieval, successful and failed."
+suspicious = "Source outside the management ranges, guessing before success, or a service account used interactively."
+carry = "Account, source, times, other devices it reached."
+basis = "analytic:AN0647"
+
+[[steps]]
+platform = "Network Devices"
+look = "Transfers originating at devices: TFTP (UDP 69), FTP, SCP."
+suspicious = "A destination that is not the backup server, particularly outside your network, or a device that has never sent files."
+carry = "Destination, file name, bytes, time."
+basis = "ref:hearth:H235"
+
+[[steps]]
+platform = "Network Devices"
+look = "SNMP writes to configuration-copy objects (vendor config-copy MIB, under 1.3.6.1.4.1.9.9.96) and the resulting config-copy log entries."
+suspicious = "A SetRequest from an unapproved or spoofed-looking source followed by a transfer from that device."
+carry = "Source, community, server address and file name set."
+basis = "ref:hearth:H235"
+
+[[steps]]
+platform = "Network Devices"
+look = "Smart Install traffic (TCP 4786) to switches that offer it."
+suspicious = "Any request from a host that is not the designated director, especially from outside."
+carry = "Source, switches contacted, transfers that follow."
+basis = "ref:hearth:B031"
+
+[disposition]
+confirm = "A configuration was displayed or copied by an unapproved account or source, or a device sent it to an unapproved destination."
+refute = "The retrieval is a known backup, audit or ticketed session going to the usual place."
+open = "A transfer or request is seen without content or account. Assume exposure of secrets if replies were large and rotate them."
