@@ -78,7 +78,7 @@ basis = "analytic:AN1252"
 
 [[steps]]
 platform = "Windows"
-look = "Tampering around the time: the ScriptBlockLogging policy key under HKLM\\SOFTWARE\\Policies, Set-PSReadLineOption SaveNothing, Clear-History, and the user's ConsoleHost_history.txt."
+look = "Tampering around the time: the ScriptBlockLogging policy key under HKLM\\SOFTWARE\\Policies, Set-PSReadLineOption -HistorySaveStyle SaveNothing, Clear-History, and the user's ConsoleHost_history.txt."
 suspicious = "Logging turned off, history disabled or deleted, or a gap in 4104 while PowerShell processes kept starting. PowerShell 7 logs to its own channel: check it is collected."
 carry = "Who changed it and when; widen the window to before the change."
 basis = "writer"

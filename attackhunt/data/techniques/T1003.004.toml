@@ -67,7 +67,7 @@ basis = "ref:sigma:252902e3-5830-4cf6-bf21-c22083dfd5cf"
 
 [[steps]]
 platform = "Windows"
-look = "Memory route: handles to lsass.exe with read rights, and modules or scripts of credential tools (Mimikatz lsadump::secrets, Invoke-Mimikatz)."
+look = "Memory route: handles to lsass.exe with read rights, and modules or scripts of credential tools (Mimikatz, Invoke-Mimikatz). lsadump::secrets itself reads the SECURITY hive through the registry, so it need not open LSASS."
 suspicious = "An unsigned or unexpected process, or powershell.exe, reading LSASS; command lines naming lsadump or sekurlsa; token elevation to SYSTEM just before."
 carry = "Process, access mask, hash, user."
 basis = "analytic:AN1212"

@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is extracting password hashes, keys or cleartext credentials from an operating system's stores or memory."
 benign = "Backup, directory replication, security and forensic tools read the same stores, and administrators dump process memory for faults. Each has a known binary, account, host and schedule or ticket; judge the reader and the purpose, then use the sub-technique plan."
-blind = "Dumping offline from a copied disk or snapshot, kernel-level readers and tools that avoid process records may leave nothing. Credentials taken from password managers and keychains are other techniques."
+blind = "Dumping offline from a copied disk or snapshot, kernel-level readers and tools that avoid process records may leave nothing. Password managers and other password stores belong to T1555; the macOS keychain steps here overlap T1555.001."
 next = ["T1078", "T1110.002", "T1550.002", "T1021", "T1555"]
 
 [[evidence]]

@@ -89,7 +89,7 @@ platform = "Linux"
 look = "node (also deno or bun) executions: parent, user, working directory, script path, and -e or --eval inline code."
 suspicious = "Started by a web server account, cron or a shell in a web session; script in /tmp, /dev/shm or a hidden folder; a runtime binary renamed or unpacked into a user folder on a host that has no development role."
 carry = "Command line, script copy and hash, parent, user."
-basis = "ref:sigma:8537c866-072e-460d-bfff-aaf39cbd73d3"
+basis = "analytic:AN0735"
 
 [[steps]]
 platform = "Linux"
@@ -97,6 +97,13 @@ look = "Package install and server processes: children and connections of npm li
 suspicious = "An install step reading credential files, contacting hosts other than the package registry, or adding cron or service files; a node web service starting sh with an outbound socket."
 carry = "Package name and version, project, children, destinations, secrets exposed on the host."
 basis = "ref:hearth:H199"
+
+[[steps]]
+platform = "Windows"
+look = "node.exe (also deno or bun) executions, including renamed or relocated copies (original file name or product): path, parent, script path and -e or --eval inline code."
+suspicious = "A runtime unpacked under AppData, ProgramData or Temp, started by a script, shortcut, installer or scheduled task on a host with no development role; inline code that fetches over http and starts processes."
+carry = "Runtime path and hash, command line, script copy, parent, destinations."
+basis = "ref:sigma:8537c866-072e-460d-bfff-aaf39cbd73d3"
 
 [disposition]
 confirm = "Script of unknown origin executed and then fetched, dropped, harvested or persisted, or a server runtime spawned commands its application never issues."

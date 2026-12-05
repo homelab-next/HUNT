@@ -106,7 +106,7 @@ basis = "analytic:AN0653"
 
 [[steps]]
 platform = "ESXi"
-look = "Changes to files on datastores that should be static (ISO images, templates, logs), followed by outbound HTTP POSTs from the host."
+look = "Changes to files on datastores that should be static (ISO images, templates), followed by outbound HTTP POSTs from the host."
 suspicious = "A size or modification time change with no administrative task, and a host that then posts file-like content to an outside address."
 carry = "Datastore path, hashes, account, destination."
 basis = "analytic:AN0654"
