@@ -1,0 +1,138 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is trying username and password pairs leaked from other places against our logon services, hoping some users reused them."
+benign = "A stale password in a mapped drive, phone, script or service fails repeatedly for one account, not many. Proxies and VPN gateways put many users behind one address, with mostly successes. Password expiry causes bursts after a change. Scanners and tests have known sources and windows. A broken sync client retries one name at a fixed interval."
+blind = "Logs do not show the password, so this cannot be proved different from guessing or spraying by records alone. A good list with few wrong pairs gives mostly successes. Attempts spread over many addresses and days stay under any rate. Third-party services where users reused passwords are not visible. Some services log no source or no failures."
+next = ["T1110.003", "T1110.001", "T1078", "T1589.001", "T1621", "T1556.006"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "4625 per source: distinct accounts, SubStatus (0xC0000064 no such user, 0xC000006A bad password), logon type. On domain controllers also 4771 and 4776. Compare with the source's baseline."
+suspicious = "Many names, few tries each, a good share unknown to you; then 4624 from that source."
+carry = "Source, names tried, successes, service."
+basis = "analytic:AN1262"
+
+[[steps]]
+platform = "Linux"
+look = "sshd and PAM failures per source, including Invalid user lines, across all hosts together."
+suspicious = "One source or related addresses trying many different names once or twice, including people's names or mail-style names that are not local accounts, followed by an accepted password."
+carry = "Sources, names, accepted logon, session activity."
+basis = "analytic:AN1263"
+
+[[steps]]
+platform = "macOS"
+look = "Authentication failures for screen sharing, remote login and management services in unified logs."
+suspicious = "Rotating usernames from one remote source, unlike a user mistyping at the console."
+carry = "Source, names, service, any success."
+basis = "analytic:AN1264"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Failed and successful sign-ins by address, network owner, client string and application (bad password results), over hours and days."
+suspicious = "Many accounts with one or two tries from rotating addresses sharing a client string or network; legacy or password-only protocols; success then MFA prompt or new location."
+carry = "Cluster attributes, accounts, successes."
+basis = "analytic:AN1265"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail and office sign-ins, including webmail and older mail protocols, grouped the same way."
+suspicious = "Failures across many mailboxes from one client IP or client string; a success followed by mailbox rules or bulk reads."
+carry = "Accounts, protocol, successes, follow-up."
+basis = "analytic:AN1269"
+
+[[steps]]
+platform = "SaaS"
+look = "Each SaaS application's login failures, and list of tried names against your user list."
+suspicious = "Many failures for personal-style or former employees' addresses, or names from other domains; success for an account without MFA."
+carry = "App, source, names, successes."
+basis = "analytic:AN1266"
+
+[[steps]]
+platform = "Network Devices"
+look = "AAA, RADIUS, TACACS and device or VPN logs for failures by source."
+suspicious = "Many unique usernames from one source against management or VPN login, then one success."
+carry = "Device, source, names, commands after login."
+basis = "analytic:AN1267"
+
+[[steps]]
+platform = "Containers"
+look = "Cluster API and container login records for rejected authentications by source."
+suspicious = "Repeated rejected credentials for differing users from one external address, then an accepted request."
+carry = "Source, identities, verbs after success."
+basis = "analytic:AN1268"
+
+[[steps]]
+platform = "IaaS"
+look = "Cloud console sign-in events with failure results, by source address and user."
+suspicious = "One source failing against many users, then a success; probing of names that do not exist."
+carry = "Source, users, MFA status, API calls after success."
+basis = "analytic:AN1270"
+
+[disposition]
+confirm = "Many different accounts were tried from related sources and at least the pattern, or a following success, is unexplained; any success means that password is known to the attacker."
+refute = "Failures trace to a user's own device, an application with a stale secret, a gateway aggregating normal users, or a scheduled test."
+open = "A distributed low-rate pattern with no success, or a success with no further activity. Reset affected accounts, check them against known leaks and require a second factor."

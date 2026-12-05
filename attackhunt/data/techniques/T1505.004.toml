@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone installed or replaced a module, ISAPI filter or extension in IIS so that their code runs inside the web server and sees or answers its requests."
+benign = "Products such as mail, URL rewriting, authentication, compression, monitoring and application frameworks register modules during installation or patching: signed, under Program Files or the Windows folder, present on every server of the same role, matching an installer and change record. Administrators remove or add modules when hardening. Application releases add managed modules in web.config."
+blind = "A module that only watches or answers special requests creates no child process and may write nothing to web logs, which it can also suppress. Replacing a legitimate DLL leaves registration unchanged. Managed modules loaded from an application folder may not appear in the server-wide list. Without file, load and configuration records only a current inventory shows them."
+next = ["T1505.003", "T1190", "T1056", "T1071.001", "T1685", "T1543.003"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory global modules, managed modules, ISAPI filters and extensions on every IIS server (applicationHost.config, web.config, Get-WebGlobalModule). Stack name, path, hash and signer across the role."
+suspicious = "An entry on few servers; unsigned; path in Temp, ProgramData, a web folder or an odd system subfolder; a name imitating a built-in module with a different file."
+carry = "Server, module name, DLL path, hash, signer, scope."
+basis = "ref:splunk:20db5f70-34b4-4e83-8926-fa26119de173"
+
+[[steps]]
+platform = "Windows"
+look = "Configuration change records: IIS configuration operational event 29 for added or removed modules, and writes to applicationHost.config and web.config."
+suspicious = "A module added outside a deployment, by an interactive user or a web process; a built-in removed and a look-alike added."
+carry = "Old and new value, user, time."
+basis = "ref:sigma:dd857d3e-0c6e-457b-9b48-e82ae7f86bd7"
+
+[[steps]]
+platform = "Windows"
+look = "Registration commands: appcmd.exe install or add module, New-WebGlobalModule, Enable-WebGlobalModule, gacutil /I, and restarts such as iisreset."
+suspicious = "Run by w3wp.exe or its children, a remote session or an unusual account, pointing at a freshly written DLL."
+carry = "Command line, parent, account, DLL."
+basis = "ref:splunk:38fe731c-1f13-43d4-b878-a5bbe44807e3"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs loaded by w3wp.exe, stacked by path, hash and signer; new or overwritten DLLs under inetsrv, the global assembly cache and application bin folders."
+suspicious = "A first-seen unsigned DLL loaded by worker processes; a DLL written by something other than an installer or release job; file times set older than neighbours."
+carry = "DLL, writer, application pool, first load time."
+basis = "analytic:AN0184"
+
+[[steps]]
+platform = "Windows"
+look = "Behaviour of w3wp.exe after the load: child processes, outbound connections and files written."
+suspicious = "Shells or discovery commands, credential or capture files appearing in odd folders, connections to external hosts."
+carry = "Command lines, files, destinations."
+basis = "analytic:AN0184"
+
+[[steps]]
+platform = "Windows"
+look = "Web logging changes: httpLogging dontLog set, log fields or targets removed, through configuration events or commands."
+suspicious = "Logging reduced around the time a module appeared."
+carry = "Change, actor, gap start and end."
+basis = "ref:sigma:e8ebd53a-30c2-45bd-81bb-74befba07bdb"
+
+[[steps]]
+platform = "Windows"
+look = "Web, proxy and network records for requests that behave specially: unusual headers or cookies, same path with varied response size, search-engine-only responses."
+suspicious = "Few source addresses sending ordinary-looking URLs that get unusual answers; redirects or injected content seen only by some visitors."
+carry = "Sources, request samples, dates; test other servers."
+basis = "writer"
+
+[disposition]
+confirm = "A DLL that no product or application team owns is registered in or loaded by IIS, or a legitimate component's file was replaced, particularly with matching command, capture or traffic behaviour."
+refute = "The component is signed or matches a vendor or release package by hash, is deployed consistently, and its change has a record."
+open = "An unfamiliar unsigned module with no malicious behaviour seen. Obtain the DLL and its source from the application owner, analyse it and compare against a clean build."

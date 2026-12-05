@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with root added or loaded a kernel module or extension and arranged for it to load again, to run code in the kernel for persistence, privilege or hiding."
+benign = "Drivers for graphics, storage, virtualisation, VPN and security agents are built or loaded after kernel updates, often by DKMS or the installer, unsigned on some systems: same module across similar hosts, from a package, at update or boot time. Hotplug loads in-tree modules on demand. Mac vendors ship signed extensions that device management approves."
+blind = "A rootkit already loaded can hide its module, files and processes from the host's own tools and stop records; boot from trusted media or use memory analysis. Loads before auditing starts, in the initial ramdisk, or by direct syscall with renamed tools may not name a command. Code injected through other kernel features is not a module."
+next = ["T1014", "T1068", "T1543.002", "T1553.006", "T1685.002", "T1070"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "kernel-module-load"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "kernel-module-load"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "insmod, modprobe and rmmod use, and init_module or finit_module audit records, with caller and parent. Baseline by host group."
+suspicious = "Loads from /tmp, home or /dev/shm; by a shell in a remote or web-service process tree; at odd times with no update; load then deletion of the file."
+carry = "Command, user, parent chain, module file."
+basis = "analytic:AN1243"
+
+[[steps]]
+platform = "Linux"
+look = "New .ko files and changes under /lib/modules; download or compile activity (make, gcc, kernel headers installed) before them."
+suspicious = "A module that no package owns, built on a production server, or named like a stock module but different in hash from the same kernel elsewhere."
+carry = "Path, hash, owner package, builder."
+basis = "analytic:AN1243"
+
+[[steps]]
+platform = "Linux"
+look = "Boot persistence: /etc/modules, /etc/modules-load.d, /etc/modprobe.d (including install lines that run commands) and units or scripts calling insmod."
+suspicious = "A new entry for an unpackaged module, or a modprobe rule running a shell command."
+carry = "File, line, writer, time."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Kernel log and state: out-of-tree, unsigned or verification-failed taint messages; compare /proc/modules, /sys/module and lsmod with peers."
+suspicious = "New taint on one host with no driver change; a module visible in one listing and missing from another."
+carry = "Module name, taint time, differences."
+basis = "ref:hearth:H280"
+
+[[steps]]
+platform = "macOS"
+look = "kextload, kmutil load and spctl use, and new or changed bundles in /Library/Extensions."
+suspicious = "A kext added from Terminal or a script, outside an installer or management push."
+carry = "Command, bundle ID, path, user."
+basis = "analytic:AN1244"
+
+[[steps]]
+platform = "macOS"
+look = "Loaded extensions and the KextPolicy database: bundle identifier, Team ID and approval."
+suspicious = "A non-Apple extension from an unfamiliar developer, newly approved or present on very few Macs."
+carry = "Identifier, Team ID, hash, approval time."
+basis = "analytic:AN1244"
+
+[[steps]]
+platform = "macOS"
+look = "Weakening beforehand: System Integrity Protection or startup security lowered (csrutil, recovery-mode changes, status reported by management)."
+suspicious = "Protection disabled on one Mac without a support case, followed by an extension install."
+carry = "Status change, time, who had the device."
+basis = "writer"
+
+[disposition]
+confirm = "A module or extension with no owner, package or approved vendor was loaded or set to load at boot, or listings disagree in a way that indicates hiding."
+refute = "The module matches a package or vendor release by hash and signer, appears across its host group and follows an update or approved install."
+open = "An unsigned in-house or unidentified module with no further signs. Preserve the file and memory, ask the owner, and compare the host from trusted media."

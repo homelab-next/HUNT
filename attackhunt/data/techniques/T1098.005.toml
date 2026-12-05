@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone who holds an account's password or session registered their own device or second-factor method to it, or joined a device to the tenant, to keep access and pass device-based controls."
+benign = "New starters, replaced phones, rebuilt laptops, bulk provisioning and helpdesk resets all register devices: expected naming, from the user's usual network or a staging office, at onboarding or with a ticket. Provisioning accounts enrol many devices by design. Virtual desktop pools register machines repeatedly. Confirm with the user by a channel the account does not control."
+blind = "Enrolment by an adversary who also controls the user's usual network or device looks normal. Platforms differ in what registration records contain, and audit retention may be short. Devices registered before the window show only in inventory. Local on-premises computer joins and changes to a phone number in other systems may not appear."
+next = ["T1556.006", "T1621", "T1078.004", "T1528", "T1566.004", "T1098"]
+
+[[evidence]]
+id = "active-directory-object-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "active-directory-object-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Directory audit: Add device, Register device, Add registered owner or user to device. Stack device name pattern, OS, actor and source over the retention period."
+suspicious = "Names or OS strings outside your standard, a generic default name, several devices for one user, or one source registering for many users."
+carry = "Device ID, name, user, source address, client string, time."
+basis = "analytic:AN0103"
+
+[[steps]]
+platform = "Identity Provider"
+look = "New or changed second-factor methods per user in identity and MFA provider logs."
+suspicious = "A method added from a new network or device, to a dormant or never-enrolled account, or old methods removed in the same session."
+carry = "User, method, phone or device details, source."
+basis = "ref:splunk:0488e814-eb81-42c3-9f1f-b2244973e3a3"
+
+[[steps]]
+platform = "Identity Provider"
+look = "The sign-in that preceded each registration: protocol, address, risk, prior failures, MFA prompts, password reset, device code flow."
+suspicious = "Registration minutes after a reset, a burst of prompts, a device code sign-in or a first-seen network."
+carry = "Session ID, source, the whole sequence."
+basis = "ref:hearth:H272"
+
+[[steps]]
+platform = "Identity Provider"
+look = "What the new device or method did: sign-ins using it, compliant-device claims, resources reached."
+suspicious = "Access to mail, files or admin portals from the new device soon after, especially where policy previously blocked the source."
+carry = "Resources, volume, further accounts."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On hosts: User Device Registration and device management enrolment logs, dsregcmd /join, and enrolment tools or scripts."
+suspicious = "Registration or enrolment started from a server, an unmanaged machine, by a script, or for a user who is not that host's user."
+carry = "Host, user, command, tenant, time."
+basis = "analytic:AN0104"
+
+[[steps]]
+platform = "Windows"
+look = "Cloud and management inventory for Windows devices added: name, owner, join type, first check-in and whether it matches an asset record."
+suspicious = "No asset record, default-looking name (DESKTOP-, WIN- or similar where you rename hosts), never checks in again or reports from an odd network."
+carry = "Device ID, owner, addresses, compliance state."
+basis = "ref:splunk:4cfe7afd-a22b-4af5-9520-39f7f6564e7f"
+
+[disposition]
+confirm = "A device or method that the user and IT do not recognise was added to an account or tenant, especially after a suspicious sign-in or followed by access through it."
+refute = "The user confirms it out of band and the device matches an asset, enrolment ticket or onboarding."
+open = "The user is unreachable or the asset record is incomplete. Disable the device or method pending confirmation and review the sign-ins that created and used it."

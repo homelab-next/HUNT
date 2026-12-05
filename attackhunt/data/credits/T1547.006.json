@@ -1,0 +1,50 @@
+{
+ "technique": "T1547.006",
+ "references": [
+  {
+   "id": "atomic:T1547.006",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Boot or Logon Autostart Execution: Kernel Modules and Extensions",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1547.006/T1547.006.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H280",
+   "source": "THORCollective/HEARTH",
+   "name": "Linux kernel rootkit loaded as a fake ACPI module and persisted by a systemd unit ordered before sysinit.target",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H280.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:106d7cbd-80ff-4985-b682-a7043e5acb72",
+   "source": "SigmaHQ/sigma",
+   "name": "Loading of Kernel Module via Insmod",
+   "author": "Pawel Mazur",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/auditd/syscall/lnx_auditd_load_module_insmod.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:18b5a1a0-6326-11ec-943a-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Linux Insert Kernel Module Using Insmod Utility",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_insert_kernel_module_using_insmod_utility.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:387b278a-6326-11ec-aa2c-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Linux Install Kernel Module Using Modprobe Utility",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_install_kernel_module_using_modprobe_utility.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
