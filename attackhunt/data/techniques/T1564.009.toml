@@ -51,3 +51,21 @@ basis = "writer"
 confirm = "A fork holds executable or encoded content that is extracted or run."
 refute = "The fork is legacy application data that nothing executes."
 open = "Unreadable fork data with no reader seen. Preserve the file with attributes and watch for access."
+
+[[evasion]]
+defeats = 2
+how = "A native program reads the fork itself, so no command names it."
+still_seen = "If the content is written out and run and process creation is recorded, a new unsigned executable from a temporary folder."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The fork's content is handed straight to an interpreter without writing an executable file."
+still_seen = "Where command lines are recorded, the command that reads the fork and feeds the interpreter."
+module = "command-execution"
+
+[[evasion]]
+defeats = "all"
+how = "A signed or familiar application reads and runs the content in memory."
+gap = true
+needs = "File access records that show reads of extended attributes by process."

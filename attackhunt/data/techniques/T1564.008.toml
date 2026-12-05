@@ -85,3 +85,27 @@ basis = "analytic:AN0553"
 confirm = "The owner did not make the rule and it hides mail that matters, often with a foreign sign-in."
 refute = "The owner or administrator explains the rule and its creation fits their usual access."
 open = "The rule is odd but its creation record is missing. Ask the owner, then review sent and deleted mail."
+
+[[evasion]]
+defeats = 1
+how = "The rule has an ordinary name, a narrow condition and a plausible folder."
+still_seen = "Where mailbox audit is retained, its creation record and parameters, tied to a session the owner does not recognise."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "An existing rule of the owner's is edited rather than a new one made."
+still_seen = "Where mailbox audit is retained, the rule change record with the new conditions or actions."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Messages are moved or deleted directly by a client with access, with no rule at all."
+still_seen = "Where item-level mailbox auditing is on, move and delete records from an unusual client or address."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "The rule is held only in a mail client or was made outside audit retention."
+gap = true
+needs = "An export of the current rules from each client and mailbox."

@@ -63,3 +63,27 @@ basis = "writer"
 confirm = "Behaviour or memory shows arguments other than those logged, with a parent that patched them."
 refute = "A known program sanitises its own arguments or the behaviour fits the logged line."
 open = "Behaviour disagrees but no memory evidence exists. Capture memory and the parent binary."
+
+[[evasion]]
+defeats = 1
+how = "The decoy line is chosen to fit what the process then does, so behaviour does not contradict it."
+still_seen = "For PowerShell with script block logging on, script text that differs from the recorded arguments."
+module = "script-execution"
+
+[[evasion]]
+defeats = 2
+how = "The real arguments are restored to the decoy after use, so a later live read agrees with the creation record."
+still_seen = "Where process access is recorded, the parent's memory write access to the child at start."
+module = "process-access"
+
+[[evasion]]
+defeats = 3
+how = "The patching is done by a familiar program, so the parent does not look unusual."
+still_seen = "Where interface call records exist, writes into the child's memory before it first runs."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = "all"
+how = "Memory is changed by means the sensors do not observe, and the visible behaviour fits the decoy."
+gap = true
+needs = "Kernel-level memory write records, or memory captured while the real arguments are present."

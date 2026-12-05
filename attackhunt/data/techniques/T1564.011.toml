@@ -80,3 +80,21 @@ basis = "analytic:AN0183"
 confirm = "A process kept alive this way runs unrecognised code or does unapproved work."
 refute = "It is a known job started by its owner."
 open = "The surviving process is unclear. Inspect its binary, open files and connections before stopping it."
+
+[[evasion]]
+defeats = 1
+how = "A service manager, scheduler or terminal multiplexer keeps the work running instead of nohup, setsid or disown."
+still_seen = "Where process records are retained, the program still running after the session that started it ended."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The program ignores the signals in its own code, so no trap or nohup text exists."
+still_seen = "The process surviving the end of its starting session, where start and session times are recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Errors are swallowed inside the script's own handling rather than with the named parameter or preference."
+still_seen = "Where script block logging is on, the script text with its download or execution calls."
+module = "script-execution"

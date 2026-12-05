@@ -85,3 +85,27 @@ basis = "analytic:AN0141"
 confirm = "Foreign code sits or runs in an excluded location."
 refute = "The files belong to the excluded product and verify as such."
 open = "An unverifiable file is in an excluded path. Submit a copy to scanning outside that path and examine its writer."
+
+[[evasion]]
+defeats = 1
+how = "The file takes the name and place of one of the excluded product's own files."
+still_seen = "Where file creation is recorded with a hash or writer, a changed or unsigned file the product's updater did not write."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The excluded application itself is made to write the file, so the writer looks expected."
+still_seen = "Where process creation is recorded, a shell or unusual child of that application, or execution of the new file."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Default or widely known exclusions are used without reading the host's configuration."
+still_seen = "Where file creation is recorded, new executable content inside those paths."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The location is skipped by an unpublished built-in rule that the exported list does not show."
+gap = true
+needs = "The scanner's effective skip rules, or scanning records showing which files were never examined."
