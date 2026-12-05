@@ -1,0 +1,41 @@
+{
+ "technique": "T1547.004",
+ "references": [
+  {
+   "id": "atomic:T1547.004",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Boot or Logon Autostart Execution: Winlogon Helper DLL",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1547.004/T1547.004.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2021-11-002",
+   "source": "mitre-attack/car",
+   "name": "Registry Edit with Modification of Userinit, Shell or Notify",
+   "author": "Lucas Heiligenstein",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2021-11-002.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:851c506b-6b7c-4ce2-8802-c703009d03c0",
+   "source": "SigmaHQ/sigma",
+   "name": "Winlogon Helper DLL",
+   "author": "Timur Zinniatullin, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_winlogon_helper_dll.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:bbf59793-6efb-4fa1-95ca-a7d288e52c88",
+   "source": "SigmaHQ/sigma",
+   "name": "Winlogon Notify Key Logon Persistence",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_winlogon_notify_key.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added a DLL to the LSA Authentication Packages list so that LSASS loads their code at every boot."
+benign = "The default is msv1_0. A few authentication, smart card or single sign-on products add their own package during installation: signed by the product's publisher, present in System32 on every host that has the product, with an install record. The value changes very rarely otherwise, so each addition deserves a name and an owner."
+blind = "Without registry auditing or monitoring the write is unseen. With no module-load collection and no 4610, a load shows only in later listing of LSASS modules. Replacing an existing package DLL leaves the registry unchanged. Code in LSASS can hide its later actions."
+next = ["T1547.005", "T1547.008", "T1556.002", "T1003.001", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Windows"
+why = "Security 4610 records each authentication package LSA loads."
+
+[[steps]]
+platform = "Windows"
+look = "Changes to the REG_MULTI_SZ value Authentication Packages under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa."
+suspicious = "Any added name beside the baseline; written by reg.exe, PowerShell or an unknown program rather than a product installer."
+carry = "Old and new list, writing process, account, host, time."
+basis = "analytic:AN0583"
+
+[[steps]]
+platform = "Windows"
+look = "List the value on every host and stack the names."
+suspicious = "A package on one or a few hosts, or a name close to a system DLL."
+carry = "Name, hosts, resolved file path, hash, signer."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Security 4610 (authentication package loaded), where Audit Security System Extension is on; compare names after each boot."
+suspicious = "A package path not seen at earlier boots of this host or on peers."
+carry = "Package path, boot time, host."
+basis = "evidence:user-account-authentication"
+
+[[steps]]
+platform = "Windows"
+look = "Modules loaded by lsass.exe at boot."
+suspicious = "A DLL that is unsigned, signed by an unexpected publisher or newly written."
+carry = "DLL path, hash, signer, load time."
+basis = "analytic:AN0583"
+
+[[steps]]
+platform = "Windows"
+look = "Creation of DLLs in System32 shortly before the registry change."
+suspicious = "A DLL dropped by a shell, script or remote copy rather than an installer."
+carry = "File, writer, logon session, source host."
+basis = "ref:atomic:T1547.002"
+
+[[steps]]
+platform = "Windows"
+look = "Processes started by lsass.exe, and its network connections where collected."
+suspicious = "A child such as a shell or editor, which LSASS has no ordinary reason to start."
+carry = "Child command line, time since boot, package list at the time."
+basis = "writer"
+
+[disposition]
+confirm = "LSASS loaded, or is set to load, a package that no installed product explains."
+refute = "The list holds only the default and known product packages, each signed and matching the product's files."
+open = "A new entry has no file, or the host has not rebooted since. Recover the DLL and trace the write before the next boot."

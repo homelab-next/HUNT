@@ -1,0 +1,136 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone configured an operating system to start their program or load their module automatically at boot or logon, to keep access or to gain the rights of whatever loads it."
+benign = "Installers, drivers, security and management agents, input tools and updaters register autostarts constantly. Judge by owner: a signed or package-owned file in its normal folder, the same on many hosts, added during a known install. Compare with a baseline per host role rather than one list for everything."
+blind = "Autostarts present before collection began show only by listing hosts. Offline disk or hive edits and firmware leave no write event. Network devices have no sub-technique here: compare their running and startup configuration and boot image with known good copies. A trusted file swapped under an unchanged entry is easy to miss."
+next = ["T1037", "T1053", "T1543", "T1546", "T1574", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "kernel-module-load"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "kernel-module-load"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "the change is a value under a Run or RunOnce key (including the policy Explorer\\Run key), or a file in a user's or the all-users Startup folder. It starts as the user at logon"
+then = "T1547.001"
+
+[[triage]]
+if = "a DLL name added to the Lsa value Authentication Packages; LSASS loads it at boot (Security 4610 where audited)"
+then = "T1547.002"
+
+[[triage]]
+if = "a subkey or DllName changed under Services\\W32Time\\TimeProviders; the time service's svchost loads the DLL"
+then = "T1547.003"
+
+[[triage]]
+if = "Winlogon values changed (Shell, Userinit, Notify) in HKLM or HKCU; the program is started by winlogon.exe or userinit.exe at logon"
+then = "T1547.004"
+
+[[triage]]
+if = "a DLL added to Lsa Security Packages or OSConfig\\Security Packages, or registered live; LSASS loads it as a security support provider (4622)"
+then = "T1547.005"
+
+[[triage]]
+if = "code loaded into the kernel at boot: a .ko with modules-load configuration, or a macOS kernel or system extension. A Windows driver installed as a service is T1543.003"
+then = "T1547.006"
+
+[[triage]]
+if = "a macOS com.apple.loginwindow plist under ~/Library/Preferences/ByHost lists an application to reopen at the next logon"
+then = "T1547.007"
+
+[[triage]]
+if = "a DLL inside lsass.exe by another route: NTDS extension values such as LsaDbExtPt, or a replaced or added LSA component DLL, not an authentication or security package list"
+then = "T1547.008"
+
+[[triage]]
+if = "a .lnk or similar shortcut was created or its target or arguments changed, so that opening it, often from Startup, runs something else"
+then = "T1547.009"
+
+[[triage]]
+if = "a driver DLL registered under Control\\Print\\Monitors or added with AddMonitor; spoolsv.exe loads it"
+then = "T1547.010"
+
+[[triage]]
+if = "a DLL registered as a print processor under Control\\Print\\Environments\\...\\Print Processors, in the spool prtprocs folder; spoolsv.exe loads it"
+then = "T1547.012"
+
+[[triage]]
+if = "a .desktop file added or changed in /etc/xdg/autostart or ~/.config/autostart on a Linux desktop session"
+then = "T1547.013"
+
+[[triage]]
+if = "a StubPath under Active Setup\\Installed Components runs once for each user at logon"
+then = "T1547.014"
+
+[[triage]]
+if = "a macOS login item: an entry shown in Login Items settings, registered through shared file lists, AppleScript or a helper inside an app's LoginItems folder. LaunchAgents are T1543.001"
+then = "T1547.015"
+
+[disposition]
+confirm = "An autostart entry nobody owns points at unrecognised code, or it loaded after boot or logon and acted for no known product."
+refute = "Every new or rare entry traces to a known, intact product or an administrative change."
+open = "The entry exists but its target is missing or has not yet run. Recover the file, find the writer, and check the next boot or logon."

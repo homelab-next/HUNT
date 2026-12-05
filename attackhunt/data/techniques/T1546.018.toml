@@ -1,0 +1,127 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed code in a Python startup hook (.pth import line, sitecustomize.py or usercustomize.py) so that it runs every time that interpreter starts."
+benign = "Packaging tools write .pth files all the time: editable installs, namespace packages and some coverage or instrumentation agents use import lines. Distributions ship a sitecustomize.py. These are small, tied to an installed package record, and the same on many hosts. A package record alone does not clear a file: a poisoned package installs its hook the normal way, so read the line."
+blind = "Environments in containers, notebooks and short-lived build runners may be gone before listing. Embedded or bundled interpreters keep their own site folders. File monitoring that excludes package installers misses poisoned packages. Interpreters started with -S or -I skip some or all of these hooks, so absence of a run proves little."
+next = ["T1195.001", "T1195.002", "T1059.006", "T1552.001", "T1546.004", "T1574"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+why = "The hook is a file; its write is the main trace on this platform too."
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+why = "The hook is a file; its write is the main trace on this platform too."
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+why = "The hook acts only when an interpreter starts."
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+why = "The hook acts only when an interpreter starts."
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+why = "Connections from Python processes that should make none."
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+why = "Connections from Python processes that should make none."
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+why = "Connections from Python processes that should make none."
+
+[[steps]]
+platform = "Linux"
+look = "New or changed *.pth, sitecustomize.py and usercustomize.py under system, virtual environment and per-user site-packages or dist-packages."
+suspicious = "Written by a shell or an unrelated process, or by a package install not asked for; .pth line starting with import that does more than add paths."
+carry = "Path, content, writer, user, package that claims it."
+basis = "analytic:AN0713"
+
+[[steps]]
+platform = "Linux"
+look = "Sweep site folders for .pth import lines and customize modules; stack by name and hash across hosts, including build runners."
+suspicious = "Rare file; encoded text, exec, subprocess or network calls; a name unlike any installed package."
+carry = "Hash, content, hosts, owner, first-seen time."
+basis = "ref:hearth:H351"
+
+[[steps]]
+platform = "Linux"
+look = "The same child process or connection under many unrelated Python parents."
+suspicious = "A tool, test run and package install each spawning shells, discovery commands or uploads within seconds of start."
+carry = "Child command lines, parents, destinations, files read."
+basis = "ref:hearth:H427"
+
+[[steps]]
+platform = "macOS"
+look = "Hook files under framework, package-manager and per-user (Library/Python) site-packages folders; same content checks."
+suspicious = "A per-user hook written without any package install, followed by Python started from launchd or unexpected connections."
+carry = "Path, content, writer, related launch items."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Hook files under Python's Lib\\site-packages, virtual environments and the user site under AppData\\Roaming\\Python."
+suspicious = "Hook written by a non-installer process, or python.exe and pythonw.exe starting cmd, PowerShell or other programs at every launch."
+carry = "Path, content, writer, child command lines."
+basis = "ref:atomic:T1546.018"
+
+[disposition]
+confirm = "A startup hook holds code unrelated to its package or nobody recognises, and Python processes act on it."
+refute = "Every hook line is explained by an installed, known package or a local configuration and does only path or instrumentation setup."
+open = "A hook runs code from a file that is missing or obfuscated and unread. Recover it before deciding."

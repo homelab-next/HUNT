@@ -1,0 +1,32 @@
+{
+ "technique": "T1547.003",
+ "references": [
+  {
+   "id": "atomic:T1547.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Boot or Logon Autostart Execution: Time Providers",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1547.003/T1547.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:e88a6ddc-74f7-463b-9b26-f69fc0d2ce85",
+   "source": "SigmaHQ/sigma",
+   "name": "New TimeProviders Registered With Uncommon DLL Name",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_timeproviders_dllname.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:5ba382c4-2105-11ec-8d8f-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Time Provider Persistence Registry",
+   "author": "Teoderick Contreras, Splunk, Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/time_provider_persistence_registry.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

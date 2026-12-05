@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered Winlogon's Shell, Userinit or Notify settings so that their program or DLL runs whenever a user logs on."
+benign = "Defaults are explorer.exe for Shell and the system userinit.exe (with a trailing comma) for Userinit. Kiosk and published-application hosts deliberately replace Shell; some logon, password or management products extend Userinit. Such changes follow the host's role, name a signed product and appear on all hosts of that role."
+blind = "Offline or unlogged hive edits show only by listing. Per-user values live in each user's hive, which listing misses when the user is not loaded. Notify packages are not honoured by current Windows, so a value there matters mainly on old hosts. Replacing explorer.exe or userinit.exe itself changes no key."
+next = ["T1547.001", "T1037.001", "T1546.012", "T1036.005", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to Shell or Userinit under ...\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon in HKLM, including Wow6432Node."
+suspicious = "A second program appended after the default, a changed path, or a write by reg.exe, a script or remote session."
+carry = "Old and new data, writer, account, host."
+basis = "ref:car:CAR-2021-11-002"
+
+[[steps]]
+platform = "Windows"
+look = "Shell or Userinit values created in a user's HKCU Winlogon key, which normally lack them."
+suspicious = "Any per-user Shell on a normal workstation, especially pointing into AppData."
+carry = "User SID, data, writer, time."
+basis = "ref:atomic:T1547.004"
+
+[[steps]]
+platform = "Windows"
+look = "Subkeys and DllName values under Winlogon\\Notify."
+suspicious = "A new package naming a DLL in an unusual folder."
+carry = "Package name, DLL, writer, operating system version."
+basis = "ref:sigma:bbf59793-6efb-4fa1-95ca-a7d288e52c88"
+
+[[steps]]
+platform = "Windows"
+look = "Commands and script blocks mentioning CurrentVersion\\Winlogon with a set or add operation."
+suspicious = "Values set to Shell or Userinit from a script, encoded command or remote execution."
+carry = "Command text, user, parent, source."
+basis = "ref:sigma:851c506b-6b7c-4ce2-8802-c703009d03c0"
+
+[[steps]]
+platform = "Windows"
+look = "Children of userinit.exe and winlogon.exe at logon, compared with peers."
+suspicious = "Anything besides the expected shell and logon helpers: script hosts, binaries from writable folders."
+carry = "Child command line, hash, user, logon time."
+basis = "analytic:AN1133"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs loaded into winlogon.exe."
+suspicious = "Unsigned or rare DLL not installed with a credential or management product."
+carry = "DLL path, hash, signer."
+basis = "analytic:AN1133"
+
+[disposition]
+confirm = "A Winlogon value adds or substitutes a program nobody owns, or winlogon.exe or userinit.exe started it at logon."
+refute = "The values are default, or their changes match the host's kiosk role or a known product."
+open = "The value was changed and restored, or the target is gone. Recover the file and check logons between the two times."

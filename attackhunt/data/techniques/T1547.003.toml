@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered or redirected a W32Time time provider DLL so that the Windows Time service loads their code at boot."
+benign = "Windows ships NtpClient, NtpServer and a virtual machine provider, whose DllName points to w32time.dll or vmictimeprovider.dll in System32. Hypervisor tools or specialised time hardware and software may add a signed provider, installed deliberately and present on all hosts of that type."
+blind = "Without registry monitoring only listing shows the entry. A genuine DLL replaced on disk leaves the key unchanged. A provider with Enabled set to 0 does not load until switched on. The service runs under a restricted account, so follow-on actions may come from elsewhere."
+next = ["T1124", "T1543.003", "T1574.001", "T1112", "T1070.009"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "New subkeys or changed DllName, Enabled or InputProvider under HKLM\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\TimeProviders."
+suspicious = "DllName other than w32time.dll or vmictimeprovider.dll, especially outside System32; a built-in provider redirected."
+carry = "Provider name, values before and after, writer, account."
+basis = "ref:splunk:5ba382c4-2105-11ec-8d8f-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "List provider subkeys across hosts; stack provider name and DllName."
+suspicious = "A provider or path found on few hosts."
+carry = "Pairs, hosts, file hash and signer."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs written shortly before the registry change."
+suspicious = "File in Public, Temp or ProgramData, or a new System32 DLL from a non-installer."
+carry = "Path, hash, writer, time."
+basis = "analytic:AN0341"
+
+[[steps]]
+platform = "Windows"
+look = "Modules loaded by the svchost.exe instance hosting W32Time."
+suspicious = "A DLL from an unusual folder, unsigned or rare."
+carry = "DLL, hash, host process command line, load time."
+basis = "analytic:AN0341"
+
+[[steps]]
+platform = "Windows"
+look = "net stop and net start or sc stop and sc start of w32time near the change, and reg.exe or PowerShell touching TimeProviders."
+suspicious = "An interactive or remote session restarting the time service right after writing the key."
+carry = "Command lines, user, parent, source of session."
+basis = "ref:atomic:T1547.003"
+
+[[steps]]
+platform = "Windows"
+look = "Child processes and connections of the time service's svchost.exe."
+suspicious = "Shells or tools, or connections other than time synchronisation."
+carry = "Command line, destination, ports."
+basis = "analytic:AN0341"
+
+[disposition]
+confirm = "A provider names a DLL that is neither a Windows one nor part of a known time product, or the time service loaded such a DLL."
+refute = "All DllName values point to intact Windows or known product files."
+open = "The key points to a missing file, or the service has not restarted since. Recover the file and the writer."
