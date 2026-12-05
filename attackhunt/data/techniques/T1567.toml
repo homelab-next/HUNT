@@ -1,0 +1,61 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent data out of the environment through a legitimate web service."
+benign = "Backup, sync, developer pushes, collaboration uploads and monitoring all send large amounts to web services. Compare service, account tenant, process, volume and timing with that user's and host's baseline; a sanctioned tenant used by its usual client fits."
+blind = "Encrypted traffic hides content and often the account used. Uploads from personal devices are unseen. Services with no sub-technique here, such as paste into webmail or AI chat, need the same volume and account checks."
+next = ["T1560", "T1005", "T1530", "T1048"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[triage]]
+if = "data went to a code hosting or repository service: git push, new remotes, repository creation or API commits to an account outside the organisation"
+then = "T1567.001"
+
+[[triage]]
+if = "data went to cloud file storage or sync: storage client or tools such as rclone, bulk uploads, a personal or outside tenant"
+then = "T1567.002"
+
+[[triage]]
+if = "data was posted to a paste or text sharing site: POSTs to such sites from scripts or browsers"
+then = "T1567.003"
+
+[[triage]]
+if = "data was sent to a webhook: POSTs to an incoming webhook address on a chat or automation service, or a webhook configured in a SaaS or repository to push events out"
+then = "T1567.004"
+
+[disposition]
+confirm = "Organisation data reached a service account or destination that no one entitled to it controls or approved."
+refute = "The destination is sanctioned and the transfer matches normal work."
+open = "Volume or destination is unusual but content and account are unknown. Identify the process, files read and ask the user."

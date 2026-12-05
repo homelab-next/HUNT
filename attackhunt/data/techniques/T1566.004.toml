@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone persuaded a user by phone or voice call to run software, give access or change account protections."
+benign = "Real helpdesk and vendor support calls lead to the same remote tools and resets. A ticket opened by the user, a call from a known number and the sanctioned support tool distinguish them; verify by calling back."
+blind = "Calls to personal phones are not logged, and call content rarely is. The hunt usually starts from what happened after the call, plus user reports. Caller numbers can be forged."
+next = ["T1219", "T1098.005", "T1078.004", "T1204"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "Call records of corporate phones and softphones: outside calls to several staff, and mail asking them to ring a number."
+suspicious = "Same unknown number reaching many users, or a user calling a number from an unsolicited billing or support message."
+carry = "Number, users, times."
+basis = "analytic:AN0683"
+
+[[steps]]
+platform = "Windows"
+look = "Remote support tools downloaded or started soon after such a call, including Quick Assist or silent installs by msiexec /quiet from a fetched package."
+suspicious = "A tool the organisation does not use, installed by the user, followed by command shells or file transfers."
+carry = "Tool, installer source, session peer."
+basis = "ref:hearth:H181"
+
+[[steps]]
+platform = "Windows"
+look = "Browser visits to lookalike helpdesk domains or one-time secret sites around the call."
+suspicious = "User sent to such a page and then enters credentials or downloads software."
+carry = "Domain, user, downloads."
+basis = "ref:hearth:H182"
+
+[[steps]]
+platform = "Linux"
+look = "VoIP or SIP logs, and browser or package installs by the user following the call."
+suspicious = "Unusual endpoints in call setup, then remote access software or curl piped to a shell."
+carry = "Numbers or SIP addresses, commands."
+basis = "analytic:AN0684"
+
+[[steps]]
+platform = "macOS"
+look = "FaceTime, Messages or softphone records, then downloads, remote tools or screen-sharing and accessibility permissions granted."
+suspicious = "Permissions given to a newly installed tool during or just after a call."
+carry = "Caller, app, permission, time."
+basis = "analytic:AN0685"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Password resets, new MFA methods, repeated MFA prompts, device-code sign-ins and consent grants; helpdesk tickets that requested them."
+suspicious = "A reset or new factor asked for by phone, followed by sign-in from a new device or network."
+carry = "Account, who changed it, new factor, sign-in source."
+basis = "analytic:AN0686"
+
+[disposition]
+confirm = "The user or helpdesk confirms a deceptive call followed by access, installation or account changes."
+refute = "The call and actions match a verified support case."
+open = "Actions look prompted but no call record exists. Interview the user and hold the new factor or tool until verified."

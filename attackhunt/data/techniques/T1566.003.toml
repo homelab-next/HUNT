@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone reached a user through an outside service, such as social media, personal webmail or external chat, and got them to open a file or link or grant access."
+benign = "Recruiters, suppliers, partners and conferences contact staff through these services, and staff download files from personal mail. A known contact, an expected document and no execution afterwards fit; check with the user through another channel."
+blind = "Message content on personal accounts is not visible. Encrypted web traffic hides the page and file source beyond the service name. Phones and personal devices are outside host records."
+next = ["T1204.002", "T1219", "T1059", "T1555.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Files written by browsers or chat clients whose recorded download origin (Zone.Identifier) is webmail, social or file-share sites."
+suspicious = "Archives, disk images, shortcuts, scripts or documents with macros, presented as job tasks, offers or project code."
+carry = "Origin URL, hash, user, time."
+basis = "analytic:AN0320"
+
+[[steps]]
+platform = "Windows"
+look = "Processes started from those files: children of the browser, chat client or archive tool."
+suspicious = "Script hosts, shells, installers or interpreters running from Downloads or extraction folders, then connecting out."
+carry = "Process chain, commands, destinations."
+basis = "analytic:AN0320"
+
+[[steps]]
+platform = "Windows"
+look = "External chat contact in collaboration platforms: first-seen outside tenants or accounts and what recipients did next."
+suspicious = "A helpdesk-like name messaging several users, followed by Quick Assist or another remote tool starting."
+carry = "Sender, tenant, recipients, remote session."
+basis = "ref:hearth:H118"
+
+[[steps]]
+platform = "Linux"
+look = "Browser or mail client downloads followed by shells, interpreters or package installs, including cloned repositories the user was asked to run."
+suspicious = "node or python run from a just-downloaded project that reads keys or browser stores."
+carry = "Source, command, files read, destinations."
+basis = "analytic:AN0321"
+
+[[steps]]
+platform = "macOS"
+look = "Downloads by Safari, Mail or messaging apps (quarantine origin) followed by osascript, Terminal or installer activity."
+suspicious = "A user pasting a command, or running an unsigned app or project, soon after a chat."
+carry = "Origin, app, child commands, destinations."
+basis = "analytic:AN0322"
+
+[[steps]]
+platform = "macOS"
+look = "Credential stores read by the process that came from the download: keychain, browser data, SSH and cloud keys."
+suspicious = "Several unrelated secret stores read within minutes, then an upload."
+carry = "Process, files, upload destination, affected accounts."
+basis = "ref:hearth:H444"
+
+[disposition]
+confirm = "Content delivered through an outside service ran malicious code or led to access being granted."
+refute = "The contact and file are verified and behave as claimed."
+open = "A download is suspicious but unexecuted, or the message is unavailable. Obtain it from the user and examine the file."
