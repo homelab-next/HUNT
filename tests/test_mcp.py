@@ -1,0 +1,339 @@
+"""The MCP server, driven over pipes as a client would."""
+
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+from attackhunt import gaps
+from attackhunt.library import DATA
+from support import MODULE, PLAN, make_data
+
+REPO = Path(__file__).resolve().parent.parent
+MODERN = "2026-07-28"
+LEGACY = "2025-11-25"
+GAP = '''
+[[evasion]]
+defeats = "all"
+how = "Script text is built in memory from harmless-looking pieces."
+gap = true
+needs = "Memory capture of the process."
+'''
+BINDING = '''[evidence.process-creation]
+source = "lake"
+table = "processes"
+fields = { "command line" = "cmd" }
+'''
+TOOLS = ["hunt_find", "hunt_gaps", "hunt_get", "hunt_list"]
+
+
+def meta(version=MODERN):
+    return {"io.modelcontextprotocol/protocolVersion": version, "io.modelcontextprotocol/clientCapabilities": {}}
+
+
+def request(method, params=None, number=1):
+    message = {"jsonrpc": "2.0", "id": number, "method": method}
+    if params is not None:
+        message["params"] = params
+    return message
+
+
+HELLO = [request("initialize", {"protocolVersion": LEGACY, "capabilities": {},
+                                "clientInfo": {"name": "t", "version": "0"}}, 0),
+         {"jsonrpc": "2.0", "method": "notifications/initialized"}]
+
+
+def call(name, arguments=None, number=1):
+    return request("tools/call", {"name": name, **({} if arguments is None else {"arguments": arguments})}, number)
+
+
+class Server(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.tmp = Path(temporary.name)
+        self.data = make_data(self.tmp, {"T1059.001": PLAN + GAP}, {"process-creation": MODULE},
+                              bindings={"lake": BINDING})
+        (self.data / "gaps").mkdir()
+        (self.data / "gaps" / "taxonomy.toml").write_bytes((DATA / "gaps" / "taxonomy.toml").read_bytes())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(gaps.main(["--data", str(self.data)]), 0)
+
+    def environment(self, **extra):
+        env = {k: v for k, v in os.environ.items() if k not in ("HUNT_RULES_DIR", "HUNT_TABLES")}
+        return {**env, "PYTHONPATH": str(REPO), "PYTHONDONTWRITEBYTECODE": "1", **extra}
+
+    def command(self):
+        return [sys.executable, "-m", "attackhunt.mcp", "--data", str(self.data)]
+
+    def raw(self, sent, **env):
+        done = subprocess.run(self.command(), input=sent, capture_output=True, timeout=60, cwd=self.tmp,
+                              env=self.environment(**env))
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        self.assertNotIn(b"Traceback", done.stderr)
+        replies = [json.loads(line) for line in done.stdout.splitlines()]
+        for reply in replies:
+            self.assertEqual(reply["jsonrpc"], "2.0")
+        return replies
+
+    def talk(self, *messages, **env):
+        return self.raw(b"".join(json.dumps(m).encode() + b"\n" for m in messages), **env)
+
+    def tool(self, name, arguments=None, **env):
+        """(whether it is an error, the text) of one call after a handshake."""
+        reply = self.talk(*HELLO, call(name, arguments), **env)[-1]
+        self.assertIn("result", reply, reply)
+        content = reply["result"]["content"]
+        self.assertEqual([c["type"] for c in content], ["text"])
+        self.assertTrue(content[0]["text"].startswith("status: "), content[0]["text"][:200])
+        return reply["result"]["isError"], content[0]["text"]
+
+
+class ProtocolTest(Server):
+    def test_the_handshake_ping_and_the_tool_list(self):
+        replies = self.talk(*HELLO, request("ping", number="p"), request("tools/list", {}, 2))
+        self.assertEqual([r["id"] for r in replies], [0, "p", 2])  # the notification has no reply
+        first = replies[0]["result"]
+        self.assertEqual(first["protocolVersion"], LEGACY)
+        self.assertEqual(first["capabilities"], {"tools": {}})
+        self.assertEqual(first["serverInfo"]["name"], "hunt")
+        self.assertNotIn("instructions", first)
+        self.assertEqual(replies[1]["result"], {})
+        tools = replies[2]["result"]["tools"]
+        self.assertEqual(sorted(t["name"] for t in tools), TOOLS)
+        for tool in tools:
+            self.assertEqual(tool["inputSchema"]["type"], "object")
+            self.assertIs(tool["inputSchema"]["additionalProperties"], False)
+            self.assertIs(tool["annotations"]["readOnlyHint"], True)
+        self.assertNotIn("rules_dir", json.dumps(tools))
+        self.assertNotIn("tables", json.dumps(tools))
+
+    def test_an_older_or_unknown_handshake_version(self):
+        for asked, given in (("2025-06-18", "2025-06-18"), ("1999-01-01", LEGACY)):
+            reply = self.talk(request("initialize", {"protocolVersion": asked}))[0]
+            self.assertEqual(reply["result"]["protocolVersion"], given)
+        self.assertEqual(self.talk(request("initialize", {}))[0]["error"]["code"], -32602)
+
+    def test_the_stateless_version(self):
+        replies = self.talk(request("server/discover", {"_meta": meta()}, 1),
+                            request("tools/list", {"_meta": meta()}, 2),
+                            request("tools/call", {"_meta": meta(), "name": "hunt_get",
+                                                   "arguments": {"id": "T1059.001"}}, 3),
+                            request("tools/list", {"_meta": meta("1900-01-01")}, 4),
+                            request("tools/list", {"_meta": {"io.modelcontextprotocol/protocolVersion": MODERN}}, 5),
+                            request("ping", {"_meta": meta()}, 6))
+        discover, listed, called, version, capabilities, ping = replies
+        self.assertEqual(discover["result"]["supportedVersions"], [MODERN])
+        for reply in (discover, listed):
+            self.assertEqual((reply["result"]["resultType"], reply["result"]["cacheScope"]), ("complete", "private"))
+            self.assertGreaterEqual(reply["result"]["ttlMs"], 0)
+        self.assertEqual(called["result"]["resultType"], "complete")
+        self.assertIn("T1059.001 PowerShell", called["result"]["content"][0]["text"])
+        self.assertEqual(version["error"]["code"], -32022)
+        self.assertEqual(version["error"]["data"]["requested"], "1900-01-01")
+        self.assertIn(MODERN, version["error"]["data"]["supported"])
+        self.assertEqual(capabilities["error"]["code"], -32602)
+        self.assertEqual(ping["error"]["code"], -32601)
+
+    def test_no_handshake_and_no_meta(self):
+        reply = self.talk(request("tools/list"))[0]
+        self.assertEqual(reply["error"]["code"], -32602)
+        self.assertIn(MODERN, reply["error"]["message"])
+
+    def test_bad_input_never_stops_it(self):
+        bad = [
+            (b"not json", -32700), (b"\xff\xfe", -32700), (b"[" * 100_000, -32700), (b'{"id": NaN}', -32700),
+            (b"[]", -32600), (b"7", -32600), (b'{"id": 1, "method": "ping"}', -32600),
+            (b'{"jsonrpc": "2.0", "id": null, "method": "ping"}', -32600),
+            (b'{"jsonrpc": "2.0", "id": 1.5, "method": "ping"}', -32600),
+            (b'{"jsonrpc": "2.0", "id": true, "method": "ping"}', -32600),
+            (b'{"jsonrpc": "2.0", "id": "' + b"x" * 5000 + b'", "method": "ping"}', -32600),
+            (b'{"jsonrpc": "2.0", "id": 1, "method": 5}', -32600),
+            (b'{"jsonrpc": "2.0", "id": 1}', -32600),
+            (b'{"jsonrpc": "2.0", "id": 1, "method": "ping", "params": []}', -32602),
+            (b'{"jsonrpc": "2.0", "id": 1, "method": "no/such"}', -32601),
+            (b"x" * 2_000_000, -32600),
+        ]
+        silent = [b"", b"   ", b'{"jsonrpc": "2.0", "method": "no/such"}', b'{"jsonrpc": "2.0", "id": 9, "result": {}}']
+        last = json.dumps(request("ping", number="last")).encode()
+        replies = self.raw(b"\n".join([*(line for line, _ in bad), *silent, last]) + b"\n")
+        self.assertEqual([r["error"]["code"] for r in replies[:-1]], [code for _, code in bad])
+        self.assertEqual((replies[-1]["id"], replies[-1]["result"]), ("last", {}))
+        for reply in replies:
+            self.assertLess(len(json.dumps(reply)), 2000)
+
+    def test_bad_calls_are_protocol_errors(self):
+        replies = self.talk(*HELLO, call("no_such_tool", {}, 1), request("tools/call", {}, 2),
+                            request("tools/call", {"name": "hunt_get", "arguments": []}, 3),
+                            request("tools/list", {"cursor": "x"}, 4))
+        self.assertEqual([r["error"]["code"] for r in replies[1:]], [-32602] * 4)
+
+    def test_each_reply_comes_while_the_pipe_is_open(self):
+        process = subprocess.Popen(self.command(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, cwd=self.tmp, env=self.environment())
+        try:
+            for number in (1, 2):
+                process.stdin.write(json.dumps(request("ping", number=number)).encode() + b"\n")
+                process.stdin.flush()
+                self.assertEqual(json.loads(process.stdout.readline())["id"], number)
+            process.stdin.close()
+            self.assertEqual(process.wait(timeout=30), 0)
+        finally:
+            process.kill()
+            process.wait()
+            process.stdout.close()
+
+
+class GetTest(Server):
+    def test_the_status_comes_first_and_summary_is_the_default(self):
+        error, text = self.tool("hunt_get", {"id": "T1059.001"})
+        self.assertFalse(error)
+        self.assertIn("Windows=drafted", text.splitlines()[0])
+        self.assertIn("T1059.001 PowerShell", text)
+        self.assertNotIn("look:", text)
+
+    def test_section_platform_and_binding(self):
+        error, text = self.tool("hunt_get", {"id": "T1059.001", "section": "steps", "platform": "windows",
+                                             "binding": "lake"})
+        self.assertFalse(error)
+        self.assertEqual(text.splitlines()[0], "status: drafted (windows)")
+        self.assertIn("table processes", text)
+
+    def test_a_wrong_input_says_what_is_right(self):
+        for arguments, needle in (
+            ({}, "id"),
+            ({"id": 7}, "id"),
+            ({"id": "t1059.1"}, "nearest valid ID: T1059.001"),
+            ({"id": "../../etc/passwd"}, "T1059"),
+            ({"id": "T1059.001\n"}, "T1059"),
+            ({"id": "T9999"}, "unknown technique"),
+            ({"id": "T1059.001", "section": "all"}, "summary"),
+            ({"id": "T1059.001", "platform": "amiga"}, "Windows"),
+            ({"id": "T1059.001", "binding": "../bindings/lake"}, "lake"),
+            ({"id": "T1059.001", "binding": "/etc/passwd"}, "lake"),
+            ({"id": "T1059.001", "binding": "nothing"}, "lake"),
+            ({"id": "T1059.001", "tables": "/etc/passwd"}, "unknown argument"),
+            ({"id": "T1059.001", "rules_dir": "/"}, "unknown argument"),
+        ):
+            with self.subTest(arguments=arguments):
+                error, text = self.tool("hunt_get", arguments)
+                self.assertTrue(error, text)
+                self.assertIn(needle, text)
+                self.assertLess(len(text), 1500)
+                self.assertNotIn("root:", text)
+
+    def test_a_rejected_plan_is_said_and_not_served(self):
+        (self.data / "techniques" / "T1059.001.toml").write_text('author = "x"\nhypothesis = "SECRET"\n')
+        for section in ("summary", "steps"):
+            error, text = self.tool("hunt_get", {"id": "T1059.001", "section": section})
+            self.assertIn("rejected", text.splitlines()[0])
+            self.assertNotIn("SECRET", text)
+            self.assertNotIn("run hunt", text)
+
+    def test_private_overlay_and_tables_come_from_the_environment(self):
+        overlay = self.tmp / "overlay"
+        overlay.mkdir()
+        (overlay / "T1059.001.toml").write_text('[[rules]]\ntype = "custom"\nid = "mine-1"\nname = "My own rule"\n'
+                                                'source = "private"\nstatus = "deployed"\n')
+        tables = self.tmp / "tables.toml"
+        tables.write_text('[tables]\nprocesses = "real_table_name"\n')
+        rules = {"id": "T1059.001", "section": "rules"}
+        bound = {"id": "T1059.001", "section": "steps", "binding": "lake"}
+        self.assertNotIn("My own rule", self.tool("hunt_get", rules)[1])
+        self.assertIn("PRIVATE [custom] My own rule", self.tool("hunt_get", rules, HUNT_RULES_DIR=str(overlay))[1])
+        self.assertIn("real_table_name", self.tool("hunt_get", bound, HUNT_TABLES=str(tables))[1])
+        # a folder that is not there stops the rules section only, and its path is not repeated
+        error, text = self.tool("hunt_get", rules, HUNT_RULES_DIR=str(self.tmp / "gone"))
+        self.assertTrue(error)
+        self.assertIn("HUNT_RULES_DIR", text)
+        self.assertNotIn(str(self.tmp), text)
+        self.assertFalse(self.tool("hunt_get", {"id": "T1059.001"}, HUNT_RULES_DIR=str(self.tmp / "gone"))[0])
+        error, text = self.tool("hunt_get", bound, HUNT_TABLES=str(self.tmp / "gone.toml"))
+        self.assertTrue(error)
+        self.assertNotIn(str(self.tmp), text)
+
+    def test_a_long_answer_is_cut_and_keeps_its_status(self):
+        path = self.data / "attack" / "T1059.001.json"
+        skeleton = json.loads(path.read_text())
+        skeleton["description"] = "long " * 100_000 + "\x1b[2J"
+        path.write_text(json.dumps(skeleton))
+        error, text = self.tool("hunt_get", {"id": "T1059.001"})
+        self.assertLess(len(text), 61_000)
+        self.assertIn("cut", text[-200:])
+        self.assertNotIn("\x1b", text)
+
+
+class ManyTest(Server):
+    def test_list(self):
+        error, text = self.tool("hunt_list", {"status": "drafted"})
+        self.assertFalse(error)
+        self.assertIn("Windows drafted=1", text.splitlines()[0])
+        self.assertIn("T1059.001 PowerShell | Windows=drafted", text)
+        self.assertNotIn("T1053.005 ", text)
+        text = self.tool("hunt_list", {"tactic": "execution", "platform": "Windows", "limit": 1})[1]
+        self.assertEqual(len([line for line in text.splitlines() if line.startswith("T1")]), 1)
+        self.assertIn("more", text)
+        self.assertIn("process-creation", self.tool("hunt_list", {"evidence": "../x"})[1])
+        for arguments in ({"limit": 0}, {"limit": 10_000}, {"limit": "3"}, {"limit": True}, {"tactic": "x"},
+                          {"status": "done"}, {"platform": 1}):
+            with self.subTest(arguments=arguments):
+                self.assertTrue(self.tool("hunt_list", arguments)[0])
+
+    def test_find_ranks_by_the_words(self):
+        error, text = self.tool("hunt_find", {"query": "PowerShell fetch and run code"})
+        self.assertFalse(error)
+        found = [line.split()[0] for line in text.splitlines() if line.startswith("T1")]
+        self.assertEqual(found[0], "T1059.001")  # name and hypothesis
+        self.assertIn("Windows drafted=1", text.splitlines()[0])
+        text = self.tool("hunt_find", {"query": "password spraying", "limit": 3})[1]
+        self.assertEqual([line.split()[0] for line in text.splitlines() if line.startswith("T1")][0], "T1110.003")
+        self.assertIn("no technique matched", self.tool("hunt_find", {"query": "zzzqqq"})[1])
+        for arguments in ({}, {"query": ""}, {"query": "x" * 501}, {"query": ["a"]}):
+            with self.subTest(arguments=str(arguments)[:40]):
+                self.assertTrue(self.tool("hunt_find", arguments)[0])
+
+    def test_gaps(self):
+        error, text = self.tool("hunt_gaps")
+        self.assertFalse(error)
+        self.assertIn("Windows drafted=1", text.splitlines()[0])
+        self.assertIn("process-memory: 1 gap, 1 technique", text)
+        error, text = self.tool("hunt_gaps", {"type": "process-memory", "limit": 5})
+        self.assertFalse(error)
+        for needle in ("T1059.001 all steps", "Windows=drafted", "needs: Memory capture of the process."):
+            self.assertIn(needle, text)
+        error, text = self.tool("hunt_gaps", {"type": "../x"})
+        self.assertTrue(error)
+        self.assertIn("process-memory", text)
+
+
+class PackageTest(unittest.TestCase):
+    def test_the_script_and_the_real_data(self):
+        project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        self.assertEqual(project["scripts"]["hunt-mcp"], "attackhunt.mcp:main")
+        sent = [*HELLO, call("hunt_find", {"query": "scheduled task persistence"}, 1), call("hunt_gaps", {}, 2),
+                call("hunt_get", {"id": "T1053.005", "binding": "ocsf"}, 3)]
+        done = subprocess.run([sys.executable, "-m", "attackhunt.mcp"], cwd=REPO, capture_output=True, timeout=120,
+                              input="".join(json.dumps(m) + "\n" for m in sent).encode(),
+                              env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "HUNT_RULES_DIR": "",
+                                   "HUNT_TABLES": ""})
+        replies = [json.loads(line) for line in done.stdout.splitlines()]
+        self.assertEqual([r["id"] for r in replies], [0, 1, 2, 3], done.stderr[-1000:])
+        for reply in replies[1:]:
+            self.assertFalse(reply["result"]["isError"])
+            self.assertTrue(reply["result"]["content"][0]["text"].startswith("status: "))
+        self.assertIn("T1053.005", replies[1]["result"]["content"][0]["text"])
+
+    def test_the_readme_says_how_to_add_it(self):
+        text = (REPO / "README.md").read_text(encoding="utf-8")
+        for needle in ('"mcpServers"', "attackhunt.mcp", MODERN, LEGACY, "HUNT_RULES_DIR", "HUNT_TABLES", *TOOLS):
+            self.assertIn(needle, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
