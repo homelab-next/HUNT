@@ -95,3 +95,27 @@ basis = "ref:hearth:H388"
 confirm = "The startup script holds commands no package, build or administrator accounts for."
 refute = "Package contents or configuration management reproduce the file exactly."
 open = "The change is old or its author unknown. Compare with a clean image and check what the commands launch."
+
+[[evasion]]
+defeats = 1
+how = "The startup script is untouched and a program or helper it already calls is replaced."
+still_seen = "Where boot-time process records are collected, a new hash or new behaviour from a program started by the script."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "A line is added to a packaged init script with a name and date that look original."
+still_seen = "Package verification reports the script's content differs from the package."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 4
+how = "The change on ESXi is made without an interactive shell, so no command history shows the edit."
+still_seen = "The content of local.sh itself, compared with the default and with peer hosts, where it is collected."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The persistence is built into a modified device image or firmware, not the visible startup configuration."
+gap = true
+needs = "Image and firmware integrity verification against a known good copy."

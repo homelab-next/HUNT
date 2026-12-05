@@ -62,3 +62,21 @@ basis = "analytic:AN0199"
 confirm = "The value points to a script or command nobody deployed, and it ran at logon."
 refute = "A known product or administrator deployed the value and the script content matches that purpose."
 open = "The value exists but the target is missing or unreadable. Recover it and check other profiles and hosts."
+
+[[evasion]]
+defeats = 2
+how = "The value is written directly through the registry interface or into an unloaded hive, with no command line naming it."
+still_seen = "Where registry auditing covers it, the value set; otherwise a listing across loaded and offline hives."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 1
+how = "An already deployed script is altered, or a file it calls, while the registry value stays the same."
+still_seen = "Where file changes are recorded, a write to the script or its helpers by an unexpected process, and new commands at logon."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The value is set, used for one logon and removed before any listing."
+still_seen = "Where registry and process records are retained, the set and delete events and the extra child of userinit.exe."
+module = "windows-registry-key-modification"

@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A macOS login or logout hook was configured so that a script runs as root when a user signs in or out."
 benign = "Older device management and lab setups still use LoginHook for mounting or cleanup scripts. They are the same across the fleet and owned by the management tool. Hooks are deprecated, so any recent one deserves a look."
-blind = "Plist edits made while the system is offline, or in a format not parsed, may be missed without listing. Launch agents and daemons are separate techniques. A change inside an existing hook script leaves the plist untouched."
+blind = "Plist edits made while the system is offline, or in a format not parsed, may be missed without listing. Launch agents and daemons are separate techniques. A change inside an existing hook script leaves the plist untouched. Writes through the preferences service show cfprefsd as the writer, not the caller."
 next = ["T1543.001", "T1543.004", "T1547.015", "T1059.004", "T1222.002"]
 
 [[evidence]]
@@ -46,3 +46,21 @@ basis = "writer"
 confirm = "A hook points to a script nobody deployed, or an existing one was altered, and it runs as root at sign-in."
 refute = "Device management owns the key and the script matches its published version."
 open = "The script is gone or the writer unknown. Preserve the plist and check other Macs."
+
+[[evasion]]
+defeats = 1
+how = "An existing hook script, or a file it calls, is changed while the plist keeps its approved path."
+still_seen = "Where file changes are recorded, a write to the script or helper; compare with the published version."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The plist is written by a script or program directly, without defaults, PlistBuddy or plutil."
+still_seen = "The plist's content and modification, where file changes are recorded or the file is listed."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The hook is added, triggered by one sign-in and removed before the plist is read."
+still_seen = "Where process and file records are retained, the root process started at sign-in and the plist changes around it."
+module = "process-creation"

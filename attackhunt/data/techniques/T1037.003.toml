@@ -61,3 +61,27 @@ basis = "analytic:AN1034"
 confirm = "A script assignment or its content was changed by an unexplained account and executed under users' logons."
 refute = "A change record and its author account for the assignment and every added command."
 open = "A change is seen but the earlier content is unknown. Restore a prior copy from backup and compare."
+
+[[evasion]]
+defeats = 3
+how = "The assigned script is left alone and a file or program it calls on another server or path is changed."
+still_seen = "Where client process records are collected, new commands or new hashes started by the logon script."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The SYSVOL file is edited locally on a domain controller, so no share access is recorded."
+still_seen = "Where file changes on domain controllers are recorded or SYSVOL is hashed, the changed or added script."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The path is assigned briefly to one account and restored after the logon."
+still_seen = "Where directory change auditing is on and retained, both the assignment and the restoring change."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Directory and share auditing are not configured and the original content is restored after use, with no client process records."
+gap = true
+needs = "Directory object and SYSVOL file auditing, or client process and script logging, retained off the host."

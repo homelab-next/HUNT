@@ -88,3 +88,27 @@ basis = "analytic:AN2032"
 confirm = "A non-browser or hidden browser process sends browser identities that do not fit the host, to destinations with no business reason."
 refute = "The process is a known tool or automation with that configured identity and expected destinations."
 open = "The process behind the requests is unknown. Join proxy records to host connection records by time and port."
+
+[[evasion]]
+defeats = 1
+how = "The traffic is sent by driving the real browser, headless or under automation, so process and user agent agree."
+still_seen = "Where process records are collected, a browser started by a script or service, or with headless or debugging switches."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Browser version, system, language and TLS behaviour are copied faithfully from this host by a separate program."
+still_seen = "Where connections are attributed to processes, a non-browser program is still the one connecting."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Traffic is encrypted and not inspected, so the claimed user agent is never seen."
+still_seen = "Where connections are attributed to processes, an unknown or script process reaching rare destinations over web ports."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A copied browser profile or fingerprint is replayed from the attacker's own machine."
+gap = true
+needs = "Service-side sign-in and request logs with source address and client attributes."
