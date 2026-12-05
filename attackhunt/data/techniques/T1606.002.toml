@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone forged a SAML assertion with a stolen or self-added signing certificate to sign in to federated services as any user they chose."
+benign = "Third-party identity providers, certificate rollover, clock skew, lost forwarding from federation servers and long-lived sessions can all produce a service sign-in with no matching issuance. Confirm every federation server logs and reaches your store, and check planned certificate or trust changes."
+blind = "A forged assertion is validly signed. Offline forging leaves nothing until use. The correlation fails if issuance auditing is off. Many services do not keep assertion ID or lifetime. The key theft may predate retention."
+next = ["T1552.004", "T1649", "T1484.002", "T1550.001", "T1098.001", "T1114.002"]
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+why = "issuer-side issuance events to match against"
+
+[[evidence]]
+id = "web-credential-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+why = "certificate and key extraction tools"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Federated sign-ins matched to issuance on your federation servers (events 1200 and 1202, version dependent) and to domain ticket requests (4769)."
+suspicious = "A sign-in with no issuance or authentication behind it; unknown issuer; lifetime (NotOnOrAfter) beyond the configured one."
+carry = "User, issuer, assertion ID, address, application."
+basis = "analytic:AN0418"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Trust changes: federation settings or domain authentication changed, a federated domain or token-signing certificate added."
+suspicious = "A change outside rollover or by an unusual administrator, especially an added second certificate or foreign issuer."
+carry = "Actor, certificate thumbprint, domain, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On federation servers: certificate export (certutil -exportPFX), reads of machine key files, access to the configuration database or key container by anything but the federation service."
+suspicious = "Key or certificate access by an interactive user or unknown tool; also from administration hosts holding copies."
+carry = "Account, process, files read, time."
+basis = "ref:hearth:H223"
+
+[[steps]]
+platform = "IaaS"
+look = "AssumeRoleWithSAML events matched to identity provider issuance."
+suspicious = "No matching issuance, an unfamiliar provider or session name, or a role the user is not assigned."
+carry = "Role, provider, session, key ID, later calls."
+basis = "analytic:AN0419"
+
+[[steps]]
+platform = "SaaS"
+look = "Service sign-ins by SAML: multi-factor status, claims against the user's profile, repeated assertion IDs."
+suspicious = "Elevated role claimed that the directory does not grant, no login challenge, or one assertion used from two places."
+carry = "Claims, assertion ID, addresses, actions."
+basis = "analytic:AN0421"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mailbox and file access under federated sessions."
+suspicious = "Access to privileged or many mailboxes or sites with no interactive sign-in, from a new client or address."
+carry = "Mailboxes and files read, client, address."
+basis = "analytic:AN0422"
+
+[disposition]
+confirm = "A federated sign-in is accepted with no issuance by your identity provider, or with a certificate, issuer, lifetime or claims it does not use."
+refute = "Issuance is found for the assertion with a normal authentication and expected claims."
+open = "Issuance logs have gaps. Check signing key access and trust changes, and rotate the signing certificate twice if exposed."

@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone deployed a container of their choosing to run their own workload or to gain a position with fewer restrictions."
+benign = "Deployments, autoscaling, cron jobs and operators create containers constantly from approved registries under controller or pipeline identities. Node agents legitimately run privileged or with host mounts as DaemonSets in system namespaces. Compare image digest, registry, creator and spec with the declared manifests."
+blind = "Workloads started directly on a node's runtime never reach the orchestrator. A benign image that downloads its payload at run time passes image checks. Short-lived containers vanish with their logs. A malicious image under an approved tag looks routine."
+next = ["T1611", "T1612", "T1609", "T1525", "T1496.001", "T1053.007"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "container-start"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "pod-creation"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "container-creation"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Create and start events from daemon and orchestrator: pods, deployments, daemonsets, jobs, cronjobs. Note creator, source and user agent."
+suspicious = "A person or service account that never deploys, remote daemon API calls from new addresses, or creation through a dashboard or pipeline UI that is exposed."
+carry = "Creator, source, object name, namespace, node."
+basis = "analytic:AN0693"
+
+[[steps]]
+platform = "Containers"
+look = "Image: registry, repository, tag and digest against what is approved and previously run."
+suspicious = "Unknown public registry, latest or untagged, a first-seen digest, or a base image overridden with a download command."
+carry = "Image, digest, command and arguments."
+basis = "analytic:AN0693"
+
+[[steps]]
+platform = "Containers"
+look = "Spec: privileged, added capabilities, host PID or network namespace, hostPath mounts, runtime socket, node pinning."
+suspicious = "Any of these on a workload that is not a known node agent."
+carry = "Full spec; if present, hunt escape to host."
+basis = "analytic:AN0693"
+
+[[steps]]
+platform = "Containers"
+look = "Spread and persistence: DaemonSets, replica counts, restart policy, names mimicking system components."
+suspicious = "A new DaemonSet or CronJob with a system-like name placed by an unusual identity."
+carry = "Object, schedule, nodes covered."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "On hosts: docker run or create command lines, especially with privileged or host mount options."
+suspicious = "Interactive or script-started privileged containers outside approved maintenance."
+carry = "Command line, host user, parent process."
+basis = "ref:splunk:29b888db-d6e7-4286-bbf5-39d9f260444c"
+
+[[steps]]
+platform = "Containers"
+look = "First processes and connections of the new container."
+suspicious = "Downloads then execution, mining-like long connections, scanning or calls to the cluster API."
+carry = "Processes, destinations, bytes; check other nodes for the same image."
+basis = "analytic:AN0693"
+
+[disposition]
+confirm = "A container no owner or pipeline declares was started, with an unapproved image, risky settings or hostile behaviour."
+refute = "The workload matches a declared manifest and pipeline run, with an approved image digest and settings."
+open = "The creator is a controller and the original object is unclear. Walk owner references back to who made the top object."

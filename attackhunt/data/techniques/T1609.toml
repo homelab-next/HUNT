@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a container management service (runtime daemon, orchestrator API or kubelet) to run commands inside containers."
+benign = "Engineers debug with exec or attach, health checks and hooks run commands in containers, and operators and CI jobs exec during deployments. These repeat the same command from the same service account and image. A shell in a production pod by a person needs a ticket or on-call record."
+blind = "Commands typed inside an interactive session do not appear in API audit logs. Direct kubelet or daemon calls bypass the orchestrator audit. Audit policy may drop these requests. Entrypoints look like ordinary container starts."
+next = ["T1610", "T1611", "T1613", "T1552.007", "T1078"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "container-start"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Containers"
+why = "identity and source behind the API call"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Containers"
+why = "connections to daemon and kubelet ports"
+
+[[steps]]
+platform = "Containers"
+look = "Orchestrator audit: pods/exec and pods/attach (recorded as create or, over WebSocket, get). Group by user, namespace, workload and command."
+suspicious = "A first-time user, service account or source for that namespace; exec by a pod's own service account; system namespaces."
+carry = "User, source address, user agent, pod, command, decision."
+basis = "analytic:AN0177"
+
+[[steps]]
+platform = "Containers"
+look = "The requested command in the request URI or runtime record."
+suspicious = "A shell, download tool, interpreter one-liner or cluster client where the workload has never needed one, including URL-encoded paths."
+carry = "Command, container, image digest."
+basis = "ref:sigma:597a7e84-187d-458b-9e4f-2f5a0e676711"
+
+[[steps]]
+platform = "Containers"
+look = "Runtime daemon: docker exec and run with a replaced entrypoint; who reached the daemon socket or TCP API."
+suspicious = "Remote daemon requests from unexpected hosts, or an entrypoint that overrides the image to run a shell or script."
+carry = "Client address, host user, container, command."
+basis = "analytic:AN0177"
+
+[[steps]]
+platform = "Containers"
+look = "Kubelet access: connections to its API port (10250 by default) and authorisation records for node proxy requests."
+suspicious = "Anything but the control plane and approved monitoring calling a kubelet, or anonymous access allowed."
+carry = "Source, node, requests, pods reached."
+basis = "analytic:AN0177"
+
+[[steps]]
+platform = "Containers"
+look = "Processes started inside the container around each session."
+suspicious = "Reading the mounted service account token or secrets, installing packages, new outbound connections."
+carry = "Process tree, files read, destinations; hunt use of any token."
+basis = "analytic:AN0177"
+
+[disposition]
+confirm = "A command ran through a management interface for an identity or source with no reason, or it did discovery, secret access or downloads."
+refute = "The identity, source, command and workload match a known probe, job or a confirmed debugging session."
+open = "The session is recorded but not its contents. Use process records from that container or node for the same window."

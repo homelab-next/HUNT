@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone broke out of a container or virtual machine and gained execution or access on the underlying host or hypervisor."
+benign = "Node agents (storage, network, logging, monitoring) run privileged with host mounts by design; debugging pods use nsenter on nodes; build systems mount the runtime socket. Check them against an inventory of image digests and creators. Guest tools exchange data with hypervisors normally."
+blind = "A kernel or hypervisor exploit may leave no distinct record, only the host effect. Syscall tracing is often not collected. Namespace attribution is lost without runtime-aware telemetry. Host logs may be altered after a successful escape."
+next = ["T1610", "T1609", "T1068", "T1547.006", "T1053.003", "T1552.007"]
+
+[[evidence]]
+id = "container-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "volume-modification"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "kernel-module-load"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Containers"
+look = "Pod and container specs: privileged, hostPath of /, /proc, /etc or runtime sockets, hostPID, strong capabilities such as SYS_ADMIN or SYS_MODULE."
+suspicious = "These on a new workload outside the known agent list, or created by an identity that does not run infrastructure."
+carry = "Creator, spec, image, node, start time."
+basis = "ref:sigma:402b955c-8fe0-4a8c-b635-622b4ac5f902"
+
+[[steps]]
+platform = "Containers"
+look = "Use of the exposure from inside: runtime socket calls, writes into mounted host paths such as cron or service folders."
+suspicious = "A workload creating further containers through the socket or writing host startup files."
+carry = "Commands, files written, containers created."
+basis = "analytic:AN0612"
+
+[[steps]]
+platform = "Linux"
+look = "Calls by containerised processes: unshare, setns, mount, keyctl; nsenter targeting process 1; docker run mounting the host root."
+suspicious = "Namespace entry or host device mounts from a workload that never did so."
+carry = "Process tree, container ID, arguments, user."
+basis = "analytic:AN0613"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to cgroup release_agent or core_pattern, module loads from containers, and host processes whose ancestry leads to a container runtime shim yet run outside its namespaces."
+suspicious = "Any such write or load; a host shell born from container activity."
+carry = "Host changes made, module name, following commands."
+basis = "ref:hearth:H179"
+
+[[steps]]
+platform = "Windows"
+look = "Process-isolated containers: processes reaching host directories, symbolic link creation, new host files made by container processes."
+suspicious = "A container process touching system paths outside its own view, or gaining higher privilege on the host."
+carry = "Process, paths, files created, host account."
+basis = "analytic:AN0614"
+
+[[steps]]
+platform = "ESXi"
+look = "vmkernel and host logs: virtual machine process crashes, unexpected module loads, and new processes or files on the hypervisor after guest anomalies."
+suspicious = "A VM process fault followed by a host shell, new module or changes to other VMs."
+carry = "Guest VM, host, times; examine sibling VMs."
+basis = "analytic:AN0615"
+
+[disposition]
+confirm = "Activity from a guest or container reached host resources it should not, or a host process or file traces back to it."
+refute = "The workload is an approved privileged agent or maintenance task doing its usual actions."
+open = "A risky configuration or crash is found with no host effect seen. Remove the exposure and examine the host directly."

@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone built a container image directly on a host, adding their tooling to an ordinary base image, to avoid pulling a recognisably bad one."
+benign = "Developer machines and build runners build all day from repositories, often fetching packages from public mirrors. Those run on designated hosts, under build identities, from versioned Dockerfiles, and push to your registry. A build on a production node is what needs explaining."
+blind = "Dockerfile content and build context are often not logged. Rootless or alternative builders may bypass the daemon. A download from a popular hosting service looks like any dependency. Images can be removed after use."
+next = ["T1610", "T1525", "T1611", "T1105"]
+
+[[evidence]]
+id = "image-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Containers"
+why = "build commands run on the host"
+
+[[evidence]]
+id = "container-start"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Daemon build activity: docker build or POST /build, with client and source. List hosts that normally build."
+suspicious = "A build on a production or cluster node, or a remote API request from outside the build system."
+carry = "Host, client address, image name and ID, time."
+basis = "analytic:AN1261"
+
+[[steps]]
+platform = "Containers"
+look = "Build command lines: context location and the tag given."
+suspicious = "Context taken from a remote address or a folder that holds no project, or a tag imitating a common or system image."
+carry = "Command line, parent, user, context path."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "Connections from the host or build containers during and just after the build."
+suspicious = "Fetches from an address or domain that no other build uses, beyond the usual registry and package mirrors."
+carry = "Destination, URL if seen, bytes."
+basis = "analytic:AN1261"
+
+[[steps]]
+platform = "Containers"
+look = "Image history of images with no registry origin: layers and instructions."
+suspicious = "A vanilla base plus steps that download and run files, decode text or add keys; locally made images absent from your registry."
+carry = "Layer commands, added files and hashes, base image."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "Containers started from the new image."
+suspicious = "Run straight after the build, detached, privileged or with host mounts, and later removed with the image."
+carry = "Container spec, processes, destinations; hunt deployment and escape."
+basis = "ref:atomic:T1612"
+
+[disposition]
+confirm = "An image was built on a host that does not build, by an unknown source, with fetched payloads or immediate deployment."
+refute = "The build matches a pipeline run or a developer's work on a build host, with a known Dockerfile."
+open = "The build request is seen but not its content. Inspect the image history and layers before it is removed."
