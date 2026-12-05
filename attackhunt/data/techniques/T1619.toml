@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone listed the objects in cloud storage to learn what data is there, using an identity or access path that does not normally do so."
 benign = "Applications, sync jobs, backup, lifecycle and security posture tools list the same buckets or containers all the time from the same network. Consoles list when a person browses. Public buckets draw internet scanners. Compare principal, source, client and which containers, not raw call counts."
-blind = "Object listing is often a data-level log that is off by default. Listing through a public or pre-signed URL may carry no identity. Provider inventory reports obtained once expose names without further list calls."
+blind = "Object listing is often a data-level log that is off by default. Listing of a public container carries no identity, and a pre-signed URL or SAS request shows at best who signed it, not who used it. Provider inventory reports obtained once expose names without further list calls."
 next = ["T1580", "T1530", "T1537", "T1567.002", "T1078.004", "T1485"]
 
 [[evidence]]

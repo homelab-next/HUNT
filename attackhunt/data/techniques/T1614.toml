@@ -41,7 +41,7 @@ platform = "IaaS"
 look = "API audit records of calls that describe the instance's identity, placement or region."
 suspicious = "Calls by an identity with no management role, from a new source, or far more often than its baseline, among other discovery calls."
 carry = "Identity, calls, source address, what followed."
-basis = "analytic:AN0122"
+basis = "writer"
 
 [[triage]]
 if = "the check reads system or UI language or keyboard layout (Nls\\Language registry key, chcp, locale, AppleLanguages, language APIs), go to the sub-technique. Otherwise stay here: time zone (tzutil /g, Get-TimeZone, timedatectl, /etc/timezone, systemsetup -gettimezone); an unusual process calling a public address or geolocation service (ipinfo.io, api.ipify.org and the like); or cloud instance metadata requests for region or zone from a workload that never asks. For each, record process, parent, user, destination and what ran or stopped next"

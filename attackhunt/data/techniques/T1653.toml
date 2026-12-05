@@ -84,7 +84,7 @@ basis = "analytic:AN1176"
 
 [[steps]]
 platform = "macOS"
-look = "Changes to com.apple.PowerManagement.plist in /Library/Preferences/SystemConfiguration."
+look = "Changes to com.apple.PowerManagement plist files under /Library/Preferences, including its SystemConfiguration folder."
 suspicious = "Rewritten outside a settings change or management profile."
 carry = "Old and new values, writer, time."
 basis = "analytic:AN1176"

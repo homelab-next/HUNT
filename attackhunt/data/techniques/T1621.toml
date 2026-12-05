@@ -111,7 +111,7 @@ basis = "analytic:AN0451"
 
 [[steps]]
 platform = "Linux"
-look = "PAM and syslog records of repeated authentication that invokes the second factor module, per user and source (pam_unix, pam_google_authenticator or similar)."
+look = "PAM and syslog records of repeated authentication that invokes the second factor module, per user and source: the module that sends the prompt (for example Duo's pam_duo) and pam_unix for the password stage."
 suspicious = "Many invocations in a short interval from one source with no completed session, or a completed one after many."
 carry = "User, host, source, count, outcome."
 basis = "analytic:AN0452"

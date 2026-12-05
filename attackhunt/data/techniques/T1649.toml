@@ -15,11 +15,6 @@ need = "helpful"
 platform = "Windows"
 
 [[evidence]]
-id = "certificate-registration"
-need = "helpful"
-platform = "Windows"
-
-[[evidence]]
 id = "process-creation"
 need = "helpful"
 platform = "Windows"
@@ -87,7 +82,7 @@ basis = "ref:sigma:58c0bff0-40a0-46e8-b5e8-b734b84d2017"
 
 [[steps]]
 platform = "Windows"
-look = "On CA servers: backups (4876, certutil -backup or -backupKey), reads of the CA key, audit filter changes (4885), unusual logons."
+look = "On CA servers: database backups (4876), certutil -backup or -backupKey command lines, reads of the CA key, audit filter changes (4885), unusual logons."
 suspicious = "A CA backup outside the backup schedule or account, or auditing reduced shortly before certificate activity."
 carry = "Account, logon ID, files produced and where they went."
 basis = "ref:splunk:a2f4cc7f-6503-4078-b206-f83a29f408a7"
