@@ -1,0 +1,61 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone pulled customer records from a CRM in volume or breadth that their role does not call for."
+benign = "Marketing, billing and data warehouse integrations export large sets on schedules; administrators export before changes or migrations; sales staff run big reports at quarter end. Match the user or connected application, its usual volume and objects, and a business request."
+blind = "Record views are often not logged without extra monitoring features. Screen scraping at human pace looks like work. What an integration does with data after export is outside the CRM."
+next = ["T1078", "T1528", "T1550.001", "T1566.004", "T1567", "T1098"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "helpful"
+platform = "SaaS"
+why = "Connected application tokens drive bulk reads"
+
+[[steps]]
+platform = "SaaS"
+look = "Report exports, bulk API jobs and API query volume per user and application against each one's history."
+suspicious = "A first-time bulk job, volume far above baseline, or whole contact and account objects pulled."
+carry = "User or app, object types, row counts, address, time."
+basis = "ref:hearth:M028"
+
+[[steps]]
+platform = "SaaS"
+look = "Newly authorised connected applications and token grants, who approved them and from where."
+suspicious = "An unknown or look-alike data tool approved by an ordinary user, often shortly after a call or message, then bulk reads."
+carry = "App name and ID, approver, scopes, source addresses."
+basis = "ref:hearth:M028"
+
+[[steps]]
+platform = "SaaS"
+look = "Sign-ins before the access: location, device, method."
+suspicious = "A rare location, anonymising network or new device followed quickly by exports."
+carry = "Sign-in record, other accounts from the same address."
+basis = "analytic:AN1520"
+
+[[steps]]
+platform = "SaaS"
+look = "Record access by users outside CRM roles, and access to fields holding personal data."
+suspicious = "A non-sales, non-admin account walking many records or paging through lists."
+carry = "Records and fields, account role."
+basis = "analytic:AN1520"
+
+[[steps]]
+platform = "SaaS"
+look = "Permission changes that widened export or API rights before the access."
+suspicious = "A rights grant to the same user, undone afterwards."
+carry = "Permission, grantor, times."
+basis = "writer"
+
+[disposition]
+confirm = "Customer data left through a user or application with no approved business purpose."
+refute = "The integration, report or user task is approved and its volume matches history."
+open = "Counts exist but the content or destination does not. Ask the data owner and the application's vendor, and suspend unverified grants."

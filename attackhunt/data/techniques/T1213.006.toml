@@ -1,0 +1,138 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone queried or dumped a database to take its contents, using an account or tool that does not normally do so."
+benign = "Backup jobs, ETL pipelines, reporting tools, replication and developers copying test data all read whole tables: fixed account, host, schedule and output location. A migration produces one-off dumps with a ticket. Check which tables, how many rows and where the output went."
+blind = "Without database audit logging, queries and row counts are unknown. Reads through a compromised application use its normal account (see T1190). Files copied from disk or snapshots bypass query logs."
+next = ["T1005", "T1190", "T1078", "T1560.001", "T1567", "T1537", "T1530"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "required"
+platform = "IaaS"
+why = "Database enumeration and export calls appear in the audit trail"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "snapshot-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "Linux"
+look = "psql, mysql, mongo shells and pg_dump, mysqldump, mongodump runs: user, parent, arguments, output files."
+suspicious = "Dumps by a web or unfamiliar account, interactive use outside backup windows, or output to temporary folders then compressed or sent."
+carry = "Command line, database, dump path and size, destination."
+basis = "analytic:AN0676"
+
+[[steps]]
+platform = "Windows"
+look = "sqlcmd.exe, isql.exe, bcp.exe and database tools, their parents, and new .sql, .bak, .bacpac or .csv files."
+suspicious = "Launched by a shell from an odd parent or a non-database user; backup written to a share or temp folder; archive made right after."
+carry = "Account, query or command, files, onward transfer."
+basis = "analytic:AN0677"
+
+[[steps]]
+platform = "macOS"
+look = "GUI and command line database clients run from user profiles, followed by export files and sync or upload activity."
+suspicious = "A user with no data role exporting tables into Downloads or a synced folder."
+carry = "Client, file, destination, user."
+basis = "analytic:AN0678"
+
+[[steps]]
+platform = "IaaS"
+look = "Audit calls for listing databases, exporting, snapshotting or sharing them, changing master passwords or network rules."
+suspicious = "An identity unrelated to data operations, a short-lived VM or cloud shell, export to another account or region."
+carry = "Principal, database, destination, time."
+basis = "analytic:AN0679"
+
+[[steps]]
+platform = "SaaS"
+look = "Query history and export events: rows and bytes returned per user, query shapes and client."
+suspicious = "Never-seen full-table selects or schema enumeration, large unloads to external storage, a new client from a new address."
+carry = "User, queries, row counts, client address, target."
+basis = "analytic:AN0680"
+
+[[steps]]
+platform = "Windows"
+look = "Database server audit or login records: source host and account for large reads and failed logins before them."
+suspicious = "A service account used from a workstation, or many failures then a successful bulk read."
+carry = "Source, account, tables."
+basis = "writer"
+
+[disposition]
+confirm = "Data was extracted by an account, tool or source with no operational reason, or sent somewhere unapproved."
+refute = "A scheduled job or approved request explains account, tables, volume and destination."
+open = "A client ran but queries are not logged. Take the output files and network volume, and ask the database owner."

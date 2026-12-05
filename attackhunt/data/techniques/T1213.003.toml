@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with a stolen or misused identity, key or token copied private source code or searched it for secrets."
+benign = "Build runners, mirrors, backup tools, dependency bots and security scanners clone many repositories: stable identity, source range and schedule. A new developer or a new laptop clones several repositories of one team at once. Platform teams export during migrations with a ticket."
+blind = "Clone and fetch events may need audit streaming or a paid tier. An existing local clone can be taken without touching the server. Public repositories give no meaningful signal."
+next = ["T1552.001", "T1552.004", "T1528", "T1550.001", "T1195.002", "T1567"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "helpful"
+platform = "SaaS"
+why = "Shows which token or key read the code"
+
+[[steps]]
+platform = "SaaS"
+look = "Clone, fetch and archive download events per identity: distinct repositories per hour against its history."
+suspicious = "Many repositories in a short span, ones the identity never touched, or a long-dormant account or token suddenly reading."
+carry = "Actor, token type, repositories, address, agent."
+basis = "ref:hearth:H334"
+
+[[steps]]
+platform = "SaaS"
+look = "The credential used and where from: sign-ins, personal tokens, OAuth grants, deploy keys and their creation times."
+suspicious = "A new grant or key, a token used from a hosting provider or two distant places, or reads without a matching user sign-in."
+carry = "Credential ID, scopes, source addresses."
+basis = "analytic:AN0732"
+
+[[steps]]
+platform = "SaaS"
+look = "Full data export or migration actions on the hosting service (for example Bitbucket's full data export events)."
+suspicious = "An export attempt, allowed or refused, with no migration plan."
+carry = "Actor, scope, outcome."
+basis = "ref:sigma:195e1b9d-bfc2-4ffa-ab4e-35aef69815f8"
+
+[[steps]]
+platform = "SaaS"
+look = "Code search and contents API requests, and list-everything enumeration of organisation repositories."
+suspicious = "Searches for key, secret or password patterns, or enumeration followed by selective cloning."
+carry = "Queries, repositories opened; list secrets to rotate."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Access changes: outside collaborators added, repository visibility changed, forks to personal space."
+suspicious = "An outsider or personal account gaining access shortly before or after the reads."
+carry = "Grantee, grantor, repositories."
+basis = "ref:sigma:eaa9ac35-1730-441f-9587-25767bde99d7"
+
+[[steps]]
+platform = "SaaS"
+look = "New workflows or pipeline runs on short-lived branches that print or send out secrets, then get deleted."
+suspicious = "A workflow added by a token and removed with its run history."
+carry = "Branch, workflow content, secrets exposed."
+basis = "ref:hearth:H442"
+
+[disposition]
+confirm = "Private code was copied or searched by an identity or source its owner cannot account for."
+refute = "A known automation, onboarding or migration explains identity, source and repository set."
+open = "Reads are by a shared or automation token from a shifting source. Rotate it and watch for further use."

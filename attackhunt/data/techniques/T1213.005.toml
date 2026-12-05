@@ -1,0 +1,78 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone read or exported chat messages and channel files in bulk, or hunted them for secrets or incident chatter."
+benign = "Archiving, compliance, data protection and bot applications read all messages by design: a registered owner, stable credential and address. Legal holds and eDiscovery are run by a few named people with a case. A user's new device syncs old history."
+blind = "Reading within the ordinary client by a hijacked user may log nothing per message. Many plans keep no read or export audit. Messages screenshotted or retyped leave no trace."
+next = ["T1552.008", "T1078.004", "T1098.001", "T1528", "T1550.001", "T1534"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "helpful"
+platform = "Office Suite"
+why = "Application tokens read chats without a user sign-in"
+
+[[steps]]
+platform = "SaaS"
+look = "History, search and file download API calls per user, token and app in the workspace audit log, against baseline."
+suspicious = "Channel after channel listed then read, a user token driven by a script, or channels the user never joined."
+carry = "Token, app, channels, address, agent."
+basis = "analytic:AN1565"
+
+[[steps]]
+platform = "SaaS"
+look = "Workspace exports and new apps or integrations with history-reading scopes."
+suspicious = "An export or app install by a recently compromised or non-administrator identity."
+carry = "Requester, app, scopes, export range."
+basis = "analytic:AN1565"
+
+[[steps]]
+platform = "SaaS"
+look = "Message searches and sign-in context of the searcher."
+suspicious = "Searches for passwords, keys, VPN, or the names of responders and the current incident, from a new device or address."
+carry = "Search terms, sign-in details; assume plans discussed are known."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Application permissions to read chats tenant-wide and sign-ins by those service principals; secrets or certificates recently added."
+suspicious = "A credential added to an application, then chat reads from a new address."
+carry = "Application ID, who added the credential, addresses."
+basis = "ref:hearth:H288"
+
+[[steps]]
+platform = "Office Suite"
+look = "Inventory of service principals holding chat or mail read permissions: owner, purpose, usual source."
+suspicious = "One with no owner, a new consent, or activity after long silence."
+carry = "Principal, permissions, consent time."
+basis = "ref:hearth:B043"
+
+[[steps]]
+platform = "Office Suite"
+look = "eDiscovery searches and exports covering chat content, and Graph or export calls after risky sign-ins."
+suspicious = "A search without a case, by an account that has just gained the role, or exports downloaded from an unusual place."
+carry = "Case or search name, scope, actor, role grant."
+basis = "analytic:AN1566"
+
+[disposition]
+confirm = "Messages were collected by a person or application that has no sanctioned reason to read them."
+refute = "A registered compliance, backup or legal activity accounts for it."
+open = "Application is legitimate but the credential or source is new. Confirm with its owner and rotate the secret if unconfirmed."

@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone collected documents or site information from SharePoint at a scale or scope unlike their normal work."
+benign = "A new sync client downloads a whole library at once; backup, discovery, labelling and migration services read everything. Tell apart by the application identity, a managed device, schedule and the user's membership of the sites. Project handovers cause short bursts in sites the user belongs to."
+blind = "Audit retention may be short and some read events are throttled or aggregated. Files already synced can be copied locally without any server record. Content viewed and retyped leaves nothing."
+next = ["T1078", "T1530", "T1567.002", "T1537", "T1039", "T1552.001"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Audit operations FileAccessed, FileDownloaded and FileSyncDownloadedFull per user per hour against that user's history; on-premises, web server logs of the farm."
+suspicious = "A burst far above baseline, across sites the user never visited, especially by a privileged or long-idle account."
+carry = "User, sites, file count, address, client."
+basis = "analytic:AN1380"
+
+[[steps]]
+platform = "Windows"
+look = "SharePoint search records (SearchQueryPerformed or SearchQueryInitiatedSharepoint) and their query text."
+suspicious = "Searches for passwords, keys, network layouts, finance or personnel terms followed by downloads of hits."
+carry = "Query text, results opened."
+basis = "ref:splunk:6ca919db-52f3-4c95-a4e9-7b189e8a043d"
+
+[[steps]]
+platform = "Windows"
+look = "Client and agent of the reads: browser, sync client, API application or script, and whether the device is managed."
+suspicious = "A new application or scripting agent, an unmanaged device, or enumeration of sites and libraries through the API."
+carry = "Application ID, agent, device, consent time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Sharing events around the access: AnonymousLinkCreated, SharingLinkCreated and outside guests added."
+suspicious = "Links or guests created by the same account for material it just browsed."
+carry = "Link scope, recipients, files shared."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On hosts, processes reading synced library folders or mapped sites, and archives made from them."
+suspicious = "A script or archiver walking the synced folder, then an upload."
+carry = "Process, archive path, destination."
+basis = "writer"
+
+[disposition]
+confirm = "Documents were read, downloaded or shared at unusual scope by an identity or client with no explanation."
+refute = "A documented sync, migration or discovery activity matches identity, client and scope."
+open = "Counts are high but within sites the user belongs to. Ask the user and site owner and check what happened to the copies."
