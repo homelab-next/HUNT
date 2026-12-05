@@ -87,3 +87,21 @@ basis = "analytic:AN1000"
 confirm = "A principal's ticket was used from a host or session it does not belong to, backed by injection tooling, LSASS access or the owner's denial."
 refute = "Address change, delegation, proxying or the user's real session explains the use."
 open = "Only the domain controller anomaly exists. Collect tickets and memory from the source host and watch the account; purge tickets and reset if unresolved."
+
+[[evasion]]
+defeats = 1
+how = "A TGT is obtained from the attacker's own position with stolen key material first, so requests and TGT share an address."
+still_seen = "A TGT request for the account from an address new to it."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 2
+how = "The ticket is used on the same host it was taken from, in another session, so addresses match normal use."
+gap = true
+needs = "Endpoint records of ticket cache contents per logon session, or of LSASS access."
+
+[[evasion]]
+defeats = 4
+how = "Ticket handling runs from code in memory or renamed tooling, with no recognisable arguments or ticket files."
+still_seen = "A non-system process opening LSASS before the unusual ticket use, where process access is collected."
+module = "process-access"

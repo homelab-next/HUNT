@@ -58,3 +58,21 @@ basis = "analytic:AN1111"
 confirm = "An untrusted or tampered program obtained root through the prompt, or ran a file others could modify."
 refute = "The caller is a signed, expected installer or updater and the elevated actions fit it."
 open = "A trampoline run is seen but the caller or the target cannot be identified or has been deleted."
+
+[[evasion]]
+defeats = 1
+how = "Elevation is asked for another way, such as a script's administrator prompt, so the trampoline never runs."
+still_seen = "An unfamiliar program or script starting osascript, followed by root processes."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "A genuine signed installer is the caller, and a user-writable file it runs with elevation is replaced."
+still_seen = "Where those folders are monitored, a write to the helper or script by another process shortly before the elevated run."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The caller imitates a known updater by name and icon and is removed after use."
+still_seen = "The trampoline's execution record with the caller and target paths, if retained."
+module = "process-creation"

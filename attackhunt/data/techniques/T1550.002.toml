@@ -75,3 +75,27 @@ basis = "writer"
 confirm = "An NTLM or type 9 logon the account owner did not make, from a source with hash theft or pass-the-hash tooling, or fanning out and running things on targets."
 refute = "The source, account and targets match a known application, scanner or administrator task, and the owner or system record accounts for it."
 open = "The source host is unknown or unmonitored, so only target records exist. Find the device, and treat the account's hash as exposed until shown otherwise."
+
+[[evasion]]
+defeats = 3
+how = "The hash is used directly by the attacker's own network tool, so no type 9 session and no LSASS access occur."
+still_seen = "The target's NTLM network logon and its validation record, from a source new for the account."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "The workstation name presented is set to match a real host."
+still_seen = "A source address on the target logon that does not belong to the named workstation."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 5
+how = "Ticket requests use AES key material, so no weak encryption type stands out."
+still_seen = "4768 and 4769 for the account from an address it has not used."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 1
+how = "The hash is reused only from the account's usual source to its usual targets."
+gap = true
+needs = "Source host process and credential access telemetry; domain and target records look normal."

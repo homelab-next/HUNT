@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "A client gained or borrowed a protected permission with no user or management action to explain it, and used it."
 refute = "Each grant maps to an installed application with a user decision or a profile, and no tampering is seen."
 open = "An unexplained entry exists but its history is not available. Check the app, remove the grant and monitor."
+
+[[evasion]]
+defeats = 2
+how = "Code is placed inside an application that already holds the permission, so the database shows only the expected client."
+gap = true
+needs = "Library load and injection telemetry for permitted applications, and records of which data they opened."
+
+[[evasion]]
+defeats = 4
+how = "A compiled program sends Apple events itself, so no script text or osascript process appears."
+gap = true
+needs = "Apple event telemetry naming sender and target, or privacy daemon decision logs retained from the time."
+
+[[evasion]]
+defeats = 1
+how = "The database is changed for the access and then put back."
+still_seen = "Where those folders are monitored, writes or replacement of TCC.db by something other than the consent service."
+module = "file-modification"

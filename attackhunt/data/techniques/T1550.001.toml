@@ -117,3 +117,21 @@ basis = "ref:hearth:H164"
 confirm = "A token was used from a source, client or purpose its owner and application cannot explain, or an app holding it was granted by deception, and data or settings were accessed."
 refute = "The use matches a known application, its published networks or the user's own devices, with consent and change records."
 open = "Odd source with little activity, or a provider that does not show which token was used. Revoke sessions if the data is sensitive, confirm with the owner and widen logging."
+
+[[evasion]]
+defeats = 2
+how = "The token is replayed through the owner's device or the application's usual network with the same client string."
+gap = true
+needs = "Device-bound token or session identifiers, and endpoint network records from the owner's device."
+
+[[evasion]]
+defeats = 1
+how = "Keys taken from a workload are used from inside the same provider network, so the source does not look external."
+still_seen = "API calls by that role that its workload has never made, such as identity enumeration or changes."
+module = "web-credential-usage"
+
+[[evasion]]
+defeats = 3
+how = "Mail and files are read slowly through an application the tenant already uses."
+still_seen = "Item-level access records, where available, showing an app or user reading items outside its history."
+module = "application-log-content"
