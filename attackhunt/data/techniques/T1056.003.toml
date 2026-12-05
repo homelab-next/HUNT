@@ -85,3 +85,27 @@ basis = "writer"
 confirm = "A login page or handler contains code that records or forwards submitted credentials, with no authorised change behind it."
 refute = "Files match the vendor or repository build and every difference has a change record."
 open = "A file differs but its purpose is unclear or minified. Restore a known copy after preserving it, and review who wrote it."
+
+[[evasion]]
+defeats = 1
+how = "Leave watched page files unchanged and capture in a server module or filter instead."
+still_seen = "A newly loaded module in the web server process, where module loads are collected."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "Serve the altered content only to chosen visitors or addresses, so an outside fetch looks clean."
+still_seen = "The added code in the server's own files, compared by content hash with a known copy."
+module = "file-modification"
+
+[[evasion]]
+defeats = 6
+how = "Have the user's browser send the credentials directly to an outside host, with no capture file on the server."
+gap = true
+needs = "Client-side or proxy records of where the login page sends data."
+
+[[evasion]]
+defeats = "all"
+how = "Hold the change in memory on an appliance or server that exposes no file or process records."
+gap = true
+needs = "Vendor integrity verification output or memory capture of the device."

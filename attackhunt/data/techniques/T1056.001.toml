@@ -114,3 +114,27 @@ basis = "analytic:AN0246"
 confirm = "An unowned component reads keyboard input and stores or sends it, or a device image or PAM change records keystrokes without authority."
 refute = "The component is a known tool with an owner and purpose, and keeps or sends no keystroke data."
 open = "Capability is present without output. Analyse the binary, watch its files and traffic, and treat typed passwords on that host as at risk."
+
+[[evasion]]
+defeats = 3
+how = "Keep captured keys in memory and send them out, so no growing log file appears."
+still_seen = "Outbound connections from the capturing process, where network records are tied to processes."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "Capture through the graphical session's own interfaces without opening input devices or tracing logins."
+gap = true
+needs = "Records of which clients subscribe to keyboard events in the graphical session."
+
+[[evasion]]
+defeats = 1
+how = "Capture from inside a legitimate or signed process, so the caller does not look rare or windowless."
+still_seen = "Unusual files written by that process while the user types, where file records exist."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Record keys with a hardware device, firmware or script delivered only to the browser."
+gap = true
+needs = "Physical inspection, firmware verification and captured page content as the browser received it."

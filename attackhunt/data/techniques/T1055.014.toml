@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "A process's vDSO or address table is patched, or it loaded an unexplained object after being traced."
 refute = "The change belongs to a known instrumentation or patching tool deployed by the owner."
 open = "Tracing is seen but memory cannot be compared. Isolate, capture memory and check peers for the same object."
+
+[[evasion]]
+defeats = 1
+how = "Change the target's memory without attaching to it, through its proc memory file or cross-process writes."
+still_seen = "Those opens or calls, where syscall rules cover them."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 2
+how = "Place the code in anonymous memory so no shared object path ever appears."
+still_seen = "Executable anonymous mappings in a daemon that peers lack, where memory maps are compared."
+module = "process-modification"
+
+[[evasion]]
+defeats = 4
+how = "Put the patched bytes or table entries back after the payload has started elsewhere."
+gap = true
+needs = "Syscall auditing of the original write, or memory capture before restoration."

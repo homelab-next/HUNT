@@ -92,3 +92,27 @@ basis = "writer"
 confirm = "A prompt from an unexplained script or program asked for credentials, especially if the value was then checked, saved, sent or used."
 refute = "The prompt is from a deployed script or signed product the owner recognises."
 open = "The prompt ran but nothing shows what was typed. Ask the user and reset the password if they entered it."
+
+[[evasion]]
+defeats = 1
+how = "Draw the prompt from a compiled program with its own window, with no script text or system credential library."
+gap = true
+needs = "Interface or screen-level telemetry of which process drew a credential window, or the user's report."
+
+[[evasion]]
+defeats = 5
+how = "Raise the dialog through a script interface inside an application, without running osascript."
+still_seen = "The password check or keychain use that follows from that application, where those commands or accesses are recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "Send the typed value away without validating or writing it locally."
+still_seen = "Outbound connections of the prompting process, where network records are tied to processes."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Ask for the password in a web page or inside a trusted application, and use it much later."
+gap = true
+needs = "Captured page content and browsing history, with sign-in records kept long enough to link later use."

@@ -63,3 +63,21 @@ basis = "ref:atomic:T1055.015"
 confirm = "A process used list-view messages to run code in memory it prepared in another process."
 refute = "The sender is a signed accessibility, test or desktop tool and callbacks point into legitimate modules."
 open = "Only the handle open or window search is visible. Capture the target's memory and examine the sender."
+
+[[evasion]]
+defeats = 2
+how = "Move the code into the target by shared memory or another write route, with few list-view messages."
+still_seen = "Executable private memory in the owner process, where memory is inspected."
+module = "process-modification"
+
+[[evasion]]
+defeats = 5
+how = "Target a list-view window that is already open instead of starting the program."
+still_seen = "The handle open with memory rights into that program from an unusual sender, where access records are collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 3
+how = "Point the callback at code inside a loaded module, then restore the memory used."
+gap = true
+needs = "Interface telemetry of cross-process list-view messages with their callback arguments."
