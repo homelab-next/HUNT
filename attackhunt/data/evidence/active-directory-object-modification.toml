@@ -1,0 +1,6 @@
+title = "Directory object modification"
+what = "A change to an object in a directory or identity service: attributes, permissions, policy, delegation, credentials or application grants, from the directory's change audit."
+attributes = ["time", "user", "source address", "target object", "object type", "attribute changed", "old value", "new value", "operation", "domain", "logon id", "result", "application"]
+retention = "180 days or more; a changed permission or policy can be used long after."
+blind_spots = "Directory change auditing records only objects that carry an audit entry and is off by default. Old values are not always kept. Changes arriving by replication or by direct database edits do not show who made them. Group policy file contents change outside the directory."
+benign_noise = "Provisioning and identity synchronisation rewrite attributes in bulk; password and certificate renewals, application onboarding and delegated help-desk work change permissions and credentials routinely."

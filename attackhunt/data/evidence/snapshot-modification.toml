@@ -1,0 +1,6 @@
+title = "Snapshot modification"
+what = "A change to a disk or database snapshot, above all who may use or copy it, from the platform audit record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "snapshot id", "changed attribute", "granted account", "public access", "region", "result"]
+retention = "90 days or more; a shared snapshot can be copied at once or long after."
+blind_spots = "What the other account does with a shared snapshot is not visible to you. Sharing can be granted and revoked within minutes, leaving the current settings clean. Some platforms share through temporary download links that are recorded as a different action."
+benign_noise = "Sharing images and snapshots with partner, backup or sibling accounts, and automated retention that changes tags and attributes."

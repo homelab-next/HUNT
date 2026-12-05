@@ -1,0 +1,6 @@
+title = "Group enumeration"
+what = "A request or command that lists groups, group members, roles or the permissions attached to them, on a host, directory, cloud platform or hosted application."
+attributes = ["time", "user", "host", "source address", "user agent", "group name", "action", "process image", "command line", "logon id", "domain", "result"]
+retention = "30 to 90 days."
+blind_spots = "Most directory queries for group membership are not logged by default. Host events cover local group queries only and not every method of asking. One bulk export or query reveals everything in a single record. Cloud read calls may be unrecorded."
+benign_noise = "Logon processing, management and inventory agents, access reviews, help desk tools and ordinary applications check group membership continually."

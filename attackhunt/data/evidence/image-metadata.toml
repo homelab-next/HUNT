@@ -1,0 +1,6 @@
+title = "Image metadata"
+what = "The recorded properties of a container or virtual machine image and of the workloads made from it: name, tag, digest, publisher, labels and creation details."
+attributes = ["time", "image name", "image id", "image tag", "image digest", "registry", "publisher", "created time", "layer list", "labels", "entry point", "workload name", "namespace", "user"]
+retention = "90 days or more, so that a new name or a changed digest behind a tag can be seen."
+blind_spots = "Names, tags and labels are chosen by whoever builds the image and prove nothing. Metadata does not show what the files in the layers do. Images built locally or imported from a file may have no registry or publisher. Machines registered outside the management system have no inventory entry."
+benign_noise = "Rebuilds move tags to new digests, teams mirror public images into private registries, and platform components use generic names similar to each other."

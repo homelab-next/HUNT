@@ -1,0 +1,6 @@
+title = "File metadata"
+what = "The recorded properties of a file: size, hashes, type, times, owner, permissions, signature, extended attributes and origin marks, from change events, scans or inventory."
+attributes = ["time", "host", "file path", "file name", "file hash", "file size", "file type", "owner", "permissions", "extended attributes", "created time", "modified time", "signer", "signature status", "download origin", "entropy", "user", "process image"]
+retention = "90 days or more for hashes and signers, so that first sighting can be judged; permission change events 30 days."
+blind_spots = "An inventory shows only the state at collection, so a file made and removed between scans is missed. File times can be set by an attacker. Origin marks are lost on some file systems, archives and copy tools. Hash and signature are often taken only for executables."
+benign_noise = "Software installs and updates replace many files and change hashes; package scripts change permissions; build output is unsigned and new every time; media and compressed files have high entropy by nature."

@@ -1,0 +1,6 @@
+title = "Cloud service enumeration"
+what = "A request that lists or describes services, applications, identities, secrets or configuration in a cloud or hosted platform, from its audit record."
+attributes = ["time", "user", "role", "source address", "user agent", "service", "action", "target resource", "query", "region", "result", "error code", "session id"]
+retention = "90 days, to know which principals normally list what."
+blind_spots = "Many platforms do not record list and read calls, or only some of them. Querying a directory or graph interface may log one request with no detail of what was returned. Denied calls may be recorded differently. Regions without collection are invisible."
+benign_noise = "Consoles list resources on every page load; inventory, posture, cost and monitoring tools enumerate all accounts on a schedule; automation reads before it writes."

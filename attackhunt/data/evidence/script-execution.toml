@@ -1,0 +1,6 @@
+title = "Script execution"
+what = "A record of script content or commands an interpreter ran: shell, PowerShell, AppleScript, macros, stored procedures, logon and boot scripts, or scripts pushed through a management plane."
+attributes = ["time", "host", "user", "script content", "script path", "interpreter", "process id", "parent process", "command line", "script block id", "source application", "result"]
+retention = "30 to 90 days; full script content is bulky and can hold secrets."
+blind_spots = "Content logging is often off or only partial. Older or alternative interpreters and embedded engines may not log. Long scripts are split into parts that must be joined. Logging can be bypassed in memory. Unix shells rarely record the script body, only that it was started."
+benign_noise = "Administration, configuration management, logon scripts, installers and developer tooling run scripts constantly; many vendor scripts are encoded, minified or build commands at run time."

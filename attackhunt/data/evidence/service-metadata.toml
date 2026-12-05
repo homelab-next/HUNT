@@ -1,0 +1,6 @@
+title = "Service state and configuration"
+what = "The state and definition of a service or daemon, and events that it was installed, started, stopped, disabled or reconfigured."
+attributes = ["time", "host", "service name", "display name", "service path", "command line", "start type", "service account", "state", "action", "user", "process image"]
+retention = "30 to 90 days for state changes; keep inventory snapshots long enough to see a new service as new."
+blind_spots = "A state change often does not say who or what caused it. A service that is killed or crashes may leave no clean stop record. Inventory shows only the moment of collection. If the logging service itself is stopped, later events are missing, so silence must be noticed."
+benign_noise = "Updates and reboots stop and start many services; installers register new ones; on-demand services start and stop on their own all day."

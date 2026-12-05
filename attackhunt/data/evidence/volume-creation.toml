@@ -1,0 +1,6 @@
+title = "Volume and shadow copy creation"
+what = "A new storage volume or point-in-time copy of one: a cloud disk, possibly built from a snapshot, or a volume shadow copy on a host."
+attributes = ["time", "host", "user", "role", "action", "volume id", "source volume", "snapshot id", "size", "encrypted", "attached instance", "region", "source address", "process image", "result"]
+retention = "90 days or more."
+blind_spots = "Host shadow copy creation is logged sparsely and often without the requesting user or process. Copies made by the hypervisor or storage array are invisible to the guest. Mounting and reading the new volume is not part of the record."
+benign_noise = "Backup software and system restore create shadow copies on schedules; autoscaling and deployments create volumes from images; recovery tests restore snapshots."

@@ -1,0 +1,6 @@
+title = "Container start"
+what = "A record that a container was started, or a command was executed inside a running one, from the container runtime or orchestrator."
+attributes = ["time", "host", "cluster", "namespace", "container id", "container name", "image", "image digest", "command line", "user", "source address", "privileged", "added capabilities", "host namespaces", "mounted paths", "action", "result"]
+retention = "30 to 90 days; runtime events are often kept only briefly unless shipped off the node."
+blind_spots = "Runtime events usually do not name the person who asked, so they must be joined to the orchestrator's audit. Containers started directly on a node bypass the orchestrator. Processes spawned inside a container after start are not shown. Short-lived containers can be gone before inspection."
+benign_noise = "Deployments, restarts, health checks, scheduled jobs and build pipelines start containers constantly; system and monitoring containers run privileged; operators exec in to debug."

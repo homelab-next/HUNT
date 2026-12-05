@@ -1,0 +1,6 @@
+title = "Pod and workload enumeration"
+what = "A list, get or watch request for pods, deployments, nodes or related objects, from the orchestrator's interface audit."
+attributes = ["time", "user", "service account", "source address", "user agent", "verb", "resource type", "namespace", "object name", "cluster", "result", "status code"]
+retention = "30 to 90 days; read requests are numerous."
+blind_spots = "Audit policy often drops read requests or keeps only minimal detail. Requests sent straight to a node agent bypass the interface audit. Reading the underlying state store directly leaves nothing. Managed services may expose the audit only if enabled."
+benign_noise = "Controllers, schedulers, monitoring, service meshes, deployment tools and dashboards list and watch objects continuously."

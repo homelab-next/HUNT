@@ -1,0 +1,6 @@
+title = "Container enumeration"
+what = "A request or command that lists or inspects containers and images, from the container runtime interface or the commands that call it."
+attributes = ["time", "host", "user", "source address", "user agent", "action", "container id", "image", "command line", "process image", "result"]
+retention = "30 days."
+blind_spots = "Runtimes usually do not log read requests unless debug or authorisation logging is on, so the client command on the host may be the only trace. Direct reads of runtime files or the local socket by custom code can leave none. Remote callers may show only as the local daemon."
+benign_noise = "Monitoring agents, orchestrators, health checks, cleanup jobs and developers list and inspect containers many times a minute."

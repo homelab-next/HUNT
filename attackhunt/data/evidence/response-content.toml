@@ -1,0 +1,6 @@
+title = "Internet scan response content"
+what = "What an internet-facing server answered when scanned or fetched: banners, headers, page content, files offered and the TLS certificate, from scanning services or your own probes."
+attributes = ["time", "address", "port", "protocol", "domain", "url", "status code", "response headers", "banner", "page title", "content hash", "certificate subject", "certificate issuer", "certificate fingerprint", "certificate validity", "redirect target"]
+retention = "A year or more where the source offers history; infrastructure is often prepared months before use."
+blind_spots = "This is outside your own network. Servers can answer only chosen sources, paths or headers and show harmless content to scanners. Scan data is sampled and can be days old. Shared hosting and delivery networks hide which tenant answered."
+benign_noise = "Default server pages, common frameworks and free short-lived certificates make unrelated hosts look alike; researchers and red teams run similar software."

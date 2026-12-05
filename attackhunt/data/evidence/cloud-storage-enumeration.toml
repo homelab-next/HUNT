@@ -1,0 +1,6 @@
+title = "Cloud storage enumeration"
+what = "A request that lists storage buckets or containers, the objects in them, or their settings, from the storage or platform audit record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "bucket", "prefix", "items returned", "region", "result", "error code"]
+retention = "90 days, to know which principals normally list which stores."
+blind_spots = "Listing objects is often a data event that is not recorded by default. Anonymous listing of a public bucket may appear only in access logs, if enabled. The record seldom says how many names were returned."
+benign_noise = "Consoles list buckets on opening; backup, sync, analytics, inventory and posture tools list on schedules; applications list a prefix before processing it."

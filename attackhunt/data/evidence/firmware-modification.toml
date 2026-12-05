@@ -1,0 +1,6 @@
+title = "Firmware and boot modification"
+what = "Signs that firmware, a boot loader, boot settings or a device system image was written or changed: update logs, integrity checks, image versions and low-level write access."
+attributes = ["time", "host", "device", "component", "old version", "new version", "image path", "image hash", "boot setting", "action", "user", "source address", "process image", "integrity result"]
+retention = "A year or more; such changes are rare and persist, and need an old known good to compare against."
+blind_spots = "Firmware below the operating system is rarely visible to it, and a compromised device can report false versions or hashes. Flashing with a hardware programmer leaves no log. Device logs may be held only in memory and lost at reboot. Integrity checks need a trusted baseline."
+benign_noise = "Planned firmware and operating system upgrades, vendor update tools run automatically, hardware replacement and changes to secure boot keys after an update alter versions and measurements."

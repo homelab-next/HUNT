@@ -1,0 +1,6 @@
+title = "Instance enumeration"
+what = "A request that lists or describes instances, managed databases, images or their settings and console output, from the platform audit record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "target resource", "filter", "region", "result", "error code"]
+retention = "90 days, to know who normally asks and from where."
+blind_spots = "Some platforms do not record read requests. One call may return everything, so a low count means little. Regions without collection are invisible. Queries answered from an exported inventory or a resource graph may not appear as instance requests."
+benign_noise = "Consoles, monitoring, inventory, cost, backup and deployment tools describe instances constantly across all regions."

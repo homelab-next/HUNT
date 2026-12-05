@@ -1,0 +1,6 @@
+title = "Cloud storage modification"
+what = "A change to a storage bucket, container or object, or to its policy, sharing, lifecycle, versioning or encryption settings, from the storage audit record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "bucket", "object name", "changed setting", "new value", "encryption method", "key id", "granted to", "region", "result"]
+retention = "90 days or more."
+blind_spots = "Object writes are often not recorded unless data events are on. Deletion done by a lifecycle rule shows the rule change but may not log each object. Use of shared links and signed addresses may not name a user. Customer-supplied keys are not kept by the provider."
+benign_noise = "Applications and pipelines write objects continuously; cost management adds lifecycle rules; teams share files and update bucket policies; replication and encryption migrations rewrite objects in bulk."

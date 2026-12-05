@@ -1,0 +1,6 @@
+title = "Cloud service data requests"
+what = "A request that reads or uses what a hosted service holds, such as secrets, mail rules, repositories, files, database statements, functions or instance identity, from the service audit record."
+attributes = ["time", "user", "role", "session id", "source address", "user agent", "service", "action", "target resource", "items returned", "bytes out", "application", "region", "result"]
+retention = "90 days or more."
+blind_spots = "Read and data-level events are often not recorded unless switched on, or need a higher licence tier. Requests from a workload to its local metadata endpoint do not appear in the control audit. Statement text and result sizes are frequently absent."
+benign_noise = "Applications read their own secrets and invoke functions all the time; backup, indexing and migration jobs download in bulk; users create mail rules; build pipelines clone repositories."

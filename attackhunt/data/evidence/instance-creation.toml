@@ -1,0 +1,6 @@
+title = "Instance creation"
+what = "A new cloud or virtual machine instance being defined, from the platform's control record, with the image and settings it was given."
+attributes = ["time", "user", "role", "action", "instance id", "instance name", "instance type", "image", "image publisher", "region", "count", "network", "public address", "startup script", "attached role", "source address", "user agent", "result"]
+retention = "90 days or more."
+blind_spots = "Startup scripts and attached roles may be omitted or redacted. Machines created by a managed service may be recorded under the service, not the person. Regions, projects or hypervisors without collection are invisible. What runs inside the new machine is not shown."
+benign_noise = "Autoscaling, infrastructure automation, test environments and marketplace deployments create instances in bursts, often from newly built images."

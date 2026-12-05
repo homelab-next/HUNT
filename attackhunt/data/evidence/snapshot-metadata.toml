@@ -1,0 +1,6 @@
+title = "Snapshot metadata requests"
+what = "A request that lists, describes or copies disk or database snapshots, and the properties of those snapshots, from the platform audit record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "snapshot id", "source volume", "owner account", "destination region", "destination account", "encrypted", "region", "result"]
+retention = "90 days or more."
+blind_spots = "Read requests are not recorded everywhere. A copy made by another account after sharing is logged in that account, not yours. Block-level reads of snapshot contents may use a separate, unrecorded interface."
+benign_noise = "Backup, disaster recovery and compliance tools list and copy snapshots across regions and accounts on schedules."

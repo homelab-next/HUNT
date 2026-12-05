@@ -1,0 +1,6 @@
+title = "Registry key access"
+what = "A record that a Windows registry key or value was opened, queried or enumerated, or a handle to it requested, from object access auditing or host monitoring."
+attributes = ["time", "host", "user", "key path", "value name", "access type", "process image", "process id", "command line", "logon id", "result"]
+retention = "7 to 30 days; the volume is high on audited keys."
+blind_spots = "Only keys with an audit entry are recorded, and few have one by default. Reading a saved or copied hive file offline leaves no key access. A single open handle may cover many reads. The data that was read is not recorded."
+benign_noise = "The operating system, security tools, inventory agents, installers and nearly every program read the registry continuously, including many sensitive-looking keys."

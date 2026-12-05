@@ -1,0 +1,6 @@
+title = "Directory object creation"
+what = "A new object in a directory or identity service, such as a computer, registered device, server, application, key or login credential, from its audit record."
+attributes = ["time", "user", "source address", "user agent", "object type", "object name", "target user", "parent container", "domain", "operation", "logon id", "key id", "result"]
+retention = "180 days or more."
+blind_spots = "Creation auditing needs to be enabled and scoped. Rogue directory servers can register and remove themselves quickly and push changes that look like replication. Self-service device enrolment may be logged only by the enrolment service. Initial attribute values are not always recorded."
+benign_noise = "Staff enrol new phones and laptops, machines join the domain, automation rotates access keys and creates applications, and planned domain controller promotions add replication objects."

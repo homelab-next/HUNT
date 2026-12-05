@@ -1,0 +1,6 @@
+title = "Cloud storage and backup deletion"
+what = "Deletion of buckets, objects, snapshots, volumes, backups or hosted databases, from the platform or storage audit record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "resource type", "target resource", "object name", "count", "region", "result", "error code"]
+retention = "90 days or more, stored where the deleting account cannot remove it."
+blind_spots = "Object deletes are often data events that are not recorded by default. Removal by an expiry or lifecycle rule may not log each item. Overwriting or destroying the encryption key loses data with no delete record. Closing a whole account or project hides the individual items."
+benign_noise = "Retention rules, pipeline teardown of temporary environments, cost cleanup and snapshot rotation delete in large batches."

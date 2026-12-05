@@ -1,0 +1,6 @@
+title = "Image modification"
+what = "A container or machine image being pushed, replaced, retagged, imported or having its sharing and attributes changed, from the registry or platform record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "registry", "repository", "image name", "image tag", "image digest", "previous digest", "changed attribute", "granted account", "result"]
+retention = "180 days or more; an implanted image can be deployed long after the change."
+blind_spots = "A registry record shows that a new digest arrived, not what changed inside. Images altered during the build, before push, look legitimate. Images loaded from a file onto a host never touch the registry. Not every registry records pushes or tag moves."
+benign_noise = "Build pipelines push new versions and move tags many times a day; base images are refreshed for patches; replication copies images between registries."

@@ -1,0 +1,6 @@
+title = "Firewall rule modification"
+what = "A record that a firewall, security group, access list or address translation rule was added, changed or removed, on a host, network device, hypervisor or cloud platform."
+attributes = ["time", "user", "source address", "device", "rule name", "rule id", "action", "direction", "protocol", "port", "remote address range", "allow or deny", "program", "previous value", "result"]
+retention = "90 days or more; an opening may be used well after it is made."
+blind_spots = "Some devices log only that the configuration changed, not which rule. Rules changed by editing a configuration file or the underlying store may bypass the audit. Temporary rules held only in memory vanish on restart. A rule record does not show whether traffic used it."
+benign_noise = "Installers add rules for their own programs; autoscaling, deployment pipelines and orchestration rewrite cloud and host rules continually; scheduled network changes touch many rules at once."

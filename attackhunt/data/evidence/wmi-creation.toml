@@ -1,0 +1,6 @@
+title = "WMI objects and activity"
+what = "A record of Windows Management Instrumentation objects being created or changed, such as event filters, consumers, bindings and custom classes, and of provider activity."
+attributes = ["time", "host", "user", "namespace", "object type", "object name", "query", "consumer command", "operation", "process id", "source host", "result"]
+retention = "90 days or more; a permanent subscription can wait months before it fires."
+blind_spots = "Only some activity is logged by default; ordinary remote queries and class creation may leave nothing. The record may not name the process or remote caller. Subscriptions made before collection began are seen only by listing the repository, and offline edits are not logged."
+benign_noise = "Hardware vendor agents, management and monitoring tools register their own filters and consumers and query constantly; provider load errors are common."

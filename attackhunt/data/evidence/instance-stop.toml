@@ -1,0 +1,6 @@
+title = "Instance stop and deletion"
+what = "A cloud or virtual machine instance being stopped, powered off, restarted or terminated, from the platform's control record."
+attributes = ["time", "user", "role", "action", "instance id", "instance name", "previous state", "new state", "region", "source address", "user agent", "count", "result"]
+retention = "90 days or more."
+blind_spots = "Shutting down from inside the guest may produce no control request. Stops forced by the provider or a failing host may be recorded elsewhere or not at all. Regions and accounts without collection are invisible. The record does not say what data was lost."
+benign_noise = "Autoscaling, spot reclaim, cost schedules, deployments that replace instances and maintenance reboots stop many instances without a person."

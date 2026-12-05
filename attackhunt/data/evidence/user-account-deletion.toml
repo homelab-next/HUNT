@@ -1,0 +1,6 @@
+title = "Account deletion"
+what = "A user, machine, service account or mailbox being deleted or removed, from the system or identity service that held it."
+attributes = ["time", "user", "target account", "account type", "domain", "host", "source address", "logon id", "action", "result"]
+retention = "180 days or more; deletion is often noticed late."
+blind_spots = "Local accounts removed by editing account files or the registry may leave no account event. Disabling, renaming or stripping licences locks people out without a deletion. The record does not show what the account had done, and its attributes may be gone for good."
+benign_noise = "Leaver processes, cleanup of stale and temporary accounts, identity synchronisation removing objects that left scope, and installers removing their own service accounts."

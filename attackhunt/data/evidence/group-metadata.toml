@@ -1,0 +1,6 @@
+title = "Group and role metadata"
+what = "A request that reads the properties of groups and roles, such as membership, owners, role assignments and access lists, mainly in hosted collaboration services."
+attributes = ["time", "user", "source address", "user agent", "application", "action", "group name", "role name", "target resource", "items returned", "result"]
+retention = "90 days."
+blind_spots = "Reading permissions and role assignments is often not audited at all, or only for some interfaces. Bulk queries record little about what was returned. Anything visible to every member can be read in a way that looks like normal use."
+benign_noise = "Sharing dialogs, people pickers, access reviews, governance tools and migration scripts read permissions and role bindings in quantity."

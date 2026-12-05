@@ -1,0 +1,6 @@
+title = "Firewall disablement"
+what = "A firewall or filtering control being turned off or emptied: a host firewall stopped, a profile disabled, or restrictive cloud or device rules removed."
+attributes = ["time", "user", "host", "device", "source address", "action", "profile", "rule name", "direction", "remote address range", "process image", "command line", "previous state", "new state", "result"]
+retention = "90 days or more."
+blind_spots = "Flushing rules or stopping the service by direct means may not be logged. Detaching a filter from an interface or instance leaves the rules looking intact. A device that stops logging cannot report its own opening. Current state alone misses a disable and re-enable."
+benign_noise = "Troubleshooting, third-party security software taking over from the built-in firewall, image builds, and automation that replaces rule sets by removing and re-adding them."

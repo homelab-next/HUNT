@@ -1,0 +1,6 @@
+title = "Instance modification"
+what = "A change to an existing instance, such as attributes, startup data, security groups, attached roles or disks, or reverting it to a snapshot, from the platform record."
+attributes = ["time", "user", "role", "source address", "user agent", "action", "instance id", "changed attribute", "old value", "new value", "snapshot id", "region", "result"]
+retention = "90 days or more."
+blind_spots = "New values such as startup data are often not recorded. Changes made inside the guest are not control events. A revert also discards guest logs written since the snapshot. Hypervisor actions taken directly on a host may bypass the central record."
+benign_noise = "Right-sizing, patching, automation that reconciles configuration and test systems reverted to a clean snapshot all modify instances routinely."

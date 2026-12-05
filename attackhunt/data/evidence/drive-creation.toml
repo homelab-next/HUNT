@@ -1,0 +1,6 @@
+title = "Drive and device attachment"
+what = "A record that a disk, removable drive or hardware device was connected, recognised or mounted on a host."
+attributes = ["time", "host", "device type", "device name", "vendor id", "product id", "serial number", "volume label", "mount point", "file system", "capacity", "user", "action"]
+retention = "90 days or more, to know whether a device was seen before."
+blind_spots = "Device logging is often limited or off, and not every platform records the user. Vendor ids and serial numbers can be forged, and cheap devices share or lack them. Devices passed straight to a virtual machine may not show on the host. The record does not say what was copied."
+benign_noise = "Users plug in storage, phones, headsets, keyboards and docks; waking or redocking re-announces them; installers mount disk images; virtual and backup volumes appear and disappear."
