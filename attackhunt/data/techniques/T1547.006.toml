@@ -97,3 +97,27 @@ basis = "writer"
 confirm = "A module or extension with no owner, package or approved vendor was loaded or set to load at boot, or listings disagree in a way that indicates hiding."
 refute = "The module matches a package or vendor release by hash and signer, appears across its host group and follows an update or approved install."
 open = "An unsigned in-house or unidentified module with no further signs. Preserve the file and memory, ask the owner, and compare the host from trusted media."
+
+[[evasion]]
+defeats = 1
+how = "The module is loaded by a custom program through system calls, with no insmod or modprobe run."
+still_seen = "Where audit rules cover init_module and finit_module, or kernel load records exist, the load and calling program."
+module = "kernel-module-load"
+
+[[evasion]]
+defeats = 4
+how = "A loaded rootkit removes itself from module listings and suppresses the related messages."
+gap = true
+needs = "Memory analysis or inspection of the host from trusted boot media"
+
+[[evasion]]
+defeats = 3
+how = "The module is placed in the initial ramdisk, so the usual boot configuration files are untouched."
+still_seen = "Where file monitoring covers boot images, a rebuild or change outside a kernel or package update."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The module file is deleted after loading, leaving nothing new under /lib/modules."
+still_seen = "Where file records are retained, the short-lived creation and deletion of the module file."
+module = "file-creation"

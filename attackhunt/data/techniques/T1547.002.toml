@@ -76,3 +76,21 @@ basis = "writer"
 confirm = "LSASS loaded, or is set to load, a package that no installed product explains."
 refute = "The list holds only the default and known product packages, each signed and matching the product's files."
 open = "A new entry has no file, or the host has not rebooted since. Recover the DLL and trace the write before the next boot."
+
+[[evasion]]
+defeats = 1
+how = "An existing package DLL is replaced, so the list does not change."
+still_seen = "Where file monitoring covers those DLLs, the write and a hash or signer that differs from peers."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "The added DLL carries a valid signature and a product-like name."
+still_seen = "Where module loads carry hashes, a library in lsass.exe that peers and installed products do not explain."
+module = "module-load"
+
+[[evasion]]
+defeats = 6
+how = "The package does its work inside LSASS and starts no process."
+still_seen = "Where module loads or event 4610 are collected, the load of the package at boot."
+module = "module-load"

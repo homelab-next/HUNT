@@ -70,3 +70,27 @@ basis = "analytic:AN1133"
 confirm = "A Winlogon value adds or substitutes a program nobody owns, or winlogon.exe or userinit.exe started it at logon."
 refute = "The values are default, or their changes match the host's kiosk role or a known product."
 open = "The value was changed and restored, or the target is gone. Recover the file and check logons between the two times."
+
+[[evasion]]
+defeats = 1
+how = "The values are left default and userinit.exe or explorer.exe is itself replaced."
+still_seen = "Where file monitoring covers these programs, a write outside servicing and a failed signature."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The value is set shortly before use and restored afterwards, so a listing shows defaults."
+still_seen = "Where registry auditing is retained, the two writes to the value."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "The change is made by a program through the registry interface, so no command or script text names Winlogon."
+still_seen = "Where registry auditing covers the keys, the write and the writing process."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 5
+how = "The added program is named and placed like a logon helper."
+still_seen = "Where process records are kept, its path, hash and signer differing from peers under userinit.exe or winlogon.exe."
+module = "process-creation"

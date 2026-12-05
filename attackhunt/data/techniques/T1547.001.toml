@@ -77,3 +77,27 @@ basis = "ref:car:CAR-2013-01-002"
 confirm = "An autorun entry that no software owner or deployment explains runs an unknown file, script or indirect command, especially if written by a delivery or remote execution process."
 refute = "The target is a signed, unmodified program that the user or IT installed, the writer is its installer or updater, and other hosts carry the same entry."
 open = "The target is gone, the writer was not logged, or the file is unsigned but internally built. Recover the file or a copy elsewhere and ask the user and software owner."
+
+[[evasion]]
+defeats = 1
+how = "The entry is left as it is and the program it names is replaced."
+still_seen = "Where file monitoring covers autorun targets, the write and a changed hash or signer."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The entry names a signed program that loads the attacker's library from its own folder."
+still_seen = "Where module loads are collected, an unsigned or rare library beside that program."
+module = "module-load"
+
+[[evasion]]
+defeats = 7
+how = "The entry is written at logoff or shutdown and removed once it has run, so collections miss it."
+still_seen = "Where registry auditing is retained, the repeated set and delete of the same value."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 2
+how = "The value is written through the registry interface by the running implant, with no tool command."
+still_seen = "Where registry auditing covers the keys, the value and its writing process."
+module = "windows-registry-key-modification"

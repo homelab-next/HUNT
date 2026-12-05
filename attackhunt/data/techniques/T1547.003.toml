@@ -70,3 +70,21 @@ basis = "analytic:AN0341"
 confirm = "A provider names a DLL that is neither a Windows one nor part of a known time product, or the time service loaded such a DLL."
 refute = "All DllName values point to intact Windows or known product files."
 open = "The key points to a missing file, or the service has not restarted since. Recover the file and the writer."
+
+[[evasion]]
+defeats = 1
+how = "The DLL of an existing provider is replaced, so the keys stay the same."
+still_seen = "Where file monitoring covers provider DLLs, the write and a changed hash or signer."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The service is not restarted by hand; the provider waits for the next boot."
+still_seen = "Where module loads are collected, the rare DLL loading in the time service after boot."
+module = "module-load"
+
+[[evasion]]
+defeats = 6
+how = "The code stays in the service process, with no child or unusual connection."
+still_seen = "Where module loads are collected, the unfamiliar DLL in that process."
+module = "module-load"
