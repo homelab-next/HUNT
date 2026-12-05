@@ -54,3 +54,21 @@ basis = "writer"
 confirm = "A hierarchy change was made without approval and leaves resources outside normal policy, logging or ownership."
 refute = "The platform team confirms the change and the resulting account or subscription has the required policies and logging."
 open = "The actor is a shared administrator or automation role, or the resource has already left. Contact the provider and review billing."
+
+[[evasion]]
+defeats = 2
+how = "A new account or project is made by the usual platform automation, under its naming pattern."
+still_seen = "Where pipeline records are retained, a creation that no run or request accounts for."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 3
+how = "Nothing is moved; the guardrails on the current unit are edited or detached instead."
+still_seen = "Where organisation-level audit logs are on, policy update or detach events and their actor."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 4
+how = "Rights already held are used, so no new grant or key precedes the change."
+still_seen = "The session behind the hierarchy change: a source address or client new to that identity, where sign-ins are retained."
+module = "logon-session-creation"

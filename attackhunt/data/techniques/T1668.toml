@@ -73,3 +73,21 @@ basis = "analytic:AN0047"
 confirm = "Unrequested hardening or removal of other code was done by an untrusted session or process on the host."
 refute = "A responder, administrator or patch tool made the change under a record."
 open = "The change has no record but no other intrusion sign. Compare patch state and configuration with peers and review how it happened."
+
+[[evasion]]
+defeats = 1
+how = "The weak feature is switched off in the service's configuration, with no service stopped or process killed by command."
+still_seen = "Where file monitoring covers service configuration, an edit that closes an exposed function, outside change control."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The vendor's genuine update is installed, so the package itself looks like ordinary maintenance."
+still_seen = "Where process telemetry exists, an installer whose parent or account is not the patching system."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "An implant ends rival processes itself, running no kill commands."
+still_seen = "Where auditing of signal system calls is configured, one unfamiliar process signalling many others."
+module = "os-api-execution"

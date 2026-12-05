@@ -95,3 +95,27 @@ basis = "analytic:AN1152"
 confirm = "Traffic or configuration shows deliberate disguise or selective response, linked to a suspicious process, account or destination."
 refute = "The destination or configuration belongs to a known service or an approved filtering rule with an owner."
 open = "A destination looks evasive but nothing links it to malicious activity. Keep watching it and its clients."
+
+[[evasion]]
+defeats = 1
+how = "Long-held or compromised domains, or widely used cloud services, replace young rare ones."
+still_seen = "Where connections are tied to processes, a process contacting that destination that has no reason to."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The server recognises the analyst's fetch and returns only harmless content."
+still_seen = "Where proxy or capture kept it, the response the affected host actually received."
+module = "response-content"
+
+[[evasion]]
+defeats = 3
+how = "Filtering is done in the web application's own code or a server module, not in rewrite or firewall rules."
+still_seen = "Where file monitoring covers the web server, unexplained changes to application files, modules or their loading."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "A residential proxy in the user's own area makes both location and network type fit."
+still_seen = "Where sign-in records carry device or client details, one new to the user, or activity overlapping the real session."
+module = "logon-session-metadata"

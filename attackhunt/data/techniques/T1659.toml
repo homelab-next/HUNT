@@ -95,3 +95,21 @@ basis = "ref:atomic:T1659"
 confirm = "A response from a legitimate destination carried content its owner did not serve, and the host saved or executed it."
 refute = "The file matches the vendor's published hash or signature, or the difference is a known proxy or delivery network behaviour."
 open = "No capture or file remains. Keep resolver and connection records, and test the same request from the affected network."
+
+[[evasion]]
+defeats = 3
+how = "The altered content is served once, to one target, with no competing reply, so later fetches look clean."
+still_seen = "Where the saved file or its hash is retained, a mismatch with the publisher's copy of that version or its signature."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The injected content runs in the browser or in memory, so no new executable is written."
+still_seen = "Where process telemetry exists and it goes on to leave the application, a browser or updater starting an interpreter."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The injection happens where the injector can present a connection the client accepts, so no plaintext answer is visible."
+gap = true
+needs = "Retained response bodies from inside the encryption, with the certificate presented."

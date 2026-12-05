@@ -85,3 +85,21 @@ basis = "analytic:AN1011"
 confirm = "A recipient received an abnormal burst from many unrelated sources, whether or not anything followed."
 refute = "The volume comes from one known system or list fault and stops when it is fixed."
 open = "The spike is real but purpose unknown. Warn the user about unsolicited help offers and search the buried mail."
+
+[[evasion]]
+defeats = 1
+how = "The flood is spread over longer or kept moderate so counts stay near the mailbox's normal level."
+still_seen = "Where message trace is retained, a run of first-time senders and sign-up confirmations to one recipient over days."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "The follow-up comes by phone call rather than through chat or calls the suite records."
+gap = true
+needs = "Telephony records for the user, or the user's own report of the caller."
+
+[[evasion]]
+defeats = 4
+how = "The caller sends the user to a web page instead of starting a remote control program."
+still_seen = "Where proxy or DNS records are retained, a first-seen site visited by that user soon after the flood."
+module = "network-connection-creation"
