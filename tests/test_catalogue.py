@@ -49,7 +49,8 @@ class CatalogueTest(Base):
                          ("library-catalogue/1", "hunt", __version__, {}))
         self.assertEqual([item["id"] for item in found["items"]], sorted(IDS))
         for item in found["items"]:
-            self.assertEqual(sorted(item), ["action_effect", "id", "kind", "sections", "sha256", "status", "title"])
+            self.assertEqual(sorted(k for k in item if k != "plan_sha256"),
+                             ["action_effect", "id", "kind", "sections", "sha256", "status", "title"])
             self.assertEqual((item["kind"], item["action_effect"]), ("plan", "read-only"))
             self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
         body = {k: v for k, v in found.items() if k != "content_sha256"}
@@ -58,6 +59,26 @@ class CatalogueTest(Base):
     def test_the_version_is_the_package_s(self):
         said = (REPO / "pyproject.toml").read_text(encoding="utf-8")
         self.assertEqual(re.search(r'(?m)^version = "(.*)"$', said)[1], __version__)
+
+    def test_a_plan_s_hash_is_the_one_hash_and_the_outcome_name(self):
+        items = self.items()
+        code, out, err = self.hunt("hash", "T1059.001")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(items["T1059.001"].get("plan_sha256"), re.search(r'plan_sha256 = "(\w+)"', out)[1])
+        _, record, _ = self.hunt("outcome", "new", "T1059.001", "--platform", "Windows")
+        self.assertIn(f'plan_sha256 = "{items["T1059.001"].get("plan_sha256")}"', record)
+
+    def test_an_item_with_no_plan_has_no_plan_hash(self):
+        items = self.items()
+        self.assertIn("plan_sha256", items["T1059.001"])
+        self.assertNotIn("plan_sha256", items["T1053.005"])
+        self.assertNotIn("plan_sha256", items["T1595"])
+
+    def test_a_rejected_plan_has_no_plan_hash(self):
+        (self.data / "techniques" / "T1059.001.toml").write_text('author = "x"\nsurprise = 1\n', encoding="utf-8")
+        _, out, _ = self.hunt("catalogue", "--json")
+        items = {i["id"]: i for i in json.loads(out)["items"]}
+        self.assertNotIn("plan_sha256", items["T1059.001"])
 
     def test_status_per_platform_as_status_computes_it(self):
         items = self.items()
@@ -72,14 +93,18 @@ class CatalogueTest(Base):
         self.assertEqual(set(items["T1595"]["status"].values()), {"external"})
 
     def test_a_review_record_changes_status_and_hash(self):
-        before = self.items()["T1059.001"]
+        others = self.items()
+        before = others.pop("T1059.001")
         sha = Library(self.data).technique("T1059.001").hunt.sha256
         (self.data / "records" / "T1059.001.toml").write_text(
             f'[[review]]\nplan_sha256 = "{sha}"\nreviewer = "second-model"\ndate = "2026-01-02"\n'
             'verdict = "pass"\nnotes = "read"\n', encoding="utf-8")
-        after = self.items()["T1059.001"]
+        everything = self.items()
+        after = everything["T1059.001"]
         self.assertEqual(after["status"]["windows"], "reviewed")
         self.assertNotEqual(after["sha256"], before["sha256"])
+        self.assertEqual((before.get("plan_sha256"), after.get("plan_sha256")), (sha, sha))
+        self.assertEqual({k: v for k, v in everything.items() if k != "T1059.001"}, others)
 
     def test_sections_are_the_ones_the_item_has(self):
         items = self.items()

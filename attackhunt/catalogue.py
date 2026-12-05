@@ -1,6 +1,7 @@
 """HUNT's items as a library-catalogue/1 snapshot, for another library to match its tasks against.
 
-One item per technique: ID, name, the sections it has something in, the status of each platform and a hash. It holds no
+One item per technique: ID, name, the sections it has something in, the status of each platform, a hash of the item
+and, where a plan is served, that plan's own hash (plan_sha256). It holds no
 section's text, and it takes no rules overlay, table names or binding, so nothing private can reach it. Nothing in it
 comes from the clock or the machine: the same data folder gives the same bytes.
 """
@@ -58,6 +59,9 @@ def _item(technique):
             "status": {p.lower(): status.of(technique, p) for p in technique.platforms},
             # every step of a hunt only reads
             "action_effect": "read-only"}
+    # the hash that a hunt-outcome/1 and the review records name, so a hunt's result can be joined to its item
+    if technique.hunt is not None and not technique.rejected:
+        item["plan_sha256"] = technique.hunt.sha256
     # the hash is of the item and of what its sections say
     item["sha256"] = _sha256({**item, "sections": texts})
     return item, faults
