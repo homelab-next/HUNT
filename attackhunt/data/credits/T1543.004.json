@@ -1,0 +1,32 @@
+{
+ "technique": "T1543.004",
+ "references": [
+  {
+   "id": "atomic:T1543.004",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Create or Modify System Process: Launch Daemon",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1543.004/T1543.004.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H131",
+   "source": "THORCollective/HEARTH",
+   "name": "An adversary has installed a malicious Launch Daemon on macOS masquerading as a legitimate Apple or Google service, indicated by plist file creation i [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H131.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:65d506d3-fcfe-4071-b4b2-bcefe721bbbb",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via PlistBuddy",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_persistence_via_plistbuddy.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

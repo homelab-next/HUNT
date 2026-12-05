@@ -1,0 +1,30 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A background service, daemon, agent or node-level container service was created or altered to keep running attacker code, often with higher privilege."
+benign = "Software installs, updates, configuration management and container orchestration create and change these constantly, with signed or packaged files, the same on many hosts, tied to a deployment record."
+blind = "Services made by editing files or registry directly may log nothing until they start. An existing service whose binary or script was swapped shows no configuration change."
+next = ["T1053", "T1547", "T1574", "T1569", "T1036.004"]
+
+[[triage]]
+if = "the definition is a macOS plist in a LaunchAgents folder (user's Library or /Library), run in a logged-in user's session. Carry: plist path, Label, program and arguments, writing process, user, load time"
+then = "T1543.001"
+
+[[triage]]
+if = "the definition is a Linux systemd service unit or drop-in (system or per-user), changed with systemctl or by writing files. Timers belong to scheduled tasks (T1053.006). Carry: unit path, ExecStart, User, writer, enable time, host"
+then = "T1543.002"
+
+[[triage]]
+if = "the target is a Windows service or driver service: sc create or config, 7045 or 4697, values under the Services registry key. Carry: service name, ImagePath, account, start type, creator, logon ID"
+then = "T1543.003"
+
+[[triage]]
+if = "the definition is a macOS plist in /Library/LaunchDaemons, run by launchd as root without a user session. Carry: plist path, Label, program, UserName, writing process, load time"
+then = "T1543.004"
+
+[[triage]]
+if = "the persistence is in container tooling: a container with an always restart policy, a DaemonSet or static pod, or changes to the configuration of the container daemon or node agent. A container-managing systemd unit written by hand is T1543.002. Carry: container or object name, image, privileges and mounts, creator identity, node"
+then = "T1543.005"
+
+[disposition]
+confirm = "A service or daemon nobody owns runs unrecognised code, or a known one was repointed without a change."
+refute = "Name, target, creator and spread match a product or change record and the target file verifies."
+open = "Only the definition remains and the target is gone. Recover the file and its writer."

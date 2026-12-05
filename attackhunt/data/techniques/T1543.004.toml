@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A launch daemon plist was added or altered in /Library/LaunchDaemons so that launchd runs attacker code as root."
+benign = "Updaters, device management, VPN, backup and security software install daemons. Their programs are signed and notarised by the named vendor, sit in /Library or inside an application bundle, arrive with an installer package and appear on many Macs. Developers' package managers also register services."
+blind = "Without file and process records only a listing shows the daemon. A legitimate daemon whose program was replaced keeps its plist. Per-user agents (T1543.001) and login items are not covered."
+next = ["T1543.001", "T1647", "T1569.001", "T1574", "T1036.005", "T1553.002"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Files created or changed in /Library/LaunchDaemons and the process that wrote them (cp, mv, PlistBuddy, defaults, a script, an installer)."
+suspicious = "Written by a shell, script interpreter, freshly downloaded program or anything but an installer or management agent."
+carry = "Plist path, writer, its parent, user, time."
+basis = "analytic:AN1126"
+
+[[steps]]
+platform = "macOS"
+look = "Plist contents: Label, Program or ProgramArguments, RunAtLoad, KeepAlive. Check the program's signature."
+suspicious = "A Label posing as Apple or a known vendor but signed by neither; program in /tmp, /Users/Shared or a hidden folder; a shell with inline commands."
+carry = "Label, program, hash, signing identity."
+basis = "ref:hearth:H131"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl load or bootstrap into the system domain, with the privilege prompt or sudo that preceded it."
+suspicious = "Loaded from a terminal or script right after the file appears, or after a password dialog raised by a script."
+carry = "Command, session, parent chain."
+basis = "ref:atomic:T1543.004"
+
+[[steps]]
+platform = "macOS"
+look = "Processes whose parent is launchd running as root from the new definition, and their connections."
+suspicious = "Network callbacks, further downloads, or shells from a daemon."
+carry = "Command lines, destinations, children."
+basis = "analytic:AN1126"
+
+[[steps]]
+platform = "macOS"
+look = "Inventory daemons and their program hashes across Macs; look for changes to existing ones."
+suspicious = "A rare label, or a vendor daemon whose program path or hash differs from peers."
+carry = "Differences, hosts, first seen."
+basis = "writer"
+
+[disposition]
+confirm = "A daemon whose program is unsigned or unexplained, or that imitates a vendor's name, with no install or management record."
+refute = "Label, signer, path and install source match a product or managed deployment."
+open = "The program is missing or only the plist remains. Search peers for the label and hash and recover the writer."

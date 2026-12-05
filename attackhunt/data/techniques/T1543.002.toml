@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A systemd service unit or drop-in was created or changed to run an attacker's command at boot or on demand."
+benign = "Package managers install units under the vendor directories and enable them during installs. Configuration management and administrators write local units in /etc/systemd/system. Tell them apart by package ownership, the run or deployment that wrote the file, the same content on peer hosts, and an ExecStart in a normal program directory."
+blind = "Without file auditing the write is unseen and only a listing helps. A unit left alone whose binary or script was replaced looks unchanged. Records of the service's own children may not name the unit. Timestamps can be forged. Other init systems and timers are other hunts."
+next = ["T1053.006", "T1574", "T1036.004", "T1070.006", "T1059.004", "T1548.003"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "New or changed .service files and *.d drop-ins under /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system, /lib/systemd/system and users' .config/systemd/user; symlinks into them."
+suspicious = "Written by a shell, editor from a remote session, web or database process; not owned by any package; present on one host."
+carry = "Unit path, writer, audit user id, time."
+basis = "analytic:AN0701"
+
+[[steps]]
+platform = "Linux"
+look = "Contents: ExecStart, ExecStartPre, ExecStartPost, ExecReload, ExecStop, User, Restart, Environment."
+suspicious = "Targets in /tmp, /dev/shm, hidden or home directories; sh -c with downloads or encoding; LD_PRELOAD set; a name close to a system service."
+carry = "Commands, target hashes, run-as user."
+basis = "analytic:AN0701"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl daemon-reload, enable, start or restart, and loginctl enable-linger, with parent and session."
+suspicious = "Enable right after the write by an unusual session; linger enabled for a service or web account so user units run without login."
+carry = "Command, session, source address."
+basis = "ref:sigma:2625cc59-0634-40d0-821e-cb67382a3dd7"
+
+[[steps]]
+platform = "Linux"
+look = "Generators: new executables in system-generators or user-generators directories."
+suspicious = "Any unpackaged generator, since it creates units at each boot or reload."
+carry = "File, hash, writer, generated units."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started by PID 1 or a user manager and their network activity; match to the unit."
+suspicious = "A shell, interpreter or unknown binary run as a service that connects out or keeps being restarted."
+carry = "Command lines, destinations, unit name."
+basis = "analytic:AN0701"
+
+[[steps]]
+platform = "Linux"
+look = "List enabled and loaded units on each host and compare file hashes with packages and peers."
+suspicious = "An old-looking timestamp on an unpackaged unit, or a packaged unit overridden by a drop-in or a same-named file in /etc."
+carry = "Unit, differing lines, host list."
+basis = "ref:hearth:H353"
+
+[disposition]
+confirm = "An unowned unit or drop-in runs unrecognised code or a shell one-liner, enabled by an account or session with no reason to."
+refute = "The unit belongs to a package or a recorded deployment and its target verifies."
+open = "The unit exists but no write record does, or the target is missing. Check the journal for past starts and search peers for the hash."

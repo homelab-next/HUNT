@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A container runtime, node agent or cluster object was created or changed so that attacker containers keep running or reach the host."
+benign = "Restart policies of always or unless-stopped are normal for long-lived services, and logging, monitoring, network and storage plugins run as privileged DaemonSets. Legitimate ones use images from your registry, come from the deployment pipeline's identity, sit in known namespaces and are described in version-controlled manifests."
+blind = "Without cluster audit and runtime event records, creations are seen only by listing. Static pods and local runtime use bypass cluster admission records. A backdoored image under a trusted name looks normal. Activity inside the container needs its own telemetry."
+next = ["T1610", "T1611", "T1543.002", "T1053.007", "T1525", "T1552.007"]
+
+[[evidence]]
+id = "container-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "pod-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Container runtime events: create, start and update with restart policy always or unless-stopped; privileged flag, host network or PID, mounts of / or the runtime socket."
+suspicious = "Unknown image or registry, random name, host root mounted, or a policy added to an existing container with an update."
+carry = "Image digest, command, user, host, creator."
+basis = "analytic:AN1304"
+
+[[steps]]
+platform = "Containers"
+look = "Cluster audit: create or patch of DaemonSets, and pods pinned with nodeName or nodeSelector."
+suspicious = "An identity that does not deploy, a system-like name in kube-system, privileged or hostPath settings, outside the pipeline."
+carry = "Identity, source address, object spec."
+basis = "analytic:AN1304"
+
+[[steps]]
+platform = "Containers"
+look = "Node files: the static pod manifest directory, kubelet configuration, the container daemon configuration and its unit or drop-ins."
+suspicious = "Manifests or listeners added by hand, a daemon API exposed on TCP without authentication, runtime binary paths changed."
+carry = "File diff, writer, node, restart time."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "Host processes: docker, podman, nerdctl or kubectl commands run with restart or privileged options, and who ran them."
+suspicious = "Launched from a web service, an SSH session of an unusual user or from inside another container."
+carry = "Command line, parent chain, session."
+basis = "analytic:AN1304"
+
+[[steps]]
+platform = "Containers"
+look = "Behaviour of the persistent containers: processes, outbound connections, resource use."
+suspicious = "Miners, scanners, shells or traffic to unknown hosts; the container returns after being killed."
+carry = "Destinations, processes, other nodes with it."
+basis = "writer"
+
+[disposition]
+confirm = "A persistent container or object nobody owns, with a foreign image or host access, created by an unexpected identity."
+refute = "Manifest, pipeline run and owner account for it and the image digest is the approved one."
+open = "The creator is a shared or service account token. Trace that token's other use and source."

@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A handler that runs on an event (a login, file open, process start, install, device or cloud event) was planted or altered to run attacker code repeatedly or with higher rights."
+benign = "Installers, management agents, developer tools, shell customisation and cloud automation register event handlers all the time. They come from a known product or pipeline, are signed or version controlled, and are alike on many hosts."
+blind = "Handlers set before monitoring began never show as changes, and some triggers fire rarely. A legitimate handler whose target file was replaced shows no registration change."
+next = ["T1547", "T1053", "T1543", "T1574"]
+
+[[triage]]
+if = "Windows file type or protocol handler commands changed: shell open command values, assoc, ftype or extension-to-program mappings. Carry: extension, handler command, writer, user"
+then = "T1546.001"
+
+[[triage]]
+if = "Screen saver executable, timeout or secure-flag values changed, or an unusual .scr started by winlogon after idle time"
+then = "T1546.002"
+
+[[triage]]
+if = "Permanent WMI subscription: __EventFilter, a consumer and __FilterToConsumerBinding; children of WmiPrvSE or scrcons"
+then = "T1546.003"
+
+[[triage]]
+if = "Linux or macOS shell start or exit files changed (profile, rc, logout files, profile.d). Carry: file, added lines, writer, user"
+then = "T1546.004"
+
+[[triage]]
+if = "A shell trap command registers a handler for EXIT, DEBUG, ERR or a signal"
+then = "T1546.005"
+
+[[triage]]
+if = "A macOS Mach-O binary was edited to load an extra library; its signature broke or was removed"
+then = "T1546.006"
+
+[[triage]]
+if = "A netsh helper DLL registered under the Netsh key, or netsh loading an unfamiliar DLL"
+then = "T1546.007"
+
+[[triage]]
+if = "Windows accessibility program replaced or redirected so it runs from the logon screen"
+then = "T1546.008"
+
+[[triage]]
+if = "AppCertDLLs values under Session Manager: a DLL loaded into processes that create processes"
+then = "T1546.009"
+
+[[triage]]
+if = "AppInit_DLLs and LoadAppInit_DLLs values: a DLL loaded wherever user32.dll loads"
+then = "T1546.010"
+
+[[triage]]
+if = "Custom shim database installed (sdbinst, AppCompatFlags Custom or InstalledSDB)"
+then = "T1546.011"
+
+[[triage]]
+if = "Image File Execution Options debugger or silent process exit monitor set for a program (accessibility programs: see T1546.008)"
+then = "T1546.012"
+
+[[triage]]
+if = "A PowerShell profile script created or changed"
+then = "T1546.013"
+
+[[triage]]
+if = "macOS emond rule files or its queue directory changed"
+then = "T1546.014"
+
+[[triage]]
+if = "COM class registration redirected, typically a per-user CLSID shadowing a machine one"
+then = "T1546.015"
+
+[[triage]]
+if = "Code run by an installer package's pre or post install scripts or custom actions"
+then = "T1546.016"
+
+[[triage]]
+if = "Linux udev rule with a RUN or similar action added or changed"
+then = "T1546.017"
+
+[[triage]]
+if = "Python startup hooks: .pth files, sitecustomize or usercustomize modules, or PYTHONSTARTUP"
+then = "T1546.018"
+
+[disposition]
+confirm = "An unowned handler runs unrecognised code, by a creator with no reason to register it."
+refute = "Handler, target and creator match a product or a change record."
+open = "The trigger or target cannot be read. Collect the definition and wait for or reproduce the event safely."
