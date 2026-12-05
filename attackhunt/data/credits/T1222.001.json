@@ -1,0 +1,77 @@
+{
+ "technique": "T1222.001",
+ "references": [
+  {
+   "id": "atomic:T1222.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: File and Directory Permissions Modification: Windows Permissions",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1222.001/T1222.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2019-07-001",
+   "source": "mitre-attack/car",
+   "name": "Access Permission Modification",
+   "author": "Meric Degirmenci, MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2019-07-001.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "hearth:H292",
+   "source": "THORCollective/HEARTH",
+   "name": "takeown and icacls used to seize Windows Update service DLLs and rename them out of the way, then hand ownership back to TrustedInstaller",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H292.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:37ae075c-271b-459b-8d7b-55ad5f993dd8",
+   "source": "SigmaHQ/sigma",
+   "name": "File or Folder Permissions Modifications",
+   "author": "Jakob Weinzettl, oscd.community, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/process_creation/proc_creation_win_susp_file_permission_modifications.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:554601fb-9b71-4bcc-abf4-21a611be4fde",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Recursive Takeown",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_takeown_recursive_own.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:9777e7e3-2499-4a16-a519-ebe33630c1e8",
+   "source": "splunk/security_content",
+   "name": "Windows Symlink Evaluation Change via Fsutil",
+   "author": "Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_symlink_evaluation_change_via_fsutil.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:9b62da2c-e442-474f-83ca-fac4dabab1b3",
+   "source": "splunk/security_content",
+   "name": "Windows File and Directory Permissions Remove Inheritance",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_file_and_directory_permissions_remove_inheritance.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:c76b796c-27e1-4520-91c4-4a58695c749e",
+   "source": "splunk/security_content",
+   "name": "Windows Files and Dirs Access Rights Modification Via Icacls",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_files_and_dirs_access_rights_modification_via_icacls.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

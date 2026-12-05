@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used regsvr32.exe to run code from a DLL or scriptlet, hiding it behind a signed Windows binary."
+benign = "Installers and updaters register DLLs and ActiveX controls, often silently with /s, from Program Files or a temporary installer folder. Such calls follow an installer parent, name signed files and repeat across hosts. Check the target file's signer, path, age and rarity; the switches alone do not separate good from bad."
+blind = "Without command lines the target is unknown. A renamed copy needs original file name or hash. A DLL that does its work and returns leaves little beyond the load. COM hijacks and other proxy binaries (rundll32, mshta, msiexec) are separate hunts."
+next = ["T1218.011", "T1218.005", "T1204.002", "T1546.015", "T1053.005", "T1105"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Remote scriptlets: regsvr32 with /i: pointing at http, https, ftp or a UNC path, usually with scrobj.dll (/s /n /u variants)."
+suspicious = "Any URL or remote scriptlet; this is rarely legitimate."
+carry = "URL, command line, parent, user, host."
+basis = "ref:car:CAR-2019-04-003"
+
+[[steps]]
+platform = "Windows"
+look = "Target files: stack the registered path and extension across hosts for 30 days or more."
+suspicious = "Targets in AppData, Temp, ProgramData, Public or a share; extensions other than .dll or .ocx; rare, unsigned or just written."
+carry = "Path, hash, signer, who wrote it."
+basis = "analytic:AN0785"
+
+[[steps]]
+platform = "Windows"
+look = "Parents: office programs, script hosts, shells, mshta, WMI provider host, scheduled task or service launches."
+suspicious = "A document or script chain leading to regsvr32."
+carry = "Full lineage."
+basis = "ref:sigma:ab37a6ec-6068-432b-a64e-2c7bf95b1d22"
+
+[[steps]]
+platform = "Windows"
+look = "Children and network: processes spawned by regsvr32 and its outbound connections or DNS queries."
+suspicious = "Shells or script hosts as children; any connection to an outside host."
+carry = "Child commands, destinations."
+basis = "analytic:AN0785"
+
+[[steps]]
+platform = "Windows"
+look = "Libraries loaded by regsvr32, including copies of regsvr32 outside System32 and SysWOW64."
+suspicious = "Unsigned libraries, script engine libraries loaded for a remote call, or a renamed regsvr32."
+carry = "Library hashes, image path."
+basis = "ref:sigma:b5de0c9a-6f19-43e0-af4e-55ad01f550af"
+
+[[steps]]
+platform = "Windows"
+look = "Persistence calling it: tasks, Run keys, services and COM scriptlet registrations whose command is regsvr32."
+suspicious = "A recurring regsvr32 launch of a user-writable file."
+carry = "Entry, target, creation time."
+basis = "writer"
+
+[disposition]
+confirm = "regsvr32 fetched or loaded code nobody installed, from a remote or user-writable source, with an unexplained parent, child or connection."
+refute = "The file is a signed component of known software, registered by its installer or an administrator, seen across peers."
+open = "The target is gone. Search by name and hash elsewhere, check the writer and retrieve web or proxy records for the URL."

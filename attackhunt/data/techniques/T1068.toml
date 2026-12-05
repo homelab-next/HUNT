@@ -1,0 +1,110 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Code running with limited rights exploited a flaw in a kernel, driver, privileged service or set-uid program, or escaped a container, to gain higher rights."
+benign = "Installers, updaters, management agents and services legitimately start SYSTEM or root processes from user requests, and hardware tools load signed drivers. Crashes of services are often ordinary bugs. Compare the elevated parent's usual children fleet-wide, check signer, package ownership and install records, and confirm testing windows with the security team."
+blind = "A successful kernel exploit may leave no record before rights change, and records afterwards can be tampered with. Token theft in memory shows only by its effects. Unknown flaws cannot be matched by name. Misconfiguration abuse (sudo, set-uid by design, UAC bypass) and remote service exploitation are separate hunts."
+next = ["T1003.001", "T1543.003", "T1685", "T1611", "T1134.001", "T1547.006", "T1210"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Containers"
+why = "The process that changes namespace or capability, and what it starts, is the visible sign of a breakout."
+
+[[evidence]]
+id = "container-enumeration"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Windows"
+look = "Parent to child integrity jumps: a medium or low integrity or service account process whose child runs as SYSTEM, including from spoolsv, error reporting, installer or consent processes."
+suspicious = "A shell or user-writable binary as SYSTEM under such a parent, or a pair never seen in 30 days or more."
+carry = "Lineage, users, integrity levels, hashes, time."
+basis = "analytic:AN1419"
+
+[[steps]]
+platform = "Windows"
+look = "Driver loads and kernel service creation: stack signer, hash and path; compare with published vulnerable driver lists."
+suspicious = "A rare or known-vulnerable signed driver, loaded from a user or temporary path, shortly followed by security tools stopping."
+carry = "Driver hash, loader process, service name."
+basis = "ref:sigma:7aaaf4b8-e47c-4295-92ee-6ed40a6f60c8"
+
+[[steps]]
+platform = "Windows"
+look = "Failed attempts: crashes of privileged services or unexpected restarts close to odd processes; new files in system folders written by ordinary users."
+suspicious = "Repeated crashes then an elevated child; special privileges (4672) for an account that never had them."
+carry = "Crash module, dropped files, account."
+basis = "analytic:AN1419"
+
+[[steps]]
+platform = "Linux"
+look = "Effective or real UID becoming 0 where the parent was unprivileged and no sudo, su or known set-uid path explains it; pkexec, sudo and other set-uid programs run with odd arguments or environment."
+suspicious = "A root shell under a web or user process; execution just after compiling or downloading in /tmp or /dev/shm."
+carry = "Lineage, binary hash, kernel and package versions."
+basis = "analytic:AN1420"
+
+[[steps]]
+platform = "Linux"
+look = "Kernel and auth logs: segfaults, oops, unusual module autoloads; reads of /proc/kallsyms; unusual socket families or namespace creation by user programs."
+suspicious = "These from a user-writable binary, followed by root activity."
+carry = "Messages, process, time."
+basis = "analytic:AN1420"
+
+[[steps]]
+platform = "macOS"
+look = "Kernel or system extension loads, and root processes descending from user applications or scripts."
+suspicious = "An unfamiliar extension, or a root shell with no authorisation prompt or installer behind it."
+carry = "Extension identity, lineage, OS version."
+basis = "analytic:AN1421"
+
+[[steps]]
+platform = "Containers"
+look = "Processes in containers using setns, unshare, mount or capability changes; host processes whose lineage starts in a container; new privileges."
+suspicious = "A workload shell reaching host files or namespaces it was not configured for."
+carry = "Pod, image, node, commands, capabilities."
+basis = "analytic:AN1422"
+
+[disposition]
+confirm = "Rights rose with no legitimate mechanism, tied to an unknown or vulnerable component, a crash or exploit artefact, followed by use of those rights."
+refute = "The elevation follows from documented product behaviour, configuration or an authorised test, with signed or packaged files."
+open = "An unexplained elevation but no exploit trace. Preserve binaries, memory and crash data, check patch level, and consider misconfiguration paths."

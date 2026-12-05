@@ -1,0 +1,68 @@
+{
+ "technique": "T1572",
+ "references": [
+  {
+   "id": "atomic:T1572",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Protocol Tunneling",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1572/T1572.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:B073",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline every tunnelling and bridging capability in the estate — which hosts run VPN software, which services bind listeners, and which processes are allowed to write an inbound firewall rule",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B073.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H430",
+   "source": "THORCollective/HEARTH",
+   "name": "A hidden PowerShell loop restarting an SSH reverse forward, kept alive by a scheduled task and a Startup-folder batch file both named after SysMon",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H430.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:327f48c1-a6db-4eb8-875a-f6981f1b0183",
+   "source": "SigmaHQ/sigma",
+   "name": "Port Forwarding Activity Via SSH.EXE",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_ssh_port_forward.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:48a61b29-389f-4032-b317-b30de6b95314",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Plink Port Forwarding",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_plink_port_forwarding.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:5f699bc5-5446-4a4a-a0b7-5ef2885a3eb4",
+   "source": "SigmaHQ/sigma",
+   "name": "RDP Over Reverse SSH Tunnel",
+   "author": "Samir Bousseaden",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/network_connection/net_connection_win_rdp_reverse_tunnel.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c75309a3-59f8-4a8d-9c2c-4c927ad50555",
+   "source": "SigmaHQ/sigma",
+   "name": "Tunneling Tool Execution",
+   "author": "Daniil Yugoslavskiy, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/process_creation/proc_creation_win_susp_exfil_and_tunneling_tool_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "technique": "T1218.010",
+ "references": [
+  {
+   "id": "atomic:T1218.010",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: System Binary Proxy Execution: Regsvr32",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1218.010/T1218.010.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2019-04-002",
+   "source": "mitre-attack/car",
+   "name": "Generic Regsvr32",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2019-04-002.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "car:CAR-2019-04-003",
+   "source": "mitre-attack/car",
+   "name": "Squiblydoo",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2019-04-003.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:089fc3d2-71e8-4763-a8a5-c97fbb0a403e",
+   "source": "SigmaHQ/sigma",
+   "name": "Regsvr32 DLL Execution With Suspicious File Extension",
+   "author": "Florian Roth (Nextron Systems), frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_regsvr32_susp_extensions.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:327ff235-94eb-4f06-b9de-aaee571324be",
+   "source": "SigmaHQ/sigma",
+   "name": "Regsvr32 Execution From Highly Suspicious Location",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_regsvr32_susp_exec_path_2.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ab37a6ec-6068-432b-a64e-2c7bf95b1d22",
+   "source": "SigmaHQ/sigma",
+   "name": "Scripting/CommandLine Process Spawned Regsvr32",
+   "author": "Florian Roth (Nextron Systems), Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_regsvr32_susp_parent.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b5de0c9a-6f19-43e0-af4e-55ad01f550af",
+   "source": "SigmaHQ/sigma",
+   "name": "Unsigned DLL Loaded by Windows Utility",
+   "author": "Swachchhanda Shrawan Poudel",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_susp_unsigned_dll.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c7e91a02-d771-4a6d-a700-42587e0b1095",
+   "source": "SigmaHQ/sigma",
+   "name": "Network Connection Initiated By Regsvr32.EXE",
+   "author": "Dmitriy Lifanov, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/network_connection/net_connection_win_regsvr32_network_activity.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

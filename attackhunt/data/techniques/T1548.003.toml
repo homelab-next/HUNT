@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone abused sudo rules or its cached credential to run commands as another user, usually root, without proper authorisation."
+benign = "Administrators run sudo all day, automation accounts often hold NOPASSWD rules, and configuration management rewrites sudoers files. Expected changes come from that tool or a ticket, match across a host group and are narrow. Judge new rules by who wrote them, how broad they are and which account benefits."
+blind = "Reuse of a cached ticket looks like the user's own sudo. Rules fetched from a directory service are not in local files. Without command auditing only the sudo log remains, and root can erase it. Sudo software flaws (T1068), set-uid bits (T1548.001) and stolen passwords are separate hunts."
+next = ["T1548.001", "T1078.003", "T1098.004", "T1059.004", "T1053.003", "T1556.003"]
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-termination"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /etc/sudoers and /etc/sudoers.d/, by process and user, including renames and permission changes."
+suspicious = "Edits by shells, editors under service accounts, scripts or package hooks outside configuration management."
+carry = "Old and new content, writer, session."
+basis = "analytic:AN0142"
+
+[[steps]]
+platform = "Linux"
+look = "Rule content: NOPASSWD, !authenticate, !tty_tickets or timestamp_type=global, long or negative timestamp_timeout, ALL grants, programs that can spawn shells."
+suspicious = "A broad or passwordless rule for a service, new or ordinary account, or caching widened."
+carry = "Rule line, beneficiary, hosts with it."
+basis = "ref:splunk:ab1e0d52-624a-11ec-8e0b-acde48001122"
+
+[[steps]]
+platform = "Linux"
+look = "Writes or time changes in the ticket directory (/var/run/sudo or /var/db/sudo) by anything but sudo."
+suspicious = "A user or script creating or touching ticket files."
+carry = "File, actor, time."
+basis = "analytic:AN0142"
+
+[[steps]]
+platform = "Linux"
+look = "sudo use: sessions where sudo runs non-interactively (-n) or from scripts shortly after the user authenticated; allowed programs (find, awk, editors, interpreters) given shell-escape arguments."
+suspicious = "Root shells from an allowed utility, or sudo by a process that is not the user's terminal."
+carry = "Invoking user, command, parent, TTY."
+basis = "ref:splunk:2ff4e0c2-8256-4143-9c07-1e39c7231111"
+
+[[steps]]
+platform = "macOS"
+look = "Commands appending to sudoers (for example Defaults !tty_tickets or NOPASSWD), and sudo run by scripts or osascript."
+suspicious = "Any scripted sudoers change, especially from a downloaded program."
+carry = "Command, lineage, file state."
+basis = "analytic:AN0143"
+
+[[steps]]
+platform = "macOS"
+look = "Terminal processes killed right after such a change, then privileged commands."
+suspicious = "killall Terminal following a tty_tickets or sudoers edit."
+carry = "Timeline of edit, kill and root commands."
+basis = "analytic:AN0143"
+
+[[steps]]
+platform = "Linux"
+look = "Refused attempts and listing: sudo -l, 'not in the sudoers file' and repeated password failures before a success."
+suspicious = "A service or newly logged-in account probing its rights."
+carry = "Account, source of the session."
+basis = "writer"
+
+[disposition]
+confirm = "Sudo rules or caching were loosened without authorisation, or a process rode another session's rights to run root commands."
+refute = "The rule or command is deployed by configuration management or confirmed by the administrator and matches the account's job."
+open = "A broad rule exists with unknown origin. Check history, backups and peers, remove or narrow it, and review the beneficiary's root activity."

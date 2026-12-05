@@ -1,0 +1,59 @@
+{
+ "technique": "T1068",
+ "references": [
+  {
+   "id": "car:CAR-2021-01-004",
+   "source": "mitre-attack/car",
+   "name": "Unusual Child Process for Spoolsv.Exe or Connhost.Exe",
+   "author": "Cyware Labs",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2021-01-004.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:7aaaf4b8-e47c-4295-92ee-6ed40a6f60c8",
+   "source": "SigmaHQ/sigma",
+   "name": "Vulnerable Driver Load",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/driver_load/driver_load_win_vuln_drivers.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:039dbee4-39d8-4ad0-a43a-df4db3a41990",
+   "source": "splunk/security_content",
+   "name": "Linux Suspicious Namespace Creation",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_suspicious_namespace_creation.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:9216ef3d-066a-4958-8f27-c84589465e62",
+   "source": "splunk/security_content",
+   "name": "Windows Driver Load Non-Standard Path",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_driver_load_non_standard_path.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:c9687a28-39ad-43c6-8bcf-eaf061ba0cbe",
+   "source": "splunk/security_content",
+   "name": "Windows Privilege Escalation User Process Spawn System Process",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_privilege_escalation_user_process_spawn_system_process.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:e958e6ee-7c73-4eff-a4d9-43232d719b26",
+   "source": "splunk/security_content",
+   "name": "Linux Auditd Possible Setuid Execve Privesc",
+   "author": "Raven Tait, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_auditd_possible_setuid_execve_privesc.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

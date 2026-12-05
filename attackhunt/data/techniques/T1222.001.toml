@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed Windows file or folder ownership, permissions or attributes to reach, replace or lock files that access controls protected."
+benign = "Installers, migration and support scripts run icacls, takeown and attrib constantly, usually on their own folders, from known parents, identically on many hosts. Profile repair and share administration can be recursive. Look at the target path, the principal granted, the parent and whether a protected file was then changed."
+blind = "4670 appears only with auditing on the object. Changes through APIs leave no command. Earlier permissions are unknown without a baseline. Linux and macOS permissions (T1222.002), directory object ACLs and policy, and registry ACLs need their own hunts."
+next = ["T1490", "T1486", "T1574.010", "T1685", "T1546.008", "T1564.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "icacls, cacls, takeown, attrib and subinacl command lines: stack by target path, principal and parent against a local baseline."
+suspicious = "Grants of full control to Everyone, Users or one new account; takeown on system folders; inheritance removed or deny entries added; parent is a script host, web or database process."
+carry = "Command, target, principal, parent, user, logon ID."
+basis = "analytic:AN1177"
+
+[[steps]]
+platform = "Windows"
+look = "Recursive or mass changes: /T, /R, /S or loops over drives and shares, many per minute."
+suspicious = "Broad grants across data volumes just before encryption, deletion or bulk copying."
+carry = "Scope, process, hosts."
+basis = "ref:sigma:554601fb-9b71-4bcc-abf4-21a611be4fde"
+
+[[steps]]
+platform = "Windows"
+look = "Script block logs for Set-Acl, SetOwner, SetAccessRuleProtection and related access rule calls."
+suspicious = "Encoded or downloaded scripts changing protected paths."
+carry = "Script text, targets."
+basis = "analytic:AN1177"
+
+[[steps]]
+platform = "Windows"
+look = "4670 permission changes, and 4663 or 4656 requests for write-owner or write-DAC access, on protected paths."
+suspicious = "A process other than servicing or installers changing system binaries, security tool or backup folders."
+carry = "Old and new security descriptor, process."
+basis = "analytic:AN1177"
+
+[[steps]]
+platform = "Windows"
+look = "What followed on the same paths within the session: replacement, rename, deletion or execution of files."
+suspicious = "A system binary, service executable or accessibility program replaced after ownership was taken."
+carry = "Original and new hashes."
+basis = "ref:hearth:H292"
+
+[[steps]]
+platform = "Windows"
+look = "Related loosening: attrib clearing read-only or system attributes, and fsutil behavior set SymlinkEvaluation."
+suspicious = "Remote symbolic link evaluation enabled, or attributes stripped from many protected files."
+carry = "Setting, actor, later link use."
+basis = "ref:splunk:9777e7e3-2499-4a16-a519-ebe33630c1e8"
+
+[disposition]
+confirm = "Permissions or ownership on protected or sensitive paths were changed without a task or installer, followed by tampering, access or encryption."
+refute = "The change is part of an installer, deployment or support ticket, limited to its own files, with no abuse afterwards."
+open = "A change with no visible follow-on. Compare the current ACL with a clean host, ask the account owner and watch the path."

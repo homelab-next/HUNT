@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone wrapped traffic inside another protocol or a forwarding service to reach internal systems or hide a control channel."
+benign = "Administrators and developers use SSH forwarding, remote development tunnels, corporate VPNs, reverse proxies and DNS over HTTPS. Sanctioned tools run from known hosts and accounts to known endpoints. For each tunnel, establish the owner, the far end, what port it exposes and whether policy allows it; a signed or popular tool does not make a tunnel approved."
+blind = "Encrypted tunnels hide their payload; only endpoints, timing and volume remain. Tunnels through allowed web services or over sanctioned VPNs blend in. Unmanaged devices are not seen. Proxy relaying (T1090), application layer C2 and encrypted channels without encapsulation are related hunts."
+next = ["T1090", "T1021.001", "T1021.004", "T1219", "T1071.004", "T1543.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Forwarding commands: ssh or plink with -L, -R or -D, netsh interface portproxy, tunnel agents (cloudflared, ngrok, devtunnel, code tunnel), proxy tools, also renamed ones by original file name."
+suspicious = "A forward exposing 3389, 445 or another internal service, run from a temporary path, as SYSTEM, hidden or restarted in a loop."
+carry = "Command line, far end, local ports, user, parent."
+basis = "analytic:AN1483"
+
+[[steps]]
+platform = "Windows"
+look = "Connections and DNS lookups to tunnelling service domains, and SSH or RDP-like use of ports 80 or 443; processes with long-lived, high-volume outbound sessions."
+suspicious = "A host or program new to such a destination, or remote desktop logons sourced from loopback."
+carry = "Process, destination, duration, volume."
+basis = "ref:sigma:5f699bc5-5446-4a4a-a0b7-5ef2885a3eb4"
+
+[[steps]]
+platform = "Linux"
+look = "ssh -R/-L/-D, socat, nc or custom binaries both listening and connecting out; autossh or cron and service units that keep them up."
+suspicious = "A service account holding a tunnel, or persistence for one."
+carry = "Process, ports, peer, unit or cron entry."
+basis = "analytic:AN1484"
+
+[[steps]]
+platform = "Linux"
+look = "sshd records and configuration: inbound sessions that only forward (no shell), AllowTcpForwarding and GatewayPorts changes, new authorized keys."
+suspicious = "A forward-only session from outside, or settings loosened before it."
+carry = "Account, key, source."
+basis = "analytic:AN1484"
+
+[[steps]]
+platform = "macOS"
+look = "ssh or socat with forwarding flags, launch items keeping them alive, and encrypted DNS clients or tunnel agents."
+suspicious = "An unsigned or vendor-mimicking agent maintaining a reverse forward."
+carry = "Plist, command, endpoint."
+basis = "analytic:AN1485"
+
+[[steps]]
+platform = "ESXi"
+look = "Flows and listening sockets from the management interface: SSH forwarding, DNS over HTTPS or other sessions the hypervisor has no reason to hold."
+suspicious = "Outbound or relayed connections to non-management addresses."
+carry = "Process, destination, guest or host affected."
+basis = "analytic:AN1486"
+
+[[steps]]
+platform = "Windows"
+look = "Network wide: inventory of long-duration sessions and of DNS or ICMP volume per destination against baseline; flag first-seen destinations."
+suspicious = "Steady keep-alive traffic or unusual protocol volume to one rare endpoint."
+carry = "Hosts, endpoint, first seen."
+basis = "ref:hearth:B073"
+
+[disposition]
+confirm = "A tunnel nobody approved connects an internal host or service to an outside or unexpected endpoint, particularly with persistence or remote logons through it."
+refute = "Owner, purpose, endpoint and exposed port match an approved remote access or development practice."
+open = "A suspected tunnel with an unattributed endpoint or process. Capture traffic, identify the listener on both ports and block if no owner appears."
