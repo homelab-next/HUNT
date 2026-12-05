@@ -93,7 +93,7 @@ basis = "ref:sigma:e37db05d-d1f9-49c8-b464-cee1a4b11638"
 
 [[steps]]
 platform = "Windows"
-look = "Tool traces: rclone.conf (often under a user's .config\\rclone) or other storage tool settings, and scheduled tasks or scripts that call them."
+look = "Tool traces: rclone.conf (by default under a user's AppData\\Roaming\\rclone, also seen under .config\\rclone, or wherever --config points) or other storage tool settings, and scheduled tasks or scripts that call them."
 suspicious = "A configuration naming a remote of a provider the company does not use, or credentials for an account that is not ours."
 carry = "Remote type and account, file times, who wrote it."
 basis = "ref:sigma:34986307-b7f4-49be-92f3-e7a4d01ac5db"

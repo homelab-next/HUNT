@@ -54,8 +54,8 @@ basis = "analytic:AN0736"
 
 [[steps]]
 platform = "macOS"
-look = "launchctl asuser, setenv and stdin or interactive use (launchctl with no arguments fed by a script)."
-suspicious = "A root process running a command in a user's context, variables set that change what later jobs load, or commands piped in."
+look = "launchctl asuser and setenv use."
+suspicious = "A root process running a command in a user's context, or variables set that change what later jobs load."
 carry = "Target user, variable and value, parent."
 basis = "writer"
 

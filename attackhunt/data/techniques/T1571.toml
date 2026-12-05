@@ -109,7 +109,7 @@ module = "network-traffic-flow"
 
 [[evasion]]
 defeats = 2
-how = "Use real TLS with a valid certificate on the odd port, so protocol identification raises no mismatch of its own."
+how = "Use real TLS with a valid certificate on the odd port, so the session shows no certificate fault and passes as an ordinary encrypted service."
 still_seen = "Where connections are recorded per process, an unusual process holding repeated sessions to that port and peer."
 module = "network-connection-creation"
 
