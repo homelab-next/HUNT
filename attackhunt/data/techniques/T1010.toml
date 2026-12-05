@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program is listing open windows and their titles to learn what the user is doing, what data is open or which security tools run."
+benign = "Accessibility tools, screen sharing, window managers, time tracking, automation scripts and many ordinary applications enumerate windows. Title listing by a signed, installed product that the user knows is normal. A script or unknown binary doing it repeatedly, or writing titles to a file, is not."
+blind = "Window enumeration is usually a direct API call that endpoint logging does not record. Only scripted or tool-based forms are reliably visible. A single call from an implant leaves nothing; hunt its other behaviour."
+next = ["T1113", "T1056.001", "T1057", "T1518.001", "T1115"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Script text using MainWindowTitle, EnumWindows, GetForegroundWindow or GetWindowText, in PowerShell or VBScript logs."
+suspicious = "Loops with sleeps recording the foreground title, output to files, or searches for bank, password or security product names."
+carry = "Script, account, output file, parent."
+basis = "analytic:AN0271"
+
+[[steps]]
+platform = "Windows"
+look = "Source or small binaries compiled on the host (csc.exe) and run to list window titles."
+suspicious = "Compile-then-run from a temporary or user folder."
+carry = "Source file, output binary, hashes."
+basis = "ref:atomic:T1010"
+
+[[steps]]
+platform = "Linux"
+look = "xdotool, wmctrl, xprop or xwininfo run by scripts, including loops asking for the active window name."
+suspicious = "Run from cron, a hidden script or a remote session that has no desktop of its own (DISPLAY set by hand)."
+carry = "Command, user, parent, output."
+basis = "analytic:AN0272"
+
+[[steps]]
+platform = "macOS"
+look = "osascript asking System Events for processes or window names; binaries calling CGWindowListCopyWindowInfo or NSRunningApplication where API telemetry exists."
+suspicious = "An unsigned or background program polling these, or prompting for accessibility permission without a clear purpose."
+carry = "Program, signer, script, permissions granted."
+basis = "analytic:AN0273"
+
+[disposition]
+confirm = "An unaccountable process collects window titles, particularly in a loop or with screen, keystroke or clipboard capture or outbound traffic."
+refute = "The caller is a known accessibility, automation, support or productivity tool."
+open = "Only an API or script fragment is seen. Examine the binary or script fully and watch for collection and upload."

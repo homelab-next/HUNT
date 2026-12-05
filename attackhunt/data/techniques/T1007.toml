@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on a host is listing installed or running services to learn what it does, what defends it and what can be abused."
+benign = "Monitoring, inventory, configuration management, installers and login scripts query services constantly, and administrators check one service when troubleshooting. Those repeat on many hosts with the same parent. Look for broad listing by an unusual parent or account, next to other discovery commands."
+blind = "Service listing through APIs, in-process script or remote management interfaces may create no process record. One command is weak evidence on its own. Which output the actor used is not visible."
+next = ["T1518.001", "T1057", "T1053.005", "T1543.003", "T1489", "T1082"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "sc query, tasklist /svc, net start, wmic service, Get-Service, reg query of the Services key. Group by host, user and parent."
+suspicious = "Parent is a script host, office program, web server or implant-like binary; output redirected to a file; first time for this user."
+carry = "Command, parent chain, user, output file."
+basis = "analytic:AN1325"
+
+[[steps]]
+platform = "Windows"
+look = "Bursts: service listing within minutes of whoami, ipconfig, net, tasklist and similar, relative to the host's usual rate."
+suspicious = "A cluster of unrelated discovery commands from one parent."
+carry = "Whole command sequence and session."
+basis = "ref:car:CAR-2016-03-001"
+
+[[steps]]
+platform = "Windows"
+look = "Scheduled task listing (schtasks /query) as part of the same sweep; remote forms (sc \\\\host query)."
+suspicious = "Querying other hosts' services from a workstation."
+carry = "Targets, account."
+basis = "ref:atomic:T1007"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl list-units or list-unit-files, service --status-all, listing /etc/init.d, and crontab -l."
+suspicious = "Run by a web or database account, from a script in /tmp, or in a new remote session with other discovery."
+carry = "Command, user, parent, source session."
+basis = "analytic:AN1326"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl list or print, and ps piped to grep for daemon names."
+suspicious = "Run by an app or script that is not management software, often searching for security tools by name."
+carry = "Command, parent process, search strings."
+basis = "analytic:AN1327"
+
+[disposition]
+confirm = "The listing comes from an unexplained process or session, alongside other discovery or followed by service tampering or abuse."
+refute = "The parent is a known agent, installer or administrator task with the usual command and timing."
+open = "A lone listing from a shared or admin account. Check the session's source and what happened next."

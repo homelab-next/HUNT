@@ -1,0 +1,14 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Data is leaving a host over a different network path from the one used for control, such as Wi-Fi, cellular, modem or radio, to avoid the monitored network."
+benign = "Laptops move between wired, Wi-Fi and tethered links; users pair phones and headsets; field devices have cellular by design. A saved, approved network on a mobile user is normal. A second link raised on a fixed server or a host that should have one path is not."
+blind = "Traffic on another medium bypasses network sensors, so only the host can show it. Separate radios or implanted hardware create no host event. Adapter changes may not be logged. Bluetooth is a sub-technique with its own plan."
+next = ["T1041", "T1048", "T1052.001", "T1005", "T1200"]
+
+[[triage]]
+if = "the second path is Bluetooth: pairing, a Bluetooth file transfer or serial channel, bluetoothctl, rfcomm, blueutil or Bluetooth sharing. For Wi-Fi, cellular, modem or other radio stay with this technique: look for a new interface or saved network (nmcli, netsh wlan connect, networksetup), who enabled it, which process sent over it and how many bytes, compared with what was collected beforehand"
+then = "T1011.001"
+
+[disposition]
+confirm = "A second interface was enabled or joined by an unexplained process and data moved over it, particularly after collection."
+refute = "The link is an approved network or device used as the user's role expects, with no unusual transfer."
+open = "An unexpected adapter or network appears with no traffic record. Inspect the host physically and preserve adapter history."

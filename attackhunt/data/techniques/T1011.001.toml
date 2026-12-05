@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is sending data from a host to a nearby device over Bluetooth to avoid network monitoring."
+benign = "People pair headsets, keyboards, mice and phones, and share a photo or document now and then. Input and audio devices move no files. Look for a newly paired phone or computer, a transfer tool on a host that never used Bluetooth, or volume well beyond the user's habit."
+blind = "Most platforms keep little record of Bluetooth payloads; volume and file names are often unknown. The receiving device is outside your view. Custom radio code or an attached adapter may not appear."
+next = ["T1005", "T1074.001", "T1052.001", "T1200", "T1041"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Starts of the Bluetooth file transfer wizard (fsquirt.exe) and processes using Bluetooth interfaces after files were archived or staged."
+suspicious = "A script or background process starting a transfer; archives created minutes before."
+carry = "Process, parent, user, staged files."
+basis = "analytic:AN1531"
+
+[[steps]]
+platform = "Windows"
+look = "Newly paired devices from device installation records or the BTHPORT device list in the registry."
+suspicious = "A phone or computer paired outside hours or on a host with no Bluetooth use."
+carry = "Device name, address, first seen, user logged on."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "bluetoothctl, hcitool, rfcomm, obexftp or obexctl use: scan, pair, trust, connect."
+suspicious = "Run by a script, over a remote session or on a server, after file reads by the same user."
+carry = "Commands, device address, user, files read."
+basis = "analytic:AN1532"
+
+[[steps]]
+platform = "macOS"
+look = "blueutil or networksetup toggling Bluetooth or connecting devices, and non-GUI processes reading many files first."
+suspicious = "Bluetooth switched on by a script, or a transfer to a device that is not the user's."
+carry = "Command, parent, device, files."
+basis = "analytic:AN1533"
+
+[disposition]
+confirm = "Files were read or staged and then a Bluetooth link or transfer to an unapproved device was made by an unexplained user or process."
+refute = "The pairing and transfer are a user's known device and ordinary content, or no data channel was used."
+open = "A new pairing without transfer records. Identify the device owner and examine staged files."

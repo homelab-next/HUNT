@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A malicious program that lost its primary control channel, or reached a limit on it, switched to an alternative destination, port or protocol."
+benign = "Software fails over by design: update and sync clients try mirrors, DNS clients use secondary resolvers, VPNs fall from UDP to TCP, mail and time services have backups. Those destinations belong to the vendor or your configuration and behave alike across hosts."
+blind = "A fallback never triggered stays invisible. Long dormancy, delayed failover or a channel through the same popular service defeats correlation. Needs history of both the failed and the new destinations. Non-IP paths are not covered."
+next = ["T1071", "T1568", "T1095", "T1571", "T1572", "T1105"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Per process: repeated failed, reset or blocked connections to one destination, then success to another. Line up with the time of any block you applied."
+suspicious = "The new destination is first-seen, on a different port or protocol, and the process rarely used the network before."
+carry = "Process, hash, both destinations, ports, times."
+basis = "analytic:AN1376"
+
+[[steps]]
+platform = "Windows"
+look = "Search other hosts for the alternate destinations, and the binary for further ones."
+suspicious = "Several hosts trying the same chain of addresses or names in the same order."
+carry = "Full destination list and order."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "After an interruption, non-network programs sending DNS queries, ICMP or connections on other ports."
+suspicious = "ICMP payloads or a stream of unusual DNS names from a program that previously spoke HTTPS."
+carry = "Process, user, protocol, destinations, capture."
+basis = "analytic:AN1377"
+
+[[steps]]
+platform = "macOS"
+look = "Launch agents and background processes whose usual destination goes quiet, followed by new protocols or hosts."
+suspicious = "An unsigned or recent agent rotating destinations after failures."
+carry = "Property list, program path, destinations."
+basis = "analytic:AN1378"
+
+[[steps]]
+platform = "ESXi"
+look = "Host-originated traffic compared with the approved management peers; look for new tunnels or interfaces."
+suspicious = "A management service or unknown process reaching outside after internal control traffic stopped."
+carry = "Host, process, destination, interface."
+basis = "analytic:AN1379"
+
+[disposition]
+confirm = "One process, after failures to a first destination, moved to a second one with no legitimate owner, and the process or file is unexplained."
+refute = "The alternatives are configured or documented failover for an identified product."
+open = "The pattern exists but the process or second destination is unknown. Collect traffic and the binary before blocking everything."
