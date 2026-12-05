@@ -1,5 +1,7 @@
 """A small data folder for tests: real skeletons copied, written files invented."""
 
+import hashlib
+import json
 import shutil
 from pathlib import Path
 
@@ -58,6 +60,43 @@ confirm = "Nobody asked for the account."
 refute = "A request names it."
 open = "The maker cannot be named."
 '''
+
+
+GUID = "11111111-aaaa-bbbb-cccc-000000000001"
+SCRIPT = "Write-Output 'a harmless look-alike'\n"
+CASE = f'''technique = "T1059.001"
+platform = "Windows"
+manual_only = false
+
+[positive]
+atomics_commit = "{"a" * 40}"
+tests = ["{GUID}"]
+needs = ["an ordinary user session"]
+
+[lookalike]
+script = "lookalikes/T1059.001.windows.ps1"
+why = "an administrator running a script"
+
+[[expect]]
+step = 1
+evidence = "process-creation"
+where = [{{ attribute = "command line", matches = "(?i) -enc " }}]
+min_records = 1
+'''
+
+
+def write_case(data, case=CASE, name="T1059.001.windows", script=SCRIPT):
+    folder = Path(data) / "testcases"
+    (folder / "lookalikes").mkdir(parents=True, exist_ok=True)
+    (folder / f"{name}.toml").write_text(case, encoding="utf-8")
+    (folder / "lookalikes" / "T1059.001.windows.ps1").write_text(script, encoding="utf-8")
+
+
+def case_sha(case=CASE, script=SCRIPT):
+    """The hash of a case as docs/testing.md says it is made."""
+    parts = {"case": hashlib.sha256(case.encode("utf-8")).hexdigest(),
+             "lookalike": None if script is None else hashlib.sha256(script.encode("utf-8")).hexdigest()}
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def make_data(tmp, plans=None, modules=None, records=None, bindings=None, ids=IDS):

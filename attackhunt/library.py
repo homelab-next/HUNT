@@ -84,6 +84,25 @@ class Library:
         """The SHA-256 of a binding's file; the name is one binding() accepts."""
         return file_sha256(self.data_dir / "bindings" / f"{name}.toml")
 
+    def case(self, number, platform):
+        """(the test case of a technique and platform, its hash, its problems), or None when none is written.
+
+        A case with a problem has no hash. The harvest is not looked at, as serving never depends on the local cache.
+        """
+        stem = f"{number}.{checks.slug(platform)}"
+        path = self.data_dir / "testcases" / f"{stem}.toml"
+        if not path.is_file():
+            return None
+        data, broken = checks.load(path)
+        problems = [broken] if broken else \
+            checks.case_problems(stem, data, self.data_dir, self.skeletons, self.modules)
+        if problems:
+            return data, None, problems
+        script = checks.lookalike_script(self.data_dir, data)
+        # the look-alike is part of the case: a changed script leaves earlier test runs behind
+        parts = {"case": file_sha256(path), "lookalike": None if script is None else file_sha256(script)}
+        return data, _sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode("utf-8")), []
+
     def binding(self, name):
         """A binding's entries, keyed by evidence module."""
         paths = {p.stem: p for p in sorted(self.data_dir.glob("bindings/*.toml"))}

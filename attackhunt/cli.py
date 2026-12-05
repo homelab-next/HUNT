@@ -65,8 +65,21 @@ def hashes(library, args):
     if args.binding is not None:
         library.binding(args.binding)
         lines.append(f'binding_sha256 = "{library.binding_hash(args.binding)}"')
+    broken = []
+    for platform in technique.platforms:
+        case = library.case(technique.id, platform)
+        if case is None:
+            continue
+        _, sha256, problems = case
+        if problems:
+            broken.append(f"hunt: the test case {technique.id}.{checks.slug(platform)} is rejected, run hunt check: "
+                          f"{'; '.join(problems[:3])[:600]}")
+        else:
+            lines.append(f'case_sha256 = "{sha256}"  # {platform}')
     print("\n".join(lines))
-    return 0
+    for line in broken:
+        print(line, file=sys.stderr)
+    return 1 if broken else 0
 
 
 def testcases(library, args):

@@ -3,10 +3,12 @@ import hashlib
 import json
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from attackhunt import checks, status
 from attackhunt.library import Library
-from support import MODULE, PLAN, TRIAGE, make_data
+from support import CASE, GUID, MODULE, PLAN, TRIAGE, case_sha, make_data, write_case
 
 # stands for "the hash as it is when the record is written"
 NOW = "@now"
@@ -25,10 +27,12 @@ def review(verdict="pass", sha=NOW, reviewer="reviewer-model", date="2026-12-04"
 
 
 def run(found="true", flagged="false", sha=NOW, platform="Windows", date="2026-12-05", binding="lab",
-        binding_sha=BINDING_SHA):
+        binding_sha=BINDING_SHA, case=None, guids=(GUID,)):
     return (f'[[test]]\nplan_sha256 = "{sha}"\nplatform = "{platform}"\nbinding = "{binding}"\n'
             f'binding_sha256 = "{binding_sha}"\ndata_build = "b1"\nrunner = "someone"\ndate = "{date}"\n'
-            f'found_positive = {found}\nflagged_lookalike = {flagged}\n')
+            f'found_positive = {found}\nflagged_lookalike = {flagged}\n'
+            f'case_sha256 = "{case or case_sha()}"\nguids = {json.dumps(list(guids))}\n'
+            f'exports_sha256 = {{ positive = "{"b" * 64}", lookalike = "{"c" * 64}" }}\n')
 
 
 class Base(unittest.TestCase):
@@ -36,6 +40,11 @@ class Base(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.data = make_data(tmp.name, plans=plans, modules=MODULES, bindings={"lab": BINDING})
+        write_case(self.data)
+        # no harvested references, whatever this copy has: the made-up GUID is checked for form only
+        patch = mock.patch.object(checks, "REFS", Path(tmp.name) / "no-refs")
+        patch.start()
+        self.addCleanup(patch.stop)
         library = Library(self.data)
         for number, text in (records or {}).items():
             if NOW in text:
@@ -218,6 +227,60 @@ class NotCoveredTest(Base):
         self.assertEqual(status.of(technique, "Linux"), "drafted")
         self.assertTrue(technique.section("steps", "network devices").startswith("not covered: "))
         self.assertIn("T1136.001", technique.section("steps", "network devices"))
+
+
+class CaseOfATestTest(Base):
+    def setUp(self):
+        self.assertEqual(self.of(review() + run()), "tested")
+
+    def test_a_record_without_the_case_fields_does_not_count(self):
+        old = run().split("case_sha256")[0]
+        self.assertEqual(self.of(review() + old), "drafted")
+        problems = checks.check(self.data)
+        for key in ("case_sha256", "exports_sha256", "guids"):
+            self.assertTrue(any(key in p for p in problems), (key, problems))
+
+    def test_the_new_fields_have_a_form(self):
+        for old, new, needle in (
+            (f'["{GUID}"]', '["1234"]', "guids"),
+            (f'["{GUID}"]', "[]", "guids"),
+            (f'positive = "{"b" * 64}", ', "", "exports_sha256"),
+            ("c" * 64, "c" * 63, "exports_sha256"),
+        ):
+            with self.subTest(new=new):
+                self.of(review())
+                text = run().replace(old, new)
+                self.assertNotEqual(text, run())
+                self.of(review() + text)
+                self.assertTrue(any(needle in p for p in checks.check(self.data)), checks.check(self.data))
+
+    def test_an_edited_case_or_script_leaves_the_test_behind(self):
+        for path, old, new in (("T1059.001.windows.toml", "ordinary", "elevated"),
+                               ("lookalikes/T1059.001.windows.ps1", "harmless", "different")):
+            with self.subTest(path=path):
+                self.assertEqual(self.of(review() + run()), "tested")
+                file = self.data / "testcases" / path
+                file.write_text(file.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+                self.assertEqual(self.now(), "reviewed")
+
+    def test_no_case_a_manual_only_case_or_a_rejected_case(self):
+        manual = 'technique = "T1059.001"\nplatform = "Windows"\nmanual_only = true\nreason = "Cannot be reverted."\n'
+        broken = CASE.replace("step = 1", "step = 9")
+        for case, sha in ((None, case_sha()), (manual, case_sha(manual, None)), (broken, case_sha(broken))):
+            with self.subTest(case=(case or "none")[-30:]):
+                self.assertEqual(self.of(review() + run(case=sha)), "reviewed" if sha != case_sha() else "tested")
+                file = self.data / "testcases" / "T1059.001.windows.toml"
+                if case is None:
+                    file.unlink()
+                else:
+                    file.write_text(case, encoding="utf-8")
+                self.assertEqual(self.now(), "reviewed")
+
+    def test_the_executed_tests_are_the_cases(self):
+        other = "22222222-aaaa-bbbb-cccc-000000000002"
+        self.assertEqual(self.of(review() + run(guids=(other,))), "reviewed")
+        self.assertEqual(self.of(review() + run(guids=(GUID, other))), "reviewed")
+        self.assertEqual(self.of(review() + run(guids=(GUID.upper(),))), "tested")
 
 
 class DateTest(Base):

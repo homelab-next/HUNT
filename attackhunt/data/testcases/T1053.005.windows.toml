@@ -1,0 +1,33 @@
+# An example of the format (docs/testing.md). IT HAS NOT BEEN RUN: no test, no look-alike and no predicate here has
+# been tried on any machine, and no record exists for it. Check the predicates against real exports on the first run.
+# Attack tests run only on throwaway lab machines, with a person's approval for each run.
+technique = "T1053.005"
+platform = "Windows"
+manual_only = false
+
+[positive]
+# Atomic Red Team: "Scheduled Task Startup Script", then "Scheduled task Local" with its default arguments
+atomics_commit = "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+tests = ["fec27f65-db86-4c2d-b66c-61945aee87c2", "42f53695-ad4a-4546-abb6-7d837f644a71"]
+needs = ["an elevated session: the first test registers tasks that run at logon and as the system account",
+         "task creation records and process creation records with command lines are collected"]
+
+[lookalike]
+script = "lookalikes/T1053.005.windows.ps1"
+why = "A software updater registering its own daily task, with its program under Program Files."
+
+[[expect]]
+step = 1
+evidence = "scheduled-job-creation"
+where = [{ attribute = "command", matches = '(?i)(^|\\|")(cmd|powershell|pwsh|wscript|cscript|mshta)(\.exe)?"?$' }]
+min_records = 1
+
+[[expect]]
+step = 2
+evidence = "process-creation"
+where = [
+  { attribute = "process image", matches = '(?i)\\schtasks\.exe$' },
+  { attribute = "command line", matches = '(?i)\s/create\s' },
+  { attribute = "command line", matches = '(?i)\s/sc\s+(onlogon|onstart)\b' },
+]
+min_records = 1

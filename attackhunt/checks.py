@@ -1,4 +1,4 @@
-"""Mechanical checks of the written files. A plan with a problem is not served.
+"""Mechanical checks of the written files, test cases among them. A plan with a problem is not served.
 
 check(data_dir) -> list of "<file>: <problem>"; an empty list is clean.
 """
@@ -336,7 +336,9 @@ def module_problems(data):
 
 REVIEW_KEYS = ("plan_sha256", "reviewer", "date", "verdict", "notes")
 TEST_KEYS = ("plan_sha256", "platform", "binding", "binding_sha256", "data_build", "runner", "date", "found_positive",
-             "flagged_lookalike")
+             "flagged_lookalike", "case_sha256", "exports_sha256", "guids")
+EXPORTS = ("positive", "lookalike")
+_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def as_date(value):
@@ -365,6 +367,14 @@ def record_problems(data):
                         out.append(f"missing {label}")
                     elif as_date(entry[key]) is None:
                         out.append(f"{label}: date must be a real calendar date, YYYY-MM-DD")
+                elif key == "exports_sha256":
+                    exports = entry.get(key)
+                    if not isinstance(exports, dict) or set(exports) != set(EXPORTS) \
+                            or not all(isinstance(v, str) and _SHA256.fullmatch(v) for v in exports.values()):
+                        out.append(f"{label} must be {{ positive = \"<sha256>\", lookalike = \"<sha256>\" }}")
+                elif key == "guids":
+                    if not _guids(entry.get(key)):
+                        out.append(f"{label} must be a list of the executed tests' GUIDs")
                 elif key in ("found_positive", "flagged_lookalike"):
                     if not isinstance(entry.get(key), bool):
                         out.append(f"{label} must be true or false")
@@ -372,6 +382,232 @@ def record_problems(data):
                     _text(entry, key, out, label, required=key != "notes")
             if kind == "review" and entry.get("verdict") not in ("pass", "fail"):
                 out.append(f"{where}: verdict must be \"pass\" or \"fail\"")
+    return out
+
+
+# data/testcases/<ID>.<platform slug>.toml: what a test run does and what its records must show (docs/testing.md).
+# Nothing here runs anything.
+CASE_KEYS = ("technique", "platform", "manual_only", "reason", "positive", "lookalike", "expect")
+POSITIVE_KEYS = ("atomics_commit", "tests", "needs", "arguments")
+LOOKALIKE_KEYS = ("script", "why")
+EXPECT_KEYS = ("step", "evidence", "where", "min_records")
+PREDICATES = ("matches", "equals", "contains")
+CASE_TESTS, CASE_NEEDS, CASE_EXPECTS, CASE_WHERE, CASE_ARGUMENTS = 10, 10, 16, 8, 20
+# characters of a predicate's value, of an argument's value; records an expect may ask for; bytes of a script
+PREDICATE, ARGUMENT, RECORDS, SCRIPT = 200, 500, 1000, 20_000
+_SCRIPT_NAME = re.compile(r"lookalikes/[A-Za-z0-9][A-Za-z0-9._-]*")
+# the platforms Atomic Red Team names as ours do
+_ATOMIC_PLATFORMS = ("windows", "linux", "macos")
+
+
+def slug(platform):
+    """A platform as a test case's file name writes it."""
+    return platform.lower().replace(" ", "-")
+
+
+def _guids(value):
+    """Whether a value is a list of one to CASE_TESTS GUIDs."""
+    return isinstance(value, list) and 0 < len(value) <= CASE_TESTS \
+        and all(isinstance(g, str) and GUID.fullmatch(g) for g in value)
+
+
+def lookalike_script(data_dir, data):
+    """The case's look-alike script, or None when it names no file it may."""
+    name = data.get("lookalike", {})
+    name = name.get("script") if isinstance(name, dict) else None
+    if not isinstance(name, str) or not _SCRIPT_NAME.fullmatch(name):
+        return None
+    path = Path(data_dir, "testcases", name)
+    return path if path.is_file() and not path.is_symlink() and not path.parent.is_symlink() else None
+
+
+def _table(data, key, keys, out):
+    value = data.get(key)
+    if not isinstance(value, dict):
+        out.append(f"missing [{key}]")
+        return {}
+    _unknown(value, keys, f" in {key}", out)
+    return value
+
+
+def _positive_problems(number, platform, data, refs, out):
+    positive = _table(data, "positive", POSITIVE_KEYS, out)
+    if not positive:
+        return
+    commit = _text(positive, "atomics_commit", out, "positive.atomics_commit")
+    if commit and not re.fullmatch(r"[0-9a-f]{40}", commit):
+        out.append("positive.atomics_commit must be the 40 hex digits of a commit")
+    needs = positive.get("needs", [])
+    if not isinstance(needs, list) or not all(isinstance(n, str) and n for n in needs):
+        out.append("positive.needs must be a list of texts")
+    elif len(needs) > CASE_NEEDS or any(len(n) > CAPS["needs"] for n in needs):
+        out.append(f"positive.needs: the cap is {CASE_NEEDS} entries of {CAPS['needs']} characters")
+
+    tests = positive.get("tests")
+    if not isinstance(tests, list) or not tests:
+        out.append("positive.tests must be a list of test GUIDs")
+        return
+    if len(tests) > CASE_TESTS:
+        out.append(f"{len(tests)} tests, the cap is {CASE_TESTS}")
+    harvested = None if refs is None else atomic_tests(refs, number)
+    if harvested is not None:
+        harvested = {guid.lower(): test for guid, test in harvested.items()}
+    listed = []
+    for guid in tests:
+        if not isinstance(guid, str) or not GUID.fullmatch(guid):
+            out.append(f"positive.tests: {str(guid)[:40]!r} is not a GUID")
+            continue
+        if guid.lower() in listed:
+            out.append(f"positive.tests names {guid} twice")
+        listed.append(guid.lower())
+        if harvested is None:
+            continue
+        test = harvested.get(guid.lower())
+        if test is None:
+            out.append(f"{guid} is not a harvested atomic test of {number}")
+        elif platform.lower() in _ATOMIC_PLATFORMS \
+                and platform.lower() not in [str(p).lower() for p in test.get("platforms", [])]:
+            out.append(f"the atomic test {guid} is not for {platform}")
+
+    arguments = positive.get("arguments", {})
+    if not isinstance(arguments, dict) or not all(isinstance(v, dict) for v in arguments.values()):
+        out.append("positive.arguments must be a table per test GUID")
+        return
+    for guid, values in arguments.items():
+        if guid.lower() not in listed:
+            out.append(f"positive.arguments: {guid[:40]!r} is not one of the tests")
+            continue
+        if len(values) > CASE_ARGUMENTS:
+            out.append(f"positive.arguments {guid}: the cap is {CASE_ARGUMENTS}")
+        known = (harvested or {}).get(guid.lower())
+        for name, value in values.items():
+            if not isinstance(value, str) or len(value) > ARGUMENT:
+                out.append(f"positive.arguments {guid} {name[:100]!r} must be text of at most {ARGUMENT} characters")
+            if known is not None and name not in known.get("arguments", {}):
+                out.append(f"the atomic test {guid} has no argument {name[:100]!r}")
+
+
+def _where_problems(entry, attributes, where, out):
+    conditions = entry.get("where")
+    if not isinstance(conditions, list) or not conditions or not all(isinstance(c, dict) for c in conditions):
+        out.append(f"{where}: where must be a list of predicates")
+        return
+    if len(conditions) > CASE_WHERE:
+        out.append(f"{where}: {len(conditions)} predicates, the cap is {CASE_WHERE}")
+    for condition in conditions:
+        _unknown(condition, ("attribute", *PREDICATES), f" in {where} where", out)
+        attribute = _text(condition, "attribute", out, f"{where} attribute")
+        if attribute and attributes is not None and attribute not in attributes:
+            out.append(f"{where}: module {entry['evidence']} has no attribute {attribute[:100]!r}")
+        used = [key for key in PREDICATES if key in condition]
+        if len(used) != 1:
+            out.append(f"{where}: a predicate takes exactly one of {', '.join(PREDICATES)}")
+            continue
+        value = _text(condition, used[0], out, f"{where} {used[0]}", PREDICATE)
+        # one over the cap is not compiled
+        if used[0] == "matches" and 0 < len(value) <= PREDICATE:
+            try:
+                re.compile(value)
+            except (re.error, ValueError, OverflowError, RecursionError) as error:
+                out.append(f"{where}: matches is not a regular expression: {str(error)[:100]}")
+
+
+def _expect_problems(number, platform, data, data_dir, modules, out):
+    entries = _tables(data, "expect", out)
+    if not entries:
+        out.append("missing [[expect]]")
+        return
+    if len(entries) > CASE_EXPECTS:
+        out.append(f"{len(entries)} expect entries, the cap is {CASE_EXPECTS}")
+    path = Path(data_dir, "techniques", f"{number}.toml")
+    plan = load(path)[0] if path.is_file() else None
+    if plan is None:
+        out.append(f"there is no readable plan of {number} whose steps could be expected")
+    steps = (plan or {}).get("steps")
+    # numbered as "get <ID> --section steps --platform <platform>" numbers them
+    count = sum(1 for s in steps if isinstance(s, dict) and same(str(s.get("platform", "")), platform)) \
+        if isinstance(steps, list) else 0
+    seen = set()
+    for position, entry in enumerate(entries, 1):
+        where = f"expect {position}"
+        _unknown(entry, EXPECT_KEYS, f" in {where}", out)
+        step = entry.get("step")
+        if type(step) is not int:
+            out.append(f"{where}: step must be a step's number")
+        elif plan is not None and not 1 <= step <= count:
+            out.append(f"{where}: the plan has no step {step} for {platform}")
+        component = _text(entry, "evidence", out, f"{where} evidence")
+        attributes = None
+        if component:
+            if component in modules:
+                attributes = modules[component].get("attributes", [])
+            else:
+                out.append(f"unknown evidence module {component!r}")
+        if (str(step), component) in seen:
+            out.append(f"{where} repeats step {step} with {component!r}")
+        seen.add((str(step), component))
+        _where_problems(entry, attributes, where, out)
+        least = entry.get("min_records")
+        if type(least) is not int or not 1 <= least <= RECORDS:
+            out.append(f"{where}: min_records must be a number from 1 to {RECORDS}")
+
+
+def case_problems(stem, data, data_dir, skeletons, modules, refs=None):
+    """What is wrong with the test case file <stem>.toml. modules: {id: module}; refs: the folder of harvested
+    references, or None to take a well-formed GUID as it is."""
+    number, _, named = stem.rpartition(".")
+    if number not in skeletons:
+        return ["not a live technique ID with a platform: the name is <ID>.<platform>.toml"]
+    platforms = {slug(p): p for p in skeletons[number]["platforms"]}
+    if named not in platforms:
+        return [f"{number} has no platform written {named!r} in a file name; valid: {', '.join(platforms)}"]
+    out = []
+    _unknown(data, CASE_KEYS, "", out)
+    out += _denied(data)
+    if _text(data, "technique", out) not in ("", number):
+        out.append(f"technique must be {number}, as the file is named")
+    platform = _text(data, "platform", out)
+    if platform and not same(platform, platforms[named]):
+        if not any(same(platform, p) for p in platforms.values()):
+            out.append(f"{number} does not list platform {platform!r}")
+        out.append(f"platform must be {platforms[named]}, as the file is named")
+    platform = platforms[named]
+
+    manual = data.get("manual_only")
+    if not isinstance(manual, bool):
+        return [*out, "manual_only must be true or false"]
+    if manual:
+        _text(data, "reason", out, cap=CAPS["why"])
+        out += [f"a manual_only case has no {key}" for key in ("positive", "lookalike", "expect") if key in data]
+        return out
+    if "reason" in data:
+        out.append("reason is only for a manual_only case")
+    _positive_problems(number, platform, data, refs, out)
+    lookalike = _table(data, "lookalike", LOOKALIKE_KEYS, out)
+    if lookalike:
+        _text(lookalike, "why", out, "lookalike.why", CAPS["why"])
+        script = lookalike_script(data_dir, data)
+        if script is None:
+            out.append("lookalike.script must name a file lookalikes/<name> in the testcases folder")
+        elif not 0 < script.stat().st_size <= SCRIPT:
+            out.append(f"lookalike.script must hold from 1 to {SCRIPT} bytes")
+    _expect_problems(number, platform, data, data_dir, modules, out)
+    return out
+
+
+def _case_files(data_dir, skeletons, modules, refs):
+    out = []
+    directory = Path(data_dir, "testcases")
+    for path in sorted(directory.iterdir()) if directory.is_dir() else []:
+        if path.name == "lookalikes" and path.is_dir():
+            continue
+        label = f"testcases/{path.name}"
+        if path.suffix != ".toml" or not path.is_file():
+            out.append(f"{label}: not a test case file")
+            continue
+        data, broken = load(path)
+        found = [broken] if broken else case_problems(path.stem, data, data_dir, skeletons, modules, refs)
+        out += [f"{label}: {p}" for p in found]
     return out
 
 
@@ -548,6 +784,7 @@ def check(data_dir, refs=None):
         *_credit_files(data_dir, skeletons),
         *_lol_files(data_dir, skeletons),
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
+        *_case_files(data_dir, skeletons, modules, refs),
         *_folder(data_dir, "bindings", {p.stem for p in data_dir.glob("bindings/*.toml")}, "not a TOML file",
                  lambda _, data: binding_problems(data, components(skeletons), modules, platforms)),
     ]

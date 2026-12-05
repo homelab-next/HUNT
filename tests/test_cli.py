@@ -11,7 +11,7 @@ from unittest import mock
 
 from attackhunt import checks, cli
 from attackhunt.library import DATA, Library
-from support import MODULE, PLAN, TRIAGE, make_data
+from support import CASE, MODULE, PLAN, TRIAGE, case_sha, make_data, write_case
 
 HUNTS = Path(__file__).parent.parent
 
@@ -99,6 +99,16 @@ class HashTest(Base):
         self.assertEqual(self.hunt("hash", "T1059.001")[:2], (0, f'plan_sha256 = "{plan_sha}"\n'))
         self.assertEqual(self.hunt("hash", "T1059.001", "--binding", "lab")[:2],
                          (0, f'plan_sha256 = "{plan_sha}"\nbinding_sha256 = "{binding_sha}"\n'))
+
+    def test_hash_prints_the_case_too(self):
+        plan_sha = Library(self.data).technique("T1059.001").hunt.sha256
+        write_case(self.data)
+        self.assertEqual(self.hunt("hash", "T1059.001")[:2],
+                         (0, f'plan_sha256 = "{plan_sha}"\ncase_sha256 = "{case_sha()}"  # Windows\n'))
+        write_case(self.data, case=CASE.replace("step = 1", "step = 9"))
+        code, out, err = self.hunt("hash", "T1059.001")
+        self.assertEqual((code, out), (1, f'plan_sha256 = "{plan_sha}"\n'))
+        self.assertIn("T1059.001.windows", err)
 
     def test_hash_of_what_cannot_be_recorded(self):
         for args, code, needle in (

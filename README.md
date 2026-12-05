@@ -63,9 +63,13 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
   description from an instruction; review does. The plan's hash covers it and the modules it names.
 - `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`) and `[[test]]`
   (`plan_sha256`, `platform`, `binding`, `binding_sha256`, `data_build`, `runner`, `date`, `found_positive`,
-  `flagged_lookalike`). Take both hashes from `hunt hash`. `plan_sha256` covers the plan file, every evidence module
+  `flagged_lookalike`, `case_sha256`, `exports_sha256`, `guids`). Take the three hashes of the plan, binding and case
+  from `hunt hash`. `plan_sha256` covers the plan file, every evidence module
   it names and the technique's MITRE detection, so a change to any of them leaves earlier records behind. A date is a
   real calendar date, `YYYY-MM-DD`.
+
+- `testcases/<ID>.<platform-slug>.toml`, with look-alike scripts in `testcases/lookalikes/`: what a test run does and
+  what its records must show; the format is in `docs/testing.md`. HUNT runs nothing.
 
 - `bindings/<name>.toml`: one `[evidence.<component_id>]` per kind of evidence an environment holds: `source`,
   `table`, `fields` (plain attribute = field) and, when it holds only for some, `platforms`. An attribute must be one
@@ -199,7 +203,7 @@ but no analytic of its MITRE detection strategy does, whatever is written or rec
 own strategy); `skeleton` (nothing written for the platform); `drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes);
 `tested` (reviewed, and the latest test run of this version on the platform found the technique and did not flag the
 look-alike; a run counts only while its binding is there, passes `check`, is unchanged and has the evidence the hunt
-requires on the platform). `list --status` without `--platform` matches a technique that has the status on any of its platforms.
+requires on the platform, and while the platform's test case is sound, unchanged and the one it ran). `list --status` without `--platform` matches a technique that has the status on any of its platforms.
 
 ## Tests
 

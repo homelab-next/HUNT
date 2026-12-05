@@ -2,7 +2,8 @@
 
 One status per technique and platform: external, not-covered, skeleton, drafted, reviewed or tested. A record names
 the hash of what it is about (library.py), so editing a plan, a module it names or MITRE's detection leaves its earlier
-reviews and test runs behind; a test run also names the binding it went through, by name and hash.
+reviews and test runs behind; a test run also names the binding it went through, by name and hash, and the test case it
+ran, by hash.
 
 A platform the technique lists but none of its detection strategy's analytics names is not-covered, whatever is written
 or recorded; a parent technique goes by its own strategy's analytics, not its sub-techniques'.
@@ -30,6 +31,18 @@ def _counts(technique, run):
         and not technique.missing(entries, run["platform"])
 
 
+def _ran_the_case(technique, run):
+    """Whether the run was of the platform's test case as it is now: a sound one that is not manual_only, with its
+    tests in its order."""
+    case = technique.library.case(technique.id, run["platform"])
+    if case is None:
+        return False
+    data, sha256, problems = case
+    if problems or data["manual_only"] or run["case_sha256"] != sha256:
+        return False
+    return [g.lower() for g in run["guids"]] == [g.lower() for g in data["positive"]["tests"]]
+
+
 def of(technique, platform):
     if technique.external:
         return "external"
@@ -47,7 +60,7 @@ def of(technique, platform):
         return "drafted"
     run = _latest([t for t in technique.records.get("test", [])
                    if t["plan_sha256"] == hunt.sha256 and same(t["platform"], platform)
-                   and _counts(technique, t)])
+                   and _counts(technique, t) and _ran_the_case(technique, t)])
     if run is not None and run["found_positive"] is True and run["flagged_lookalike"] is False:
         return "tested"
     return "reviewed"

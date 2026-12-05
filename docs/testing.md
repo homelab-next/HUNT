@@ -7,9 +7,12 @@ inputs. **HUNT runs nothing.** It holds the plan, the test case and the record; 
 Per technique **and platform**. All of:
 - the latest review of the plan's current hash passes, by someone other than its author;
 - the latest test run on that platform, for the current plan hash, has `found_positive = true` and `flagged_lookalike = false`;
-- the binding it ran through still exists, is unchanged (by hash) and covers the evidence the plan requires.
+- the binding it ran through still exists, is unchanged (by hash) and covers the evidence the plan requires;
+- the platform's test case still passes its checks, is not `manual_only`, has the hash the run records, and the run's
+  `guids` are its tests in its order.
 
-Editing the plan, a module it names or MITRE's detection drops the status automatically.
+Editing the plan, a module it names, MITRE's detection, the test case or its look-alike script drops the status
+automatically.
 
 ## Safety rules (not negotiable)
 - Attack tests run **only** on throwaway lab machines made for it. Never on a work, production or personal machine.
@@ -36,29 +39,48 @@ All of these go into the record's `data_build`.
   logging, logon and logoff including "other logon/logoff events", object access where a plan needs it.
 - A canary: a harmless, known action run first in every session. If its record does not arrive, the run is **invalid**, not failed.
 
-## Test case (one file per technique and platform) — format to build
-`attackhunt/data/testcases/<ID>.<platform>.toml`
+## Test case (one file per technique and platform)
+`attackhunt/data/testcases/<ID>.<platform-slug>.toml`; the slug is the platform in lower case with `-` for spaces
+(`windows`, `network-devices`). Example: `T1053.005.windows.toml` (not yet run).
 ```toml
-technique = "T1053.005"
-platform = "Windows"
+technique = "T1053.005"            # as the file is named
+platform = "Windows"               # one the technique lists
 manual_only = false
 
 [positive]
-atomics_commit = "<commit>"
-tests = ["<guid>"]                 # run in this order, with these arguments
-needs = ["<precondition>"]
+atomics_commit = "<40 hex digits>"
+tests = ["<guid>"]                 # run in this order
+needs = ["<precondition>"]         # optional
+arguments = { "<guid>" = { "<argument>" = "<value>" } }   # optional; otherwise the test's defaults at that commit
 
 [lookalike]                        # legitimate activity with the same shape; a script kept in the repository
-script = "lookalikes/T1053.005.windows.ps1"
+script = "lookalikes/T1053.005.windows.ps1"               # inside the testcases folder
 why = "a software updater registering its own task"
 
 [[expect]]                         # one per plan step that must fire; a fixed predicate, not a judgement
-step = 1
+step = 1                           # as `get <ID> --section steps --platform <platform>` numbers it
 evidence = "scheduled-job-creation"
-where = [{ attribute = "task action", matches = "<pattern>" }]
+where = [{ attribute = "command", matches = "<pattern>" }]   # all of them, on one record
 min_records = 1
 ```
-Predicates use evidence modules' plain attribute names, so the same case runs through any binding.
+A case that must not be automated has only `technique`, `platform`, `manual_only = true` and `reason`: no tests, no
+look-alike, no expectations.
+
+Predicates use evidence modules' plain attribute names, so the same case runs through any binding. There are three:
+`matches` (a Python regular expression, searched for in the value), `equals` and `contains`. Predicates should say
+what the plan calls suspicious, not a name only the attack test uses, or the look-alike can never be flagged.
+
+`python3 -m attackhunt testcases --list <ID>` prints the GUIDs and names the harvest has. `check` takes a case only
+when the technique and platform exist, each GUID is a 36-character GUID listed once, `atomics_commit` is 40 hex digits,
+each expectation names a step of the plan for the platform, an evidence module and attributes it has, each `matches`
+compiles, and the caps hold: 10 tests, 10 `needs` of 200 characters, 20 arguments a test of 500, 16 expectations of
+8 predicates of 200 characters, `min_records` 1 to 1000, `why` and `reason` 600, a script of 20,000 bytes. Like all
+written text, a case names no security product. With a harvest in `.cache/`, each GUID must also be a test of that
+technique (for Windows, Linux and macOS, of that platform) and each argument one the test has. The harvest is not
+checked against `atomics_commit`: the executor must run the tests at that commit.
+
+`case_sha256` covers the case file and its look-alike script. `hunt hash <ID>` prints it for each of the technique's
+cases.
 
 ## Procedure (the same every time)
 1. Check the case: plan, binding, test GUIDs and pinned commit all resolve. Stop if any does not.
@@ -75,23 +97,29 @@ Predicates use evidence modules' plain attribute names, so the same case runs th
 
 ## Verdict
 - `found_positive`: every `expect` predicate matched at least `min_records` records in the positive window.
-- `flagged_lookalike`: the plan's predicates **all** matched in the look-alike window too.
+- `flagged_lookalike`: the case's `expect` entries **all** matched in the look-alike window too.
 - **Invalid** (no record written): canary missing, an input differs from what was recorded, a test failed to execute, or the
   records are incomplete. Invalid is never counted as pass or fail.
 - Keep both exports with their hashes, outside the repository (they hold lab hostnames and accounts).
 
 ## Record (`attackhunt/data/records/<ID>.toml`)
-`plan_sha256, platform, binding, binding_sha256, data_build, runner, date, found_positive, flagged_lookalike` — the format that
-exists today. To add: `case_sha256`, `exports_sha256`, and the executed GUIDs.
+Each `[[test]]` has `plan_sha256, platform, binding, binding_sha256, data_build, runner, date, found_positive,
+flagged_lookalike, case_sha256, exports_sha256, guids`, all required:
+```toml
+case_sha256 = "<from hunt hash>"
+exports_sha256 = { positive = "<sha256>", lookalike = "<sha256>" }
+guids = ["<the executed tests, in order>"]
+```
 
 ## When to re-test
-- Automatically stale (status drops by itself): the plan, a module it names, MITRE's detection or the binding changed.
+- Automatically stale (status drops by itself): the plan, a module it names, MITRE's detection, the binding, the test
+  case or its look-alike script changed.
 - Not detected by the library, so re-run deliberately: a new Atomic Red Team commit, an operating system update, a new
   telemetry configuration. Re-run the whole `tested` set when any of these changes.
 
 ## Order of work
-1. Keep each test's GUID, arguments, elevation need and cleanup in the harvest (it keeps only name and command today).
-2. Add the test case format and its checks; add the two record fields.
+1. Done: the harvest keeps each test's GUID, arguments, elevation need, cleanup and dependencies.
+2. Done: the test case format, its checks and the record fields. One example case, not yet run.
 3. A lab binding (private) and an evaluator that applies predicates to exported records.
 4. Build the lab image and the canary.
 5. First cases: the eight pilot techniques. Then techniques with a public atomic test (353 today), most used first.
