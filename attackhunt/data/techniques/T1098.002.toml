@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone granted an account they control rights to another mailbox or its folders, or set up mail delegation, to keep reading or sending that mail."
+benign = "Assistants get delegate access to executives, teams share mailboxes, and migration, archive, discovery and backup tools receive broad rights. Expect a request, an administrator or the owner making the change, and a grantee from the same team. Hybrid synchronisation and system accounts also write permissions. Check the grantee's relationship to the owner."
+blind = "Grants made before audit retention show only by listing current permissions. Delegates reading mail look like normal clients if mail access auditing is off. Forwarding rules and application consents are separate hunts. Hosted providers differ in what they record."
+next = ["T1114.002", "T1114.003", "T1098.003", "T1564.008", "T1078.004", "T1534"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Office Suite"
+look = "Add-MailboxPermission, Add-RecipientPermission and send-on-behalf changes: actor, mailbox, grantee, rights (FullAccess, SendAs, ChangePermission, ChangeOwner)."
+suspicious = "One actor granting itself or one grantee rights on several mailboxes; executives or finance as targets; AutoMapping turned off."
+carry = "Actor, source address, mailboxes, grantee, rights."
+basis = "ref:splunk:2246c142-a678-45f8-8546-aaed7e0efd30"
+
+[[steps]]
+platform = "Office Suite"
+look = "Folder permission changes (Add or Set-MailboxFolderPermission), especially for Default or Anonymous, on inbox or root folders."
+suspicious = "Default or Anonymous given read rights, or one user added to many people's folders."
+carry = "Folder, member, rights, actor."
+basis = "ref:splunk:1435475e-2128-4417-a34f-59770733b0d5"
+
+[[steps]]
+platform = "Office Suite"
+look = "Application-wide mail rights: new ApplicationImpersonation role assignment, or full_access_as_app permission added to an application."
+suspicious = "An assignment to an unfamiliar app or user, or made outside any integration project."
+carry = "App or user, permission, consenting admin."
+basis = "ref:splunk:01a510b3-a6ac-4d50-8812-7e8a3cde3d79"
+
+[[steps]]
+platform = "Office Suite"
+look = "Gmail delegation added by a user or admin setting change enabling it."
+suspicious = "Delegate outside the team or newly created; delegation set during a suspicious session."
+carry = "Owner, delegate, source address, session."
+basis = "analytic:AN1051"
+
+[[steps]]
+platform = "Office Suite"
+look = "After the grant: delegate sign-ins, mail item access and send-as or on-behalf messages by the grantee."
+suspicious = "Bulk reading, searches for payment or password terms, or messages sent as the owner."
+carry = "Grantee, client, address, volume."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On Exchange servers and admin hosts: permission cmdlets (Add-MailboxPermission, Add-ADPermission) in PowerShell and the MSExchange Management log."
+suspicious = "Run from an unusual host, by a non-mail administrator, or remote PowerShell from a workstation."
+carry = "Account, source, cmdlet parameters."
+basis = "analytic:AN1052"
+
+[disposition]
+confirm = "A grant the mailbox owner and administrators do not recognise, to an unrelated, new or outside grantee, particularly followed by reads or sends."
+refute = "The owner or a ticket confirms the delegate, and access matches that purpose."
+open = "A broad grant exists with no record of who made it. Confirm with the owner and review the grantee's mail access."

@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised system is using a legitimate external web service to get instructions, find its controller or exchange data."
+benign = "Browsers, sync clients, chat apps, bots, CI runners and monitoring hooks use these services all day. Normal use is a known signed application on hosts and tenants that need it. Suspect the unexpected process or account."
+blind = "TLS hides paths and accounts unless inspected, code inside a browser or genuine client blends in, and the service's logs belong to whoever owns the account. Off-network devices are unseen."
+next = ["T1102.001", "T1102.002", "T1102.003", "T1567", "T1071.001", "T1090.002"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[triage]]
+if = "the process reads a post, profile, paste or file once or rarely, then connects to a different address or domain found in or decoded from it. Carry: process, page URL, next destination, decode step"
+then = "T1102.001"
+
+[[triage]]
+if = "commands come from the service and results go back to it: polling reads followed by uploads, posts or edits by the same process. Carry: process, domain, rhythm, upload volume, tokens"
+then = "T1102.002"
+
+[[triage]]
+if = "the process polls the service and acts on what it reads, but sends nothing back there; any results leave elsewhere or nowhere. Carry: process, object polled, actions after each change"
+then = "T1102.003"
+
+[disposition]
+confirm = "A process with no legitimate reason uses a web service as a channel, shown by what it does with the replies."
+refute = "It is an approved client or integration using your own tenant for its documented purpose."
+open = "The process is plausible and content hidden. Inspect traffic if permitted and collect the binary."

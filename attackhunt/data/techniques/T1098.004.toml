@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added an SSH public key, or enabled key sign-in, on a system or device account so they can return without its password."
+benign = "Provisioning, configuration management, cloud initialisation and users with ssh-copy-id add keys. Expect the usual tool or owner, a key listed in your inventory, a known comment and the same key across the intended hosts. Cloud consoles push short-lived keys for administrators."
+blind = "Keys placed before monitoring show only by listing every key file and comparing with owners. Alternate locations set in sshd settings, key commands and directory-served keys are easily missed. SSH certificates grant access without any file change. A reused known key looks legitimate."
+next = ["T1021.004", "T1552.004", "T1078", "T1136.001", "T1098.007", "T1556"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "instance-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to authorized_keys and authorized_keys2 under every home and /root: echo or tee redirects, editors, cp, ssh-copy-id; note the writer."
+suspicious = "Written by a web, database or application process, a script from a temporary folder, or in another user's home; an account that never had keys."
+carry = "File, writer, user, key fingerprint, time."
+basis = "analytic:AN0350"
+
+[[steps]]
+platform = "Linux"
+look = "sshd_config and sshd_config.d changes: PubkeyAuthentication, PermitRootLogin, AuthorizedKeysFile, AuthorizedKeysCommand, then service reload."
+suspicious = "Root login enabled, or keys read from a new path or program, with no change record."
+carry = "Old and new setting, editor, time."
+basis = "ref:splunk:7a85eb24-72da-11ec-ac76-acde48001122"
+
+[[steps]]
+platform = "Linux"
+look = "sshd 'Accepted publickey' lines: fingerprint, account and source; compare with 30 days."
+suspicious = "A first-seen fingerprint or source, or one key accepted for several accounts or hosts after the write."
+carry = "Fingerprint, accounts, sources, sessions."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Writes to ~/.ssh/authorized_keys by shells, editors or apps; Remote Login being switched on."
+suspicious = "Added by an unsigned app, installer or editor extension process, or just before an inbound SSH session."
+carry = "Parent app, user, fingerprint."
+basis = "analytic:AN0351"
+
+[[steps]]
+platform = "IaaS"
+look = "API calls that push keys: instance or project metadata ssh-keys changes, EC2 Instance Connect SendSSHPublicKey, VM access extension or run command."
+suspicious = "An identity or address that does not manage those machines, or many instances in quick succession."
+carry = "Identity, instances, key, source address."
+basis = "analytic:AN0352"
+
+[[steps]]
+platform = "ESXi"
+look = "Changes to /etc/ssh/keys-<user>/authorized_keys and SSH service being enabled."
+suspicious = "Any key not set by your build process, particularly for root, with SSH newly started."
+carry = "Host, key, session source, time."
+basis = "analytic:AN0353"
+
+[[steps]]
+platform = "Network Devices"
+look = "ip ssh pubkey-chain commands in configuration accounting and configuration diffs."
+suspicious = "A key bound to a privileged user outside change control."
+carry = "Device, user, key hash, admin and source."
+basis = "analytic:AN0354"
+
+[disposition]
+confirm = "A key nobody owns was added, especially to root or a service account, by an unexpected process or source, or has been used to sign in."
+refute = "The key fingerprint belongs to a known person or tool and the write matches a deployment or request."
+open = "An unknown key with no write record. Search all hosts for its fingerprint and ask the account owner before removal."

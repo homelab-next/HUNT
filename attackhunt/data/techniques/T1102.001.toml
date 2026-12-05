@@ -1,0 +1,107 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program fetches content from a legitimate web service that hides the address of its real controller, then connects to that address."
+benign = "Applications read remote configuration, release notes, feature flags and update pointers from code hosts, pastes and social sites; developers fetch raw files. Expect a documented product, the vendor's own account, and a next destination that belongs to that vendor. Suspect a script or unknown binary reading a stranger's page and then reaching an unrelated host."
+blind = "TLS hides which page was read without inspection. The pointer may be cached, so the fetch happens once, before retention. Encoded values cannot be spotted from traffic alone. Pointers stored on blockchains or other public data stores look like ordinary API use."
+next = ["T1102.002", "T1102.003", "T1568", "T1104", "T1105", "T1071.001"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Non-browser processes reaching paste, social, code host, chat and file-share domains, then a new destination from the same process within minutes."
+suspicious = "Script hosts or user-path binaries; a destination never seen before, often a bare address or young domain."
+carry = "Process, page URL, next destination, gap."
+basis = "ref:sigma:297ae038-edc2-4b2e-bb3e-7c5fc94dd5c7"
+
+[[steps]]
+platform = "Windows"
+look = "Proxy requests for raw paste or raw file paths, profile pages and public posts; save the response content."
+suspicious = "A tiny response holding encoded text, an address-like string or odd characters, requested by few hosts."
+carry = "URL, user agent, response body, hosts."
+basis = "ref:sigma:5468045b-4fcc-4d1a-973c-c9c9578edacb"
+
+[[steps]]
+platform = "Linux"
+look = "curl, wget or interpreters reading such pages and piping into decoding (base64, sed, cut) before connecting elsewhere."
+suspicious = "Run from cron, a service or a package install script."
+carry = "Command chain, parent, URL, decoded destination."
+basis = "analytic:AN0159"
+
+[[steps]]
+platform = "macOS"
+look = "Apps, scripts or launch items fetching a public page, then opening a connection to an unrelated host."
+suspicious = "Unsigned or recently installed software repeating that sequence at start."
+carry = "Binary, plist, URL, destination."
+basis = "analytic:AN0160"
+
+[[steps]]
+platform = "ESXi"
+look = "Hypervisor shell or tasks requesting public web content, then new outbound flows."
+suspicious = "Any such fetch from a management address with no update purpose."
+carry = "Source session, URL, destination."
+basis = "analytic:AN0161"
+
+[[steps]]
+platform = "Windows"
+look = "Public blockchain RPC requests used to read a stored pointer."
+suspicious = "A non-wallet process or developer tool issuing repeated read calls, followed by a new destination."
+carry = "Process, endpoint, query, destination."
+basis = "ref:hearth:H270"
+
+[disposition]
+confirm = "The fetched content contains or decodes to the next destination, and an unexpected process goes there."
+refute = "The process is a known product reading its own published configuration and connecting to its vendor."
+open = "The fetch and a new destination follow each other but the page cannot be read. Collect it and the binary's decoding logic."

@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added an account to a local or directory group to give it lasting privilege or access it should not have."
+benign = "Onboarding, role changes, just-in-time access tools, software installers (docker, database groups) and management policies add members. Expect the identity system or a named administrator, a request, and an account whose job fits the group. Temporary access is removed on time. Policy refresh may re-add the same members repeatedly."
+blind = "Needs account management auditing on each host and domain controller. Direct edits of group files, directory replication abuse or database edits may skip events. Old memberships show only by reviewing current members. Nested groups hide effective privilege."
+next = ["T1098", "T1136.001", "T1136.002", "T1078.002", "T1078.003", "T1484.001"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Local groups: 4732 added, 4733 removed, on members and servers; Administrators, Remote Desktop Users, Remote Management Users, Backup Operators."
+suspicious = "Added by a non-management process or remote logon; a domain user or machine account made local admin on one host; add then remove in a short window."
+carry = "Actor, logon ID, member SID, group, host."
+basis = "analytic:AN0865"
+
+[[steps]]
+platform = "Windows"
+look = "Domain groups on domain controllers: 4728 (global), 4756 (universal) and 4732 (domain local) additions, including VPN and custom privileged groups."
+suspicious = "Domain Admins, Enterprise Admins, DnsAdmins or access groups changed outside workflow; self-addition; a new account added at once."
+carry = "Actor, source of its logon, member, group, time."
+basis = "analytic:AN0865"
+
+[[steps]]
+platform = "Windows"
+look = "Commands: net localgroup or net group with /add, Add-LocalGroupMember, Add-ADGroupMember."
+suspicious = "Parent is a web server, office program, script host or remote execution service."
+carry = "Command line, parent chain, user."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "usermod -aG, gpasswd -a, groupmod, adduser <user> <group>, direct edits of /etc/group or /etc/gshadow."
+suspicious = "Addition to sudo, wheel, docker, adm or shadow by an application account or script."
+carry = "Command or writer, account, group, session."
+basis = "analytic:AN0866"
+
+[[steps]]
+platform = "macOS"
+look = "dseditgroup -o edit -a and dscl . -append on groups such as admin."
+suspicious = "Run by an app, installer or script outside device management."
+carry = "Parent, signer, account, group."
+basis = "analytic:AN0867"
+
+[[steps]]
+platform = "Windows"
+look = "Later use of the new right by the added member: privileged logons (4672), remote sessions, access to new hosts."
+suspicious = "Use soon after the addition, from the actor's source or at hours the member never works."
+carry = "Hosts, sessions, actions taken."
+basis = "writer"
+
+[disposition]
+confirm = "An unrequested addition to a privileged or remote-access group, by an unexpected actor, or followed by use of that privilege."
+refute = "A request, policy or identity workflow explains actor, member and group, and removal happens as planned."
+open = "The actor is a service or shared account. Find the session that drove it and watch the added member."

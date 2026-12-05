@@ -1,0 +1,43 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone gave a Kubernetes user, group or service account more rights, by a role binding, role edit or access policy, to keep control of the cluster."
+benign = "Installers, operators, Helm releases and delivery pipelines create roles and bindings, often broad ones. Expect a pipeline or platform administrator identity, objects matching version-controlled manifests, and a namespace and subject that fit the application. Control plane components reconcile their own default roles."
+blind = "Needs API audit logging at a level that records request bodies to see what was granted. Edits made directly to the datastore or on a control plane host, group membership from the identity provider, and bindings older than retention leave no API record. Cloud IAM mapped into the cluster is a separate trail."
+next = ["T1098.003", "T1136.003", "T1078.004", "T1610", "T1613", "T1552.007"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "API audit create, update and patch on rolebindings and clusterrolebindings: actor, source, roleRef, subjects. Compare with manifests."
+suspicious = "cluster-admin or wide roles bound to a service account, new user, or system:anonymous or system:unauthenticated; made by hand from a new address."
+carry = "Binding, role, subjects, actor, address, user agent."
+basis = "analytic:AN1579"
+
+[[steps]]
+platform = "Containers"
+look = "Create or patch on roles and clusterroles that already have bindings."
+suspicious = "Added wildcards, secrets read, pods/exec, or the bind, escalate or impersonate verbs on a harmless-sounding role."
+carry = "Role, old and new rules, actor."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "Other grant paths: ABAC policy file changes with API server restart; cloud identity mappings such as the aws-auth ConfigMap or cluster access entries."
+suspicious = "A new principal mapped to an administrator group without a change record."
+carry = "File or object, principal, group, actor."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "What the granted subject did next, and what else the actor created (service accounts, tokens)."
+suspicious = "Secret listing across namespaces, exec into pods or privileged pod creation from that subject or from the actor's address."
+carry = "Subject, requests, objects, source."
+basis = "writer"
+
+[disposition]
+confirm = "A binding or role edit outside the pipeline gives wide rights to a subject nobody owns, or the subject then reads secrets or creates pods."
+refute = "The object matches a reviewed manifest or an operator's documented requirement, applied by the expected identity."
+open = "The change came from a shared admin credential. Trace the credential's source and hold the subject under watch."
