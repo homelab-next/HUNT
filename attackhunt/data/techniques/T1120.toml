@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process listed attached devices (removable drives, cameras, microphones, printers, card readers) to choose what to do next on this host."
+benign = "Inventory and management agents, installers, driver tools, print management and support scripts enumerate hardware constantly, from the same parent on a schedule across many hosts. Users run lsusb or Device Manager when troubleshooting. What matters is a rare parent and what follows."
+blind = "Enumeration through APIs by implants leaves no command. Single built-in queries are very common and prove little alone. Reads of /sys and /proc are rarely audited."
+next = ["T1082", "T1083", "T1025", "T1091", "T1123", "T1125"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "drive-access"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Script logs and commands querying Win32_PnPEntity or similar device classes."
+suspicious = "Run by a script from a user-writable folder, office child or remote shell, output saved to a file."
+carry = "Script, parent, user, output file."
+basis = "ref:sigma:b26647de-4feb-4283-af6b-6117661283c5"
+
+[[steps]]
+platform = "Windows"
+look = "Drive listing: fsutil fsinfo drives and like commands near other discovery."
+suspicious = "Part of a burst of discovery commands by an account that does not administer the host."
+carry = "Commands, order, logon ID."
+basis = "ref:sigma:63de06b9-a385-40b5-8b32-73f2b9ef84b6"
+
+[[steps]]
+platform = "Linux"
+look = "lsusb, lshw, udevadm info and listing of /dev or /sys device trees."
+suspicious = "Run by a web or service account, from cron or a temporary script, or in a loop waiting for new media."
+carry = "Command line, parent, user."
+basis = "analytic:AN1354"
+
+[[steps]]
+platform = "macOS"
+look = "system_profiler (USB, camera, audio data types) and ioreg."
+suspicious = "Launched by an unknown app, launch agent or osascript, followed by capture or network activity."
+carry = "Command line, parent chain."
+basis = "analytic:AN1355"
+
+[[steps]]
+platform = "Windows"
+look = "Follow-on: after enumeration, copies from or to newly attached drives, or new event subscriptions that wait for removable media."
+suspicious = "Automatic collection or copying of executables when a drive appears."
+carry = "Subscription or task, files, device."
+basis = "ref:hearth:H225"
+
+[disposition]
+confirm = "Device listing by a suspicious process is followed by action on what was found: copying from removable drives, capture from camera or microphone, or discovery chains."
+refute = "The query comes from an inventory, install or support process with its usual pattern."
+open = "A lone query from an unfamiliar parent. Review the rest of that process tree and session."

@@ -1,0 +1,114 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process queried the clock, time zone or uptime to learn where or when it is, to time later actions or to detect a sandbox."
+benign = "Almost everything reads the time. Logon scripts, monitoring, time synchronisation checks, installers and administrators run date, w32tm or net time routinely. Only an unusual caller, a remote target, a chain with other discovery or a delayed action after it is worth keeping."
+blind = "API and system calls for time are practically unlogged and ubiquitous. This hunt finds command use only, and a single command is weak evidence on its own."
+next = ["T1082", "T1614", "T1497.003", "T1053", "T1016"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "net time \\\\host, w32tm /tz, tzutil /g and Get-TimeZone, stacked by parent and user."
+suspicious = "Run by an office child, web server, remote shell or script from a writable folder; remote targets queried."
+carry = "Command, target host, parent, logon ID."
+basis = "ref:sigma:b243b280-65fe-48df-ba07-6ddea7646427"
+
+[[steps]]
+platform = "Windows"
+look = "w32tm /stripchart /computer:localhost with /period and /samples used as a sleep."
+suspicious = "Present in a batch or script chain before further execution."
+carry = "Script, following commands."
+basis = "ref:splunk:b2cc69e7-11ba-42dc-a269-59c069a48870"
+
+[[steps]]
+platform = "Windows"
+look = "Follow-on within a short window: scheduled task creation or long sleeps timed from the result."
+suspicious = "The same tree reads time then creates a job for a specific moment."
+carry = "Job definition, trigger time, action."
+basis = "analytic:AN0430"
+
+[[steps]]
+platform = "Linux"
+look = "date, timedatectl, hwclock, reads of /etc/timezone or /proc/uptime by unusual parents."
+suspicious = "A service or web account running them among discovery commands, then editing cron or at."
+carry = "Parent, user, later job."
+basis = "analytic:AN0431"
+
+[[steps]]
+platform = "macOS"
+look = "systemsetup -gettimezone, date and similar from non-terminal parents."
+suspicious = "Called by an installer script or unknown app that then writes a launch agent or sleeps."
+carry = "Parent chain, plist."
+basis = "analytic:AN0432"
+
+[[steps]]
+platform = "ESXi"
+look = "esxcli system clock get in shell and host logs."
+suspicious = "By a non-standard account or outside maintenance, after a new SSH or console login."
+carry = "Account, source, other commands in session."
+basis = "analytic:AN0433"
+
+[[steps]]
+platform = "Network Devices"
+look = "show clock, show clock detail or show timezone in command accounting."
+suspicious = "A rare user or source address, especially with other show commands or later time or NTP changes."
+carry = "User, source, privilege level, commands."
+basis = "analytic:AN0434"
+
+[disposition]
+confirm = "A time query by an unexpected process or account sits in a discovery chain or precedes delayed execution, scheduling or conditional behaviour nobody owns."
+refute = "The query is from a known script, agent or administrator with usual frequency and nothing follows."
+open = "A lone query by an unfamiliar account. Review the session around it."

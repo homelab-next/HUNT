@@ -1,0 +1,106 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process that has no reason to listen recorded audio from a microphone or a call application."
+benign = "Conferencing, softphones, voice assistants, dictation, accessibility and recording software use the microphone, and write audio files. They are installed, signed, used while the user is present and visible. Compare process path, signer and times with the user's meetings."
+blind = "Capture inside a legitimate conferencing process or browser is indistinguishable. Audio streamed without a file leaves only device use. Library loads of audio APIs are common. Hardware bugs cannot be seen."
+next = ["T1125", "T1113", "T1120", "T1560", "T1041"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+why = "microphone consent records name the program and times of use"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Microphone consent records under CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone, NonPackaged subkeys, LastUsedTimeStart and Stop."
+suspicious = "A program path in Temp, Public, Recycle Bin or another writable place, or use at night or on a server."
+carry = "Program path, start and stop times, user."
+basis = "ref:sigma:62120148-6b7a-42be-8b91-271c04e281a3"
+
+[[steps]]
+platform = "Windows"
+look = "Recording commands: SoundRecorder.exe with /FILE, audio device cmdlets, ffmpeg with an audio capture input."
+suspicious = "Started hidden or by a script, task or remote session."
+carry = "Command line, parent, output file."
+basis = "ref:sigma:83865853-59aa-449e-9600-74b9d89a6d6e"
+
+[[steps]]
+platform = "Windows"
+look = "Audio files (wav, mp3 and similar) created in AppData or Temp by rare processes."
+suspicious = "Repeated segments at intervals from an unsigned program, then upload or deletion."
+carry = "Writer, hash, files, destinations."
+basis = "analytic:AN0619"
+
+[[steps]]
+platform = "Linux"
+look = "arecord, parecord or ffmpeg capture, and opens of capture devices under /dev/snd by other processes."
+suspicious = "A daemon, cron job or SSH session recording; a program from /tmp or a hidden folder."
+carry = "Command line, user, files."
+basis = "analytic:AN0620"
+
+[[steps]]
+platform = "macOS"
+look = "Microphone permission (TCC) grants and use by process, then audio files written."
+suspicious = "An unsigned or recently installed program given access, running from a launch agent without a window."
+carry = "Binary, signature, grant time, files."
+basis = "analytic:AN0621"
+
+[disposition]
+confirm = "An unrecognised or hidden program used the microphone or wrote recordings while no call or user recording was under way."
+refute = "The use maps to a known application and a meeting or the user's own recording."
+open = "A device-use record with no program file or recording left. Recover the program and check its persistence."

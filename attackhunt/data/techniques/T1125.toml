@@ -1,0 +1,111 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process that has no reason to watch used a camera or video capture device to record images or video."
+benign = "Conferencing, browsers, camera utilities, identity verification, proctoring and surveillance software use cameras. They are installed, signed and used with the user present; the camera light is expected then. Compare program path, signer and times with meetings."
+blind = "Capture inside a conferencing client or browser looks normal. Streaming without files leaves only device use. Network cameras and devices that record on their own are outside host data."
+next = ["T1123", "T1113", "T1120", "T1560", "T1041"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+why = "camera consent records name the program and times of use"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Camera consent records under CapabilityAccessManager\\ConsentStore\\webcam, NonPackaged subkeys with LastUsedTimeStart and Stop."
+suspicious = "A program in Temp, Public or another writable folder, or use when the user is away."
+carry = "Program, times, user."
+basis = "ref:sigma:62120148-6b7a-42be-8b91-271c04e281a3"
+
+[[steps]]
+platform = "Windows"
+look = "ffmpeg listing DirectShow devices or capturing with -f dshow and a video input."
+suspicious = "Device listing followed by capture, run from a script or remote session, ffmpeg from a user-writable path."
+carry = "Command line, parent, output, destination."
+basis = "ref:splunk:636f1a0b-562a-4629-80f6-5ad46d2ebdee"
+
+[[steps]]
+platform = "Windows"
+look = "Rare processes loading capture libraries (avicap32.dll, mf.dll) then writing video or image files."
+suspicious = "Script hosts or unsigned binaries, files at intervals in AppData or Temp, followed by outbound transfer."
+carry = "Process, hash, files, destinations."
+basis = "analytic:AN0568"
+
+[[steps]]
+platform = "Linux"
+look = "Opens of /dev/video* and ffmpeg -f v4l2 or similar commands."
+suspicious = "A daemon, cron job or remote shell opening the device; large growing files."
+carry = "Process, user, files, connections."
+basis = "analytic:AN0569"
+
+[[steps]]
+platform = "macOS"
+look = "Camera permission (TCC) grants and use, then .mov, .mp4 or image files."
+suspicious = "A rare or unsigned program with camera access, started by a launch agent."
+carry = "Binary, grant time, files, egress."
+basis = "analytic:AN0570"
+
+[disposition]
+confirm = "An unrecognised or hidden program used the camera or wrote captures while the user was not recording or in a call."
+refute = "The use matches an installed application and a meeting or deliberate recording."
+open = "Device use with no surviving program or files. Recover the binary and review persistence and egress."
