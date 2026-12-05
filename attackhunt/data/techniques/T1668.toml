@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An intruder patched, disabled or locked down a compromised host so that other intruders, and perhaps competing malware, could not get in or stay."
+benign = "Defenders patch, disable vulnerable services, remove accounts and kill rogue processes too. Resource managers kill heavy processes. The difference is authorship: no change record, an unusual account or parent, and hardening that arrives on a host that is also showing intrusion signs."
+blind = "A quiet patch looks like good hygiene and may only be noticed because the host is unexpectedly up to date. Removed rival artefacts leave little. Without process telemetry only the end state is visible. This hunt does not find the original entry."
+next = ["T1190", "T1489", "T1685", "T1531", "T1496", "T1505.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-termination"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-termination"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-termination"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Service stops and disables, and processes terminating other processes (sc, net stop, taskkill, Stop-Service)."
+suspicious = "Done from a web server, remote session or unknown binary, targeting an exposed vulnerable service or a miner or web shell."
+carry = "Actor, parent, targets, logon."
+basis = "analytic:AN0045"
+
+[[steps]]
+platform = "Windows"
+look = "Patches, mitigations or firewall rules applied outside the patching system, such as an update package or configuration change run from a temporary folder."
+suspicious = "A vulnerability on that host closed by an unexpected account, or its port restricted to one outside address."
+carry = "Package, rule, allowed address, time."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl or service stop and disable, rmmod, kill and pkill runs."
+suspicious = "Loops killing processes by name or CPU use, removing other cron entries or SSH keys, by a service account."
+carry = "Script, targets, what was kept."
+basis = "analytic:AN0046"
+
+[[steps]]
+platform = "Linux"
+look = "Permissions or attributes changed to keep others out: firewall rules, chattr on files, passwords or privileges removed from other accounts."
+suspicious = "Restrictions that leave one new key, account or address with access."
+carry = "Surviving access, change times, writer."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl unload, bootout or disable and kill commands against daemons or other processes."
+suspicious = "An unsigned or downloaded program stopping services or competing processes."
+carry = "Command, parent, targets."
+basis = "analytic:AN0047"
+
+[disposition]
+confirm = "Unrequested hardening or removal of other code was done by an untrusted session or process on the host."
+refute = "A responder, administrator or patch tool made the change under a record."
+open = "The change has no record but no other intrusion sign. Compare patch state and configuration with peers and review how it happened."

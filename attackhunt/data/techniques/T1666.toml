@@ -1,0 +1,56 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone moved, created, removed or re-parented accounts, subscriptions or projects to escape guardrails and logging or to use resources unnoticed."
+benign = "Landing zone automation creates accounts and moves them between units; mergers and reorganisations transfer subscriptions; sandboxes come and go. These carry a ticket, come from a platform team identity and end with the standard guardrails and logging applied. Check that end state."
+blind = "After an account or subscription leaves, its activity is no longer visible to you. Organisation-level logs must be enabled and retained. A new account under your own billing may be noticed only on the invoice."
+next = ["T1078.004", "T1098.003", "T1578.005", "T1685.002", "T1496"]
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "IaaS"
+why = "Shows how the administrator who changed the hierarchy signed in"
+
+[[steps]]
+platform = "IaaS"
+look = "Departure events: LeaveOrganization, RemoveAccountFromOrganization; Azure subscription transfers to another tenant."
+suspicious = "Any not planned. Rare events in most environments, so review every one."
+carry = "Account or subscription, actor, source, destination tenant."
+basis = "analytic:AN0442"
+
+[[steps]]
+platform = "IaaS"
+look = "Arrivals and creations: CreateAccount, InviteAccountToOrganization, AcceptHandshake, new subscriptions."
+suspicious = "Created or invited by an unusual principal, odd names or contact addresses, resources deployed at once."
+carry = "New identifiers, owner email, creator."
+basis = "analytic:AN0442"
+
+[[steps]]
+platform = "IaaS"
+look = "Moves and structure edits: MoveAccount, new organisational units, management group writes, project moves."
+suspicious = "A workload moved to a unit or group with fewer restrictions, then actions that were denied before."
+carry = "Old and new parent, effective policies, later calls."
+basis = "analytic:AN0442"
+
+[[steps]]
+platform = "IaaS"
+look = "Actor's preceding activity: sign-ins, administrator role grants, elevation of access over the tenant."
+suspicious = "Privilege gained shortly before the change from a new source."
+carry = "Role grant, sign-in address, session."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Billing and resource inventory after the change."
+suspicious = "Unfamiliar spend or compute in a new or detached unit."
+carry = "Cost lines, regions, resource owners."
+basis = "writer"
+
+[disposition]
+confirm = "A hierarchy change was made without approval and leaves resources outside normal policy, logging or ownership."
+refute = "The platform team confirms the change and the resulting account or subscription has the required policies and logging."
+open = "The actor is a shared administrator or automation role, or the resource has already left. Contact the provider and review billing."

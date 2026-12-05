@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone gained access by joining a wireless network, yours or one your devices use, from nearby or through a compromised neighbouring system."
+benign = "Staff roam, guests join guest networks, devices are replaced, randomised hardware addresses look new, and weak signal produces repeated failures. Check device certificate or ownership, user presence and access point location against the account."
+blind = "A shared passphrase gives no per-user trace. Monitoring or probing without association is invisible to controllers' logs. The attacker's neighbouring bridge host is outside your telemetry, and may appear only as an unfamiliar client."
+next = ["T1078", "T1110.003", "T1040", "T1557", "T1021"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Controller and authentication server records: client address, user, certificate, access point and result; network policy server 6272 and 6273 where used."
+suspicious = "A user on a device never seen, a user elsewhere at the time, password-only success after many failures, edge-of-building access points."
+carry = "User, client address, access point, times."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Wireless intrusion alerts and rogue access point detection; unknown clients and their traffic after joining."
+suspicious = "Imitation of your network name, or a new client scanning internal hosts."
+carry = "Client, signal location, destinations."
+basis = "analytic:AN1479"
+
+[[steps]]
+platform = "Windows"
+look = "WLAN-AutoConfig operational log (8001 connected, 8002 failed, 8003 disconnected) and netsh wlan commands."
+suspicious = "A server or wired workstation enabling wireless and joining a neighbouring or unknown network, especially when driven remotely."
+carry = "Network name, adapter, user, session that did it."
+basis = "analytic:AN1476"
+
+[[steps]]
+platform = "Windows"
+look = "Hosts with wired and wireless interfaces active at once, and connections crossing between them."
+suspicious = "A host relaying or forwarding between the two: a possible bridge into the other network."
+carry = "Host, both networks, forwarding settings."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "wpa_supplicant and NetworkManager logs, and nmcli or iw commands."
+suspicious = "New network names against baseline, repeated association failures, scanning from a server."
+carry = "Network name, user, commands."
+basis = "analytic:AN1477"
+
+[[steps]]
+platform = "macOS"
+look = "Unified log wireless events and networksetup use."
+suspicious = "Rapid switching between networks, or joins initiated by a script."
+carry = "Networks, times, process."
+basis = "analytic:AN1478"
+
+[disposition]
+confirm = "A device or user not entitled to it joined a wireless network, or a managed host joined or bridged to an unapproved one and was then used."
+refute = "The device and user are confirmed as legitimate and were where the access point is."
+open = "An unknown client authenticated with valid credentials but cannot be located. Revoke the credential and trace its network activity."

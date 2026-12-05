@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A mailbox is being flooded to bury important messages, harass the user or set up a follow-on social engineering call."
+benign = "Newsletter backfires, mailing list replies-to-all, alert storms from monitoring, bounce floods and a campaign sent to the user's address all spike volume. A bombing is typically many unrelated senders, often subscription or sign-up confirmations, in a short time to one person."
+blind = "Mail dropped before logging, personal mailboxes and the follow-up phone call are not seen. Thresholds depend on each mailbox's normal volume. Message content may not be available to the hunter."
+next = ["T1566.004", "T1219", "T1657", "T1078", "T1114"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Office Suite"
+look = "Message trace: per-recipient counts against that mailbox's baseline, distinct sender domains and subjects."
+suspicious = "Many first-time senders and sign-up confirmations in various languages within a short window."
+carry = "Recipient, window, counts, sample headers."
+basis = "analytic:AN1010"
+
+[[steps]]
+platform = "Office Suite"
+look = "Search the flood and the hours around it for meaningful messages: password resets, bank or order notices, security alerts."
+suspicious = "A genuine account change or purchase notice hidden among the noise."
+carry = "Those messages and the accounts they concern."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Follow-up to the target: external chat or call requests posing as helpdesk."
+suspicious = "An outside identity contacting the user soon after the flood."
+carry = "Sender identity, time, what was asked."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On the user's host: mail client cache growth and repeated attachment files; then remote assistance tools started."
+suspicious = "A burst followed by Quick Assist or another remote control program during or after a call."
+carry = "Tool, process tree, remote session; hunt it."
+basis = "analytic:AN1008"
+
+[[steps]]
+platform = "Linux"
+look = "Mail transfer agent logs: connections and accepted messages per recipient, mailbox growth under /var/mail or /var/spool/mail."
+suspicious = "One recipient far above normal from many sending hosts."
+carry = "Recipient, source hosts, counts."
+basis = "analytic:AN1009"
+
+[[steps]]
+platform = "macOS"
+look = "Mail store growth under Library/Mail and unified log entries for incoming bursts."
+suspicious = "Sudden mass arrival with repetitive subjects or attachments; check what else was opened."
+carry = "Window, attachment hashes."
+basis = "analytic:AN1011"
+
+[disposition]
+confirm = "A recipient received an abnormal burst from many unrelated sources, whether or not anything followed."
+refute = "The volume comes from one known system or list fault and stops when it is fixed."
+open = "The spike is real but purpose unknown. Warn the user about unsolicited help offers and search the buried mail."

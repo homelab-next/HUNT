@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An application integration was added or enlarged so that someone keeps access to SaaS data through tokens, independent of the user's password."
+benign = "Users and administrators add integrations constantly: calendar, signing, CRM and automation apps from known publishers, approved through a consent process, used from the vendor's addresses. Check publisher, scopes, who consented and what the app has done since."
+blind = "Integrations added before log retention show only in an inventory. Activity by an approved app looks like the app. Some services log grants poorly or only on paid tiers. An abused existing integration may show no new grant."
+next = ["T1550.001", "T1098.001", "T1098.002", "T1528", "T1566", "T1114.002", "T1213"]
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "Office Suite"
+look = "Consent and grant events: consent to application, delegated permission grants, app role assignments, new service principals and registrations; Google token authorisations."
+suspicious = "Mail, file or directory write scopes, offline access, a rare or unverified publisher, consent soon after an odd sign-in or phishing mail."
+carry = "App ID, publisher, scopes, consenting user, address."
+basis = "analytic:AN1487"
+
+[[steps]]
+platform = "Office Suite"
+look = "Credentials, redirect addresses or owners added to an existing application."
+suspicious = "A secret added to a trusted, privileged app by someone who does not manage it."
+carry = "App, credential ID, actor."
+basis = "analytic:AN1487"
+
+[[steps]]
+platform = "SaaS"
+look = "Connected app and add-on installation, authorisation and permission changes in each service."
+suspicious = "A name imitating a well-known tool, installed by one user after a support-style call, with API access."
+carry = "App, user, scopes, install time."
+basis = "ref:hearth:H234"
+
+[[steps]]
+platform = "SaaS"
+look = "API use by each new or changed app: source network, client string, objects and volume."
+suspicious = "Bulk queries or exports from sources unusual for the user or the vendor."
+carry = "App, addresses, objects, volumes."
+basis = "ref:hearth:H234"
+
+[[steps]]
+platform = "Office Suite"
+look = "Inventory current grants and compare with an approved list, including apps whose consenting user is disabled."
+suspicious = "Surviving high-privilege grants with no living owner."
+carry = "App list, grant dates, last use."
+basis = "writer"
+
+[disposition]
+confirm = "An application with access nobody approved, or from an unrecognised owner, is consented, installed or newly credentialed."
+refute = "The owner and administrators recognise the app, publisher, scopes and its activity."
+open = "Publisher or purpose is unclear. Suspend the grant, keep the logs and review what the app has accessed."
