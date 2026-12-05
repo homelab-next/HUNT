@@ -42,7 +42,7 @@ platform = "macOS"
 [[steps]]
 platform = "Windows"
 look = "Changes to Path in HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment and in HKCU\\Environment; setx or PowerShell setting it."
-suspicious = "A writable or unusual folder added at the front, ahead of System32; PATHEXT altered; the change made by a script or unknown program."
+suspicious = "A writable or unusual folder added at the front of the system value, ahead of System32 (a user Path is searched after the system one, so it can only shadow names the system folders lack); PATHEXT altered; the change made by a script or unknown program."
 carry = "Old and new value, writer, user."
 basis = "analytic:AN0009"
 

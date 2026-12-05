@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone with cloud credentials listed instances, disks, snapshots, databases and storage to learn what the environment holds before acting on it."
 benign = "Consoles, infrastructure code, inventory, cost and security posture tools list everything, constantly, in all regions, from fixed roles and addresses with steady user agents. Engineers debugging list one service they own. Compare each identity with its own past; a new tool will look like discovery until its owner confirms it."
-blind = "Listing of objects inside storage is a data event often not collected. Failed or read calls may be filtered from logs. Instance metadata queried inside a machine is not a control record. A slow listing by an identity that already lists a lot blends in."
+blind = "Listing of objects inside storage is a data event often not collected. Failed or read calls may be filtered from logs. The Azure activity log does not record read operations, so az vm list leaves nothing there, and Google Cloud records most reads only where Data Access audit logs are enabled. Instance metadata queried inside a machine is not a control record. A slow listing by an identity that already lists a lot blends in."
 next = ["T1526", "T1619", "T1078.004", "T1578.001", "T1530", "T1069.003"]
 
 [[evidence]]

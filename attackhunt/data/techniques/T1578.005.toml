@@ -44,7 +44,7 @@ basis = "writer"
 platform = "IaaS"
 look = "Existing instances altered: ModifyInstanceAttribute on type or user data, usually with a stop and start."
 suspicious = "Instance type raised sharply, or user data changed on a stopped instance by the identity that stopped it."
-carry = "Instance, old and new value, new startup data, actor."
+carry = "Instance, old and new value, actor, new startup data (AWS CloudTrail redacts it: read it from the instance attribute)."
 basis = "ref:splunk:84578867-02bf-475e-9815-6e8e0d798253"
 
 [[steps]]

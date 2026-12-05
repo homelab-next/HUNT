@@ -36,7 +36,7 @@ platform = "Windows"
 look = "Creation of executables at drive roots and in parent folders of those paths."
 suspicious = "Program.exe or a first-word.exe written by a non-installer, particularly by a standard user."
 carry = "Path, writer, hash, time."
-basis = "ref:splunk:cbef820c-e1ff-407f-887f-0a9240a2d477"
+basis = "analytic:AN0176"
 
 [[steps]]
 platform = "Windows"
@@ -47,8 +47,8 @@ basis = "ref:car:CAR-2014-07-001"
 
 [[steps]]
 platform = "Windows"
-look = "Unquoted paths in shortcuts, Run keys and scheduled task actions, and processes they started."
-suspicious = "A logon or task runs the prefix file."
+look = "Unquoted paths in shortcuts and Run keys, and processes they started."
+suspicious = "A logon or an opened shortcut runs the prefix file."
 carry = "Item, executed path, user."
 basis = "analytic:AN0176"
 

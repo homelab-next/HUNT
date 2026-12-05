@@ -64,14 +64,14 @@ basis = "ref:atomic:T1574.011"
 
 [[steps]]
 platform = "Windows"
-look = "Execution after the change: service start or restart, reboot, induced failure; children of services.exe and svchost.exe and modules loaded from the new path."
+look = "Execution after the change: service start or restart, reboot, induced failure; children of services.exe and svchost.exe and modules loaded from the new path. A Performance key DLL needs no service start: it loads into whatever reads performance counters, such as WmiPrvSE.exe."
 suspicious = "A process running as SYSTEM or the service account from the new value; a service that fails soon after and runs its recovery command."
 carry = "Child commands, hashes, account gained."
 basis = "analytic:AN1195"
 
 [[steps]]
 platform = "Windows"
-look = "Compare current service values across hosts and with an earlier snapshot; look for values restored after a short change, and System 7040 start type changes."
+look = "Compare current service values across hosts and with an earlier snapshot; look for values restored after a short change, and System 7040 start type changes (these record changes made through the service control manager, not direct registry writes)."
 suspicious = "One host where a common service points elsewhere; a disabled or manual service made automatic."
 carry = "Service, differing value, key last write time."
 basis = "analytic:AN1195"
