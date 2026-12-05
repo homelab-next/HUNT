@@ -90,3 +90,27 @@ basis = "analytic:AN0136"
 confirm = "Connection history or a temporary access setting was removed by the session that used it, with no administrative reason."
 refute = "The removal belongs to a cleanup policy, reimage or approved device change."
 open = "Records are absent with no deletion evidence. Rebuild connections from the destination, authentication and flow data."
+
+[[evasion]]
+defeats = 1
+how = "A connection is made in a way that saves no client history, or entries are removed by API under another process."
+still_seen = "Where logon records on the destination are retained, the RDP session with its source and account."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 3
+how = "SSH is used with options or settings that never write the known hosts entry, so nothing needs removing."
+still_seen = "Where command lines are recorded, the SSH invocation and its options."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The temporary rule or proxy is left under a plausible name, or removed through an API or direct registry change."
+still_seen = "Where firewall change and registry records are kept, its creation and removal with the writing process."
+module = "firewall-rule-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Local connection records and device buffers are cleared before anything is forwarded, or were never collected."
+gap = true
+needs = "Network flow records and destination-side authentication logs."

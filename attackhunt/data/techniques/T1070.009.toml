@@ -100,3 +100,21 @@ basis = "analytic:AN0116"
 confirm = "Persistence nobody owns was removed, with its files, by the same actor or process tree that used it."
 refute = "An uninstall, upgrade or offboarding record covers the removal and the item."
 open = "Only the removal is seen. Search earlier records and other hosts for the same name, path or hash."
+
+[[evasion]]
+defeats = 1
+how = "The item is removed by API or direct registry or file edit, not by sc, schtasks or reg, so no command appears."
+still_seen = "Where registry changes are recorded, deletion of the Run value or service key with the writing process."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "The persistence is emptied or repointed at a harmless program instead of removed."
+still_seen = "Where earlier inventory or change records are kept, an existing unit, job or entry whose content changed and later changed back."
+module = "scheduled-job-metadata"
+
+[[evasion]]
+defeats = "all"
+how = "The creation was never recorded and the removal is done by the implant itself without an audited event."
+gap = true
+needs = "Periodic autostart and account inventory to compare states over time."

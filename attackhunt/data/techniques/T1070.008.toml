@@ -90,3 +90,21 @@ basis = "analytic:AN0739"
 confirm = "Messages or records tied to unexplained activity were removed by the actor, session or application behind it."
 refute = "The deletion matches retention, an acknowledged user action or a security purge."
 open = "Items are missing but the actor is unclear. Recover from retention or backups and review sign-ins to the mailbox."
+
+[[evasion]]
+defeats = 1
+how = "Items are removed through a client or access type whose deletions the mailbox audit does not record, or auditing is switched off for that mailbox."
+gap = true
+needs = "Mailbox item auditing for every access type, and mail transport traces of what was sent and received."
+
+[[evasion]]
+defeats = 1
+how = "Messages are moved to little-watched folders or hidden by an inbox rule instead of purged."
+still_seen = "Where mailbox audit and rule records are retained, rule creation and moves of security or payment mail."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Local mail databases or files are edited in place by the mail client or a process holding them open, with no file deletion."
+gap = true
+needs = "Server-side copies or journaled mail to compare with the local store."

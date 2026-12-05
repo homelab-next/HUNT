@@ -56,3 +56,21 @@ basis = "ref:sigma:c7dcacd0-cc59-4004-b0a4-1d6cdebe6f3e"
 confirm = "A short-lived connection or share was used to move tools or data in unexplained activity and then removed."
 refute = "The mapping and removal belong to a script, job or administrator task with matching history."
 open = "Removal is seen without the use before it. Check logon records on the target and file activity between."
+
+[[evasion]]
+defeats = 1
+how = "Access uses direct network paths or APIs with no mapped drive, so there is nothing to remove by command."
+still_seen = "Where share auditing is on at the target, the share access with source and account (5140)."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 2
+how = "Sharing is removed through an API instead of net or the share cmdlets."
+still_seen = "Where share auditing is on, the share deletion event (5144) for that share."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 3
+how = "An existing share is used and left in place, with an account that normally accesses it."
+still_seen = "Where logon records are kept on the target, a source host that account has not connected from before."
+module = "logon-session-creation"

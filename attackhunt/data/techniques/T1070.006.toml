@@ -104,3 +104,27 @@ basis = "ref:sigma:faa031b5-21ed-4e02-8881-2591f98d82ed"
 confirm = "A file's times contradict other records and it was set by a process with no reason to, especially for an unknown executable or script."
 refute = "Times come from an installer, archive or sync tool and the file verifies as genuine."
 open = "Only inconsistent times are seen. Examine file content, creation records and directory metadata before deciding."
+
+[[evasion]]
+defeats = 1
+how = "Times are set through native calls from a compiled tool or the payload itself, so no script or command line shows it."
+still_seen = "Where file creation time changes are recorded, the old and new value with the changing process."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 2
+how = "Only modified or access times are forged, or the time is copied onto a new file by a way that raises no creation time change record."
+still_seen = "Where earlier inventory or hashes are retained, a file first seen recently that carries a much older modified time."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 3
+how = "All stored time sets are made consistent, for example by moving, renaming or writing while the clock is set back."
+gap = true
+needs = "An independent first-seen record of the file, such as journal, inventory or backup history."
+
+[[evasion]]
+defeats = 4
+how = "The forged times are put on new files that no package owns, so package verification has nothing to compare."
+still_seen = "Where file inventory is kept, an unowned executable whose first sighting is long after its modified time."
+module = "file-metadata"
