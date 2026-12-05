@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or altered an Active Setup component's StubPath so that their command runs once for each user at their next logon."
+benign = "Windows and products such as browsers and mail clients use Active Setup to configure each user's profile, with GUID-named keys, signed system or product programs and a Version value that rises on update. Management packages use it for per-user settings, deployed fleet-wide with a record."
+blind = "It runs once per user per version, so later logons show nothing. Without registry telemetry only listing finds it. Copies under Wow6432Node are often skipped. The per-user HKCU record that it ran can be deleted to force a rerun or hide it."
+next = ["T1547.001", "T1037.001", "T1547.004", "T1546.012", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "New keys or StubPath values under HKLM\\SOFTWARE\\Microsoft\\Active Setup\\Installed Components, including Wow6432Node."
+suspicious = "Writer is reg.exe, PowerShell or an unknown binary; data names a script host or writable folder."
+carry = "Component key, StubPath, writer, account."
+basis = "ref:splunk:f64579c0-203f-11ec-abcc-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to Version on an existing component, which makes it run again for every user."
+suspicious = "Version raised together with a StubPath change outside patching."
+carry = "Old and new values, writer, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "List StubPath values across hosts and stack."
+suspicious = "Rare component or a familiar product name with a path unlike its peers."
+carry = "Component, path, hash, signer, hosts."
+basis = "analytic:AN0871"
+
+[[steps]]
+platform = "Windows"
+look = "runonce.exe /AlternateShellStartup started by hand, which runs Active Setup without a new logon."
+suspicious = "Run from a shell or script shortly after a StubPath write."
+carry = "Command line, parent, user, children."
+basis = "ref:atomic:T1547.014"
+
+[[steps]]
+platform = "Windows"
+look = "Processes at logon whose command line matches a StubPath, for users logging on after the change."
+suspicious = "Unsigned or unfamiliar program running once for each user, then connecting out or adding other persistence."
+carry = "Command line, user, time, children."
+basis = "analytic:AN0871"
+
+[disposition]
+confirm = "A StubPath nobody owns names unrecognised code or a script command, or it ran at a user's logon."
+refute = "The component belongs to Windows, an installed product or a documented management package."
+open = "The target is missing or no user has logged on since. Recover the file and watch the next logon."

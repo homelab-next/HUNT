@@ -1,0 +1,76 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed or altered an XDG autostart .desktop file so that their command runs whenever a user starts a Linux desktop session."
+benign = "Desktop environments and applications install many entries in /etc/xdg/autostart, and users or their applications add chat, sync and tray programs under ~/.config/autostart. Package-owned files naming package-owned programs are expected. For user files, ask whether the Exec target is an installed application the user uses."
+blind = "Servers without a desktop never run these entries. Home folders on network shares may change off-host. Per-session variables can add other autostart folders. An entry that calls a trusted program with a hostile argument or environment looks ordinary. Without a login after the write there is no execution to see."
+next = ["T1543.002", "T1546.004", "T1053.003", "T1053.006", "T1036.005"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+why = "Existing entries can be altered in place."
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "Files created or changed in /etc/xdg/autostart and each user's ~/.config/autostart (or the XDG_CONFIG_HOME and XDG_CONFIG_DIRS equivalents)."
+suspicious = "Writer is a shell, interpreter, downloader or service account, not a package manager or the application named."
+carry = "Path, writer, user, time."
+basis = "analytic:AN1096"
+
+[[steps]]
+platform = "Linux"
+look = "Read Exec, TryExec, Name, Hidden and NoDisplay in each entry; check package ownership of file and target."
+suspicious = "Exec through sh -c, curl or an interpreter; target in /tmp, /dev/shm or a hidden folder; name imitating a system component."
+carry = "Content, target path and hash, owner."
+basis = "analytic:AN1096"
+
+[[steps]]
+platform = "Linux"
+look = "A user entry with the same filename as a system one, which overrides it."
+suspicious = "Override whose Exec differs from the system entry and runs something extra."
+carry = "Both files, differences, writer."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Processes started by the session manager right after a graphical login, matched to entries."
+suspicious = "Command from a writable folder, followed by outbound connections or further shells; same each login."
+carry = "Command line, parent, login time, destinations."
+basis = "analytic:AN1096"
+
+[[steps]]
+platform = "Linux"
+look = "Stack entry names and Exec lines across desktops."
+suspicious = "Entry on one or two hosts, or the same unknown entry appearing on several within a short period."
+carry = "Entry, hosts, first-seen times."
+basis = "writer"
+
+[disposition]
+confirm = "An entry nobody owns runs an unrecognised program or command at login."
+refute = "The entry is package-owned or installed by an application the user knows, and its Exec target is intact."
+open = "The Exec target is missing or the user has not logged in since. Recover the file and writer."

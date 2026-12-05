@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone abused an elevation control (setuid, UAC, sudo, an authorisation prompt, just-in-time cloud access or macOS privacy consent) to get more rights than they were meant to have."
+benign = "Elevation is routine: administrators use sudo and UAC, installers prompt for passwords, support staff activate temporary roles, management tools grant privacy permissions. Compare the requester, the program and the grant with that identity's normal work and any change or ticket."
+blind = "Kernel and service exploits that raise privilege without using these controls are T1068. Approvals given by a deceived user look like consent. Elevation inside memory, or through controls whose use is not logged, leaves only what the elevated process does next."
+next = ["T1068", "T1134", "T1078", "T1098", "T1055"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "on Linux or macOS a file gained a setuid or setgid bit, or a process runs with an effective user or group that its caller does not have, through such a file"
+then = "T1548.001"
+
+[[triage]]
+if = "on Windows a process runs at high integrity without the expected consent prompt: auto-elevating system binaries with unusual children, or per-user class and environment registry values they read"
+then = "T1548.002"
+
+[[triage]]
+if = "the route is sudo: sudoers or sudoers.d edits, NOPASSWD or timestamp settings, reuse of a cached sudo timestamp"
+then = "T1548.003"
+
+[[triage]]
+if = "a macOS program asked the user for credentials through AuthorizationExecuteWithPrivileges, seen as /usr/libexec/security_authtrampoline running something as root"
+then = "T1548.004"
+
+[[triage]]
+if = "a cloud, identity or office identity obtained short-lived rights: just-in-time role activation, role assumption, service account impersonation, passing a role to a resource, delegated mailbox or domain-wide access"
+then = "T1548.005"
+
+[[triage]]
+if = "macOS privacy permissions were forged or borrowed: TCC database changes, or an app with Full Disk Access or similar driven by another program"
+then = "T1548.006"
+
+[disposition]
+confirm = "An identity or process gained rights through one of these controls with no owner, request or normal pattern, and then used them."
+refute = "The elevation matches an expected program, person and task, and later actions stay within it."
+open = "The elevation is visible but what was run or accessed afterwards is not. Collect from the host or service."

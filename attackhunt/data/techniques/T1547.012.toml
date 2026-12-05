@@ -1,0 +1,83 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone installed a malicious print processor so that the print spooler loads their DLL as SYSTEM at boot or service restart."
+benign = "The default processor is winprint, backed by winprint.dll. Some printer drivers add their own processor during installation: vendor-signed, placed in the prtprocs folder, present on hosts using that printer. Driver deployment on print servers adds many at once with a change record."
+blind = "A replaced DLL leaves the registry unchanged. Without module loads only the file and key remain. A key may be deleted after the DLL has loaded, leaving code running with no entry until restart. Exploits against the spooler can load DLLs without registering a processor."
+next = ["T1547.010", "T1068", "T1574", "T1543.003", "T1112"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+why = "PrintService events record driver additions and load failures."
+
+[[steps]]
+platform = "Windows"
+look = "New keys or Driver values under Control\\Print\\Environments\\<architecture>\\Print Processors in any control set."
+suspicious = "Processor other than winprint added by something besides a driver installer or the spooler acting for one."
+carry = "Processor name, DLL, writer, account, host."
+basis = "ref:splunk:1f5b68aa-2037-11ec-898e-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Files created in System32\\spool\\prtprocs\\<architecture>."
+suspicious = "DLL written by a shell, script or copy tool, or with no matching printer install."
+carry = "Path, hash, signer, writer."
+basis = "analytic:AN0074"
+
+[[steps]]
+platform = "Windows"
+look = "spoolsv.exe loading DLLs from the prtprocs folder, stacked by hash."
+suspicious = "Rare or unsigned DLL loaded after a service restart or boot."
+carry = "DLL, hash, load time."
+basis = "analytic:AN0074"
+
+[[steps]]
+platform = "Windows"
+look = "net stop and net start spooler, sc or Restart-Service for the spooler, near file or key writes."
+suspicious = "A user or remote session that copies a DLL, adds the key and restarts the spooler."
+carry = "Command sequence, user, source host."
+basis = "ref:atomic:T1547.012"
+
+[[steps]]
+platform = "Windows"
+look = "PrintService Admin log errors about a plug-in that failed to load (event 808)."
+suspicious = "A failing module with an unfamiliar name, which can be a broken or blocked implant."
+carry = "Module, error code, host, time."
+basis = "ref:splunk:1adc9548-da7c-11eb-8f13-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "After the load, processes started by spoolsv.exe or handles it opens to LSASS."
+suspicious = "Shells or tools under the spooler, or unexpected access to other processes."
+carry = "Child command line, target process, access rights."
+basis = "analytic:AN0074"
+
+[disposition]
+confirm = "The spooler loaded, or is set to load, a processor DLL that no printer driver explains."
+refute = "Each processor is winprint or a known signed vendor component matching installed printers."
+open = "The entry or file exists without a load, or the file is gone. Recover it and check the next spooler start."

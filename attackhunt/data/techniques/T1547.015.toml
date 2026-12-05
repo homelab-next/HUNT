@@ -1,0 +1,78 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added a macOS login item so that their application, script or helper starts whenever a user logs in."
+benign = "Chat, sync, password, VPN and hardware utilities add login items at install or first run, often with user consent. They are signed by a known developer, live in Applications and match what the user installed. Management profiles may enforce some. Check the item's path and signature, not only its display name."
+blind = "The storage format and location differ between macOS versions, and file events do not show which item changed. Items registered through the service framework may not appear where users look. A helper inside a trojanised signed app looks like any other. Without a login there is no run."
+next = ["T1543.001", "T1547.007", "T1037.002", "T1059.002", "T1553.001"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+why = "Helpers are new files inside application bundles."
+
+[[steps]]
+platform = "macOS"
+look = "Changes to backgrounditems.btm under Application Support/com.apple.backgroundtaskmanagementagent, or the background task management store on newer releases."
+suspicious = "A change with no app install or user action, soon after a script or download ran."
+carry = "Time, user, processes active then."
+basis = "analytic:AN0340"
+
+[[steps]]
+platform = "macOS"
+look = "List current login items for each user (system settings view, or sfltool dumpbtm where available)."
+suspicious = "Item in a hidden, temporary or Downloads path; set to launch hidden; unsigned or unknown developer; points to a script or document."
+carry = "Name, path, hash, signer, hosts with it."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "osascript or compiled AppleScript telling System Events to make a login item."
+suspicious = "Run by a shell, installer script or document-launched process rather than the application itself."
+carry = "Script text, parent chain, target added."
+basis = "ref:atomic:T1547.015"
+
+[[steps]]
+platform = "macOS"
+look = "New executables or bundles under an application's Contents/Library/LoginItems."
+suspicious = "Helper added after install, signed differently from the enclosing app."
+carry = "Bundle path, signature, writer."
+basis = "analytic:AN0340"
+
+[[steps]]
+platform = "macOS"
+look = "Registration calls such as SMLoginItemSetEnabled where API telemetry exists."
+suspicious = "Caller is not a known application or runs from a writable folder."
+carry = "Caller, helper identifier, time."
+basis = "analytic:AN0340"
+
+[[steps]]
+platform = "macOS"
+look = "Processes started at login without the user opening them, matched to items."
+suspicious = "Unfamiliar program that connects out or spawns shells each login."
+carry = "Command line, parent, login time, destinations."
+basis = "analytic:AN0340"
+
+[disposition]
+confirm = "A login item nobody installed starts unrecognised code at login."
+refute = "Each item belongs to an application the user or management installed, signed and unaltered."
+open = "The item's target is missing or the store cannot be parsed. Collect the store and app bundle."
