@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A file was given a trailing space after a harmless-looking extension so that a user or analyst takes it for a document while the system runs it."
+benign = "Files saved by hand or by faulty scripts sometimes end in a space and are ordinary data; a few applications ship folder or helper names with spaces. Check the content type, the execute bit and whether anything ran it."
+blind = "Listings and logs that trim or do not quote names hide the space. Files not executed or collected are only visible by scanning names and content. It does not apply to .app bundle extensions."
+next = ["T1204.002", "T1036.008", "T1105", "T1543.001", "T1566.001"]
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Process creations whose executable path, or the script argument given to an interpreter, ends in a space (read the unjoined argument, not the whole command line)."
+suspicious = "An image or script named like name.txt or name.pdf followed by a space. A command line that merely ends in a space from typing is noise."
+carry = "Exact path, user, parent, hash."
+basis = "ref:sigma:b6e2a2e3-2d30-43b1-a4ea-071e36595690"
+
+[[steps]]
+platform = "Linux"
+look = "Names on disk ending in a space (find with a '* ' pattern) in home, temporary and web folders; check type and mode."
+suspicious = "ELF or shebang content with the execute bit behind a document-like extension; mv or cp adding the space followed by chmod +x."
+carry = "Name, type, mode, creating process and time."
+basis = "ref:atomic:T1036.006"
+
+[[steps]]
+platform = "macOS"
+look = "Executions of paths ending in a space, including Terminal started by a double click on such a file."
+suspicious = "A Mach-O or script with a document extension plus space, run soon after download or unpacking."
+carry = "Path, quarantine origin, hash, child processes."
+basis = "analytic:AN0813"
+
+[[steps]]
+platform = "macOS"
+look = "LaunchAgents and LaunchDaemons whose program arguments end in a space, and who wrote them."
+suspicious = "Persistence pointing at a space-suffixed file, especially one beside a real file of the same visible name."
+carry = "Plist, target file, writer."
+basis = "analytic:AN0813"
+
+[disposition]
+confirm = "A file ending in a space is really executable or a script, imitates another type, and was run, referenced for persistence or delivered from outside."
+refute = "The content matches the apparent type and is not executable, or a known application creates it."
+open = "The log may have trimmed or added the space. Confirm the name bytes on disk."

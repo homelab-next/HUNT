@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A file or registry entry with a right-to-left override character in its name was delivered so that an executable or script looks like a document or image."
+benign = "Arabic or Hebrew file names can carry direction marks, though they rarely need an override right before a reversed extension. Check the user's language and whether the real extension is executable. Security training and test files also use it: confirm with their owner."
+blind = "Logging or viewers may strip, escape or render the character, so a plain text search can miss it: search the code point and its encodings. Names inside archives or mail not yet saved to disk are not in file telemetry."
+next = ["T1566.001", "T1204.002", "T1036.007", "T1547.001", "T1105"]
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "File creations and renames whose name contains U+202E (also the literal text [U+202E] or its escaped forms), especially in Downloads, Temp, mail caches and extracted archives."
+suspicious = "The characters after the override, read in stored order, end in an executable type (.exe, .scr, .bat, .js, .lnk) while the shown ending looks like a document or image."
+carry = "Raw name, true extension, hash, writing process, origin."
+basis = "ref:splunk:468b7e11-d362-43b8-b6ec-7a2d3b246678"
+
+[[steps]]
+platform = "Windows"
+look = "Process creations whose image path or command line contains U+202E, including a script host or mmc.exe given such a file."
+suspicious = "Any execution of one, particularly from a mail client, browser or archive tool parent."
+carry = "Command line, parent, user, child processes."
+basis = "ref:sigma:ad691d92-15f2-4181-9aa4-723c74f9ddc3"
+
+[[steps]]
+platform = "Windows"
+look = "Registry value names and data, and service or task names, containing the character; compare reg.exe output with what regedit shows."
+suspicious = "An autorun entry that displays as a harmless name in one tool and another in the raw data."
+carry = "Key, value, referenced file."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Files saved by mail clients and browsers whose names hold U+202E, then opens and process starts of them."
+suspicious = "An application, script or binary shown as a document, opened by a user soon after download."
+carry = "Raw name, quarantine origin, hash, what ran."
+basis = "analytic:AN1462"
+
+[[steps]]
+platform = "Linux"
+look = "File names under home, download and temporary folders containing the byte sequence e2 80 ae, then executions or interpreter runs of them."
+suspicious = "A script or ELF file whose displayed ending looks like a document, run from a desktop session or file manager."
+carry = "Raw name bytes, hash, user, process tree."
+basis = "analytic:AN1463"
+
+[disposition]
+confirm = "A name uses U+202E to hide an executable or script type and it arrived from outside or was run."
+refute = "The character belongs to right-to-left language text, the type shown is the true type, and the origin is known."
+open = "The name is seen only in escaped or partial form, or the file was not recovered. Get the raw bytes and the delivery source."

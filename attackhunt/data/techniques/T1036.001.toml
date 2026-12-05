@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A file carrying signature data or vendor metadata that does not validate was placed and run so that it passes as software from that vendor."
+benign = "Patched or resource-edited internal tools, cracked or repackaged software, interrupted downloads and expired or untrusted internal certificates all fail validation. Compare with the vendor's release hash, find who modified it and whether other hosts have the same hash."
+blind = "A validly signed file, including one signed with a stolen certificate, is not this technique (T1553.002). Without signature verification results or file collection, failure is invisible. Unsigned files that only copy version text need a separate check."
+next = ["T1553.002", "T1036.005", "T1204.002", "T1105", "T1543"]
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Check Authenticode status of executables, DLLs and drivers that ran, first those from user-writable folders (Get-AuthenticodeSignature or collected signature results)."
+suspicious = "A signer is present but status is not Valid, above all a hash mismatch with a well-known publisher's name. This differs from simply unsigned."
+carry = "Path, SHA-256, claimed signer, status, first-seen time."
+basis = "analytic:AN0089"
+
+[[steps]]
+platform = "Windows"
+look = "Compare version resource (company, product, original file name) with the signature result and with the same product elsewhere."
+suspicious = "Company claims a major vendor on a file that is unsigned or failing, with a path or size no other host has: metadata and certificate copied onto another binary."
+carry = "Hash, claimed product, hosts holding it."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Process creations of the failing files: parent, command line, user, path (4688 or other process telemetry)."
+suspicious = "Started by a document application, script host or archive tool, from Temp, Downloads, AppData or ProgramData, or installed as a service or task."
+carry = "Parent chain, user, child processes, network peers."
+basis = "analytic:AN0089"
+
+[[steps]]
+platform = "macOS"
+look = "Verify bundles and binaries that ran: codesign --verify --deep --strict, codesign -dv, spctl --assess."
+suspicious = "Signature invalid or resource seal broken on an app that names a known developer; a launch agent or daemon pointing at such a binary."
+carry = "Path, hash, team identifier claimed, launch job."
+basis = "analytic:AN0090"
+
+[[steps]]
+platform = "macOS"
+look = "File changes inside application bundles and removal of the com.apple.quarantine attribute before first run (xattr commands)."
+suspicious = "Executable or resources replaced after install outside the updater; quarantine stripped by a script, then the app launched."
+carry = "Modifying process, user, time, origin of the bundle."
+basis = "analytic:AN0090"
+
+[disposition]
+confirm = "A file claims a known publisher, fails validation, differs from that publisher's release and was run or set to persist with no explanation."
+refute = "The failure is explained (known patch, corrupt download, internal certificate not trusted on this host) and the hash is accounted for."
+open = "The file is gone or the signature cannot be checked. Hunt the hash and path elsewhere and collect a copy."

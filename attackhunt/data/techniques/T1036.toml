@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Something was given a name, place, appearance or identity of something trusted so that a person or a tool would let it pass."
+benign = "Vendors reuse generic names, ship unsigned helpers and run from user folders; installers and updaters rename files; daemons detach and retitle themselves by design. Judge by who put it there, its signer or package, and its behaviour, against what the estate already runs."
+blind = "A disguise that matches name, location and signer of the original is not visible by comparison. Without file content, hashes or signature results only names can be judged. Short-lived processes and files removed before collection leave little."
+next = ["T1204.002", "T1566.001", "T1553.002", "T1055", "T1070"]
+
+[[triage]]
+if = "a signature is present on the file but fails validation (altered, copied from another program, or does not match the contents). Carry: path, hash, claimed signer"
+then = "T1036.001"
+
+[[triage]]
+if = "the name holds the U+202E right-to-left override character, so the shown extension differs from the real one"
+then = "T1036.002"
+
+[[triage]]
+if = "a legitimate system or third-party utility was copied or renamed: file name on disk differs from the original name in its metadata or its hash matches a known tool"
+then = "T1036.003"
+
+[[triage]]
+if = "a service, scheduled task, unit or launch job has a name or description imitating a real one"
+then = "T1036.004"
+
+[[triage]]
+if = "a file, folder or resource takes the name or path of a legitimate one, or one nearly like it, without being that program"
+then = "T1036.005"
+
+[[triage]]
+if = "a file name ends in a space, so the system treats it differently from what its visible extension suggests (Linux, macOS)"
+then = "T1036.006"
+
+[[triage]]
+if = "a name carries two extensions, such as report.pdf.exe, and the last one is what runs"
+then = "T1036.007"
+
+[[triage]]
+if = "the content or header does not match the claimed type: an executable or script named as an image or text file, or forged magic bytes"
+then = "T1036.008"
+
+[[triage]]
+if = "a process detached from its parent (double fork, daemon, setsid) and appears under init or launchd with no lineage"
+then = "T1036.009"
+
+[[triage]]
+if = "a user or service account was created or renamed to resemble a real or expected account"
+then = "T1036.010"
+
+[[triage]]
+if = "a running process rewrote its own argument memory, so the shown command line differs from what was executed (Linux)"
+then = "T1036.011"
+
+[[triage]]
+if = "network requests claim a browser, operating system, language or screen that the sending program or host does not have"
+then = "T1036.012"
+
+[disposition]
+confirm = "The object presents itself as one thing and its content, origin or behaviour shows another, with no owner or install that explains it."
+refute = "A package, signed installer, deployment record or owner accounts for the object, and its behaviour fits what it claims to be."
+open = "The original file or process is gone or its source unknown. Keep hash and path, and search other hosts for the same."

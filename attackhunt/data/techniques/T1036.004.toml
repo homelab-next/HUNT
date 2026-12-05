@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A service, scheduled task or job was created or changed with a name or description imitating a legitimate one, while running something else."
+benign = "Real updaters, vendor agents and in-house scripts use dull names such as update or helper, sometimes from user folders. Compare binary path, signer, registering account and install time with the same name on peer hosts and with the software inventory."
+blind = "A job that borrows the exact name, path and signer of the original, or hijacks the real one's binary, will not stand out by name. Jobs registered before logging began show only by inventory comparison."
+next = ["T1543.003", "T1053.005", "T1543.002", "T1543.001", "T1036.005"]
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "scheduled-job-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "service-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Service installs (System 7045, Security 4697) and sc.exe create or New-Service: service name, display name, description, image path, account."
+suspicious = "A name or display name equal or close to a built-in or vendor service but with an image outside that product's folder, or a script host or shell as the image."
+carry = "Name, display name, image path, hash, creator."
+basis = "analytic:AN0324"
+
+[[steps]]
+platform = "Windows"
+look = "Task registration and update (4698, 4702, TaskScheduler 106 and 140) and schtasks /create or /change, reading name, folder and actions."
+suspicious = "Update-, system- or Windows-sounding names, or placement under \\Microsoft\\, with actions running from user-writable paths or encoded commands. Names near W32Time and the like."
+carry = "Task XML, author, action, creating logon ID."
+basis = "ref:sigma:9f8573c9-22b4-40e3-89c1-72bc2b8d49ab"
+
+[[steps]]
+platform = "Windows"
+look = "Stack name plus image path or action across hosts; follow the processes those jobs start."
+suspicious = "A well-known name with a path or hash seen on one or few hosts, while peers show another."
+carry = "Outlier hosts, hashes, child processes and connections."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "New or changed .service and .timer units and cron entries: unit name, Description, ExecStart, owning package."
+suspicious = "A unit named like a system or product component that no package owns, running from /tmp, /dev/shm, a home or hidden path, or whose description does not fit the command."
+carry = "Unit text, command, file owner and times."
+basis = "analytic:AN0325"
+
+[[steps]]
+platform = "macOS"
+look = "New plists in LaunchAgents and LaunchDaemons: label, Program or ProgramArguments, signer of the target."
+suspicious = "A label starting com.apple. or imitating a known vendor, outside /System, pointing to an unsigned or differently signed program or a script."
+carry = "Plist, label, target hash, writing process."
+basis = "analytic:AN0326"
+
+[disposition]
+confirm = "The job's name claims a system or vendor purpose, its program or script does not belong to that owner, and nobody can account for its creation."
+refute = "The program is the vendor's signed or packaged file and the creation matches an install or change record."
+open = "The target program is missing or the creator unknown. Preserve the definition and compare across hosts."
