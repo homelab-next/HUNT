@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran an access point imitating a trusted wireless network so that users' devices join it and send it credentials or traffic."
+benign = "New or replaced access points, neighbouring tenants with the same common network name, phone hotspots and authorised wireless assessments appear as unknown radios. Match BSSID with the controller inventory and the assessment schedule, and locate the signal."
+blind = "Hunting needs wireless monitoring near the victim: an evil twin in a cafe, airport or home is invisible to you. Copied BSSIDs hide among real ones. Devices may keep no useful join history, and traffic through the fake network bypasses your logs."
+next = ["T1557.002", "T1557.003", "T1056.003", "T1040", "T1669"]
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Wireless controller or sensor scans: radios advertising your network names, compared with the BSSID, channel and security inventory."
+suspicious = "An unknown BSSID, a copied BSSID heard in two places, open or weaker security, or unusually strong signal in one spot."
+carry = "BSSID, name, channel, location, first and last seen."
+basis = "analytic:AN1069"
+
+[[steps]]
+platform = "Network Devices"
+look = "Deauthentication and disassociation volume against a site baseline, near the times the unknown radio appeared."
+suspicious = "A burst against one access point or client set, followed by clients vanishing from the real network."
+carry = "Clients affected, times, area."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Probe responses: radios that answer for many different network names clients ask for."
+suspicious = "One radio claiming every requested name."
+carry = "Radio address, names offered."
+basis = "analytic:AN1069"
+
+[[steps]]
+platform = "Network Devices"
+look = "Authentication server and client records: failed or repeated 802.1X attempts, certificate warnings, captive portal pages asking for domain or wireless passwords."
+suspicious = "Users prompted to trust a new certificate or enter a password on a page, then rejoining."
+carry = "Users, devices, certificate, portal address."
+basis = "analytic:AN1069"
+
+[[steps]]
+platform = "Network Devices"
+look = "Later use of the exposed accounts on the real network, VPN or cloud."
+suspicious = "Sign-ins from an unknown device or place after the user met the rogue."
+carry = "Account, source, time."
+basis = "writer"
+
+[disposition]
+confirm = "A radio not in your inventory advertised your network name and clients joined it or gave it credentials."
+refute = "The radio is an owned or authorised device, or an unrelated neighbour that no client of yours joined."
+open = "A rogue was detected but not found. Survey the location, check which clients associated and reset the credentials they may have offered."

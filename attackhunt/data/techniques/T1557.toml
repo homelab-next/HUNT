@@ -1,0 +1,61 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed a system between two parties on the network to read, change or relay their traffic."
+benign = "Load balancers, failover pairs, web proxies that inspect TLS, VPN gateways, captive portals and network migrations all sit in the middle by design: confirm the device, owner and change record before treating a new path as hostile."
+blind = "Interception inside one network segment or on a provider's network may leave nothing on hosts or central logs. Encrypted traffic hides what was read. Phishing proxies that relay web sign-ins are seen mostly in identity records and are not one of these sub-techniques. Redirection by hosts file, resolver, proxy, certificate or route change has none either: diff known-good copies."
+next = ["T1040", "T1187", "T1539", "T1565.002", "T1111"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Network Devices"
+
+[[triage]]
+if = "one host answers LLMNR, NBT-NS or mDNS lookups for names it does not own, or victims authenticate or are relayed to it just after a name lookup"
+then = "T1557.001"
+
+[[triage]]
+if = "on one segment, an IP address (often the gateway) changes MAC address, one MAC claims several addresses, or switches report ARP inspection violations"
+then = "T1557.002"
+
+[[triage]]
+if = "clients receive gateway, DNS server or routes that no sanctioned DHCP or DHCPv6 server hands out, two servers answer, or a scope is suddenly exhausted"
+then = "T1557.003"
+
+[[triage]]
+if = "wireless clients join an access point with your network name but an unknown BSSID, weaker security, a different certificate or an unexpected sign-in page"
+then = "T1557.004"
+
+[disposition]
+confirm = "Traffic or name or address answers are shown to pass through a system that has no sanctioned role in that path."
+refute = "The intermediary is an owned, documented device behaving as configured."
+open = "Redirection is visible but its source is not located. Capture on the segment, trace the switch port or route, and reset credentials that crossed it in clear."

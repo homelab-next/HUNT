@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone stole or forged Kerberos material, tickets or the data to crack them, in order to authenticate as another account."
+benign = "Services, scanners, delegation, trusts and long-running jobs make odd-looking Kerberos traffic; some old systems still use RC4. Administrators run klist when troubleshooting. Baseline per account and host, and confirm assessments with their owners."
+blind = "Offline cracking and tickets forged with correct fields leave little. Domain controllers without Kerberos auditing, and Linux or macOS cache reads without file auditing, record nothing. Reusing a stolen ticket (pass the ticket) is hunted under its own technique."
+next = ["T1550.003", "T1003.001", "T1003.006", "T1078.002"]
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "a ticket-granting ticket is used that no domain controller issued: service ticket requests with no earlier 4768, impossible lifetimes, unknown or renamed accounts holding domain rights"
+then = "T1558.001"
+
+[[triage]]
+if = "a service host accepts a Kerberos logon for which no domain controller issued a service ticket, often with group claims the account does not have"
+then = "T1558.002"
+
+[[triage]]
+if = "one requester asks domain controllers for many service tickets of user accounts with SPNs (4769), often with RC4"
+then = "T1558.003"
+
+[[triage]]
+if = "4768 requests succeed with pre-authentication type 0, or accounts newly have pre-authentication disabled"
+then = "T1558.004"
+
+[[triage]]
+if = "on Linux or macOS, a process or another user reads or copies credential caches, or a ticket appears on a host its owner never used"
+then = "T1558.005"
+
+[disposition]
+confirm = "A ticket was requested, read or forged by a party with no right to the identity it names."
+refute = "The activity is explained by the account's own services and hosts, or a confirmed assessment."
+open = "Anomalies exist but the type is unclear. Gather domain controller and endpoint records for the account and host before concluding."

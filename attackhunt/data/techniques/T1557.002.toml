@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A host on the local segment sent false ARP replies so that others send it traffic meant for the gateway or another system."
+benign = "First-hop redundancy and cluster failover move an address to a new MAC and send gratuitous ARP; virtual machine migration and replaced network cards do too; proxy ARP makes one MAC answer many addresses. Check the MAC against redundancy, hypervisor and asset records, and whether it happened once or repeats continually."
+blind = "ARP stays inside the broadcast domain: without switch logs, a sensor or host table snapshots there, it is unseen. Caches expire, so evidence is short-lived. Static entries and a quiet one-way poisoning of a single victim are easy to miss. IPv6 neighbour discovery spoofing differs from ARP."
+next = ["T1040", "T1557.001", "T1557.003", "T1565.002", "T1539"]
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Switches for hosts on the segment: dynamic ARP inspection drops and ports disabled for arp-inspection; DHCP snooping bindings to find the offending port."
+suspicious = "Repeated invalid replies from a user access port, particularly for the gateway address."
+carry = "Switch, port, VLAN, MAC, claimed address."
+basis = "ref:splunk:b44bebd6-bd39-467b-9321-73971bcd1aac"
+
+[[steps]]
+platform = "Windows"
+look = "On Windows victims, snapshot the neighbour table (arp -a, Get-NetNeighbor) and compare the gateway and server entries with inventory and peers."
+suspicious = "The gateway's MAC differs from peers', or two addresses including the gateway share one MAC."
+carry = "Both MACs, addresses, victim hosts, time."
+basis = "analytic:AN1091"
+
+[[steps]]
+platform = "Windows"
+look = "Captures or sensor records on the segment: unsolicited and gratuitous ARP replies, and how often each MAC claims each address."
+suspicious = "A steady stream of unrequested replies claiming addresses it did not hold before."
+carry = "Sender MAC and port, victims, start and stop."
+basis = "analytic:AN1091"
+
+[[steps]]
+platform = "Linux"
+look = "Capture ARP and read ip neigh across hosts; count addresses per MAC and changes per address."
+suspicious = "One MAC for the gateway and the host's own peers, or a mapping that flips back and forth."
+carry = "MACs, addresses, times."
+basis = "analytic:AN1092"
+
+[[steps]]
+platform = "Linux"
+look = "On the suspected host: arpspoof, ettercap or bettercap execution, raw packet sockets, net.ipv4.ip_forward set to 1, new packet redirect rules."
+suspicious = "Forwarding enabled on a host that is not a router, together with a packet tool."
+carry = "Process, user, capture files, interface."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Neighbour table (arp -an) and captures on the segment, compared with the known gateway MAC."
+suspicious = "Several addresses at one MAC or repeated gratuitous replies for the gateway."
+carry = "MACs, addresses, network joined."
+basis = "analytic:AN1093"
+
+[disposition]
+confirm = "A device with no gateway or redundancy role claimed other systems' addresses and victim traffic reached it."
+refute = "Every changed mapping is explained by failover, migration, replacement or proxy ARP on known devices."
+open = "The MAC is unknown or the violation was brief. Locate its switch port, capture on the segment and watch for recurrence."

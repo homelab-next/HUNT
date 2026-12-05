@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran a rogue DHCP or DHCPv6 server, or exhausted the real one, so that clients take a gateway or resolver the attacker controls."
+benign = "A home router or access point plugged in by mistake, a lab or virtualisation host sharing its connection, and new or failover DHCP servers all answer clients. Routers emit their own IPv6 settings. Check ownership and whether the options offered point anywhere that then received traffic."
+blind = "Offers are local broadcasts or link-local: without switch snooping, a sensor or client records on that segment they are unseen. Clients may keep little lease history. A rogue server copying the real options except one route is easy to overlook."
+next = ["T1557.002", "T1557.001", "T1040", "T1499", "T1187"]
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Switch DHCP snooping violations (server messages on untrusted ports) and, on the real servers, scope-nearly-full or no-addresses events (1020, 1063)."
+suspicious = "Offers from an access port, or a burst of requests from many random MACs on one port."
+carry = "Switch, port, VLAN, MACs."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Captures on the segment and client lease data (ipconfig /all): server identifier, router, DNS, static routes (option 121), WPAD (252), DHCPv6 DNS servers."
+suspicious = "A server identifier outside the approved list, two offers per discover, or new IPv6 DNS on a network that does not use DHCPv6."
+carry = "Rogue address and MAC, options, victims, lease times."
+basis = "analytic:AN1290"
+
+[[steps]]
+platform = "Windows"
+look = "Traffic from affected clients to the offered gateway, resolver or proxy: authentication, name lookups, web sessions."
+suspicious = "Credentials or lookups reaching a workstation."
+carry = "Accounts exposed and destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "DHCP client logs (DHCPOFFER and DHCPACK source, resulting routes and resolvers) across hosts; on a suspect, a DHCP server or mitm6-like process listening on UDP 67 or 547."
+suspicious = "A lease from an unknown server, or a host with no such role serving addresses."
+carry = "Server address, options, process, user."
+basis = "analytic:AN1291"
+
+[[steps]]
+platform = "macOS"
+look = "Current and logged lease details (ipconfig getpacket on the interface) and captures: server identifier, router and DNS values."
+suspicious = "Values that differ from other clients on the same network, or multiple offers to one discover."
+carry = "Server, options, network name, time."
+basis = "analytic:AN1292"
+
+[disposition]
+confirm = "An unapproved system handed out leases or options and clients used them to send traffic or names to it."
+refute = "The answering server is a sanctioned or accidental device identified by port, and no client traffic or credentials went anywhere unusual through it."
+open = "A foreign offer was seen but its source is gone. Check affected clients' leases and connections and enable snooping on that segment."
