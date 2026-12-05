@@ -136,3 +136,21 @@ basis = "analytic:AN1270"
 confirm = "Many different accounts were tried from related sources and at least the pattern, or a following success, is unexplained; any success means that password is known to the attacker."
 refute = "Failures trace to a user's own device, an application with a stale secret, a gateway aggregating normal users, or a scheduled test."
 open = "A distributed low-rate pattern with no success, or a success with no further activity. Reset affected accounts, check them against known leaks and require a second factor."
+
+[[evasion]]
+defeats = "all"
+how = "Pairs are spread over many addresses and client strings at a very low rate."
+still_seen = "Successes are still recorded: a first-seen source or client for an account, especially without a second factor."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 1
+how = "The list is filtered to existing accounts and likely-good pairs, giving few failures and no unknown names."
+still_seen = "One source or client succeeding for accounts it never used before, where sign-in history is retained."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = "all"
+how = "Pairs are first tested against third-party services; only working ones are tried on yours, from ordinary-looking sources."
+gap = true
+needs = "Leaked-credential matching for your accounts, and device identity on each sign-in."

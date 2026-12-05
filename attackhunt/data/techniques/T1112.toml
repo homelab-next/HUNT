@@ -82,3 +82,21 @@ basis = "analytic:AN0781"
 confirm = "A sensitive value was weakened, or payload data stored, by a process or account with no policy, install or ticket to explain it, especially where the effect was then used."
 refute = "The writer, value and host set match a group policy object, management deployment or product installation, and the data is the documented default or intended setting."
 open = "Only the current value or a last-write time exists, so writer and old data are unknown. Compare with peer hosts and backups, and enable auditing on the key."
+
+[[evasion]]
+defeats = 2
+how = "Values are set through APIs, so no registry command line appears."
+still_seen = "Where registry value auditing or a sensor covers the key, the write and its writing process."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 1
+how = "The setting is changed in the policy that delivers it, so the policy client writes the weak value."
+still_seen = "Where directory change auditing is on, the edit of the policy object, and the same weak value arriving on many hosts."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = "all"
+how = "The hive is edited offline or restored as a file, or the key used is one that is not monitored."
+gap = true
+needs = "Periodic registry snapshots or hive copies to compare, with key last-write times."

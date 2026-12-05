@@ -272,3 +272,33 @@ basis = "writer"
 confirm = "One source or client signature failed against many accounts with few tries each, no known system explains it; a success or right-password code from it makes the account compromised."
 refute = "The attempts trace to a named service, scanner or gateway whose owner confirms it, with the same names recurring before the window and successes in normal proportion."
 open = "Sources are distributed or hidden behind a gateway, or failure auditing was off, so attempts cannot be tied together. Keep the target list and watch those accounts."
+
+[[evasion]]
+defeats = 1
+how = "Attempts are spread over many source addresses, so no source reaches the account count."
+still_seen = "Where failures are logged, the domain-wide hourly count of accounts with one bad password, and shared client traits."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 3
+how = "Only names already confirmed to exist are tried, so no unknown or disabled names appear."
+still_seen = "Bad-password failures for each real account are still recorded; group them by time and source."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 4
+how = "A working password is used later from a source that took no part in the spray."
+still_seen = "A success from a first-seen source for an account that was targeted."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 11
+how = "The client signature is varied or copies a common browser."
+still_seen = "The set of targeted accounts and the failure reason still cluster in time across addresses."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = "all"
+how = "The spray targets a service or device that sends no authentication records."
+gap = true
+needs = "Authentication failure logging from that service, or network records of its login requests."

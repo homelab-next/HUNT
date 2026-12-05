@@ -107,3 +107,21 @@ basis = "writer"
 confirm = "A cracking run on hashes with no authorised scope, or accounts whose hashes were taken being used from unfamiliar sources."
 refute = "The run is a scoped audit by the named team on their host and hash set, or sign-ins are the owners' usual."
 open = "Hashes were exposed but no use is seen. Treat the passwords as recoverable, reset them and watch those accounts."
+
+[[evasion]]
+defeats = 1
+how = "Hashes are taken away and cracked on machines you do not monitor."
+gap = true
+needs = "Evidence of the earlier theft and of later sign-ins; nothing records the cracking itself."
+
+[[evasion]]
+defeats = 1
+how = "The cracker is renamed, rebuilt or custom, so its name and arguments are unfamiliar."
+still_seen = "Where file access auditing covers them, the process that reads the dumped hashes or copies of account stores."
+module = "file-access"
+
+[[evasion]]
+defeats = 5
+how = "The recovered password is used much later from a familiar-looking source, with no failures."
+gap = true
+needs = "Records tying exposed hashes to accounts, plus device and session identity for each later sign-in."

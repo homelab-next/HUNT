@@ -95,3 +95,27 @@ basis = "writer"
 confirm = "Input capture or card use tied to a process nobody installed, followed by a sign-in with the same user's factor that the user did not make."
 refute = "The input-reading or card-using process is inventoried software and the sign-ins match the user's own devices, times and statements."
 open = "Capture code is present but no use of a factor is seen, or a sign-in is odd but no host artefact exists. Have the token or card reissued and trace the identity provider's records."
+
+[[evasion]]
+defeats = 1
+how = "The card or token is used through the owner's own computer while it is plugged in or unlocked."
+still_seen = "Where logon records are kept, network logons from that computer to hosts the owner does not normally reach."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "Input is captured through ordinary system APIs or from inside a trusted process, with no new driver or filter."
+gap = true
+needs = "API-level tracing of input hooks and polling, or memory capture."
+
+[[evasion]]
+defeats = 4
+how = "Keystrokes are read through the display server rather than the input devices."
+gap = true
+needs = "Display server client or API tracing showing which programs subscribe to input."
+
+[[evasion]]
+defeats = "all"
+how = "A relay page or telephone deception takes the one-time code away from the host."
+gap = true
+needs = "Identity provider records of session address, device and client for each factor accepted."
