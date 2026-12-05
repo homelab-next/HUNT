@@ -1,0 +1,132 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran a script, tool or cloud job that gathers many files or records matching criteria, without a person choosing each one."
+benign = "Backup, indexing, sync, discovery for legal holds, data pipelines, inventory scripts and CI jobs read in bulk. They run under named service identities, on schedules, to the same destinations, with change records. A user zipping a project folder is a one-off. Compare identity, volume, selection filter and destination with that identity's own history."
+blind = "Reads of files are often unaudited, and slow collection spread over weeks stays under volume baselines. Collection inside a legitimate backup or sync identity looks normal. SaaS and cloud data reads may not be logged at object level. This hunt does not prove data left."
+next = ["T1560", "T1074", "T1005", "T1039", "T1530", "T1567"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+why = "collection shows as bulk read events in the suite audit"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+why = "identifies the scripted client doing the reads"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "required"
+platform = "IaaS"
+why = "bulk object reads are the collection itself"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Commands that search by extension or keyword and copy: dir or where piped to findstr, copy utilities (xcopy, robocopy, Copy-Item with -Recurse and filters)."
+suspicious = "Document, key or spreadsheet extensions across user or share paths, output to Temp, ProgramData or a new folder, parent a script or remote shell."
+carry = "Command lines, filters, source and destination folders, account."
+basis = "ref:splunk:dbdd556d-9da8-4c42-9980-8a3ffe25a758"
+
+[[steps]]
+platform = "Windows"
+look = "Script block logs for loops that enumerate files by extension and archive or upload them; files appearing in one folder in bursts."
+suspicious = "Many unrelated source folders gathered into one staging folder at machine speed, or the same run on a timer."
+carry = "Script, staging path, file count, schedule entry."
+basis = "analytic:AN0531"
+
+[[steps]]
+platform = "Linux"
+look = "Shell scripts, find with -exec cp or tar, and file audit records of one process reading many home or document directories."
+suspicious = "A service or unfamiliar account reading across users' homes, run from cron or a temporary script."
+carry = "Script, account, paths, archive."
+basis = "analytic:AN0532"
+
+[[steps]]
+platform = "macOS"
+look = "osascript, Automator workflows and pbpaste used in repeated bursts against user folders."
+suspicious = "A launch agent or unknown app driving them on an interval."
+carry = "Script, launch entry, output folder."
+basis = "analytic:AN0533"
+
+[[steps]]
+platform = "SaaS"
+look = "API sign-ins and calls by scripting clients to mail, file or record stores; objects read per identity per hour against its own baseline."
+suspicious = "First-seen scripting user agent or application, or breadth far above the identity's history."
+carry = "Identity, application ID, client, address, object count."
+basis = "analytic:AN0534"
+
+[[steps]]
+platform = "Office Suite"
+look = "Audit records of mass file or message reads and downloads per user and application."
+suspicious = "A non-interactive client reading across many sites or mailboxes, or evenly paced reads around the clock."
+carry = "Identity, application, sites or mailboxes, counts."
+basis = "ref:hearth:M075"
+
+[[steps]]
+platform = "IaaS"
+look = "New data movement jobs (batch jobs, transfer tasks) and object read volume per identity."
+suspicious = "A job or task created by an identity that never made one, copying many buckets or to another account."
+carry = "Job definition, creator, source and target, time."
+basis = "ref:splunk:05c4b09f-ea28-4c7c-a7aa-a246f665c8a2"
+
+[disposition]
+confirm = "An identity or process with no collection duty gathered many items by pattern and staged or moved them."
+refute = "The job matches a backup, pipeline or legal task: same identity, scope, schedule and destination as approved."
+open = "Bulk reads are visible but their purpose or destination is not. Ask the data owner and watch the identity."

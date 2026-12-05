@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process read the clipboard, once or repeatedly, to collect passwords, keys or other copied data."
+benign = "Users and administrators pipe output into the clipboard; password managers, remote desktop clipboard redirection, translation and clipboard history tools read it constantly. Developer scripts and editor plugins call xclip, pbpaste or Get-Clipboard from a terminal. clip.exe only writes to the clipboard, so on its own it is not reading. Compare parent, frequency and where the output goes."
+blind = "Reading through APIs inside a running program or implant produces no command. Clipboard access by browser extensions or web pages is not on the host record. Short single reads are easily lost among legitimate use."
+next = ["T1056.001", "T1113", "T1565.002", "T1539", "T1041"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Get-Clipboard in command lines, script block logs (4104) and module logs."
+suspicious = "Run hidden, in a loop with sleeps, from an encoded script, or appending to a file."
+carry = "Script text, parent chain, user, output path."
+basis = "ref:splunk:ab73289e-2246-4de0-a14b-67006c72a893"
+
+[[steps]]
+platform = "Windows"
+look = "Other readers: processes launched by script hosts or remote sessions that use clipboard classes, followed by file writes."
+suspicious = "A non-interactive parent (service, scheduled task, remote shell) reading a user's clipboard."
+carry = "Process, session, logon ID, files."
+basis = "analytic:AN0965"
+
+[[steps]]
+platform = "macOS"
+look = "pbpaste executions and osascript commands naming the clipboard."
+suspicious = "No terminal behind them, parent is a launch agent or unknown app, repeated at intervals, output redirected or piped to curl."
+carry = "Command line, parent, persistence entry, destination."
+basis = "analytic:AN0966"
+
+[[steps]]
+platform = "macOS"
+look = "osascript -e with clipboard in the script text."
+suspicious = "An inline script reading the clipboard outside any user automation, especially hidden in a downloaded installer's chain."
+carry = "Script text and what launched it."
+basis = "ref:sigma:7794fa3c-edea-4cff-bec7-267dd4770fd7"
+
+[[steps]]
+platform = "Linux"
+look = "xclip or xsel with output options (-o) on a selection; wl-paste on Wayland."
+suspicious = "Run by cron, a daemon or a script without the user's terminal, or chained with gzip, base64, curl or scp."
+carry = "Command line, user, parent, files and destinations."
+basis = "analytic:AN0967"
+
+[[steps]]
+platform = "Windows"
+look = "Clipboard replacement alongside reading: an unknown long-running process with autostart that coincides with users reporting changed account or wallet addresses."
+suspicious = "Pasted values differ from copied values, or the process came from a download."
+carry = "Process hash, autostart entry, affected users and values."
+basis = "ref:hearth:H158"
+
+[disposition]
+confirm = "A background or remote process read the clipboard repeatedly or saved or sent its contents, with no user task behind it."
+refute = "The reads come from an installed tool or a user's own terminal session and the data stays local."
+open = "A single read with no visible output or a read by a long-running program. Check what that process wrote and sent afterwards."

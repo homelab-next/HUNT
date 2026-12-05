@@ -1,0 +1,32 @@
+{
+ "technique": "T1115",
+ "references": [
+  {
+   "id": "hearth:H158",
+   "source": "THORCollective/HEARTH",
+   "name": "Information stealers (Gremlin Stealer, Laplas Clipper, and variants) are running a persistent thread that polls the Windows clipboard for cryptocurren [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H158.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:7794fa3c-edea-4cff-bec7-267dd4770fd7",
+   "source": "SigmaHQ/sigma",
+   "name": "Clipboard Access Via OSAScript",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_clipboard_access_via_osascript.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:ab73289e-2246-4de0-a14b-67006c72a893",
+   "source": "splunk/security_content",
+   "name": "Windows ClipBoard Data via Get-ClipBoard",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_clipboard_data_via_get_clipboard.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
