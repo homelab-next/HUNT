@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone copied or moved a payload to a new location, often deleting the first copy, to hide its origin, blend in or sit where it is less examined."
+benign = "Installers unpack to temporary folders and move binaries into Program Files; updaters replace themselves; deployment tools copy then clean up. Signed files, a known parent, and the same behaviour across hosts mark them. A move by the file itself, or an unsigned copy given a system-like name, does not fit."
+blind = "Moves on one volume may log no new file. Without hashes, old and new copies cannot be linked. Device file operations are visible only where commands are recorded."
+next = ["T1036.005", "T1070.004", "T1105", "T1547.001", "T1564"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "The same hash appearing at a second path, with the first deleted: from Downloads, Temp or an archive folder to AppData, ProgramData or system folders."
+suspicious = "Written by the file's own process; renamed to a system or product name; unsigned."
+carry = "Hash, both paths, writer, times."
+basis = "analytic:AN1216"
+
+[[steps]]
+platform = "Windows"
+look = "Processes running from the new path, and persistence or security exclusions naming it."
+suspicious = "Autostart, task or service pointing at the copy; path matching an existing scanning exclusion."
+carry = "Command line, persistence entry, exclusion change."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "cp, mv or install from /tmp, /dev/shm or a home folder into /usr/bin, /usr/local/bin, /etc/init.d or unit folders; running processes whose original file is deleted."
+suspicious = "No package owns the new file; done by a web or service account or by the program itself."
+carry = "Both paths, hash, user, parent."
+basis = "analytic:AN1217"
+
+[[steps]]
+platform = "macOS"
+look = "Executables moved after download or first run into ~/Library, Application Support or inside an app bundle."
+suspicious = "Quarantine attribute removed, unsigned or re-signed ad hoc, followed by a launch agent."
+carry = "Paths, signer, hash, parent."
+basis = "analytic:AN1218"
+
+[[steps]]
+platform = "Network Devices"
+look = "copy, move or rename of images or scripts between flash, temporary partitions and startup locations."
+suspicious = "No upgrade scheduled; file differs from the vendor image; boot setting then changed."
+carry = "Device, account, file names and hashes."
+basis = "analytic:AN1219"
+
+[disposition]
+confirm = "An unrecognised file relocated itself or was relocated from a delivery folder, and the original was removed or the new copy given persistence."
+refute = "The movement belongs to an installer or updater and the file verifies."
+open = "The new copy exists with no record of its movement. Search by hash for earlier paths and hosts."

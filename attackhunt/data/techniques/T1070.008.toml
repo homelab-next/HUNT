@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone deleted or altered mail, mail stores or mail records to hide phishing, collection, command traffic or exfiltration."
+benign = "Users empty folders, retention policies purge mail, security teams remove phishing from many mailboxes, migrations create and remove export requests, and mail clients rebuild their databases. Check the actor, whether a policy or incident ticket covers it, and whether the removed items relate to credentials, payments or the suspect's own messages."
+blind = "Without mailbox auditing, client or API deletions leave no record. Purged items past recovery windows are gone. Local mail files can be edited without trace of which messages went."
+next = ["T1114.002", "T1114.003", "T1564.008", "T1534", "T1078.004"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mailbox audit: hard deletes, especially from Sent Items or recoverable items, soon after sending or receiving."
+suspicious = "Send then purge to outside addresses, or password, payroll or security notices removed on arrival, from an unfamiliar client."
+carry = "Mailbox, client, address, subjects, recipients."
+basis = "ref:splunk:b66aeaa4-586f-428b-8a2b-c4fd3039d8d3"
+
+[[steps]]
+platform = "Office Suite"
+look = "Admin actions: Remove-MailboxExportRequest, content search purges, transport rules created or changed (header removal, silent delete)."
+suspicious = "Export request removed soon after it completed; a rule that drops or strips mail, by a rarely active admin."
+carry = "Admin, cmdlet and parameters, time, related export."
+basis = "analytic:AN0740"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell or tools touching local mail data, such as AppData\\Local\\Comms\\Unistore\\data or Outlook data files, with deletion."
+suspicious = "A script or non-mail process opening and then removing mail files."
+carry = "Process, script text, files, user."
+basis = "ref:sigma:4e485d01-e18a-43f6-a46b-ef20496fa9d3"
+
+[[steps]]
+platform = "Windows"
+look = "On a mail server: management cmdlet records for export request removal, mailbox content deletion and log removal."
+suspicious = "Run from an unusual account or remote session, with no change record."
+carry = "Cmdlet, account, source, mailboxes."
+basis = "analytic:AN0737"
+
+[[steps]]
+platform = "Linux"
+look = "mail or mailx deleting messages; removal, truncation or rewrite of files in /var/mail or /var/spool/mail; mail log edits."
+suspicious = "By a user other than the mailbox owner or delivery agent, after a suspect session."
+carry = "Command, file, user, session."
+basis = "analytic:AN0738"
+
+[[steps]]
+platform = "macOS"
+look = "AppleScript driving Mail to delete, or rm in ~/Library/Mail."
+suspicious = "From osascript, a shell or remote login rather than the Mail application."
+carry = "Command, parent, folders affected."
+basis = "analytic:AN0739"
+
+[disposition]
+confirm = "Messages or records tied to unexplained activity were removed by the actor, session or application behind it."
+refute = "The deletion matches retention, an acknowledged user action or a security purge."
+open = "Items are missing but the actor is unclear. Recover from retention or backups and review sign-ins to the mailbox."

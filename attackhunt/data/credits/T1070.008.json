@@ -1,0 +1,32 @@
+{
+ "technique": "T1070.008",
+ "references": [
+  {
+   "id": "sigma:4e485d01-e18a-43f6-a46b-ef20496fa9d3",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Mail App Mailbox Access Via PowerShell Script",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/powershell/powershell_script/posh_ps_mailbox_access.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:b66aeaa4-586f-428b-8a2b-c4fd3039d8d3",
+   "source": "splunk/security_content",
+   "name": "O365 Email Receive and Hard Delete Takeover Behavior",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/o365_email_receive_and_hard_delete_takeover_behavior.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:c97b3d72-0a47-46f9-b742-b89f1cc2d551",
+   "source": "splunk/security_content",
+   "name": "O365 Email Send and Hard Delete Suspicious Behavior",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/o365_email_send_and_hard_delete_suspicious_behavior.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

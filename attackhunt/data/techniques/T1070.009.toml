@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone removed the persistence they had set up, or that an implant used, to hide how they stayed on the host."
+benign = "Uninstallers, upgrades, configuration management and offboarding delete services, tasks, run keys and accounts every day. They have a package or ticket, run from known parents and remove what their own product installed. Suspicion rises when the thing removed was never recorded as installed by anything known, or lived only briefly."
+blind = "If the creation was never seen, removal looks like routine cleanup. Deleting a service or file directly through APIs or disk may leave no event. Content of a removed item may be unrecoverable."
+next = ["T1543.003", "T1053.005", "T1547.001", "T1136", "T1070.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-deletion"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "sc delete, schtasks /delete, reg delete of Run values or service keys; events 4699 or TaskScheduler 141. Look up when each item first appeared."
+suspicious = "Item created recently by an unexplained process, removed after use."
+carry = "Name, action or binary, creator and remover."
+basis = "analytic:AN0113"
+
+[[steps]]
+platform = "Windows"
+look = "A script or batch file that, after a service or Run value is removed, deletes the program, its DLL and data and then itself."
+suspicious = "Self-removing script from a temporary folder; the host process exits as it runs."
+carry = "Script content, deleted paths, hashes, parent."
+basis = "ref:hearth:H298"
+
+[[steps]]
+platform = "Windows"
+look = "Accounts deleted (4726) or removed from privileged groups, and their history."
+suspicious = "Short-lived account that logged on and was deleted by a non-provisioning identity."
+carry = "Account SID, creator, logons, remover."
+basis = "analytic:AN0113"
+
+[[steps]]
+platform = "Linux"
+look = "crontab -r, systemctl disable followed by unit file removal, rm under /etc/systemd/system or /etc/cron.d, userdel."
+suspicious = "By a shell from a service or fresh remote session, for items no package owns."
+carry = "Command, removed file, owner, session."
+basis = "analytic:AN0114"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl bootout or unload, then removal of plists in LaunchAgents or LaunchDaemons and their target binaries."
+suspicious = "Done by the program the plist ran, or by a script, soon after execution."
+carry = "Plist path and label, binary hash, remover."
+basis = "analytic:AN0115"
+
+[[steps]]
+platform = "ESXi"
+look = "Edits to /etc/rc.local.d/local.sh or root crontab removing lines; deleted startup scripts; esxcli software vib remove."
+suspicious = "Change in an interactive session with no patch or support case."
+carry = "Removed content, account, source."
+basis = "analytic:AN0116"
+
+[disposition]
+confirm = "Persistence nobody owns was removed, with its files, by the same actor or process tree that used it."
+refute = "An uninstall, upgrade or offboarding record covers the removal and the item."
+open = "Only the removal is seen. Search earlier records and other hosts for the same name, path or hash."
