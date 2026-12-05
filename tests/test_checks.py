@@ -1,5 +1,7 @@
+import json
 import tempfile
 import unittest
+from pathlib import Path
 
 from attackhunt import checks
 from attackhunt.library import Library
@@ -121,6 +123,38 @@ class RulesTest(Base):
         self.refused("benign must be text", swap('"Administrators run scripts from management hosts."', "7"))
         self.refused("need must be", swap('need = "required"', 'need = "must"'))
         self.refused("not readable TOML", "hypothesis = \n")
+
+
+class RefBasisTest(Base):
+    REF = "ref:splunk:22222222-aaaa-bbbb-cccc-000000000002"
+
+    def found(self, basis, references):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = make_data(tmp, plans={"T1059.001": swap("analytic:AN1252", basis)}, modules=MODULES)
+            refs = Path(tmp) / "refs"
+            if references is not None:
+                refs.mkdir()
+                (refs / "T1059.001.json").write_text(json.dumps({"references": references}))
+            return checks.check(data, refs=refs)
+
+    def test_a_ref_is_taken_on_trust_without_a_cache(self):
+        self.assertEqual(self.found(self.REF, None), [])
+        for basis in ("ref:", "ref:splunk", "ref:nowhere:1", "ref:splunk:a b", "ref:splunk:x Splunk"):
+            with self.subTest(basis=basis):
+                self.assertNotEqual(self.found(basis, None), [])
+
+    def test_with_a_cache_the_ref_must_be_one_of_the_technique(self):
+        self.assertEqual(self.found(self.REF, [{"id": self.REF[4:]}]), [])
+        self.assertTrue(any("is not a harvested reference" in p for p in self.found(self.REF, [{"id": "sigma:1"}])))
+        self.assertTrue(any("is not a harvested reference" in p for p in self.found(self.REF, [])))
+
+    def test_a_link_only_source_is_no_basis(self):
+        found = self.found("ref:elastic:9", [{"id": "elastic:9", "link_only": True}])
+        self.assertTrue(any("link only" in p for p in found), found)
+
+    def test_the_source_name_is_allowed_in_the_basis_only(self):
+        self.assertTrue(any("denied term 'splunk'" in p for p in
+                            self.problems(swap("PowerShell started by an office program.", self.REF))))
 
 
 class ServingTest(unittest.TestCase):

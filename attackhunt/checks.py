@@ -4,6 +4,7 @@ check(data_dir) -> list of "<file>: <problem>"; an empty list is clean.
 """
 
 import datetime
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -31,6 +32,11 @@ DENIED = (
 _DENIED = [(term, re.compile(r"(?<![a-z0-9])" + re.escape(term) + (r"(?![a-z0-9])" if term[-1].isalnum() else "")))
            for term in DENIED]
 
+# a basis "ref:<source>:<id>" names a harvested reference (harvest.py). Elastic is a link only, so never a basis
+REF_BASIS = re.compile(r"ref:(sigma|splunk|atomic|car|hearth):[A-Za-z0-9._-]+")
+# where the harvested references are, when this copy has been harvested
+REFS = Path(__file__).parent.parent / ".cache" / "refs"
+
 PLAN_KEYS = ("author", "hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind", "triage", "external")
 EVIDENCE_KEYS = ("id", "need", "platform", "why")
 STEP_KEYS = ("platform", "look", "suspicious", "carry", "basis")
@@ -57,6 +63,31 @@ def _strings(value):
 def _denied(data):
     found = {term for text in _strings(data) for term, pattern in _DENIED if pattern.search(text.lower())}
     return [f"denied term {term!r}" for term in sorted(found)]
+
+
+def _without_refs(data):
+    """The plan without its well-formed ref bases: a source's name in one is not the plan naming a product."""
+    steps = data.get("steps")
+    if not isinstance(steps, list):
+        return data
+    return {**data, "steps": [
+        {key: value for key, value in step.items()
+         if not (key == "basis" and isinstance(value, str) and REF_BASIS.fullmatch(value))}
+        if isinstance(step, dict) else step for step in steps]}
+
+
+def reference_ids(refs, number):
+    """The ids a basis of this technique may name, or None when nothing has been harvested into refs."""
+    if not Path(refs).is_dir():
+        return None
+    path = Path(refs, f"{number}.json")
+    if not path.is_file():
+        return set()
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))["references"]
+        return {r["id"] for r in found if not r.get("link_only")}
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return set()
 
 
 def _unknown(table, keys, where, out):
@@ -87,13 +118,14 @@ def _tables(data, key, out):
     return []
 
 
-def plan_problems(number, data, skeletons, modules):
-    """What is wrong with one plan. modules is the set of module ids there are."""
+def plan_problems(number, data, skeletons, modules, references=None):
+    """What is wrong with one plan. modules is the set of module ids there are; references the ids a "ref:" basis may
+    name, or None when nothing has been harvested and a well-formed one is taken as it is."""
     skeleton = skeletons[number]
     out = []
     _unknown(data, PLAN_KEYS, "", out)
     _text(data, "author", out, cap=100)
-    out += _denied(data)
+    out += _denied(_without_refs(data))
     if is_external(skeleton["tactics"]):
         _text(data, "external", out, cap=CAPS["external"])
         if set(data) & set(PLAN_KEYS) - {"author", "external"}:
@@ -180,8 +212,13 @@ def plan_problems(number, data, skeletons, modules):
         elif kind == "evidence" and value:
             if value not in modules:
                 out.append(f"unknown evidence module {value!r}")
+        elif kind == "ref" and value.startswith("elastic:"):
+            out.append(f"{where}: {basis} is a link only, so it is no basis")
+        elif REF_BASIS.fullmatch(basis):
+            if references is not None and value not in references:
+                out.append(f"{where}: {value} is not a harvested reference of {number}")
         elif basis and basis != "writer":
-            out.append(f"{where}: basis must be analytic:<id>, evidence:<module> or writer")
+            out.append(f"{where}: basis must be analytic:<id>, evidence:<module>, ref:<source>:<id> or writer")
     out += [f"{n} steps for {platform}, the cap is {STEPS_PER_PLATFORM}"
             for platform, n in count.values() if n > STEPS_PER_PLATFORM]
 
@@ -311,7 +348,9 @@ def _folder(data_dir, folder, names, wrong, problems_of):
     return out
 
 
-def check(data_dir):
+def check(data_dir, refs=None):
+    """refs: the folder of harvested references; without one that is there, a "ref:" basis is checked for form only."""
+    refs = REFS if refs is None else refs
     data_dir = Path(data_dir)
     skeletons = load_attack(data_dir)
     if not skeletons:
@@ -323,7 +362,7 @@ def check(data_dir):
         *_folder(data_dir, "evidence", components(skeletons), "not a data component of any analytic",
                  lambda _, data: module_problems(data)),
         *_folder(data_dir, "techniques", skeletons, "not a live technique ID",
-                 lambda number, data: plan_problems(number, data, skeletons, modules)),
+                 lambda number, data: plan_problems(number, data, skeletons, modules, reference_ids(refs, number))),
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
         *_folder(data_dir, "bindings", {p.stem for p in data_dir.glob("bindings/*.toml")}, "not a TOML file",
                  lambda _, data: binding_problems(data, components(skeletons), modules, platforms)),
