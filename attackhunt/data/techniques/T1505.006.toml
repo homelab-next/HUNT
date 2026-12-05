@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone installed a malicious or tampered installation bundle on an ESXi host so their files and startup tasks survive reboots."
+benign = "Patching and vendor drivers install bundles, usually through the lifecycle management service, signed, across a cluster in a maintenance window. Some third-party bundles need --force: match vendor, ticket and the same action on peer hosts."
+blind = "If shell and update logs are not forwarded, they are lost or rewritten on the host. A forged descriptor can make a bundle look partner-signed. Compromised management servers can push bundles that look routine."
+next = ["T1021.004", "T1078", "T1037.004", "T1686", "T1675"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell log for esxcli software vib install or update with --force or --no-sig-check."
+suspicious = "Use of either flag, a bundle copied to a temporary or datastore path just before."
+carry = "Bundle path, user, source session."
+basis = "analytic:AN1475"
+
+[[steps]]
+platform = "ESXi"
+look = "Syslog and esxupdate.log messages about installing with validation disabled, bypassing acceptance level checks or a package without valid signature."
+suspicious = "Any occurrence outside a documented vendor install."
+carry = "Host, bundle name, time."
+basis = "ref:splunk:5d4d2cd2-7b65-4474-97cf-e9b203bcd770"
+
+[[steps]]
+platform = "ESXi"
+look = "Acceptance level changes: esxcli software acceptance set."
+suspicious = "Level lowered to CommunitySupported, especially shortly before an install."
+carry = "Who, when, previous level."
+basis = "writer"
+
+[[steps]]
+platform = "ESXi"
+look = "esxcli software vib list and esxcli software vib signature verify on all hosts; compare."
+suspicious = "A bundle on few hosts, a recent date, failed verification, a name imitating a vendor package or a mismatched acceptance level."
+carry = "Name, version, vendor, install date."
+basis = "writer"
+
+[[steps]]
+platform = "ESXi"
+look = "Files the bundle placed: startup scripts, firewall rule files, binaries; changes to /etc/rc.local.d/local.sh."
+suspicious = "New listeners or scripts starting at boot, a firewall rule opening an unexplained port."
+carry = "Files, hashes, ports, destinations."
+basis = "analytic:AN1475"
+
+[[steps]]
+platform = "ESXi"
+look = "Logins before the install: SSH or management sessions and shell or SSH being enabled."
+suspicious = "First-seen source or account, SSH switched on just before."
+carry = "Account, source, other hosts reached."
+basis = "writer"
+
+[disposition]
+confirm = "A bundle with no vendor or change record, forced or unsigned, especially adding startup scripts, firewall rules or binaries."
+refute = "The bundle verifies, comes from a known vendor and matches maintenance across the cluster."
+open = "Listing shows an odd bundle but install logs are gone. Verify signatures and compare files with a clean host."

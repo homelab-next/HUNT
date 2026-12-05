@@ -1,0 +1,96 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is finding out which security tools, firewalls and logging agents protect a host or cloud instance before acting."
+benign = "Management and compliance agents check that protection is installed and running; helpdesk and administrators query a service when troubleshooting; installers check for conflicting products. These repeat on schedule from known parents and name their own interest."
+blind = "Checks through APIs, direct registry reads or the file system leave few records. One service query is ambiguous. Cloud agent status calls may not be logged. Knowledge gained earlier or from another host needs no query."
+next = ["T1518", "T1685", "T1686", "T1057", "T1082"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+why = "script blocks show filtered process and service queries"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "required"
+platform = "IaaS"
+why = "cloud API records show queries for agents and protections"
+
+[[steps]]
+platform = "Windows"
+look = "tasklist, sc query, reg query, WMI or findstr searching for security product, driver or service names, including a monitoring driver's altitude number."
+suspicious = "A filter listing several vendors' names, from a script host, office child or remote session."
+carry = "Command, parent, user, names sought."
+basis = "ref:sigma:4fe074b4-b833-4081-8f24-7dcfeca72b42"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell: Get-Process or Get-Service filtered by product names, AntiVirusProduct class in root\\SecurityCenter2, Get-NetFirewallRule, Get-AppLockerPolicy, netsh advfirewall show."
+suspicious = "Several of these together by a non-administrative user or from an encoded script."
+carry = "Script block, parent chain."
+basis = "ref:sigma:904e8e61-8edf-4350-b59c-b905fc8e810c"
+
+[[steps]]
+platform = "Linux"
+look = "grep or egrep over ps, systemctl or service listings and package lists for security agent names; checks of audit and firewall status."
+suspicious = "Chained checks by a web or database service account or from a temporary script."
+carry = "Command line, parent, user."
+basis = "ref:sigma:c9d8b7fd-78e4-44fe-88f6-599135d46d60"
+
+[[steps]]
+platform = "Linux"
+look = "find commands that exclude security vendor folders, and tracing tools attached to a security daemon."
+suspicious = "Exclusions naming protective software: someone avoiding what they have already identified."
+carry = "Command, session, files then read."
+basis = "ref:hearth:H533"
+
+[[steps]]
+platform = "macOS"
+look = "ps, grep, ls of application and launch folders, system extension listing, csrutil status, searches for Little Snitch, KnockKnock and similar."
+suspicious = "An installer script or unsigned application running these soon after download."
+carry = "Program, origin, names sought."
+basis = "analytic:AN0050"
+
+[[steps]]
+platform = "Windows"
+look = "One account running the same product check on many hosts, any platform."
+suspicious = "A sweep followed by activity only on hosts that lack protection."
+carry = "Host list and answers, next actions."
+basis = "ref:hearth:M067"
+
+[[steps]]
+platform = "IaaS"
+look = "Calls listing protection and logging services, instance agents or extensions."
+suspicious = "An identity that does not manage security asking about them, from a new source."
+carry = "Identity, calls, source; watch for disabling."
+basis = "writer"
+
+[disposition]
+confirm = "An unexpected process or account searches for security products, especially before tampering, injection or new tooling."
+refute = "Known management software or an administrator's task explains the query and its scope."
+open = "A query with no clear parent or follow-up. Watch the host for defence tampering and ask the account owner."

@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone patched or replaced the Remote Desktop service DLL, or repointed the service at another one, to keep or widen remote access."
+benign = "Windows updates replace termsrv.dll through the servicing process, with a valid signature, on many hosts at once. Administrators or home users install multi-session wrappers on purpose: unsupported, so still confirm the owner and approval."
+blind = "In-memory patching leaves the file and registry unchanged. Registry and module load records are often not collected. Offline replacement shows only by comparing hashes. Ordinary remote desktop logons through the altered service belong to T1021.001."
+next = ["T1021.001", "T1112", "T1222.001", "T1136.001", "T1543.003"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "ServiceDll under HKLM\\SYSTEM\\CurrentControlSet\\Services\\TermService\\Parameters, changes and current value on every host."
+suspicious = "Anything other than termsrv.dll in System32: another name or folder, a user-writable path."
+carry = "Old and new value, writing process, user."
+basis = "ref:atomic:T1505.005"
+
+[[steps]]
+platform = "Windows"
+look = "takeown, icacls or Set-Acl against termsrv.dll, then writes, renames or copies of it."
+suspicious = "Ownership or rights taken by an administrator or script, followed by a new file; a backup copy left beside it."
+carry = "Command lines, account, file hashes."
+basis = "ref:atomic:T1505.005"
+
+[[steps]]
+platform = "Windows"
+look = "Hash and signature of termsrv.dll compared with other hosts of the same build."
+suspicious = "Invalid or missing signature, or a hash unique to one host with no update."
+carry = "The file, its timestamps."
+basis = "analytic:AN0595"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs loaded by the svchost.exe that hosts TermService."
+suspicious = "A module outside System32, unsigned, or a known multi-session wrapper such as rdpwrap.dll."
+carry = "Module path and hash, load time."
+basis = "analytic:AN0595"
+
+[[steps]]
+platform = "Windows"
+look = "Related settings: fDenyTSConnections, fSingleSessionPerUser, service restarts, firewall openings for the RDP port."
+suspicious = "Multiple sessions or remote desktop switched on around the same time."
+carry = "Changes, order, actor."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Remote desktop logons after the change."
+suspicious = "Sessions from new sources or accounts, or concurrent with the console user on a workstation edition."
+carry = "Accounts and sources, to hunt further."
+basis = "writer"
+
+[disposition]
+confirm = "The ServiceDll value or termsrv.dll differs from the vendor's, with no update or approved change."
+refute = "Hash and signature match a vendor release and the value is the default."
+open = "Value or file changed back, or only ownership changes are seen. Hash the file against the same build and review remote logons."
