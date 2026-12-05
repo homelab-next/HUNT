@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed their files in a folder, or gave them a name, that file scanning is configured or known to skip."
+benign = "Excluded folders exist for databases, mail servers, build trees and backup agents, and those products write and run files there all day. Expect the owning product's processes, signed files and a stable set of names."
+blind = "Without the effective exclusion list per host the hunt is guesswork. Built-in skip rules that vendors do not publish are unknown. Adding a new exclusion is tool tampering, a different technique, and fileless code never touches these paths."
+next = ["T1685", "T1518.001", "T1036.005", "T1204.002"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Export each host's configured scan exclusions (paths, extensions, process names) and the documented product defaults, then list executables, scripts and libraries inside them."
+suspicious = "A file not belonging to the product that justified the exclusion: unsigned, rare, recently dropped."
+carry = "Exclusion entry, file path, hash, creation time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "New executable content written into excluded paths, and which process wrote it."
+suspicious = "Writer is a shell, script host, browser, web server or remote execution child, not the owning application."
+carry = "Writer chain, user, file hash."
+basis = "analytic:AN0139"
+
+[[steps]]
+platform = "Windows"
+look = "Execution from excluded paths, or by process names that are excluded."
+suspicious = "A copy of a payload started from there, or named to match an excluded process but in another folder."
+carry = "Command line, parent, network activity."
+basis = "ref:atomic:T1564.012"
+
+[[steps]]
+platform = "Windows"
+look = "Reads of the exclusion list: configuration queries by command or registry access."
+suspicious = "Exclusions enumerated and soon after a file appears in one of them."
+carry = "Command, account, times."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Files created or moved into directories the scanner or audit rules skip, with their owner and mode."
+suspicious = "Executables from a service or web account in an excluded data directory, later run."
+carry = "Rule or exclusion, path, writer, hash."
+basis = "analytic:AN0140"
+
+[[steps]]
+platform = "macOS"
+look = "New files in paths excluded by the scanning tool, such as chosen library or cache folders, and processes run from them."
+suspicious = "Unsigned Mach-O or script there with persistence or connections."
+carry = "Path, signer, quarantine attribute, parent."
+basis = "analytic:AN0141"
+
+[disposition]
+confirm = "Foreign code sits or runs in an excluded location."
+refute = "The files belong to the excluded product and verify as such."
+open = "An unverifiable file is in an excluded path. Submit a copy to scanning outside that path and examine its writer."

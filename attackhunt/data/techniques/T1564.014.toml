@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on Linux or macOS stored a payload in a file's extended attributes and has something that reads it back."
+benign = "macOS sets com.apple attributes for quarantine, metadata and tags; Linux uses security and system attributes for labels, capabilities and access lists; backup and sync tools add user attributes. They are small, structured and not piped into interpreters."
+blind = "Attributes set or read through system calls by a native program leave no command. They are lost or kept depending on the copy tool, and existing ones show only by scanning. Resource forks are covered by T1564.009."
+next = ["T1564.009", "T1027", "T1140", "T1059.004"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "setfattr commands and setxattr calls writing user or trusted namespace attributes."
+suspicious = "Long or encoded values, writes onto system files or configuration by a shell or service account."
+carry = "File, attribute name, size, writer."
+basis = "analytic:AN1135"
+
+[[steps]]
+platform = "Linux"
+look = "getfattr (note --only-values) or getxattr use whose output goes to base64, a shell or an interpreter."
+suspicious = "Read, decode and execute in one pipeline, often from cron, a unit or a shell profile."
+carry = "Pipeline, carrier file, persistence entry."
+basis = "analytic:AN1135"
+
+[[steps]]
+platform = "Linux"
+look = "Scan with getfattr -d -m - over temporary, web and home directories; stack attribute names."
+suspicious = "A rare name or a value far larger than the others, with script or binary content."
+carry = "Path, name, value hash."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "xattr -w commands with long or encoded values, on custom or com.apple-looking names."
+suspicious = "Written by an installer or script child to an unrelated app or document."
+carry = "File, name, value length, parent."
+basis = "analytic:AN1136"
+
+[[steps]]
+platform = "macOS"
+look = "xattr -p output fed to base64 -d, osascript, sh, python or similar."
+suspicious = "A loader script or launch item that does this at each run."
+carry = "Command chain, loader, carrier file."
+basis = "analytic:AN1136"
+
+[[steps]]
+platform = "macOS"
+look = "Scan with xattr -l for large or unfamiliar attributes in user folders and app bundles."
+suspicious = "Code or encoded data where only metadata belongs."
+carry = "Path, name, size, hash."
+basis = "writer"
+
+[disposition]
+confirm = "An attribute holds code that a loader extracts and runs."
+refute = "The attribute is system, security label or application metadata with a known writer."
+open = "Opaque attribute data with no reader seen. Preserve file and attributes and search for the name elsewhere."

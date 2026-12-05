@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on a Linux host bind-mounted over a process or file path so native tools show other content than what is really there."
+benign = "Containers, chroot builds, sandboxes, snap-style packaging and service isolation use bind mounts heavily. They map known directories from known runtimes. A mount whose target is a numbered /proc directory has almost no ordinary purpose."
+blind = "A mount made and removed between checks, or inside a mount namespace you do not inspect, is missed. Without syscall or command records only a live look at the mount table shows it. Kernel-level hiding is a different technique."
+next = ["T1014", "T1496", "T1036", "T1548.003"]
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "/proc/mounts and /proc/self/mountinfo (or findmnt) for any mount whose target lies under /proc/<number>."
+suspicious = "Any such entry, especially sourced from another PID's directory or an empty folder."
+carry = "Target PID, source, mount time if known, host."
+basis = "analytic:AN1196"
+
+[[steps]]
+platform = "Linux"
+look = "mount commands with --bind, -B or -o bind, and mount system calls with the bind flag, by process and user."
+suspicious = "Target is a /proc entry, a log, a system binary or a monitored directory; caller is a script from a temporary path."
+carry = "Command, source, target, parent chain."
+basis = "analytic:AN1196"
+
+[[steps]]
+platform = "Linux"
+look = "Process listings that disagree: a PID whose name, command line or executable does not match its resource use, parent or sockets."
+suspicious = "A kernel thread or idle service name using high CPU or holding outside connections."
+carry = "PID, shown identity, sockets, CPU."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "After listing the mounts, unmount on an isolated copy or read through a separate view, and collect the real /proc entry."
+suspicious = "The uncovered executable is deleted, in /tmp or /dev/shm, or unknown."
+carry = "Real exe path, hash, command line, persistence."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Startup scripts, units, cron entries and fstab lines that recreate bind mounts."
+suspicious = "A persistence entry that starts a program and then mounts over its /proc directory."
+carry = "Entry, script, account."
+basis = "writer"
+
+[disposition]
+confirm = "A bind mount conceals a process or file with no runtime or administrator to explain it."
+refute = "The mount belongs to a container runtime, sandbox or documented configuration."
+open = "A suspicious mount existed but is gone. Search persistence and watch for it to return."

@@ -1,0 +1,37 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone inserted, changed or deleted data so that people or processes act on false information."
+benign = "Applications, batch jobs, migrations, corrections and sync tools change data constantly. A change inside the owning application, by an entitled user, with its own audit trail and a business reason, is the normal case."
+blind = "A change that looks valid to the application cannot be told apart by system logs; only business records and reconciliation show it."
+next = ["T1078", "T1070", "T1485", "T1486"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[triage]]
+if = "the data was changed where it rests: database rows or files, documents, mail stores, ledgers or logs edited outside the owning application's normal path, found by integrity checks, backups or reconciliation. Carry: object, old and new values, writer"
+then = "T1565.001"
+
+[[triage]]
+if = "the data was changed on its way: what arrives differs from what was sent, between hosts, processes or devices (intercepting process, proxy, redirected route, hooked send or receive). Carry: both ends' records, the path between them"
+then = "T1565.002"
+
+[[triage]]
+if = "the stored and sent data are right but what a user or program is shown is wrong: altered viewer or application binaries, hooks, libraries or file associations. Carry: displayed and raw values, the altered component"
+then = "T1565.003"
+
+[disposition]
+confirm = "Records differ from an authoritative copy and no authorised change explains it."
+refute = "The data owner confirms the change or the difference is a known processing step."
+open = "A discrepancy with no writer identified. Preserve both copies and involve the data owner."
