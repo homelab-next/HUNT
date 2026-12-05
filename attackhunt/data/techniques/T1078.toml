@@ -1,0 +1,26 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is signing in with a real account's credentials that they are not entitled to use."
+benign = "People travel, change devices, use VPNs and work late; administrators and automation sign in from many places. Check the account's own history, the change or travel record and whether the actions after sign-in fit its job. Unusual alone is not misuse."
+blind = "A thief using the owner's usual device, address and hours looks like the owner. Token or session reuse may produce no new sign-in. Systems that do not forward authentication records are invisible."
+next = ["T1110", "T1021", "T1133", "T1098", "T1550"]
+
+[[triage]]
+if = "the account is built in or shipped with a product: Administrator, Guest, root, vpxuser, vendor admin on a device, cloud root user, default service account"
+then = "T1078.001"
+
+[[triage]]
+if = "the account belongs to a directory domain: authentication handled by a domain controller, domain name in the logon, use across several hosts. Carry: account, source, targets, logon types"
+then = "T1078.002"
+
+[[triage]]
+if = "the account exists only on one host or device and is not a shipped default. Carry: host, account, source, logon type, what ran"
+then = "T1078.003"
+
+[[triage]]
+if = "the account or credential belongs to a cloud, identity provider or SaaS service, including service principals and access keys. Carry: identity, source address, client, key or session, operations"
+then = "T1078.004"
+
+[disposition]
+confirm = "The owner denies the sign-in or its source and actions cannot be explained."
+refute = "Owner and context confirm the sign-in and what followed."
+open = "Sign-in is anomalous and unconfirmed. Review its actions, reset or revoke if the risk warrants, and keep watching."

@@ -1,0 +1,41 @@
+{
+ "technique": "T1078.001",
+ "references": [
+  {
+   "id": "hearth:B022",
+   "source": "THORCollective/HEARTH",
+   "name": "What does legitimate management-plane access to this org's EDR-blind edge appliances (firewalls, NAS, Egnyte Storage Sync, VPN concentrators) actually [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B022.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:821bcf4d-46c7-4b87-bc57-9509d3ba7c11",
+   "source": "SigmaHQ/sigma",
+   "name": "Root Account Enable Via Dsenableroot",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_dsenableroot_enable_root_account.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d7329412-13bd-44ba-a072-3387f804a106",
+   "source": "SigmaHQ/sigma",
+   "name": "Guest Account Enabled Via Sysadminctl",
+   "author": "Sohan G (D4rkCiph3r)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_sysadminctl_enable_guest_account.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:4f8cd681-7583-47a0-9f38-6337b7adf48a",
+   "source": "splunk/security_content",
+   "name": "Windows Guest Account Enabled Via Net.EXE",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_guest_account_enabled_via_net_exe.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

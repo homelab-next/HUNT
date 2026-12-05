@@ -1,0 +1,95 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a built-in or factory-set account to get in or keep access."
+benign = "Installers, imaging and break-glass procedures use built-in accounts; vCenter uses vpxuser; Kubernetes workloads use default service accounts; vendors maintain appliances with admin. These come from known addresses in maintenance windows. Any use outside that, or enabling a disabled one, needs an explanation."
+blind = "A changed or shared default password looks like normal admin use and logs may not say which person. Many devices and appliances record little. Local sign-ins at consoles may not be forwarded."
+next = ["T1078.003", "T1078.004", "T1110.001", "T1098", "T1136"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "macOS"
+why = "Default accounts such as root and Guest are enabled and used on macOS too."
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "4624 and 4625 for the built-in Administrator (SID ending -500) and Guest (-501), by logon type and source, whatever their current name."
+suspicious = "Network or remote interactive logons from workstations, any Guest logon, one password working on many hosts."
+carry = "Host, source, logon type, logon ID."
+basis = "analytic:AN1283"
+
+[[steps]]
+platform = "Windows"
+look = "Guest or Administrator being enabled or added to groups: net user ... /active:yes, 4722, 4732."
+suspicious = "Enabling followed by password set and membership in administrators or remote desktop users."
+carry = "Actor, account, command, groups."
+basis = "ref:splunk:4f8cd681-7583-47a0-9f38-6337b7adf48a"
+
+[[steps]]
+platform = "Linux"
+look = "SSH logins as root or image default users, noting password versus key."
+suspicious = "Password authentication, a new source or key, or success after failures."
+carry = "Source, method, key fingerprint, session commands."
+basis = "analytic:AN1284"
+
+[[steps]]
+platform = "macOS"
+look = "Root or Guest being switched on (dsenableroot, sysadminctl -guestAccount on) and logons by them."
+suspicious = "Enabled outside provisioning, from a script or remote session."
+carry = "Command, actor, later logons."
+basis = "ref:sigma:821bcf4d-46c7-4b87-bc57-9509d3ba7c11"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Sign-ins by the cloud root user or shipped service accounts, and policy or key changes they make."
+suspicious = "Any routine use of root, a new address, missing second factor, new access keys."
+carry = "Identity, address, client, operations."
+basis = "analytic:AN1285"
+
+[[steps]]
+platform = "ESXi"
+look = "root and vpxuser authentications by source."
+suspicious = "root over SSH from a workstation; vpxuser from anything other than vCenter."
+carry = "Source, host, session commands."
+basis = "analytic:AN1286"
+
+[[steps]]
+platform = "Network Devices"
+look = "Logins by shipped names such as admin or cisco, especially on appliances with little monitoring."
+suspicious = "Management login from outside the management network, or account renamed or password changed by it."
+carry = "Device, source, interface, configuration changes."
+basis = "analytic:AN1287"
+
+[disposition]
+confirm = "A default account was enabled or used from a source nobody can account for."
+refute = "Use matches a recorded maintenance or break-glass event and its source."
+open = "Shared account with no person attached. Reconstruct from the source host and rotate the credential."

@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone planted or altered content in a shared location so that others who open it run their code."
+benign = "Teams update shared scripts, installers, templates and macros; sync clients upload in bulk; build systems commit to shared repositories. Known authors, versioned changes and a matching request explain them. Check who changed it, whether their usual work touches that path, and what runs when others open it."
+blind = "File changes on unaudited shares leave no author. A trojanised legitimate file keeps its name and may keep its look. Opening by users on unmonitored devices is not seen."
+next = ["T1204.002", "T1547.009", "T1021.002", "T1195.002", "T1534"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Windows"
+look = "New or changed LNK, EXE, DLL, script or macro files on shares, with writing account and source."
+suspicious = "Shortcuts named like folders beside hidden originals; double extensions; one account writing into many folders quickly."
+carry = "Share, paths, hashes, writer, source."
+basis = "analytic:AN1298"
+
+[[steps]]
+platform = "Windows"
+look = "Processes on other hosts started from share paths after those writes, and what they do next."
+suspicious = "Several users launching the new file, followed by connections or persistence."
+carry = "Hosts, users, child processes."
+basis = "analytic:AN1298"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to scripts and binaries on NFS or SMB exports, then execution from those paths on clients."
+suspicious = "Existing shared script gains download or encoded lines; execute bit newly set."
+carry = "Diff, writer, executing hosts."
+basis = "analytic:AN1299"
+
+[[steps]]
+platform = "macOS"
+look = "App bundles, scripts or double-extension names such as document.docx.app written to network folders."
+suspicious = "Unsigned bundle posing as a document."
+carry = "Path, signer, writer, openers."
+basis = "analytic:AN1300"
+
+[[steps]]
+platform = "SaaS"
+look = "Uploads or replaced versions of executable, script, shortcut or archive types in shared folders, then others' downloads."
+suspicious = "New file type for that folder, an unfamiliar client or token, quick spread of downloads."
+carry = "File, uploader, address, downloaders."
+basis = "analytic:AN1301"
+
+[[steps]]
+platform = "Office Suite"
+look = "Shared documents or templates gaining macros, embedded objects or external references."
+suspicious = "A version change adding active content or a remote template by someone who does not maintain it."
+carry = "Version history, editor, remote address."
+basis = "analytic:AN1302"
+
+[disposition]
+confirm = "Shared content was altered by an unexplained actor and carries code or a redirect, particularly if others have run it."
+refute = "The change is an owner's recorded update and the content is clean."
+open = "The file is suspect but unproven. Quarantine a copy, list who opened it and check those hosts."
