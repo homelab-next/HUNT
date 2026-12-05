@@ -37,7 +37,7 @@ platform = "Windows"
 [[steps]]
 platform = "Windows"
 look = "New tasks: Security 4698, or TaskScheduler operational 106. Read the task XML: Command, Arguments, UserId, RunLevel, triggers, Hidden. Stack task name and action across hosts."
-suspicious = "On one or two hosts only; action in AppData, ProgramData, Temp or Users\\Public; script host with a URL or encoded text; SYSTEM or highest rights; hidden; a Microsoft-like name."
+suspicious = "Rare across hosts; action in AppData, ProgramData, Temp or Users\\Public; script host with a URL or encoded text; SYSTEM or highest rights; hidden; a Microsoft-like name."
 carry = "Task name, action, run-as, subject account, logon ID, host, time."
 basis = "analytic:AN1221"
 
@@ -58,7 +58,7 @@ basis = "writer"
 [[steps]]
 platform = "Windows"
 look = "Short-lived tasks: 4698 or 106 followed by run, then 4699 or 141 (deleted)."
-suspicious = "Created, run and deleted within about 10 minutes, or random-looking names. This is how remote execution tools borrow the scheduler."
+suspicious = "Created, run and deleted soon after (often minutes, sometimes much later), or random-looking names. This is how remote execution tools borrow the scheduler."
 carry = "The action that ran, its output file or redirect, account, source."
 basis = "writer"
 

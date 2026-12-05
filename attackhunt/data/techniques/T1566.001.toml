@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
-hypothesis = "A targeted email carried a file that a recipient saved or opened, and opening it ran code on that person's computer."
-benign = "Invoices, CVs and contracts arrive as documents and archives: sender has weeks of history, passes domain checks and opening starts only the viewer. Business add-ins and macros that start shells do so with the same command line on many hosts, long before this mail. Phishing exercises come from the agreed sender and infrastructure: confirm with its owner. Installers run from Downloads that match no mailed name or hash came from the web instead."
+hypothesis = "A targeted email delivered a malicious attachment to one or more recipients. Delivery is the technique; whether anyone opened it and code ran is a second question, answered separately."
+benign = "Invoices, CVs and contracts arrive as documents and archives: judge the content (no macro, script, executable or credential form) as well as the sender's history and domain checks. Business add-ins and macros that start shells do so on many hosts, long before this mail. Phishing exercises come from the agreed sender and infrastructure: confirm with its owner. Installers run from Downloads that match no mailed name or hash came from elsewhere."
 blind = "Webmail on unmanaged devices and personal mail leave no mail record. Exploits that stay inside the reader start no process. Encrypted archives and cloud links hide the content; a link with no attachment belongs to the spearphishing link technique. Users who open the file days later fall outside a short window. Mail that was deleted or never logged with hashes can only be matched by name."
 next = ["T1204.002", "T1059.001", "T1547.001", "T1053.005", "T1566.002", "T1534"]
 
@@ -73,6 +73,13 @@ basis = "analytic:AN0655"
 
 [[steps]]
 platform = "Windows"
+look = "The attachment itself, opened or not: get a copy; compute its hash; inspect it without running it for macros, scripts, shortcuts, embedded objects, disguised executables, remote templates or login forms; or detonate it in an isolated system."
+suspicious = "Content that runs or fetches code, or collects credentials, that the stated purpose does not need; type not matching the extension."
+carry = "Verdict on the file, hash, URLs inside. A malicious delivered file confirms the technique even if nobody opened it."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
 look = "On recipients' hosts, files written after delivery: under INetCache\\Content.Outlook, Downloads, %TEMP% (including Temp1_*.zip folders), with mark-of-the-web (Zone.Identifier, ZoneId=3). Mounted images show as a new drive letter."
 suspicious = "A name or hash from the mail; a script, shortcut or program extracted from an archive; a file inside an image, which often lacks the mark."
 carry = "Host, user, full path, hash, writing program, time first written."
@@ -80,7 +87,7 @@ basis = "analytic:AN0655"
 
 [[steps]]
 platform = "Windows"
-look = "Within 24 hours of delivery (then wider), children of winword, excel, powerpnt, outlook, onenote, the PDF reader or an archive tool."
+look = "From delivery onward (first day first, then later: mail is often opened late), children of winword, excel, powerpnt, outlook, onenote, the PDF reader or an archive tool."
 suspicious = "Such a parent starting cmd, powershell, wscript, cscript, mshta, rundll32, regsvr32, certutil or bitsadmin, or a program from a user-writable folder."
 carry = "Child image, full command line, parent command line (names the opened file), process ID, logon ID."
 basis = "analytic:AN0655"
@@ -94,15 +101,15 @@ basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "What that process tree wrote in the next hour: files under %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%, C:\\Users\\Public and the Startup folder."
+look = "What that process tree wrote, soon after and later: files under %APPDATA%, %LOCALAPPDATA%, %PROGRAMDATA%, C:\\Users\\Public and the Startup folder."
 suspicious = "New exe, dll, js, vbs or lnk; add-in or template files in Office startup folders; anything then launched or set to start at logon."
 carry = "Dropped paths and hashes, any persistence made."
 basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "Connections and name lookups by the opener and its children within 10 minutes of opening."
-suspicious = "A destination not seen in the estate in 30 days, a domain registered recently, a bare IP address, or an office program fetching a remote template."
+look = "Connections and name lookups by the opener and its children, from opening onward (delayed callbacks happen)."
+suspicious = "A destination not seen before in the estate (30 days is an example), a domain registered recently, a bare IP address, or an office program fetching a remote template."
 carry = "Domains, addresses, URLs; search every other host for them."
 basis = "analytic:AN0655"
 
@@ -122,6 +129,13 @@ basis = "analytic:AN0656"
 
 [[steps]]
 platform = "Linux"
+look = "The attachment itself, opened or not: take a copy, hash it and inspect it without running it for scripts, ELF binaries, desktop entries, macros or disguised types; or detonate it in isolation."
+suspicious = "Content that runs or fetches code, or collects credentials, that the stated purpose does not need; type not matching the extension."
+carry = "Verdict on the file, hash, URLs inside. A malicious delivered file confirms the technique even if nobody opened it."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
 look = "execve records after delivery where the program or its script argument lies in Downloads, /tmp or a mail client's profile or cache folder; and children of the mail client, file manager or office suite."
 suspicious = "A just-made file marked executable then run; soffice, the mail client or the viewer starting sh, python, curl or wget."
 carry = "Command line, user, parent, process ID, file path and hash."
@@ -129,8 +143,8 @@ basis = "analytic:AN0656"
 
 [[steps]]
 platform = "Linux"
-look = "Outbound flows from that host in the hour after the run."
-suspicious = "A destination new in 30 days, repeated at a regular interval, or on an unusual port."
+look = "Outbound flows from that host after the run, over hours and days."
+suspicious = "A destination new for the estate, repeated at a regular interval, or on an unusual port."
 carry = "Destinations; search all hosts for them."
 basis = "analytic:AN0656"
 
@@ -140,6 +154,13 @@ look = "Inbound mail with attachments such as dmg, pkg, zip, app, command, termi
 suspicious = "First-seen or lookalike domain, failed checks, password given in the body."
 carry = "Recipients, names, hashes, delivery time."
 basis = "analytic:AN0657"
+
+[[steps]]
+platform = "macOS"
+look = "The attachment itself, opened or not: take a copy, hash it and inspect it without running it for apps, installer scripts, disk images, terminal files, macros or login forms; or detonate it in isolation."
+suspicious = "Content that runs or fetches code, or collects credentials, that the stated purpose does not need; type not matching the extension."
+carry = "Verdict on the file, hash, URLs inside. A malicious delivered file confirms the technique even if nobody opened it."
+basis = "writer"
 
 [[steps]]
 platform = "macOS"
@@ -157,12 +178,12 @@ basis = "analytic:AN0657"
 
 [[steps]]
 platform = "macOS"
-look = "Connections by those processes in the hour after opening."
-suspicious = "A destination new in 30 days; curl or a script fetching a second file."
+look = "Connections by those processes after opening, over hours and days."
+suspicious = "A destination new for the estate; curl or a script fetching a second file."
 carry = "Destinations and downloaded hashes."
 basis = "writer"
 
 [disposition]
-confirm = "A delivered attachment (by name or hash) was written on a recipient's host and opening it led to a script, shell, dropped program or new outbound destination."
-refute = "The file is verified from a known sender, or every copy was unopened or opened with nothing but the viewer running and no new files or destinations."
-open = "Mail records or endpoint records are missing for some recipients, the archive could not be opened, or the viewer was exploited without a visible child. Retrieve the message and detonate it safely."
+confirm = "A delivered attachment is shown to be malicious, opened or not. Execution is confirmed separately, when opening it led to a script, shell, dropped program or new destination."
+refute = "Inspection of the file itself shows it is harmless and its sender is verified, or it is an agreed exercise. An unopened copy refutes only execution on that host, never the delivery."
+open = "The attachment cannot be retrieved or inspected (encrypted, deleted), or mail records are missing. Recover a copy from any recipient and detonate it safely."

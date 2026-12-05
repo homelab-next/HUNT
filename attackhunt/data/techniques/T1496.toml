@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is spending our resources for their own gain: processor or GPU time, network bandwidth, paid message sending, or a hosted service such as mail or AI models."
 benign = "Builds, rendering, backups, research jobs and indexing load processors for hours; they have an owner, a scheduler entry and a known binary. Autoscaling starts instances from the usual pipeline and region. Marketing sends, product launches and genuine sign-up surges raise message volume, with codes completed at the normal rate. Content delivery and sanctioned torrent or update seeding move bandwidth. Ask the owner and check the baseline for the same weekday."
-blind = "Throttled miners and off-hours work stay under usage starts. Rootkits hide processes from the host. Pools reached over TLS on 443 or through proxies defeat port checks. Without per-process or service-level records only the bill or total load shows it. Free-tier or unmonitored regions, personal devices and provider-side abuse are not seen."
+blind = "Throttled or off-hours use can sit inside normal variation. Rootkits hide processes from the host. Pools reached over TLS on 443 or through proxies defeat port checks. Without per-process or service-level records only the bill or total load shows it. Free-tier or unmonitored regions, personal devices and provider-side abuse are not seen."
 next = ["T1078", "T1053.005", "T1535", "T1578.002", "T1046"]
 
 [[evidence]]
@@ -85,15 +85,15 @@ need = "required"
 platform = "SaaS"
 
 [[triage]]
-if = "processor or GPU is the thing consumed: one process or workload above about 80% for 30+ minutes against its own baseline, or instances started in unused regions or large GPU types. Look for xmrig-like arguments (-o, --url, stratum+tcp, --donate-level, wallet strings), connections to 3333, 4444, 5555 or 14444, binaries in temp folders, jobs that restart them. Carry: process path, hash, command line, pool address, wallet, account that launched it, persistence"
+if = "processor or GPU is consumed: load added to a process or workload's own baseline, even modest if constant (throttled miners; 80% for 30 minutes is only a loud example), or instances in unused regions or large GPU types. Look for xmrig-like arguments (-o, --url, stratum+tcp, --donate-level, wallet strings), ports 3333, 4444, 5555 or 14444, binaries in temp folders, jobs that restart them. Carry: process path, hash, command line, pool address, wallet, launching account, persistence"
 then = "T1496.001"
 
 [[triage]]
-if = "bandwidth is consumed while processor use stays modest: sustained outbound or relayed traffic, for example egress several times the 30-day baseline for hours, or hundreds of short connections to unrelated destinations. Look for proxy-sharing or torrent clients (such as Honeygain, PacketStream, TraffMonetizer), their containers, or scanners like masscan. Carry: process or container, command line (account or token), peer addresses, bytes per day, how it was installed"
+if = "bandwidth is consumed while processor use stays modest: outbound or relayed traffic above the host's own history, in bursts or as a steady trickle totalled over weeks, or many short connections to unrelated destinations. Look for proxy-sharing or torrent clients (such as Honeygain, PacketStream, TraffMonetizer), their containers, or scanners like masscan. Carry: process or container, command line (account or token), peer addresses, bytes per day, how it was installed"
 then = "T1496.002"
 
 [[triage]]
-if = "a public form or API makes our service send text messages: one-time code or verification sends rise several times above the usual hour, to sequential numbers or one country or prefix with no customers, and few codes are ever entered (start: under 20% completed against a normal much higher). Look at the endpoint, source addresses, user agents and account creation. Carry: number prefixes, sources, endpoint, count and cost, first time"
+if = "a public form or API makes our service send text messages: one-time code or verification sends rise above their history, sharply or as a slow daily excess, to sequential numbers or one country or prefix with no customers, and fewer codes are entered than usual for that prefix. Look at the endpoint, source addresses, user agents and account creation. Carry: number prefixes, sources, endpoint, count and cost, first time"
 then = "T1496.003"
 
 [[triage]]

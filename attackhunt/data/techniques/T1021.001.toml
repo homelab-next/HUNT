@@ -36,22 +36,22 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "On targets: 4624 type 10 (also type 7 reconnects; with network level authentication a type 3 comes first). TerminalServices logs: RemoteConnectionManager 1149, LocalSessionManager 21 and 25. Stack source, account and target over 30 days."
+look = "On targets: 4624 type 10 (with network level authentication a type 3 comes first). TerminalServices logs: RemoteConnectionManager 1149, LocalSessionManager 21. Type 7 is an unlock, not an RDP logon or reconnect. Stack source, account and target over 30 days or more."
 suspicious = "A first-seen source, account and target combination; workstation to workstation; a service account; hours the account never works."
 carry = "Source address, account, target, logon ID, session ID, start time."
 basis = "analytic:AN0931"
 
 [[steps]]
 platform = "Windows"
-look = "Reconnect and disconnect: 4778 and 4779 give client name and client address for the session."
-suspicious = "Client name that fits no naming standard, a session taken up from a different client than the one that left it, or tscon.exe run as SYSTEM (session takeover)."
+look = "Reconnects and disconnects: 4778 and 4779 (LocalSessionManager 25 and 24) give session name, client name and address. Session name RDP-Tcp marks remote; Console is local switching."
+suspicious = "A client name that fits no naming standard, a session resumed from a different client than the one that left it, or tscon.exe run as SYSTEM (session takeover)."
 carry = "Client names and addresses, session ID, accounts involved."
-basis = "analytic:AN0931"
+basis = "writer"
 
 [[steps]]
 platform = "Windows"
 look = "On the source host: mstsc.exe /v:, connections to port 3389, 4648 naming the target, RDPClient operational 1024, and HKCU\\Software\\Microsoft\\Terminal Server Client\\Servers."
-suspicious = "A process other than mstsc.exe connecting to 3389; one host reaching several targets in an hour; a user who never ran an RDP client before."
+suspicious = "A client connecting to 3389 that is not on the approved list (mstsc.exe plus sanctioned remote clients and management tools); more targets than that user's history, even one a day; a user who never ran an RDP client before."
 carry = "Source process, user on the source, all targets tried; how that source was reached."
 basis = "writer"
 
@@ -71,7 +71,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "Activity in the session: processes carrying its logon ID in the first hour; files from \\\\tsclient\\ paths; new files in the profile."
+look = "Activity in the session: processes carrying its logon ID from logon to logoff and after (first hour first); files from \\\\tsclient\\ paths; new files in the profile."
 suspicious = "Discovery commands, shells run elevated, credential dumping, tools copied from the client drive, security settings changed."
 carry = "Commands, file hashes, further accounts used."
 basis = "analytic:AN0931"
@@ -79,7 +79,7 @@ basis = "analytic:AN0931"
 [[steps]]
 platform = "Windows"
 look = "Onward movement: new 3389 or administrative connections from the target during the session."
-suspicious = "A chain, host A to B then B to C, within hours, or the same source and account reaching many hosts in succession."
+suspicious = "A chain, host A to B then B to C, over hours or days, or the same source and account reaching many hosts in succession."
 carry = "The full path of hosts and accounts; repeat from step 1 on each."
 basis = "analytic:AN0931"
 

@@ -43,7 +43,7 @@ basis = "analytic:AN1252"
 
 [[steps]]
 platform = "Windows"
-look = "The parent of each PowerShell start, compared with what started it on this host and across hosts over 30 days."
+look = "The parent of each PowerShell start, compared with what started it on this host and across hosts over its history."
 suspicious = "Office programs, wscript, cscript, mshta, w3wp, sqlservr, wmiprvse (remote WMI), wsmprovhost (remoting), services.exe or a task start that is new for the host."
 carry = "Parent command line; for remote parents, the source of the matching network logon."
 basis = "analytic:AN1252"
@@ -51,9 +51,9 @@ basis = "analytic:AN1252"
 [[steps]]
 platform = "Windows"
 look = "Script block text (4104, rebuild by block ID) and module logging (4103). Search DownloadString, Invoke-WebRequest, Net.WebClient, IEX, FromBase64String, Reflection.Assembly, Add-Type with DllImport, VirtualAlloc, AmsiUtils."
-suspicious = "Two or more together, split or concatenated strings, backticks, character arrays, or a 4104 logged as Warning (flagged by PowerShell itself)."
+suspicious = "Any one is worth reading, more together more so; split or concatenated strings, backticks, character arrays, or a 4104 logged as Warning (flagged by PowerShell itself)."
 carry = "URLs, domains, paths, accounts, target hosts named in the script."
-basis = "analytic:AN1252"
+basis = "writer"
 
 [[steps]]
 platform = "Windows"
@@ -72,7 +72,7 @@ basis = "analytic:AN1252"
 [[steps]]
 platform = "Windows"
 look = "Children and connections of each suspect PowerShell process."
-suspicious = "Discovery commands (whoami, net, nltest) in quick succession, schtasks or rundll32 starts, a connection to a destination new in 30 days, or any inbound script run from it to another host."
+suspicious = "Discovery commands (whoami, net, nltest) in quick succession, schtasks or rundll32 starts, a connection to a destination new for the host, or any inbound script run from it to another host."
 carry = "Destinations, dropped files, child command lines, remote hosts."
 basis = "analytic:AN1252"
 

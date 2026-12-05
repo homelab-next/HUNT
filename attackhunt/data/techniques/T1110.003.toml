@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "One source or cooperating group tried one or a few passwords against many accounts, staying under per-account lockout limits, and may have found one that works."
 benign = "A service, task or phone with a stale password: one account, many tries, one source. Scanners and monitoring with credential lists: known host, same names on a schedule, covered by a ticket. VPN gateways, terminal servers and proxies gather many users' typos behind one address: names match who normally uses it and most succeed within minutes. Mondays and password expiry raise failures, spread over each user's own usual sources."
-blind = "Logs never hold the password tried, so 'same password' is inferred from shape. Sprays below the thresholds or spread across addresses and days blend with typos. A correct first guess leaves only a success. Domain controllers without Kerberos and credential validation auditing, local accounts on unmonitored hosts, and appliances or applications that check passwords themselves are not seen. macOS, network devices, containers, mail suites and SaaS have no written steps here."
+blind = "Logs never hold the password tried, so 'same password' is inferred from shape. Sprays slow or scattered enough to stay inside normal failure history blend with typos. A correct first guess leaves only a success. Domain controllers without Kerberos and credential validation auditing, and local accounts, devices or applications that send no records, are not seen. ESXi and IaaS have no MITRE analytic and no steps here."
 next = ["T1078", "T1087.002", "T1021.001", "T1110.004", "T1098.005", "T1114.003"]
 
 [[evidence]]
@@ -34,24 +34,69 @@ id = "user-account-modification"
 need = "helpful"
 platform = "Identity Provider"
 
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "SaaS"
+
 [[steps]]
 platform = "Windows"
 look = "Failed sign-ins: on domain controllers 4771 (code 0x18) and 4776 (0xC000006A); on hosts 4625 (SubStatus 0xC000006A). Per source (client address or workstation), count distinct accounts in 30-minute windows."
-suspicious = "Start at 10+ accounts from one source with 1-3 failures each. Many failures on one account is guessing, not spraying."
+suspicious = "More distinct accounts than that source normally fails for (for example 10+), 1-3 failures each. Many failures on one account is guessing, not spraying."
 carry = "Source address and workstation name, account list, first and last attempt, protocol (Kerberos, NTLM, logon type)."
 basis = "analytic:AN1336"
 
 [[steps]]
 platform = "Windows"
-look = "Slow spray: per source over 1 and 7 days, distinct accounts and failures per account. Also per hour domain-wide: accounts with exactly one bad password."
-suspicious = "30+ accounts a day at 1-2 failures each; rounds spaced just beyond the lockout observation window; an hour at 3x the same hour in the prior two weeks with no one source (distributed)."
+look = "Slow spray: per source over 1, 7 and 30 days, distinct accounts and failures per account. Also per hour domain-wide: accounts with exactly one bad password."
+suspicious = "A distinct-account total above the source's own history, even a few new names a day; rounds spaced just beyond the lockout observation window; an hour well above the same hour in earlier weeks (for example 3x) with no one source (distributed)."
 carry = "All participating sources, the interval between rounds, targeted accounts."
 basis = "writer"
 
 [[steps]]
 platform = "Windows"
 look = "Shape of the target list: unknown names (4768 code 0x6, 0xC0000064), disabled or locked ones (0x12, 0xC0000072, 0xC0000234), lockouts (4740, caller computer), order of names."
-suspicious = "One in ten or more unknown or disabled, names tried in directory or alphabetical order, or targets from unrelated teams that share no application."
+suspicious = "A larger share of unknown or disabled names than usual (for example one in ten), names tried in directory or alphabetical order, or targets from unrelated teams that share no application."
 carry = "Which targets exist. A list matching the directory points to earlier account enumeration from an inside foothold."
 basis = "writer"
 
@@ -65,7 +110,7 @@ basis = "writer"
 [[steps]]
 platform = "Windows"
 look = "If a source is one of your hosts, read it for 4648 (logon with explicit credentials) and for the process named there, and for the user running that process."
-suspicious = "One process or session producing 4648 for 10+ different account names within 30 minutes, especially a shell, script interpreter or a binary in a user-writable folder."
+suspicious = "One process or session producing 4648 for more account names than it ever has, in minutes or over days, especially a shell, script interpreter or a binary in a user-writable folder."
 carry = "Process path, process ID, the account that ran it, host; hunt how that host was first reached."
 basis = "writer"
 
@@ -79,7 +124,7 @@ basis = "writer"
 [[steps]]
 platform = "Linux"
 look = "sshd and PAM records: 'Failed password for <user>' and 'Failed password for invalid user <user>' from one address. Count distinct user names per source over 30 minutes and over 24 hours, across all hosts together."
-suspicious = "Start at 10+ distinct names in 30 minutes, or 30+ in a day, with 1-3 tries each. One attempt per host per name across many hosts is still one spray."
+suspicious = "More distinct names than the source's history (for example 10+ in 30 minutes), 1-3 tries each; also total them over weeks. One attempt per host per name across many hosts is still one spray."
 carry = "Source address, name list, hosts tried, time range, client pattern (preauth disconnects)."
 basis = "analytic:AN1337"
 
@@ -93,21 +138,21 @@ basis = "writer"
 [[steps]]
 platform = "Linux"
 look = "Local spraying from a foothold: su or PAM failures ('authentication failure', 'FAILED SU') grouped by the calling user and terminal."
-suspicious = "One caller failing su to 5+ different target users within minutes; a person mistypes one target, repeatedly."
+suspicious = "One caller failing su to several different target users, close together or spread over days; a person mistypes one target, repeatedly."
 carry = "Calling account, terminal or session, targets, any success; hunt how the caller got its shell."
 basis = "writer"
 
 [[steps]]
 platform = "Identity Provider"
 look = "Failed sign-ins grouped by source address, and by address owner (network provider): distinct users per hour, failure reason, application and user agent."
-suspicious = "Start at 10+ users from one address in an hour, 1-3 failures each, reason bad password, one user agent."
+suspicious = "More users than that address normally fails for (for example 10+ in an hour; also total over days), 1-3 failures each, reason bad password, one user agent."
 carry = "Addresses, provider, user agent, target application, users targeted."
 basis = "analytic:AN1339"
 
 [[steps]]
 platform = "Identity Provider"
 look = "Distributed spray: many addresses with one or two tries each. Group failures by user agent, client application and protocol, especially ones that skip multi-factor (basic authentication for mail, password grant)."
-suspicious = "One uncommon client signature failing for 50+ users in a day from many addresses, or legacy protocol use for users who never used it in 30 days."
+suspicious = "One uncommon client signature failing for many more users than it ever did, over a day or weeks, from many addresses, or legacy protocol use for users who never used it in 30 days."
 carry = "The signature and its full address set; use it to search for successes."
 basis = "writer"
 
@@ -123,6 +168,104 @@ platform = "Identity Provider"
 look = "For exposed accounts, changes and activity in the following 7 days: new multi-factor method or device, application consent, mail forwarding or inbox rules, bulk downloads."
 suspicious = "Any of these from the spray address, its provider or a first-seen device."
 carry = "Changes to undo, and data touched."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Unified log failures from loginwindow and authd, plus sshd and screen sharing where remote access is on. Group by source (address or local session) and count distinct user names, across all Macs together."
+suspicious = "One source failing for several users with few tries each, more than it ever has; the same names on many Macs."
+carry = "Source, names tried, Macs, service, first and last time."
+basis = "analytic:AN1338"
+
+[[steps]]
+platform = "macOS"
+look = "Local guessing from a foothold: process starts of dscl with -authonly, or su, run repeatedly with changing user names, and their parent."
+suspicious = "A script, shell or unfamiliar app testing passwords for more than one account. A password on the command line may be visible: handle it as a secret."
+carry = "Parent process, user, accounts tested, script path."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Successful logins (local, SSH, screen sharing) for any tried name during and after the failures."
+suspicious = "A success from the same source, or for an account from a source it never used."
+carry = "Account, Mac, session times; then its commands and new LaunchAgents or keys."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Authentication failures in AAA records (TACACS+, RADIUS) and device syslog. Group by source address across all routers, switches and other devices, and count distinct user names."
+suspicious = "One source failing for several accounts, or one device after another with the same names, including default names such as admin or root."
+carry = "Source, names, devices, protocol (SSH, Telnet, web), times."
+basis = "analytic:AN1340"
+
+[[steps]]
+platform = "Network Devices"
+look = "Where each source sits: compare with the management hosts allowed to administer devices. Include devices that check local accounts and log only themselves."
+suspicious = "Any management login attempt from a user segment, an outside address or a host never seen administering, however few the tries."
+carry = "Source host; hunt how it was reached."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Successes for tried names from that source, then command accounting: new local users, access list, logging or AAA changes, configuration copies."
+suspicious = "A success after the failures, or a change with no change record."
+carry = "Account, device, commands run, destination of any copy."
+basis = "writer"
+
+[[steps]]
+platform = "Containers"
+look = "Failed authentication at the cluster API server, container API, registry and dashboard, and failed logins to shells in containers. Group by source address and count user names or credentials rejected."
+suspicious = "One source failing under many names. Rejected API requests often carry no user name: then count by source and client over days."
+carry = "Source address, user agent, endpoint, names, times."
+basis = "analytic:AN1341"
+
+[[steps]]
+platform = "Containers"
+look = "Any request from those sources that authenticated: afterwards pod creation, exec into pods, secret reads, role bindings, new service account tokens."
+suspicious = "A success after failures, or such actions from an address that never administered the cluster."
+carry = "Identity, objects touched, images started."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Failed mail and office sign-ins (webmail, IMAP, POP, SMTP submission, device sync and mail web services). Group by source and count distinct mailboxes, per hour and over weeks."
+suspicious = "One source failing for more mailboxes than it ever has, 1-3 tries each."
+carry = "Source, protocol, client string, mailboxes."
+basis = "analytic:AN1342"
+
+[[steps]]
+platform = "Office Suite"
+look = "Spread across addresses: group failures by client string and protocol, especially protocols that accept a password alone."
+suspicious = "One signature reaching many mailboxes from changing addresses, or a legacy protocol used for users who never used it."
+carry = "The signature and address set."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Successes from those sources or signatures, then inbox rules, forwarding, delegation and bulk mail or file access."
+suspicious = "Any success; these changes from the same source or a first-seen device."
+carry = "Exposed mailboxes, changes to undo, mail read or sent."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "The application's failed sign-ins. Group by source and by client signature, count distinct accounts per hour and over weeks."
+suspicious = "Failures reaching more accounts than that source or signature ever has, few tries each; the same signature from many addresses."
+carry = "Sources, signature, accounts, sign-in method."
+basis = "analytic:AN1343"
+
+[[steps]]
+platform = "SaaS"
+look = "Sign-ins that skip single sign-on: local application passwords, legacy or API login endpoints, accounts without multi-factor."
+suspicious = "Password attempts on accounts that normally arrive through single sign-on."
+carry = "Accounts with a local password, endpoint used."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Successes for tried accounts, then new API tokens, integrations, exports and administrator changes."
+suspicious = "Any success from a spray source; these actions from it or from a first-seen client."
+carry = "Tokens and integrations to revoke, data exported."
 basis = "writer"
 
 [disposition]
