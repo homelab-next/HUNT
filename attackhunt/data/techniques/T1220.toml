@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone ran script code hidden in an XSL stylesheet through wmic.exe or msxsl.exe so that a trusted program executed it."
-benign = "Administration and inventory scripts use wmic with built-in output formats such as /format:list, /format:csv or /format:table. Some wmic queries (os locale or last boot time) load vbscript.dll on their own. Developers may transform XML with msxsl from a build folder. Check what the format argument or stylesheet points to."
+benign = "Administration and inventory scripts use wmic with built-in output formats such as /format:list, /format:csv or /format:table. Some wmic queries (os locale or last boot time) load vbscript.dll on their own. Developers may transform XML with msxsl from a build folder. Check what the format argument or stylesheet points to. Administrators run winrm.vbs with formatted output from the system folder's script host, which reads the system's own stylesheet."
 blind = "Other programs that process XSL through MSXML are not covered. A local stylesheet with an ordinary name shows nothing odd on the command line; only file content does. Renamed copies need original file name or hash. Without module load records the script engine use is unseen."
 next = ["T1047", "T1105", "T1059.005", "T1059.007", "T1218", "T1566.001"]
 
@@ -60,6 +60,13 @@ look = "What the process did next: children, files written and connections made 
 suspicious = "A shell, interpreter or new binary spawned; a parent that is a document viewer, script host or remote execution service."
 carry = "Process tree, dropped files, destinations."
 basis = "analytic:AN0581"
+
+[[steps]]
+platform = "Windows"
+look = "winrm.vbs run with -format:pretty or -format:text, which host runs it, and from where; look for WsmPty.xsl or WsmTxt.xsl files outside System32."
+suspicious = "cscript copied to another folder (match original file name) beside one of those stylesheet names, or a new or changed copy of the stylesheet anywhere."
+carry = "Script host path, stylesheet content and hash, writer, command line."
+basis = "writer"
 
 [disposition]
 confirm = "wmic or msxsl processed a stylesheet that contains script with no administrative purpose, or fetched one from an unrecognised location."

@@ -36,21 +36,21 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "Writes under the user's Software\\Classes shell\\open\\command keys (ms-settings, mscfile, Folder) including DelegateExecute, App Paths entries and the Environment\\windir value."
+look = "Writes under the user's Software\\Classes shell\\open\\command keys (ms-settings, mscfile, Folder, AppX package class names used by the Store reset tool) including DelegateExecute, App Paths entries and the Environment\\windir value."
 suspicious = "Any of these set by a script or unfamiliar program, especially followed within minutes by fodhelper, computerdefaults, eventvwr, sdclt or the SilentCleanup task, then removed."
 carry = "Key, data, writer, SID, times."
 basis = "ref:splunk:909f8fd8-7ac8-11eb-a1f3-acde48001122"
 
 [[steps]]
 platform = "Windows"
-look = "Children of auto-elevated programs (fodhelper, computerdefaults, eventvwr, sdclt, wsreset, slui, cmstp, consent) with high or system integrity."
+look = "Children of auto-elevated programs (fodhelper, computerdefaults, eventvwr, sdclt, wsreset, slui, cmstp, consent, and auto-elevated tools with file dialogs such as odbcad32 or eudcedit) with high or system integrity; also new Event Viewer RecentViews files written by another program before eventvwr starts."
 suspicious = "A shell, script host or a program from a user-writable folder as child; medium-integrity grandparent with no prompt. werfault alone is often benign."
 carry = "Chain with integrity levels, command lines, hashes."
 basis = "analytic:AN1094"
 
 [[steps]]
 platform = "Windows"
-look = "Libraries loaded by auto-elevated or mmc processes from user-writable or look-alike paths, and files created in a folder such as \"C:\\Windows \\\" with a trailing space."
+look = "Libraries loaded by auto-elevated or mmc processes from user-writable or look-alike paths (for example iscsicpl picking up ISCSIEXE.dll from the user's WindowsApps folder), and files created in a folder such as \"C:\\Windows \\\" with a trailing space."
 suspicious = "Unsigned library in an elevated Windows binary, a copied system executable beside a new DLL, or any trusted-directory imitation."
 carry = "Paths, hashes, creator, load time."
 basis = "ref:splunk:de8cc077-2dba-4060-af78-c98b3cfc5407"

@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone ran their code inside a virtual machine or emulator on a host so that the host's monitoring does not see it."
-benign = "Developers, testers and IT staff run virtual machines; container and subsystem features start VMs without the user noticing; servers run headless VMs by design. Check the host's role, who installed the software, and whether the image is on an approved list."
+benign = "Developers, testers and IT staff run virtual machines; container and subsystem features start VMs without the user noticing; servers run headless VMs by design. Check the host's role, who installed the software, and whether the image is on an approved list. Testers open Windows Sandbox interactively to try untrusted files, usually with no logon command and read-only or no mapped folders."
 blind = "Activity inside the guest is invisible to host process records. Bridged guest traffic appears as a separate unknown machine. Images copied to a host but never run look like any large file."
 next = ["T1486", "T1021", "T1135", "T1219"]
 
@@ -96,6 +96,13 @@ platform = "Windows"
 look = "Network and share records for addresses or hostnames belonging to the guest, and host files accessed through shared folders."
 suspicious = "An unknown machine behind this host reading or encrypting many files."
 carry = "Guest address and name, shares, volume of access."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Windows Sandbox: wsb.exe or WindowsSandbox.exe starts, .wsb files and inline configurations carrying a logon command or mapped host folders, wsb exec into a running sandbox, and the feature being enabled."
+suspicious = "A configuration that runs a command at logon, maps user or system folders writable, or comes from a script, download or task, on a host with no testing need."
+carry = "Configuration text, mapped folders, command, parent, user."
 basis = "writer"
 
 [disposition]

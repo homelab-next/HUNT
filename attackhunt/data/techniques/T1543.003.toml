@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone created or changed a Windows service or driver so that their code runs with high privilege and starts again after reboot."
-benign = "Software installs and upgrades register services: signed binaries under Program Files or System32, present on many hosts, from an installer in a deployment window. Updaters and some support tools install a service, use it and remove it each run. Management tools create services remotely from known servers under known accounts. Driver and hardware utility packages load signed kernel drivers. Judge by spread, signer, path and who installed it."
+benign = "Software installs and upgrades register services: signed binaries under Program Files or System32, present on many hosts, from an installer in a deployment window. Updaters and some support tools install a service, use it and remove it each run. Management tools create services remotely from known servers under known accounts. Driver and hardware utility packages load signed kernel drivers. Judge by spread, signer, path and who installed it. DNS plug-in libraries are rare; one in use should be known to the DNS owners, while ordinary dnscmd zone and record work does not touch that setting."
 blind = "Direct registry writes and API calls on an existing service may log no install event. A swapped binary or script behind an unchanged service path shows only in file records. A signed vulnerable driver looks legitimate except by its hash or version. Services older than retention show only by listing hosts. A rootkit driver may hide its own entry. 4697 needs system extension auditing."
 next = ["T1569.002", "T1574.011", "T1068", "T1036.004", "T1112", "T1021.002"]
 
@@ -79,6 +79,13 @@ platform = "Windows"
 look = "Hiding: sc.exe sdset on a service, and registry service keys that the service manager listing on the host does not show."
 suspicious = "A security descriptor that denies query or stop to administrators; a key with an image path but absent from the listing."
 carry = "Service name, descriptor, who set it."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Services that load a library named in their settings, such as the DNS server plug-in: dnscmd with /config /serverlevelplugindll, or writes to ServerLevelPluginDll under the DNS service's Parameters key, and the next service restart."
+suspicious = "Any value set outside a documented product, above all a share path or user-writable file, or set by a DNS administrator account from a workstation."
+carry = "Value, library path and hash, account, source host, restart time."
 basis = "writer"
 
 [disposition]
