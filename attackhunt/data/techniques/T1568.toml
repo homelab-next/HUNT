@@ -1,0 +1,57 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware is working out its control server's name, address or port at run time, so the destination keeps changing and a fixed blocklist misses it."
+benign = "Content delivery networks and load balancers return changing addresses with short TTLs. Security and reputation services encode data in odd-looking names. Browsers probe random names to detect DNS hijacking. Dynamic DNS is used by home labs and remote access. Identify the domain owner and the process asking before judging a name by its shape."
+blind = "Encrypted DNS and resolvers that are not logged hide the lookups. Names derived from public web content or blockchain records look like ordinary web requests. An implant that resolves rarely and caches the result leaves little to count."
+next = ["T1071.004", "T1008", "T1105", "T1090", "T1572"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[triage]]
+if = "one name keeps resolving to a rotating set of many unrelated addresses with short TTLs, or its name servers rotate. The name is stable; what is behind it moves. Carry: name, answers over time, TTLs, address owners, asking process"
+then = "T1568.001"
+
+[[triage]]
+if = "one host or process asks for many different, machine-made or word-joined names, most not existing, until one resolves; the set changes with the date. The name itself moves. Carry: names, failure count, the one that resolved, process"
+then = "T1568.002"
+
+[[triage]]
+if = "a name resolves normally but the connection then goes to an address or port that is not the answer given and follows from it by arithmetic. Carry: answer, actual destination and port, process"
+then = "T1568.003"
+
+[disposition]
+confirm = "A process with no reason to do so resolves or computes changing destinations and then talks to them, matching one of the three patterns."
+refute = "The domain and process belong to a known delivery network, product or test, and connections go where the answers say."
+open = "Only odd names or address churn are seen, with no process. Capture resolver logs with answers and the client process, and check the dynamic DNS or wildcard DNS provider; other schemes (web dead drops) belong to the parent."

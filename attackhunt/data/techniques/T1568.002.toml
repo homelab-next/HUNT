@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware is generating domain names from an algorithm and trying them until one answers, to find its control server."
+benign = "Browsers query random names to detect interception. Security, anti-spam and reputation lookups encode hashes in names. Delivery networks use random-looking labels under a few known parent domains. Typos and stale configuration give failures for the same few names. A DGA gives many different registrable domains, not just labels, from one client, mostly failing. Developer tunnel and wildcard DNS names have known providers."
+blind = "Dictionary-word DGAs look like real names and pass entropy tests. Low-rate generation hides in normal failures. Encrypted DNS or an external resolver removes the queries. If the first name tried works, there are no failures. A seed taken from public content cannot be predicted from our logs."
+next = ["T1568.001", "T1568.003", "T1071.004", "T1583.001", "T1008"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Per host and process, distinct registrable domains looked up and the share that fail (DNS query records with status), in time windows, against the host's usual level."
+suspicious = "A burst of never-seen domains mostly returning name-not-found, from one process; random letters, or two or three joined words of similar length under cheap endings."
+carry = "Name list, failure ratio, process, times."
+basis = "analytic:AN1178"
+
+[[steps]]
+platform = "Windows"
+look = "The names that did resolve inside such a burst, and connections to them."
+suspicious = "One success among many failures followed by a connection, especially to a newly registered domain; the same burst recurring daily or hourly with different names."
+carry = "Resolved domain, address, port, bytes, other hosts asking."
+basis = "analytic:AN1178"
+
+[[steps]]
+platform = "Windows"
+look = "The querying process: image path, signer, parent, persistence."
+suspicious = "An unsigned or newly written binary, or rundll32 or a script host with no network role."
+carry = "Hash, path, command line, how it starts."
+basis = "analytic:AN1178"
+
+[[steps]]
+platform = "Linux"
+look = "Resolver logs for name-not-found rates per client; join to socket or process audit where present."
+suspicious = "A python, shell or unfamiliar daemon asking for many generated names; dig or host run in a loop by a script."
+carry = "Client, names, script path, uid."
+basis = "analytic:AN1179"
+
+[[steps]]
+platform = "macOS"
+look = "DNS failures and random-looking names per client, joined to process records."
+suspicious = "A non-browser app or launch job producing the bursts."
+carry = "Process, persistence item, names."
+basis = "analytic:AN1180"
+
+[[steps]]
+platform = "ESXi"
+look = "Hypervisor and guest lookups in resolver logs, separated by source address."
+suspicious = "Bursts of failing names from the management address, or from one guest. A guest burst is hunted inside the guest."
+carry = "Source, names, resolved ones."
+basis = "analytic:AN1181"
+
+[disposition]
+confirm = "One process produces bursts of generated names, mostly failing, and talks to the one that resolves; or the names match a known algorithm."
+refute = "The names belong to a product's lookups or a browser probe from a known signed process, with no follow-on connection of concern."
+open = "Bursts are seen in resolver logs but the client sits behind a forwarder. Get logs nearer the host to name the machine and process."

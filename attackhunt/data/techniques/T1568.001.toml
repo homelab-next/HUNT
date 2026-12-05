@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware reaches its control server through one domain whose addresses (and perhaps name servers) are swapped rapidly across many compromised hosts."
+benign = "Content delivery networks, cloud load balancers, time pools and large web services return many addresses with short TTLs. Their answers stay inside a few provider networks and the domains are old and widely used. Fast flux answers spread across many unrelated networks, often consumer lines in many countries, for a young or rare domain. Round robin over a fixed small set is not flux."
+blind = "Needs resolver logs that keep answers and TTLs over time; query-only logs cannot show rotation. Encrypted or external DNS bypasses them. A caching resolver hides how often the authoritative answer changes. Slow rotation, or flux behind a proxy the host never resolves, is missed."
+next = ["T1568.002", "T1568.003", "T1583.001", "T1071.004", "T1090"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "passive-dns"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "passive-dns"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "passive-dns"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "passive-dns"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Per queried name over days: distinct addresses returned, distinct networks (ASNs) and countries, and TTLs. Compare with what your estate's busiest domains normally show."
+suspicious = "A rare or young domain whose answers keep adding addresses across unrelated networks with TTLs of minutes (for example, dozens in a day)."
+carry = "Domain, answer list with times, TTLs, networks."
+basis = "analytic:AN1331"
+
+[[steps]]
+platform = "Windows"
+look = "Which process asks and connects: join DNS query and connection records to process creation."
+suspicious = "A script host, office program or binary from a user folder repeatedly resolving the name and connecting to a different address each time, on the same port with similar sizes."
+carry = "Process, parent, hash, user, addresses used."
+basis = "analytic:AN1331"
+
+[[steps]]
+platform = "Windows"
+look = "History of the domain from passive DNS and registration data, including its name server records and their addresses."
+suspicious = "Name servers that themselves rotate (double flux), recent registration, many past addresses in access networks."
+carry = "Name servers, registrar, first-seen date, sibling domains."
+basis = "evidence:passive-dns"
+
+[[steps]]
+platform = "Linux"
+look = "Resolver logs with answers, and flows following them, per source host."
+suspicious = "A server or non-browser process (python, curl) querying one name often, each connection to a new address."
+carry = "Host, domain, addresses, interval, process if known."
+basis = "analytic:AN1332"
+
+[[steps]]
+platform = "macOS"
+look = "Resolver answers or flows joined to the process making them."
+suspicious = "A launch job or unsigned app polling one domain whose address changes between polls."
+carry = "Process path, persistence item, domain, addresses."
+basis = "analytic:AN1333"
+
+[[steps]]
+platform = "ESXi"
+look = "Hypervisor DNS lookups in syslog or resolver logs, and the configured DNS servers."
+suspicious = "The management address resolving a name outside vendor and internal domains whose answers rotate; DNS settings changed without a record."
+carry = "Host, name, answers, who changed settings."
+basis = "analytic:AN1334"
+
+[disposition]
+confirm = "A process without a business purpose follows a domain whose addresses churn across unrelated networks, and other evidence ties it to unwanted code."
+refute = "The domain belongs to a known delivery or cloud service and the answers stay in that provider's networks."
+open = "Rotation is seen but the client or domain owner is unknown. Collect more answer history, find the process and isolate if it has no explanation."

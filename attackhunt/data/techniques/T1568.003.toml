@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malware computes the real control address or port from the values in a DNS answer, then connects to the computed destination instead of the answered one."
+benign = "Service discovery legitimately takes ports from SRV records, and applications take ports from configuration. Proxies, NAT and VPN clients make the connected address differ from the answer. DNS block lists answer with coded addresses that are never connected to. Passive FTP, media and peer-to-peer software use varied ports. Confirm the arithmetic: the destination must follow from the answer, repeatedly."
+blind = "Without both DNS answers and the process's connections nothing can be matched. A formula you do not know can only be inferred from repeats. Answers cached before logging, encrypted DNS, or a destination computed by a keyed scheme hide the link."
+next = ["T1571", "T1568.001", "T1568.002", "T1071.004", "T1008"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "DNS query results per process next to that process's connections in the following seconds to minutes (DNS query and network connection records)."
+suspicious = "The process resolves a name, never connects to the returned address, and connects to another address, or to the same one on an odd port."
+carry = "Process, name, answer, actual destination and port, gap."
+basis = "analytic:AN0728"
+
+[[steps]]
+platform = "Windows"
+look = "Over several days, the destination ports and addresses of that process against the answers it got."
+suspicious = "Port changes when the answer's octets change, in a consistent way; several lookups combined into one destination; answers in reserved or implausible ranges."
+carry = "Pairs of answer and destination, apparent formula."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The process itself: path, signer, parent, start method."
+suspicious = "Unsigned or recently written code, or a system process that should not resolve external names."
+carry = "Hash, command line, persistence."
+basis = "analytic:AN0728"
+
+[[steps]]
+platform = "Linux"
+look = "Resolver answers with connection records per process or host."
+suspicious = "A daemon or script connecting on a high port right after each lookup, with the port differing between answers."
+carry = "uid, binary, answers, destinations."
+basis = "analytic:AN0729"
+
+[[steps]]
+platform = "macOS"
+look = "DNS answers and later connections of non-browser processes."
+suspicious = "Repeated lookup then connection to a destination not in the answer, from an unsigned app or launch job."
+carry = "Process, name, answer, destination."
+basis = "analytic:AN0730"
+
+[[steps]]
+platform = "ESXi"
+look = "Flows from hypervisor and guest addresses following their DNS responses."
+suspicious = "Management address traffic to varying high ports that no vendor service uses, shortly after external lookups."
+carry = "Source, answers, ports, host."
+basis = "analytic:AN0731"
+
+[disposition]
+confirm = "A process repeatedly connects to destinations or ports that can be derived from DNS answers and not otherwise explained."
+refute = "The difference is due to a proxy, NAT, SRV record or documented configuration."
+open = "Mismatch is seen once, or the formula does not hold. Capture traffic and answers for longer or examine the binary for the calculation."
