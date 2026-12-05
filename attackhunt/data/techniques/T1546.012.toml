@@ -40,7 +40,7 @@ basis = "ref:sigma:36803969-5421-41ec-b92f-8500f79c23b0"
 
 [[steps]]
 platform = "Windows"
-look = "List every IFEO subkey with Debugger or UseFilter subkeys and every SilentProcessExit subkey across hosts; stack by target and value data."
+look = "List every IFEO subkey with a Debugger or UseFilter value, including the filter subkeys beneath it, and every SilentProcessExit subkey across hosts; stack by target and value data."
 suspicious = "A pair of target and data seen on few hosts, or a Debugger that does not name any debugger."
 carry = "Rare pairs, hosts, key last-write times, file hash and signer."
 basis = "writer"
@@ -80,7 +80,7 @@ module = "windows-registry-key-modification"
 [[evasion]]
 defeats = 1
 how = "The values sit under per-path filter subkeys, so the target's own key shows no Debugger."
-still_seen = "On a listing that includes subkeys, UseFilter with a Debugger or monitor setting beneath it."
+still_seen = "On a listing that includes subkeys, a UseFilter value on the target key and a Debugger or monitor setting in a subkey beneath it."
 module = "windows-registry-key-modification"
 
 [[evasion]]

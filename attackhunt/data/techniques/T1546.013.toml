@@ -32,7 +32,7 @@ why = "Script block text carries the profile path and the lines that ran."
 
 [[steps]]
 platform = "Windows"
-look = "Creation or change of profile.ps1 or *_profile.ps1 under $PSHOME (System32\\WindowsPowerShell\\v1.0, Program Files\\PowerShell\\7) and under users' Documents\\WindowsPowerShell or Documents\\PowerShell."
+look = "Creation or change of profile.ps1 or *_profile.ps1 under $PSHOME (System32 and SysWOW64\\WindowsPowerShell\\v1.0, Program Files\\PowerShell\\7) and under users' Documents\\WindowsPowerShell or Documents\\PowerShell."
 suspicious = "Writer is not an editor, shell or management agent acting for that user; one account writes another's or the all-users profile; first profile on a server."
 carry = "Path, writer process, account, host, time, hash."
 basis = "analytic:AN1245"

@@ -24,12 +24,6 @@ id = "process-creation"
 need = "helpful"
 platform = "Windows"
 
-[[evidence]]
-id = "user-account-authentication"
-need = "helpful"
-platform = "Windows"
-why = "Security 4610 records each authentication package LSA loads."
-
 [[steps]]
 platform = "Windows"
 look = "Changes to the REG_MULTI_SZ value Authentication Packages under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa."
@@ -49,7 +43,7 @@ platform = "Windows"
 look = "Security 4610 (authentication package loaded), where Audit Security System Extension is on; compare names after each boot."
 suspicious = "A package path not seen at earlier boots of this host or on peers."
 carry = "Package path, boot time, host."
-basis = "evidence:user-account-authentication"
+basis = "evidence:module-load"
 
 [[steps]]
 platform = "Windows"

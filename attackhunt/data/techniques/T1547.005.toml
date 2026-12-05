@@ -19,12 +19,6 @@ id = "process-creation"
 need = "helpful"
 platform = "Windows"
 
-[[evidence]]
-id = "user-account-authentication"
-need = "helpful"
-platform = "Windows"
-why = "Security 4622 records security packages LSA loads."
-
 [[steps]]
 platform = "Windows"
 look = "Changes to Security Packages under Control\\Lsa and Control\\Lsa\\OSConfig."
@@ -44,11 +38,11 @@ platform = "Windows"
 look = "Security 4622 (security package loaded) where Audit Security System Extension is on; 4610 belongs to authentication packages instead."
 suspicious = "A package name or path not loaded at earlier boots, or one appearing without a reboot (live registration)."
 carry = "Package, time, host, logon sessions active then."
-basis = "evidence:user-account-authentication"
+basis = "evidence:module-load"
 
 [[steps]]
 platform = "Windows"
-look = "DLL loads into lsass.exe, and Code Integrity operational events 3033, 3065 or 3066 where LSA protection or its audit mode is on."
+look = "DLL loads into lsass.exe, and Code Integrity operational events 3033, 3063, 3065 or 3066 where LSA protection or its audit mode is on."
 suspicious = "Unsigned or wrongly signed DLL; a load blocked or flagged for LSASS."
 carry = "DLL path, hash, signer, event."
 basis = "analytic:AN1495"
