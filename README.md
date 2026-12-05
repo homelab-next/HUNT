@@ -255,7 +255,7 @@ Where a plan is served it also has `plan_sha256`, the hash `hunt hash` prints an
 
 No section's text is in it, and no private thing: it takes no rules overlay (`HUNT_RULES_DIR` is not read), table
 names or binding. The same data gives the same bytes. When something fails `check` the snapshot is still written,
-without what is rejected, the IDs go to stderr and the exit is 1.
+without what is rejected, the IDs go to stderr and the exit is 3 (served, with something left out).
 
 ## Regenerating the skeletons
 

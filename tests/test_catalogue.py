@@ -162,9 +162,12 @@ class CatalogueTest(Base):
     def test_a_rejected_plan_is_named_and_its_hunt_is_not_listed(self):
         (self.data / "techniques" / "T1059.001.toml").write_text('author = "x"\nsurprise = 1\n', encoding="utf-8")
         code, out, err = self.hunt("catalogue", "--json")
-        self.assertEqual(code, 1)
+        self.assertEqual(code, 3)   # served, with something left out
         self.assertIn("T1059.001", err)
-        item = {i["id"]: i for i in json.loads(out)["items"]}["T1059.001"]
+        found = json.loads(out)
+        body = {k: v for k, v in found.items() if k != "content_sha256"}
+        self.assertEqual(found["content_sha256"], canonical_sha256(body))
+        item = {i["id"]: i for i in found["items"]}["T1059.001"]
         self.assertEqual(item["status"]["windows"], "skeleton")
         self.assertNotIn("steps", item["sections"])
 

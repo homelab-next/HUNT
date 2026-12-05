@@ -6,8 +6,8 @@ library-answer/1, for a program, and nothing else.
 With --json, a command line that cannot be read (an unknown flag, a missing argument) is answered with the error
 unknown-argument.
 
-Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know; with --json also 3 for an answer
-that leaves something out.
+Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know, or 3 for a catalogue or a --json
+answer that is printed with something left out.
 """
 
 import argparse
@@ -167,7 +167,7 @@ def write_catalogue(library, args):
     print(catalogue.dumps(found))
     if rejected:
         print(f"hunt: parts rejected and not listed, run hunt check: {', '.join(rejected)}", file=sys.stderr)
-        return 1
+        return 3   # served, with something left out
     return 0
 
 
