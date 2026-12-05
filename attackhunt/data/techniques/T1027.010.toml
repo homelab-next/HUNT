@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran commands or scripts deliberately disguised by escaping, splitting, encoding or run-time rebuilding of strings."
+benign = "Management and deployment tools often pass base64 encoded PowerShell to avoid quoting trouble; minified or generated scripts and long compiler command lines look odd too. Decode first, then judge by the parent, the same pattern on many hosts and what the decoded text does."
+blind = "Command arguments typed inside an interactive interpreter may not appear in process records. Obfuscation inside script files needs script content logging. Light obfuscation passes simple length or character measures."
+next = ["T1059.001", "T1059.003", "T1059.004", "T1140", "T1204.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "powershell or pwsh with -EncodedCommand (and its short forms) or FromBase64String. Decode and read it."
+suspicious = "The decoded text downloads, loads code in memory or turns off protections; the parent is a document, browser or script host."
+carry = "Decoded script, parent chain, host, user."
+basis = "analytic:AN1394"
+
+[[steps]]
+platform = "Windows"
+look = "Character tricks: backticks inside words, string formatting with {0}{1}, join and char arrays, caret escapes in cmd, %VAR:~n,1% substrings, superscript or look-alike characters."
+suspicious = "Command words broken up where no quoting rule needs it."
+carry = "Raw and rebuilt command."
+basis = "ref:splunk:08a9ddcc-5b02-4055-abc5-945ba399f596"
+
+[[steps]]
+platform = "Windows"
+look = "Script block logging (4104): compare what ran with what was launched; stack length, symbol share and rare patterns against your baseline."
+suspicious = "Layered decoding ending in Invoke-Expression or reflection."
+carry = "Final layer, indicators."
+basis = "analytic:AN1394"
+
+[[steps]]
+platform = "Windows"
+look = "Pasted commands: explorer.exe children and RunMRU entries with long runs of spaces or comment text that hides the real command."
+suspicious = "A user-launched command whose visible tail reads as a verification message."
+carry = "Full command, page visited before."
+basis = "ref:sigma:3ae9974a-eb09-4044-8e70-8980a50c12c8"
+
+[[steps]]
+platform = "Linux"
+look = "base64 -d, xxd -r or openssl output piped to sh or bash; python -c with b64decode; $'\\x..' sequences, ${IFS} and quote splitting."
+suspicious = "Decoded text executed directly, especially from a web server, cron or remote session."
+carry = "Decoded command, parent, account."
+basis = "analytic:AN1395"
+
+[[steps]]
+platform = "macOS"
+look = "osascript or shell lines built from variables, base64 or character codes at run time."
+suspicious = "Encoded one-liners from a launch item, a pasted Terminal command or an app from a download."
+carry = "Decoded command, launcher."
+basis = "analytic:AN1396"
+
+[disposition]
+confirm = "The decoded command does something harmful or hides activity nobody can account for."
+refute = "The decoded content belongs to a known tool or administrator task with a matching parent."
+open = "The command cannot be fully decoded or is partial. Collect the script, memory or interpreter history and examine what followed."

@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone stored payload or data somewhere that is not an ordinary file, such as the registry, WMI repository, event logs or a memory-backed folder, to be read back later."
+benign = "Applications keep large binary registry values (settings, caches, licences) and WMI classes are used by management agents. On Linux, /dev/shm and /run hold inter-process buffers, lock and socket files. What marks abuse is executable or encoded content plus something that reads and runs it."
+blind = "Registry value writes are often logged only for selected keys and values may be truncated. WMI class changes are poorly recorded. Memory-backed files vanish at reboot. A write made long ago is found only by sweeping hosts."
+next = ["T1112", "T1546.003", "T1620", "T1140", "T1059.001"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "wmi-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Registry values that are unusually large, base64-like or begin with an executable header, under rarely used keys."
+suspicious = "A long encoded blob created by a script host, document program or unknown binary."
+carry = "Key, value, size, writer process, decoded content."
+basis = "analytic:AN0973"
+
+[[steps]]
+platform = "Windows"
+look = "Autorun or command values that read another registry value and run it, and processes using Get-ItemProperty with decoding."
+suspicious = "A short launcher loading a stored blob into memory."
+carry = "Launcher, storage key, parent."
+basis = "ref:splunk:c6b2d80f-179a-41a1-b95e-ce5601d7427a"
+
+[[steps]]
+platform = "Windows"
+look = "New WMI classes or properties holding long strings; scripts that create classes or read them back."
+suspicious = "A custom class with encoded content, created outside management tooling."
+carry = "Namespace, class, property, creator."
+basis = "analytic:AN0973"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts writing to event logs (Write-EventLog with byte data) or reading events back to execute them."
+suspicious = "Large binary data in events from a custom or odd source, and a reader that runs it."
+carry = "Log, source, event records, reader process."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Files created under /dev/shm, /run/shm, /run or /var/lock that are ELF, scripts or encoded text."
+suspicious = "Executable or high-entropy content there, written by a web or service process."
+carry = "File, hash, writer, permissions."
+basis = "analytic:AN0974"
+
+[[steps]]
+platform = "Linux"
+look = "Processes whose image path is under /dev/shm."
+suspicious = "Any execution from there outside a known framework."
+carry = "Command, parent, hash, destinations."
+basis = "ref:sigma:5cd16c8f-44a6-4654-81e7-a84d6db507d4"
+
+[disposition]
+confirm = "The stored data decodes to code or stolen data, or a loader reads and runs it."
+refute = "The writer is a known application and the content is its own configuration or buffer."
+open = "Opaque data with no reader seen. Preserve it before reboot or cleanup, and look for the loader in startup places."

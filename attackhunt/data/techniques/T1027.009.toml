@@ -1,0 +1,95 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone carried a payload inside another file, as an overlay, resource, appended block or nested file, to be pulled out and run later."
+benign = "Installers, self-extracting archives, updaters and resource-heavy applications embed files as a matter of course. Vendor shell installers carry an archive after the script. Check signature validity, publisher and whether the extracted child is part of the product."
+blind = "Extraction in memory writes nothing. A signature can still verify when data sits in places it does not cover. Without the carrier file only the dropped child is seen. Data woven into picture pixels is steganography, a separate hunt."
+next = ["T1027.003", "T1027.001", "T1140", "T1553.002", "T1027.015"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Rare executables and DLLs that write another executable or script and run it soon after."
+suspicious = "A small utility or document-like program that drops a second program to a temporary folder."
+carry = "Both hashes, paths, parent."
+basis = "analytic:AN0599"
+
+[[steps]]
+platform = "Windows"
+look = "Inspect carriers: data past the end of the image, large high-entropy resources, an MZ or archive header inside, extra data in the signature area."
+suspicious = "An executable or archive inside a file whose purpose does not need one."
+carry = "Offset, size, extracted hash."
+basis = "ref:atomic:T1027.009"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts that read their own file or another file at an offset, then decode and execute."
+suspicious = "ReadAllBytes with a skip or marker search followed by in-memory loading."
+carry = "Script, carrier, decoded content."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Shell scripts using tail -c +N, sed or dd skip= on themselves, piped to tar, base64 -d or sh; binaries creating a second binary at start."
+suspicious = "The script came from a download or temporary folder and starts what it extracted."
+carry = "Script, extracted files, execution."
+basis = "analytic:AN0600"
+
+[[steps]]
+platform = "macOS"
+look = "Applications, disk images or compiled scripts containing nested executables or run-only scripts that are written out on first run."
+suspicious = "A signed or familiar-looking app dropping and launching an unrelated inner payload."
+carry = "Bundle path, inner hash, signature of each."
+basis = "analytic:AN0601"
+
+[disposition]
+confirm = "A hidden inner payload was extracted from the carrier and it is malicious or has no legitimate reason to be there."
+refute = "The embedded content is a documented part of a signed product."
+open = "The carrier holds opaque data that nothing has read yet. Decode in isolation and watch for processes that open it."

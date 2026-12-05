@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A Windows shortcut file's icon location points to a remote or hidden resource, so that viewing or opening it fetches content or signals the attacker."
+benign = "Shortcuts on managed desktops may take icons from internal file shares or intranet web addresses set by logon scripts or policy. Those are internal, many users and long-lived. A shortcut from mail, an archive or a download with an outside icon address is another matter."
+blind = "Without parsing shortcut files the icon field is invisible. A fetch by the shell may show only as a connection from explorer.exe. Outbound web or file sharing blocked at the edge can leave only a failed attempt."
+next = ["T1204.002", "T1187", "T1566.001", "T1105", "T1547.009"]
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Parse new .lnk files from mail, downloads, archives, mounted images and shares: icon location, icon environment block, target and arguments."
+suspicious = "Icon path is an outside URL or UNC path, or does not match the target; target is a script host or command shell dressed with a document icon."
+carry = "Shortcut hash, icon address, target, source."
+basis = "analytic:AN1134"
+
+[[steps]]
+platform = "Windows"
+look = "Connections by explorer.exe to outside hosts on web or file sharing ports around the time a folder with the shortcut was opened."
+suspicious = "Explorer contacting a first-seen outside address."
+carry = "Destination, folder opened, user."
+basis = "analytic:AN1134"
+
+[[steps]]
+platform = "Windows"
+look = "WebDAV retrieval: WebClient service starting, and rundll32.exe running davclnt.dll,DavSetCookie with an outside host."
+suspicious = "The share named is the one in the icon path."
+carry = "Host, path, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Processes started when the shortcut was opened (children of explorer.exe) and what they downloaded."
+suspicious = "cmd, powershell, mshta or rundll32 with remote content right after the icon fetch."
+carry = "Command line, files, next addresses."
+basis = "analytic:AN1134"
+
+[[steps]]
+platform = "Windows"
+look = "Files written into shared folders that many users browse, with such icon paths."
+suspicious = "A new shortcut in a share pointing outward, which also draws authentication from viewers."
+carry = "Share, creator, viewers."
+basis = "writer"
+
+[disposition]
+confirm = "A shortcut with an unexplained remote icon source led to a fetch, authentication to an outside host or command execution."
+refute = "The icon address is an internal one set by your own deployment."
+open = "The shortcut points outward but no fetch is seen. Block and watch the address, and find who else holds the file."
