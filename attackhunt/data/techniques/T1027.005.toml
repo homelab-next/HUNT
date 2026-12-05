@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone whose tool was detected or removed changed it to drop the indicator that gave it away, and used the new version."
+benign = "Software updates replace a quarantined file after a false positive, with a signed newer version from the vendor. Security testers modify and rescan tools on lab hosts. A user downloading the same flagged installer twice gives the same hash, not an altered one."
+blind = "Rebuilding is usually done on the attacker's own systems, so you see only a second variant. A rewrite that shares no name, path or behaviour is not linked. Detections that were never raised leave no starting point."
+next = ["T1027.002", "T1027.013", "T1553.002", "T1685", "T1204.002"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Start from every anti-malware detection or quarantine. In the following hours and days, look on that host and its neighbours for a new file with the same name, path, parent or command line but another hash."
+suspicious = "A near-identical replacement arrives soon after the block and now runs undetected."
+carry = "Both hashes, delivery source, times, account."
+basis = "analytic:AN0540"
+
+[[steps]]
+platform = "Windows"
+look = "Compare the two files: size, compile time, strings, resources, version information, signature."
+suspicious = "Small edits to strings or metadata, a renamed export, or resources rewritten, with the same code."
+carry = "Differences and the indicator that vanished."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On-host testing tools: DefenderCheck or similar split-and-scan utilities, or a script scanning many slightly different copies."
+suspicious = "Repeated detections on a series of truncated or altered copies in one folder, or a scanner-probing tool run."
+carry = "Folder, copies, who ran them."
+basis = "ref:sigma:f0ca6c24-3225-47d5-b1f5-352bf07ecfa7"
+
+[[steps]]
+platform = "Windows"
+look = "rcedit used with --set- options to change a program's original name, description or version information."
+suspicious = "Metadata of a downloaded or flagged file changed to look like another product."
+carry = "Command, file before and after."
+basis = "ref:sigma:0c92f2e6-f08f-4b73-9216-ecb0ca634689"
+
+[[steps]]
+platform = "Linux"
+look = "After a quarantine or flag, new binaries with the same role: same cron entry, unit file, name or destination, different hash; strip, sed or objcopy on tool files."
+suspicious = "The same process chain resumes with an edited binary."
+carry = "Old and new hashes, persistence entry, editor command."
+basis = "analytic:AN0541"
+
+[[steps]]
+platform = "macOS"
+look = "After XProtect or anti-malware action, a replacement with changed size or strings at the same launch item or app path, re-run by the same user."
+suspicious = "Execution resumes with a new hash and possibly a fresh ad hoc signature."
+carry = "Both hashes, launch item, origin of the new copy."
+basis = "analytic:AN0542"
+
+[disposition]
+confirm = "A flagged tool is followed by an altered variant with the same behaviour that no legitimate publisher accounts for."
+refute = "The replacement is a signed vendor update or the same file with the same hash, handled by the support team."
+open = "Only one version is held, or the link rests on name alone. Obtain both files and compare, and watch for the next variant."

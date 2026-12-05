@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone delivered source code or intermediate code and compiled it on the target so that no finished malicious binary crossed the defences."
+benign = "Developers, build agents and package installs compile constantly. PowerShell Add-Type, .NET web applications and some management agents call csc.exe on their own; Linux kernel module rebuilds run gcc after updates. Separate by host role, parent, source location and what happened to the output."
+blind = "In-process compilers and interpreters that compile in memory may leave no compiler process. Deleted sources cannot be read without file capture. On developer hosts the noise hides much."
+next = ["T1127.001", "T1059.001", "T1140", "T1027.013", "T1105"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "csc.exe, vbc.exe, ilasm.exe, jsc.exe or MSBuild.exe on hosts that are not for development. Take parent, source path and output path."
+suspicious = "Parent is an office program, script host, browser, web server or scheduled task; source or output in Temp, AppData or Public."
+carry = "Command line, source file, output hash, user."
+basis = "analytic:AN1381"
+
+[[steps]]
+platform = "Windows"
+look = "Dynamic compilation: csc.exe with /noconfig /fullpaths @ and a command file in a temporary folder, from PowerShell or others. Read the script block that asked (Add-Type)."
+suspicious = "The compiled code declares native memory, process or credential functions, or the requesting script is encoded or downloaded."
+carry = "Script block, generated source and DLL, parent chain."
+basis = "ref:sigma:acf2807c-805b-4042-aab9-f86b6ba9cb2b"
+
+[[steps]]
+platform = "Windows"
+look = "One unsigned or rare program starting several compilers or toolchains, or a bundled compiler unpacked into a user folder."
+suspicious = "A toolchain that arrived with a download and is run by something no developer started."
+carry = "Builder hash, toolchain path, outputs."
+basis = "ref:hearth:H337"
+
+[[steps]]
+platform = "Linux"
+look = "gcc, g++, cc, clang, tcc or go build with input or output under /tmp, /var/tmp, /dev/shm or a web or service account's home."
+suspicious = "Run by a web server or service account, or on a production host with no build role."
+carry = "Command, source, output, user, parent."
+basis = "analytic:AN1382"
+
+[[steps]]
+platform = "Linux"
+look = "gcc building a shared object with -shared -fPIC, then writes to /etc/ld.so.preload or library paths."
+suspicious = "A small shared object built in a temporary folder and made to load into other processes."
+carry = "Source, object hash, where it was placed."
+basis = "ref:splunk:9dbf4a61-0493-43bd-932c-532ba7671a7a"
+
+[[steps]]
+platform = "macOS"
+look = "clang, swiftc, osacompile or a bundled compiler writing executables outside project folders, such as Downloads or temporary folders."
+suspicious = "The user is not a developer, or the parent is a script from a download."
+carry = "Source, output, quarantine origin of the source."
+basis = "analytic:AN1383"
+
+[[steps]]
+platform = "Windows"
+look = "First run of each fresh output: execution, injection or connections within minutes of the compile."
+suspicious = "The new binary runs from a temporary path, persists or calls out."
+carry = "Output hash, destinations, persistence."
+basis = "analytic:AN1381"
+
+[disposition]
+confirm = "Delivered source was compiled by a non-development process and the result ran, persisted or connected out."
+refute = "A developer, build job or known product explains the compiler, source and output."
+open = "The source or output is gone. Recover from disk or other hosts, and follow what delivered the source."

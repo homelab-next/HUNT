@@ -1,0 +1,32 @@
+{
+ "technique": "T1027.004",
+ "references": [
+  {
+   "id": "hearth:H337",
+   "source": "THORCollective/HEARTH",
+   "name": "A single unsigned builder spawning several C and .NET compiler toolchains in one burst to produce a cryptominer on the host",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H337.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:acf2807c-805b-4042-aab9-f86b6ba9cb2b",
+   "source": "SigmaHQ/sigma",
+   "name": "Dynamic .NET Compilation Via Csc.EXE - Hunting",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/process_creation/proc_creation_win_csc_compilation.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:9dbf4a61-0493-43bd-932c-532ba7671a7a",
+   "source": "splunk/security_content",
+   "name": "Linux Suspicious GCC Invocation Building Init Shared Object",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_suspicious_gcc_invocation_building_init_shared_object.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed a program or script with symbols and readable strings removed, such as a stripped binary or a run-only AppleScript, to slow analysis."
+benign = "Most released commercial and distribution binaries are stripped; on Linux system programs normally have no symbol table. Minified scripts are normal in web software. Stripping matters only for a rare file of unknown origin, or one that differs from the packaged copy."
+blind = "Stripping done before delivery leaves no event. Without the file or metadata nothing shows. Many benign binaries look the same, so this works only as a filter on other suspicion."
+next = ["T1027.002", "T1027.013", "T1059.002", "T1036.005", "T1105"]
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "New rare executables from non-standard processes: no debug information, no version information, very few readable strings."
+suspicious = "Unsigned, in a user-writable path, dropped by a short-lived process, and bare of the metadata its claimed product carries."
+carry = "Hash, parent that wrote it, path."
+basis = "analytic:AN0055"
+
+[[steps]]
+platform = "Linux"
+look = "New ELF files outside package paths with no symbol table or section headers; Go binaries whose usual metadata has been removed or scrambled."
+suspicious = "Appears in /tmp, /dev/shm or a service home and is not from any package."
+carry = "Hash, build traces, who wrote it, execution."
+basis = "analytic:AN0056"
+
+[[steps]]
+platform = "Linux"
+look = "strip or objcopy --strip-all run by hand or by a script."
+suspicious = "Run on a host without a build role, on a file about to be executed or sent elsewhere."
+carry = "Command, file, user, parent."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Scripts compiled run-only (osacompile -x) and .scpt files run by osascript whose source cannot be read back."
+suspicious = "A run-only script launched from a LaunchAgent, a download or a temporary folder."
+carry = "Script path, hash, launch method."
+basis = "analytic:AN0057"
+
+[[steps]]
+platform = "macOS"
+look = "New Mach-O files with few symbols and strings dropped by scripting engines."
+suspicious = "Unsigned or ad hoc signed and set to persist."
+carry = "Hash, signature, dropper."
+basis = "analytic:AN0057"
+
+[[steps]]
+platform = "Network Devices"
+look = "Binary files transferred to or from devices that match no vendor image or package."
+suspicious = "An executable with no version markings or toolchain metadata pushed to a device by an unusual source."
+carry = "Source, destination, file hash."
+basis = "analytic:AN0058"
+
+[disposition]
+confirm = "A stripped file of unknown origin behaves maliciously or was dropped by an intrusion chain."
+refute = "The file matches a vendor or distribution package by hash or signature."
+open = "Origin unknown and no behaviour seen. Keep the file, check prevalence and watch for execution."

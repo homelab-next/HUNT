@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program on a Windows host hides which system functions it uses, resolving them while running by name hashes or decoded strings, to defeat static analysis."
+benign = "Many legitimate programs, runtimes, installers and protected commercial software resolve functions with LoadLibrary and GetProcAddress. Calls alone mean nothing. Weigh a sparse import table together with rarity, signer, location and behaviour."
+blind = "Ordinary endpoint telemetry does not record function resolution; this is mainly found by file or memory analysis. Direct system calls avoid user-mode records. Signed, common loaders hide the inner code."
+next = ["T1106", "T1620", "T1055", "T1027.002", "T1140"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Rare unsigned executables and DLLs newly run: read the import table."
+suspicious = "Almost no imports (or only LoadLibrary and GetProcAddress) in a program whose behaviour needs networking, process or cryptography functions."
+carry = "Hash, imports, path, parent."
+basis = "analytic:AN0250"
+
+[[steps]]
+platform = "Windows"
+look = "Static content of those files: 32-bit constants used in loops over export names, walking of the loaded module list, decoded function name strings."
+suspicious = "A hashing routine resolving exports, or direct system call stubs inside a non-system image."
+carry = "Algorithm, constants, resolved names."
+basis = "ref:hearth:M030"
+
+[[steps]]
+platform = "Windows"
+look = "Module loads at run time: libraries for networking, credentials or cryptography loaded long after start by a program that does not import them."
+suspicious = "Delayed loads that do not fit the program's stated purpose, followed by the matching activity."
+carry = "Load order, timing, following events."
+basis = "analytic:AN0250"
+
+[[steps]]
+platform = "Windows"
+look = "Where call stacks or API records exist: sensitive calls that originate from memory not backed by a file, or system calls made from outside ntdll."
+suspicious = "Allocation, write and execute operations from an unbacked region."
+carry = "Process, region, target process."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Run the candidate in an isolated analysis system with API tracing to recover what it resolves."
+suspicious = "Resolved set is typical of injection, credential theft or remote control."
+carry = "Function list, indicators, related samples."
+basis = "writer"
+
+[disposition]
+confirm = "Analysis shows concealed resolution of functions used for malicious actions in a file that has no legitimate owner."
+refute = "The file is a known signed product or runtime and its resolved functions fit its job."
+open = "Only the thin import table is known. Do the dynamic analysis, and watch the process's actions meanwhile."

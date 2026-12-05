@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An HTML page or attachment assembled a file inside the browser from data hidden in its own script, so that no such file passed the content filters."
+benign = "Webmail, reporting dashboards and single-page applications build downloads in the browser (exports, invoices, generated archives) with Blob objects. Judge by the page's origin, the file type produced and whether the user expected it."
+blind = "Encrypted web traffic hides the page unless content is inspected at a proxy or mail gateway. The HTML may be deleted. A smuggled file that is only read, never run, shows as an ordinary download. Origin marks are lost through some archive tools and removable media."
+next = ["T1027.017", "T1566.001", "T1566.002", "T1204.002", "T1553.005"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "HTML attachments opened from mail clients or temporary folders (.htm, .html, .shtml opened by a browser from a local path)."
+suspicious = "A local HTML file opened and, seconds later, the browser writes an archive, disk image, script or program."
+carry = "HTML file and hash, sender, new file."
+basis = "analytic:AN0872"
+
+[[steps]]
+platform = "Windows"
+look = "Zone.Identifier streams on new downloads: look at the host URL and referrer values."
+suspicious = "An executable-type file whose recorded source is blank, about:internet, a blob or data address, or a local HTML file, not a web address of a publisher."
+carry = "Stream contents, file, browser process."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "The HTML or the page body itself: large base64 blocks, atob, new Blob, URL.createObjectURL, msSaveOrOpenBlob, a link with a download attribute clicked by script."
+suspicious = "Decoding of a large embedded block straight into a saved file with no user action."
+carry = "Decoded file, password shown on the page, hosting address."
+basis = "analytic:AN0872"
+
+[[steps]]
+platform = "Windows"
+look = "What the user then did: mounting the image or opening the archive, and processes from it."
+suspicious = "Shortcut, script or loader started from a freshly mounted or extracted file."
+carry = "Process chain from the container, destinations."
+basis = "ref:atomic:T1027.006"
+
+[[steps]]
+platform = "Linux"
+look = "Browser-created files in Downloads or temporary folders with no matching file transfer in web logs, then chmod +x or execution."
+suspicious = "A script or binary materialised by a page and run shortly after."
+carry = "File, page, execution parent."
+basis = "analytic:AN0873"
+
+[[steps]]
+platform = "macOS"
+look = "Safari or Chrome writing .zip, .dmg, .app or .js files after opening HTML, with quarantine attributes and where-from values; then launches by Finder or launchd."
+suspicious = "Origin is a local or data address, and the item is then opened."
+carry = "Quarantine record, file, what it started."
+basis = "analytic:AN0874"
+
+[disposition]
+confirm = "The page's own script decoded a file the user did not expect and that file is malicious or was used to run code."
+refute = "The page belongs to a known application and the produced file is its normal export."
+open = "The HTML is gone or only the download remains. Search mail and web logs for the page and who else received it."
