@@ -80,3 +80,27 @@ basis = "ref:splunk:4cfe7afd-a22b-4af5-9520-39f7f6564e7f"
 confirm = "A device or method that the user and IT do not recognise was added to an account or tenant, especially after a suspicious sign-in or followed by access through it."
 refute = "The user confirms it out of band and the device matches an asset, enrolment ticket or onboarding."
 open = "The user is unreachable or the asset record is incomplete. Disable the device or method pending confirmation and review the sign-ins that created and used it."
+
+[[evasion]]
+defeats = 1
+how = "The device is given a name and system string matching your standard."
+still_seen = "The registered device ID has no match in asset, purchase or management enrolment records for that user."
+module = "active-directory-object-creation"
+
+[[evasion]]
+defeats = 2
+how = "The method is added by the helpdesk after the attacker poses as the user."
+still_seen = "The administrator-made change in the audit log with no verified ticket, followed by sign-ins from a new network."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 3
+how = "Registration is delayed well past the suspicious sign-in, or the sign-in uses an expected network."
+still_seen = "The registration entry itself with its session and source, traced to the sign-in that issued that session where retained."
+module = "active-directory-object-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The attacker enrols from the user's own network or device with a plausible name and then behaves like the user."
+gap = true
+needs = "The user's confirmation out of band and endpoint records from the device that performed the enrolment."

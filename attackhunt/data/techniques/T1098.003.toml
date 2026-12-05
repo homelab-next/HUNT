@@ -118,3 +118,33 @@ basis = "evidence:user-account-modification"
 confirm = "A privileged grant nobody requested, made by or for an identity whose sign-ins or origin do not fit, or a trust to an outside party that no agreement covers."
 refute = "A change request, pipeline commit or access tool activation matches actor, target, role and time, and the role fits the holder's job."
 open = "The grant looks unplanned but the owner of the actor or target cannot be reached. Remove or suspend the right pending an answer, and review what the identity did with it."
+
+[[evasion]]
+defeats = 1
+how = "The identity is added to a group that already carries the role, so no role assignment is logged for it."
+still_seen = "Where directory audit is retained, the group membership or ownership change."
+module = "group-modification"
+
+[[evasion]]
+defeats = 4
+how = "Access is written into a resource's own policy instead of the identity's policies."
+still_seen = "Where management audit logging is on, policy changes on storage, keys, secrets or other resources naming that identity."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 4
+how = "An existing privileged role is attached to compute or a function the attacker controls, with no change to any permission."
+still_seen = "Creation or modification of a resource with that role attached, by a principal that does not normally pass it."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 1
+how = "The role is held only briefly and removed again, so later listings of administrators show nothing."
+still_seen = "The add and remove entries in retained audit logs."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 3
+how = "The grant is made from an administrator's usual device and session, with no odd sign-in before it."
+still_seen = "The grant record itself with no matching request, pipeline commit or activation."
+module = "user-account-modification"

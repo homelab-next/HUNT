@@ -97,3 +97,33 @@ basis = "analytic:AN0354"
 confirm = "A key nobody owns was added, especially to root or a service account, by an unexpected process or source, or has been used to sign in."
 refute = "The key fingerprint belongs to a known person or tool and the write matches a deployment or request."
 open = "An unknown key with no write record. Search all hosts for its fingerprint and ask the account owner before removal."
+
+[[evasion]]
+defeats = 1
+how = "Instead of adding a key, the SSH server is made to trust a certificate authority the attacker holds."
+still_seen = "Where configuration files are audited, a change to sshd settings naming a trusted user CA; later certificate logins in sshd records."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The key is written by the provisioning tool's own identity or process, so the writer looks expected."
+still_seen = "A key fingerprint absent from the key inventory appearing in the file or in sshd accept records."
+module = "logon-session-metadata"
+
+[[evasion]]
+defeats = 3
+how = "A key already trusted elsewhere is reused from an expected source, so nothing about the login is first-seen."
+still_seen = "The earlier write that added it to this account or host, where file changes are audited."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The key is written to a machine's disk while it is attached to another instance, with no key-push call."
+still_seen = "Where management audit logging is on, stopping, detaching and reattaching of that machine's disk."
+module = "volume-modification"
+
+[[evasion]]
+defeats = "all"
+how = "The key was placed before monitoring began, or on a system whose file changes are not recorded, and is not yet used."
+gap = true
+needs = "A collected listing of every key file and trusted authority setting, compared with known owners."

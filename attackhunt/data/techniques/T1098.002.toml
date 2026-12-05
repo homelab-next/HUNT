@@ -65,3 +65,27 @@ basis = "analytic:AN1052"
 confirm = "A grant the mailbox owner and administrators do not recognise, to an unrelated, new or outside grantee, particularly followed by reads or sends."
 refute = "The owner or a ticket confirms the delegate, and access matches that purpose."
 open = "A broad grant exists with no record of who made it. Confirm with the owner and review the grantee's mail access."
+
+[[evasion]]
+defeats = 1
+how = "Access is given by joining a group that already holds mailbox rights, so no mailbox permission changes."
+still_seen = "Where directory audit is retained, the membership addition to that group."
+module = "group-modification"
+
+[[evasion]]
+defeats = 2
+how = "Folder rights are set through a mail client or programming interface rather than the listed cmdlets."
+still_seen = "Where mailbox auditing is on, its records of folder permission changes with client and source."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "The on-premises permission is written to the directory object directly, with no mail cmdlet."
+still_seen = "Where directory change auditing covers the object, the security descriptor or delegation attribute change."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = "all"
+how = "An account that is already a legitimate delegate is taken over, so no new grant is made."
+still_seen = "That delegate signing in from a new source or client before opening other mailboxes, where sign-ins are retained."
+module = "user-account-authentication"

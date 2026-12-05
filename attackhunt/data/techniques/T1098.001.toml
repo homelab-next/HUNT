@@ -92,3 +92,27 @@ basis = "writer"
 confirm = "A credential nobody authorised was added, by an unexpected actor or address, or it has been used from infrastructure foreign to the owner."
 refute = "The owner or pipeline confirms the change, it matches a rotation or ticket, and use of the credential fits the application's history."
 open = "The credential exists but its creation predates logs or it was never used. Ask the owner; if unclaimed, revoke it and review the identity's activity."
+
+[[evasion]]
+defeats = 1
+how = "The credential is added by the usual pipeline's own identity, so the actor looks right."
+still_seen = "Where directory audit is retained, a credential addition with no matching pipeline run, or from an address the pipeline does not use."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 2
+how = "The new credential is left unused for a long time, so nothing follows the change."
+still_seen = "The addition entry itself, or the credential's creation date in a collected listing with no matching change."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 3
+how = "Temporary session or federation credentials are issued from existing access instead of creating a lasting key."
+still_seen = "Where token issuing calls are logged, such issuance by a principal or from an address that never did it."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 4
+how = "The key is written inside the instance rather than into project or instance metadata."
+still_seen = "Where file auditing runs on the instance, a change to an authorized_keys file."
+module = "file-modification"
