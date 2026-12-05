@@ -3,12 +3,16 @@ print the hashes for a record, list the public tests a test case can name, write
 say what the library emits, write and check the record of a hunt's result. With --json a reading command prints one
 library-answer/1, for a program, and nothing else.
 
+With --json, a command line that cannot be read (an unknown flag, a missing argument) is answered with the error
+unknown-argument.
+
 Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know; with --json also 3 for an answer
 that leaves something out.
 """
 
 import argparse
 import os
+import re
 import sys
 import traceback
 
@@ -253,6 +257,9 @@ def _outcome_json(library, args, private):
     return contract.answer("outcome check", {"problems": [], "record": record}, notes=notes, private=private), 0
 
 
+COMMANDS = ("get", "list", "check", "gaps", "testcases", "catalogue", "describe", "hash", "outcome")
+
+
 ANSWERS = {"get": _get_json, "list": _list_json, "gaps": _gaps_json, "hash": _hash_json, "outcome": _outcome_json}
 
 
@@ -304,8 +311,43 @@ def answer_json(args, rules_dir):
         return refuse("internal", "the files could not be read; standard error has the detail")
 
 
-def parser():
-    top = argparse.ArgumentParser(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
+class BadArguments(Exception):
+    """A command line that cannot be read, where the answer is to be JSON."""
+
+
+class AnsweringParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise BadArguments(message)
+
+
+def without_values(message):
+    """argparse's sentence without what the caller typed as a value, which may be a private path."""
+    head = "unrecognized arguments: "
+    if message.startswith(head):
+        flags = [word.split("=", 1)[0] for word in message[len(head):].split() if word.startswith("-")]
+        return head + (" ".join(flags) or "a value that nothing takes")
+    message = re.sub(r"(?s)invalid choice: .* \(choose", "invalid choice (choose", message)
+    message = re.sub(r"(?s)ignored explicit argument .*", "ignored explicit argument", message)
+    return re.sub(r"(?s)(ambiguous option: [^=\s]+)=.* (could match)", r"\1 \2", message)
+
+
+def refuse_arguments(argv, message):
+    """Print the unknown-argument answer; the exit code."""
+    words = [word for word, before in zip(argv, ["", *argv]) if before != "--data" and not word.startswith("-")]
+    command = words[0] if words and words[0] in COMMANDS else "unknown"
+    if command == "outcome" and words[1:2] in (["new"], ["check"]):
+        command = f"outcome {words[1]}"
+    flags = [word.split("=", 1)[0] for word in argv if word.startswith("--") and len(word) > 2]
+    # a flag may be shortened, so any beginning of a private one counts
+    private = command.startswith("outcome") \
+        or any(name.startswith(flag) for flag in flags for name in ("--data", "--rules-dir", "--tables")) \
+        or bool(os.environ.get("HUNT_RULES_DIR")) or bool(os.environ.get("HUNT_TABLES"))
+    emit(contract.failure(command, "unknown-argument", without_values(message)[:600], private=private))
+    return contract.ERRORS["unknown-argument"]
+
+
+def parser(kind=argparse.ArgumentParser):
+    top = kind(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
     top.add_argument("--data", help="a data folder other than the package's")
     commands = top.add_subparsers(dest="command", required=True)
     one = commands.add_parser("get", help="one technique's plan")
@@ -345,7 +387,12 @@ def parser():
 
 
 def main(argv=None):
-    args = parser().parse_args(argv)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    wants_json = any(word.split("=", 1)[0] == "--json" for word in argv)
+    try:
+        args = parser(AnsweringParser if wants_json else argparse.ArgumentParser).parse_args(argv)
+    except BadArguments as error:
+        return refuse_arguments(argv, str(error))
     rules_dir = getattr(args, "rules_dir", None) or os.environ.get("HUNT_RULES_DIR") or None
     if args.command in ANSWERS and getattr(args, "json", False):
         return answer_json(args, rules_dir)

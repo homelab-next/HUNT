@@ -236,6 +236,57 @@ class Gaps(Base):
         self.assertEqual(self.hunt("gaps")[0], 1)   # the text form is as it was
 
 
+class Arguments(Shipped):
+    """A command line that cannot be read is answered too, when --json was asked for."""
+
+    def refused(self, *args):
+        code, out, err = run(*args, "--json")
+        self.assertEqual(code, 2, err)
+        self.assertNotEqual(out, "", f"{args}: no answer on standard output")
+        found = json.loads(out)
+        self.assertEqual((found["schema"], found["ok"], found["error"]["code"]),
+                         ("library-answer/1", False, "unknown-argument"))
+        self.assertNotIn("data", found)
+        return found
+
+    def test_an_unknown_flag_or_a_missing_argument(self):
+        for args, command, said in (
+                (("get", "T1003.001", "--nosuch"), "get", "--nosuch"),
+                (("get",), "get", "id"),
+                (("get", "T1003.001", "--section"), "get", "--section"),
+                (("list", "--nosuch=1"), "list", "--nosuch"),
+                (("hash",), "hash", "id"),
+                (("gaps", "--type"), "gaps", "--type"),
+                (("describe", "--nosuch"), "describe", "--nosuch"),
+                (("catalogue", "--rules-dir", "x"), "catalogue", "--rules-dir"),
+                (("outcome", "check"), "outcome check", "file"),
+                (("outcome", "new", "T1003.001"), "outcome new", "--platform"),
+                (("check",), "check", "--json"),
+                ((), "unknown", "command")):
+            with self.subTest(args=args):
+                found = self.refused(*args)
+                self.assertEqual(found["command"], command)
+                self.assertIn(said, found["error"]["message"])
+
+    def test_no_value_of_the_caller_s_is_repeated(self):
+        for args in (("get", "T1003.001", "--nosuch", "/no/such/zzprivate"), ("get", "T1003.001", "--nosuch=zzprivate"),
+                     ("list", "/no/such/zzprivate"), ("zzprivate",)):
+            with self.subTest(args=args):
+                self.assertNotIn("zzprivate", json.dumps(self.refused(*args)))
+
+    def test_private_when_a_private_input_was_given(self):
+        self.assertIs(self.refused("get")["private"], False)
+        self.assertIs(self.refused("--data", "x", "get")["private"], True)
+        self.assertIs(self.refused("get", "--tables=x")["private"], True)
+        self.assertIs(self.refused("outcome", "check")["private"], True)
+
+    def test_without_json_it_is_as_it_was(self):
+        code, out, err = run("get")
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("usage:", err)
+        self.assertIn("the following arguments are required: id", err)
+
+
 class Described(unittest.TestCase):
     def test_every_reading_command_is_listed_with_an_example(self):
         commands = {command["name"]: command for command in describe.build()["commands"]}
