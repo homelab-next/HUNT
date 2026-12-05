@@ -1,0 +1,68 @@
+{
+ "technique": "T1484.001",
+ "references": [
+  {
+   "id": "hearth:B046",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline of Group Policy administration: who creates and links GPOs, which objects change, and what legitimately lives in SYSVOL",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B046.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H300",
+   "source": "THORCollective/HEARTH",
+   "name": "Windows Firewall disabled estate-wide by a newly linked domain-root GPO rather than by netsh on the endpoint",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H300.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H301",
+   "source": "THORCollective/HEARTH",
+   "name": "Non-policy files staged in the SYSVOL policies tree and referenced by Group Policy, turning the domain share into a distribution channel",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H301.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:123e4e6d-b123-48f8-b261-7214938acaf0",
+   "source": "SigmaHQ/sigma",
+   "name": "Startup/Logon Script Added to Group Policy Object",
+   "author": "Elastic, Josh Nickels, Marius Rothenbücher",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_susp_group_policy_startup_script_added_to_gpo.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e5ac86dd-2da1-454b-be74-05d26c769d7d",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Default Domain GPO Modification",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_default_domain_gpo_modification.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:350032cd-3d3f-4278-afc8-e01cf5c33524",
+   "source": "splunk/security_content",
+   "name": "Windows Scheduled Task Created in a Group Policy Object",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_scheduled_task_created_in_a_group_policy_object.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:700c11d1-da09-47b2-81aa-358c143c7986",
+   "source": "splunk/security_content",
+   "name": "Windows AD GPO New CSE Addition",
+   "author": "Dean Luxton",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_ad_gpo_new_cse_addition.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

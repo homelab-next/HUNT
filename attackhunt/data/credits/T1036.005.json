@@ -1,0 +1,50 @@
+{
+ "technique": "T1036.005",
+ "references": [
+  {
+   "id": "atomic:T1036.005",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Masquerading: Match Legitimate Resource Name or Location",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1036.005/T1036.005.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2021-04-001",
+   "source": "mitre-attack/car",
+   "name": "Common Windows Process Masquerading",
+   "author": "Sebastien Damaye",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2021-04-001.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:01d2e2a1-5f09-44f7-9fc1-24faa7479b6d",
+   "source": "SigmaHQ/sigma",
+   "name": "Uncommon Svchost Parent Process",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_svchost_uncommon_parent_process.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:326fdf44-b90c-4d2e-adca-1fd140b10536",
+   "source": "splunk/security_content",
+   "name": "Windows LOLBAS Executed Outside Expected Path",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_lolbas_executed_outside_expected_path.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:a51bfe1a-94f0-48cc-b4e4-16a110145893",
+   "source": "splunk/security_content",
+   "name": "Attacker Tools On Endpoint",
+   "author": "Bhavin Patel, Splunk, sventec, Github Community",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/attacker_tools_on_endpoint.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

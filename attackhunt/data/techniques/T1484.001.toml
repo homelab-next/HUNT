@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with write rights over Group Policy created, changed or relinked a policy object to run code, grant rights or weaken protection on many domain computers or users."
+benign = "Group Policy changes are routine: a small set of administrators, from admin workstations, in change windows, often through management consoles. Software deployment, logon scripts and baseline hardening add tasks and scripts legitimately. Replication and backup tools touch SYSVOL. Match the object, version change and settings to a ticket."
+blind = "Needs directory service change auditing on domain controllers and file auditing on SYSVOL; attribute changes do not show setting contents. Tools that edit SYSVOL files directly may change little in the directory. Local group policy and cloud device management are not covered. Settings may be reverted after applying, leaving effects only on clients."
+next = ["T1053.005", "T1136.001", "T1685", "T1569.002", "T1078.002", "T1222.001"]
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "5136, 5137 and 5141 on domain controllers for groupPolicyContainer objects: who changed which GPO, versionNumber, gPCFileSysPath. Baseline editors, source hosts and hours."
+suspicious = "An editor who rarely or never manages policy, changes to the default domain or domain controller policies, or a path pointing outside SYSVOL."
+carry = "GPO GUID and name, account, logon ID, source."
+basis = "analytic:AN0854"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to gPCMachineExtensionNames or gPCUserExtensionNames, which show a new kind of setting (scripts, tasks, registry, user rights)."
+suspicious = "A scripts, scheduled task or security extension added to a GPO that never had it."
+carry = "Extension added, old and new value."
+basis = "ref:splunk:700c11d1-da09-47b2-81aa-358c143c7986"
+
+[[steps]]
+platform = "Windows"
+look = "SYSVOL writes under Policies (file records or 5145): ScheduledTasks.xml, GptTmpl.inf, scripts.ini, psscripts.ini, Registry.pol, and any executable or script."
+suspicious = "Written from a workstation over the network by an unusual account; new binaries staged; an immediate task defined."
+carry = "File, content, hash, writer, source address."
+basis = "ref:splunk:350032cd-3d3f-4278-afc8-e01cf5c33524"
+
+[[steps]]
+platform = "Windows"
+look = "Links and scope: gPLink changes on the domain and OUs, and permission or filtering changes on GPOs."
+suspicious = "A new GPO linked at the domain root or domain controllers, or write rights granted to an ordinary account."
+carry = "Scope affected, permissions added, actor."
+basis = "ref:hearth:H300"
+
+[[steps]]
+platform = "Windows"
+look = "Tools and commands on the editing host: PowerShell GroupPolicy cmdlets, New-GPOImmediateTask, SharpGPOAbuse or direct LDAP edits."
+suspicious = "Offensive tool names, edits from a non-administrative host, or edits with no console or cmdlet to explain them."
+carry = "Command line, parent, user."
+basis = "analytic:AN0854"
+
+[[steps]]
+platform = "Windows"
+look = "Rights delivered by policy: 4704 on computers, particularly delegation and debug rights, and new local group members."
+suspicious = "SeEnableDelegationPrivilege or similar granted to an unexpected principal."
+carry = "Right, principal, hosts."
+basis = "analytic:AN0854"
+
+[[steps]]
+platform = "Windows"
+look = "Effects on clients after refresh: new tasks, services, scripts run, protections turned off across many hosts at once."
+suspicious = "The same new process or setting appearing on many computers within a refresh cycle of the edit."
+carry = "Host list, payload, timing."
+basis = "writer"
+
+[disposition]
+confirm = "A GPO change or link that no administrator owns, delivering code, rights or weakened protection, or made from an unexpected account or host."
+refute = "The editor, source and settings match an approved change, and the files in SYSVOL hold only what was requested."
+open = "A change is attributed to an administrator without a ticket, or content was already reverted. Recover earlier versions from backup, confirm with the person and check clients for applied effects."

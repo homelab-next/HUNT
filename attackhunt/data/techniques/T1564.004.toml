@@ -1,0 +1,79 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone stored a program, script or data in an NTFS alternate data stream or extended attribute so that directory listings and ordinary checks do not show it."
+benign = "Browsers and mail clients add Zone.Identifier to downloads; Windows, backup, sync, file classification and some security products write their own small named streams and attributes. These recur on many files and hosts with fixed names, small text content and a signed writer. Administrators unblock downloads by removing Zone.Identifier."
+blind = "Streams created before logging, or by tools that no sensor hooks, are found only by scanning volumes. Extended attributes are rarely recorded and need low-level tooling or file system forensics. Content may be encrypted. Streams are lost on copy to other file systems, and execution may be hidden inside a loader that reads them."
+next = ["T1564.001", "T1553.005", "T1027", "T1059", "T1218", "T1070.004"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Stream creation records. Set aside known names after checking their writer and size, and stack the rest by stream name, host file type and writing process."
+suspicious = "A new stream name on few hosts; streams on system files, folders or logs; written by a shell, script host or office program."
+carry = "Host file, stream name, size, writer, time."
+basis = "analytic:AN1206"
+
+[[steps]]
+platform = "Windows"
+look = "Content of streams where captured: executable headers, script text or long encoded blocks, including an over-large or odd Zone.Identifier."
+suspicious = "A program or script inside a stream attached to an innocuous file."
+carry = "Hash, content type, source process, copies elsewhere."
+basis = "ref:splunk:a258bf2a-34fd-4986-8086-78f506e00206"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines that write streams: redirection to file:name, Set-Content or Add-Content with -Stream, and copy tools such as extrac32, findstr or certutil with a colon target."
+suspicious = "Data moved into a stream followed by deletion of the original."
+carry = "Full command line, parent, source and target."
+basis = "analytic:AN1206"
+
+[[steps]]
+platform = "Windows"
+look = "Execution from a stream: image paths or arguments of the form file:stream used by cmd, wmic, rundll32, wscript, cscript, PowerShell and similar. Exclude drive letters and URLs when matching."
+suspicious = "Any code run out of a stream."
+carry = "Process tree, stream, user; what launches it again."
+basis = "ref:car:CAR-2020-08-001"
+
+[[steps]]
+platform = "Windows"
+look = "Persistence entries (run keys, tasks, services) whose command refers to a stream."
+suspicious = "An autostart pointing at file:name."
+carry = "Entry, creator, stream content."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Special stream syntax: ::$INDEX_ALLOCATION used to create directories with odd names, where command text is captured."
+suspicious = "Use of this syntax outside testing."
+carry = "Command, resulting folder and its contents."
+basis = "ref:sigma:0900463c-b33b-49a8-be1d-552a3b553dae"
+
+[[steps]]
+platform = "Windows"
+look = "On suspect hosts, enumerate streams (dir /r, Get-Item -Stream *) across writable folders, and examine extended attributes with forensic tooling."
+suspicious = "Large or executable streams; attributes on files where none is expected."
+carry = "Full inventory, extracted content, file times."
+basis = "writer"
+
+[disposition]
+confirm = "A stream or attribute holds code or staged data that no product accounts for, or something executed from one."
+refute = "The stream is a documented one written by the expected signed process, with content to match."
+open = "An unknown stream whose content cannot be recovered or understood. Preserve the volume, identify the writer and check peers for the same name."

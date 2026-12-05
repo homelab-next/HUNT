@@ -1,0 +1,134 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone gave their file, process or workload a name or location that looks like a legitimate one, so that people and rules accept it as part of the system or a known product."
+benign = "Vendors ship their own copies of common DLLs and tools beside their programs; portable apps, runtimes, package managers and build folders reuse system names; OS updates stage system files in servicing folders; sidecar containers share generic names. Signed by the expected publisher, hash seen widely, arriving with an installer or image from your registry: that is the usual benign shape."
+blind = "An imitation with a new, plausible name that matches nothing in your list is missed. Replacing the real file in place needs hash or package verification. Command lines and process titles can be rewritten in memory. Files never executed show only in file records. Renaming a genuine system tool, imitating task or service names, and double extensions are sibling techniques."
+next = ["T1036.003", "T1036.004", "T1574.001", "T1055", "T1543.003", "T1204.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "image-metadata"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Processes whose name is a Windows binary (svchost.exe, lsass.exe, services.exe, csrss.exe, explorer.exe and the like) with their full path, signer and parent."
+suspicious = "A system name outside its real folder, unsigned or signed by another party, or the wrong parent (svchost.exe not started by services.exe in ordinary cases)."
+carry = "Path, hash, signer, parent, user."
+basis = "ref:car:CAR-2021-04-001"
+
+[[steps]]
+platform = "Windows"
+look = "New executables and DLLs in system or product folders, and look-alike names anywhere (swapped letters, extra letters, trailing spaces, imitation folders such as a second Windows directory). Stack path and hash across hosts."
+suspicious = "Rare hash under a trusted name; written by a script, browser or archive tool rather than an installer."
+carry = "Path, hash, writer, creation time, hosts."
+basis = "analytic:AN0983"
+
+[[steps]]
+platform = "Linux"
+look = "New or changed files in /usr/bin, /usr/sbin, /lib and similar, and processes whose name imitates a daemon or kernel thread; verify against the package database."
+suspicious = "A file no package owns or that fails verification; bracketed kernel-thread style name with a real executable path; binaries run from /tmp, /dev/shm or a folder named like ... under a system name."
+carry = "Path, hash, package result, process tree."
+basis = "analytic:AN0984"
+
+[[steps]]
+platform = "macOS"
+look = "Apps, helpers and launch daemons whose name or bundle identifier suggests Apple or a known vendor; check path, signature and how they arrived."
+suspicious = "An Apple-like label outside protected system locations, signer mismatch, ad hoc signature, or a bundle name differing from its identifier."
+carry = "Path, identifier, Team ID, hash, launch entry."
+basis = "analytic:AN0985"
+
+[[steps]]
+platform = "Containers"
+look = "Pods and containers created: name, namespace, labels, image reference and digest, creator. Compare with deployment sources."
+suspicious = "A workload in a system namespace or imitating one that no controller or repository defines, an image from another registry with a familiar name."
+carry = "Image digest, creator identity, privileges, node."
+basis = "analytic:AN0986"
+
+[[steps]]
+platform = "ESXi"
+look = "Binaries, scripts and VIBs in /bin, /etc/vmware, /tmp and datastores, processes and scheduled entries, compared with a clean host of the same build."
+suspicious = "A component with a standard-looking name that the build does not ship, or acceptance level or signature that does not fit."
+carry = "Path, hash, VIB details, how it is started."
+basis = "analytic:AN0987"
+
+[[steps]]
+platform = "Windows"
+look = "For every candidate, what it did and where its hash occurs: children, connections, persistence."
+suspicious = "Behaviour the named program never shows, such as outbound connections or spawning shells."
+carry = "Destinations, children, persistence entries, other affected hosts."
+basis = "ref:splunk:a51bfe1a-94f0-48cc-b4e4-16a110145893"
+
+[disposition]
+confirm = "The file or workload carries a trusted name or place but its origin, signer or hash proves it is not that component, and it ran or was set to run."
+refute = "It is verified by signature, package or vendor hash, or is a known product's own copy installed in its documented way."
+open = "Unsigned and rare but no behaviour seen. Collect the file, analyse it, find who wrote it and watch for execution."

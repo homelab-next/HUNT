@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with administrative rights in a cloud, identity or SaaS tenant stopped, deleted or narrowed audit logging so that later actions are not recorded or not delivered."
+benign = "Platform teams reorganise trails, sinks and retention through infrastructure-as-code, close accounts, cut cost by filtering noisy data events and rotate export destinations: made by the pipeline identity, matching a reviewed change, with coverage restored or moved. Licence changes happen at offboarding. Confirm the replacement exists and receives events."
+blind = "If the audit stream that records the change is itself the one removed, or delivery is already broken, only silence shows. Changes at a destination (bucket policy, key, collector) may be outside tenant audit. Some services never log certain events, so absence is not proof. Console changes in some SaaS products are not audited."
+next = ["T1078.004", "T1098.003", "T1098.001", "T1530", "T1578", "T1685"]
+
+[[evidence]]
+id = "cloud-service-disable"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-disable"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "IaaS"
+look = "Calls that stop or remove logging: StopLogging, DeleteTrail, StopConfigurationRecorder, DeleteDeliveryChannel, DeleteLogGroup, and sink or diagnostic setting deletion. Include failed attempts."
+suspicious = "By a human or workload identity that does not manage logging, from a new network or client, or outside a change."
+carry = "Identity, source, target resource, region, time."
+basis = "ref:sigma:4db60cc0-36fb-42b7-9b58-a5b53019fb74"
+
+[[steps]]
+platform = "IaaS"
+look = "Quieter changes: UpdateTrail, event selector or UpdateSink changes, new exclusion filters, flow log removal, retention cut, destination or key changed."
+suspicious = "Scope narrowed (one region, management events dropped), export pointed to an unknown account or project."
+carry = "Old and new settings, actor, what is no longer covered."
+basis = "analytic:AN0801"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Identity tenant audit for changes to diagnostic export, audit or sign-in log settings, and to policies that govern what is recorded."
+suspicious = "Export removed or categories unticked, soon after a privileged role was granted or an unusual sign-in."
+carry = "Actor, role, setting before and after."
+basis = "analytic:AN0802"
+
+[[steps]]
+platform = "Office Suite"
+look = "Set-MailboxAuditBypassAssociation, Set-AdminAuditLogConfig disabling unified audit ingestion, mailbox audit settings changed."
+suspicious = "Bypass added for an account, especially one that accesses others' mail, or tenant auditing switched off."
+carry = "Account affected, actor, time."
+basis = "analytic:AN0803"
+
+[[steps]]
+platform = "Office Suite"
+look = "Licence changes that remove advanced auditing from a user."
+suspicious = "A downgrade for a high-value or already suspect mailbox with no offboarding or budget record."
+carry = "User, licence before and after, actor."
+basis = "ref:splunk:49862dd4-9cb2-4c48-a542-8c8a588d9361"
+
+[[steps]]
+platform = "SaaS"
+look = "Admin audit for log export, streaming or integration disabled, paused or deleted."
+suspicious = "Pause or removal by an unfamiliar admin or token, never resumed."
+carry = "Application, integration, actor, gap start."
+basis = "analytic:AN0804"
+
+[[steps]]
+platform = "IaaS"
+look = "Event volume per account, region and source over time, and activity of the actor before and after the change."
+suspicious = "A source falling silent compared with its baseline; sensitive identity or data actions during the gap."
+carry = "Gap boundaries, other records covering it (billing, resource state)."
+basis = "writer"
+
+[disposition]
+confirm = "Logging was reduced by an identity or from a place with no mandate, or the gap covers other unexplained actions."
+refute = "The change matches reviewed infrastructure code or a ticket, the actor is the expected one, and equivalent coverage is confirmed receiving events."
+open = "The change is authorised on paper but coverage was not restored, or the actor cannot be confirmed. Restore logging, treat the gap as unobserved and review resource state."

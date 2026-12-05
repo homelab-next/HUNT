@@ -1,0 +1,68 @@
+{
+ "technique": "T1685.002",
+ "references": [
+  {
+   "id": "atomic:T1685.002",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Disable or Modify Tools: Disable or Modify Cloud Log",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1685.002/T1685.002.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H188",
+   "source": "THORCollective/HEARTH",
+   "name": "Adversaries with valid AWS access stop, delete, or reconfigure CloudTrail trails to suppress audit visibility before sensitive IAM/S3/KMS actions; the [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H188.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H189",
+   "source": "THORCollective/HEARTH",
+   "name": "Adversaries in GCP delete, disable, or redirect Cloud Logging sinks and delete log buckets to break log routing and storage, blinding defenders; these [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H189.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:07330162-dba1-4746-8121-a9647d49d297",
+   "source": "SigmaHQ/sigma",
+   "name": "AWS Config Disabling Channel/Recorder",
+   "author": "vitaliy0x1",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/aws/cloudtrail/aws_config_disable_recording.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:4db60cc0-36fb-42b7-9b58-a5b53019fb74",
+   "source": "SigmaHQ/sigma",
+   "name": "AWS CloudTrail Important Change",
+   "author": "vitaliy0x1",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/aws/cloudtrail/aws_cloudtrail_disable_logging.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:21083dcb-276d-4ef9-8f7e-2113ca5e8094",
+   "source": "splunk/security_content",
+   "name": "GitHub Enterprise Pause Audit Log Event Stream",
+   "author": "Patrick Bareiss, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/github_enterprise_pause_audit_log_event_stream.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:49862dd4-9cb2-4c48-a542-8c8a588d9361",
+   "source": "splunk/security_content",
+   "name": "O365 Advanced Audit Disabled",
+   "author": "Mauricio Velazco, Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/o365_advanced_audit_disabled.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
