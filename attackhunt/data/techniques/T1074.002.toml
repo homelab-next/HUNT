@@ -1,0 +1,112 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone brought data from several systems or accounts to one collection point before taking it out."
+benign = "Central backup, log collection, file migrations, replication and data pipelines pull from many sources into one place. Their service identities, schedules and targets are documented. An interactive account, a workstation or an application server acting as collector is different."
+blind = "Pulls over encrypted channels hide file names. Cloud copies inside one account may log nothing without data-access logging. Collection spread over weeks stays under thresholds."
+next = ["T1039", "T1021.002", "T1560.001", "T1041", "T1567"]
+
+[[evidence]]
+id = "network-share-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Hosts writing to one folder from many remote reads or incoming SMB writes; copy, robocopy or xcopy with remote paths."
+suspicious = "A workstation or unrelated server receiving files from several hosts under one account."
+carry = "Collector, sources, account, paths, volume."
+basis = "analytic:AN0194"
+
+[[steps]]
+platform = "Windows"
+look = "Archiving on the collector after the inflow."
+suspicious = "Large or protected archives built there, then external connections."
+carry = "Archive, hash, builder, later destinations."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Inbound scp, rsync or sftp, or remote mounts, followed by growth in /var/tmp, /mnt or another single folder."
+suspicious = "Pushes from hosts that never talk to it, off schedule."
+carry = "Sources, account and key, folder, sizes."
+basis = "analytic:AN0195"
+
+[[steps]]
+platform = "macOS"
+look = "rsync or scp bringing files from other hosts into the shared users folder or /private/tmp."
+suspicious = "Remote Login sessions followed by archiving."
+carry = "Source hosts, account, files."
+basis = "analytic:AN0196"
+
+[[steps]]
+platform = "ESXi"
+look = "Remote writes into datastores or NFS stores; disks or snapshots from other systems mounted on one host."
+suspicious = "Files unrelated to any VM, or copies of other machines' disks, in a datastore."
+carry = "Datastore path, source, account."
+basis = "analytic:AN0197"
+
+[[steps]]
+platform = "IaaS"
+look = "Object copies and writes into one bucket or disk from many resources or accounts; new instances or volumes receiving data."
+suspicious = "New or unused location filling quickly, by one identity, then sharing or external reads."
+carry = "Location, identity, sources, bytes, policy changes."
+basis = "analytic:AN0198"
+
+[disposition]
+confirm = "One system or storage location received data from several unrelated sources through unexplained access, followed or likely to be followed by outward transfer."
+refute = "The collector is a documented backup, migration or pipeline."
+open = "The inflow is clear but its purpose or owner is not. Preserve the point, restrict outbound access and ask the data owners."

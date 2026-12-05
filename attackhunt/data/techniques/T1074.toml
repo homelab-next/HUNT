@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone gathered collected data into one place before taking it out."
+benign = "Backups, exports, log bundles, migrations, builds and analytics jobs copy and compress large sets into holding folders. They run from known accounts on schedules and the destination is expected. Look at who gathered, what kinds of files, and whether a transfer outward follows."
+blind = "Data streamed straight out is never staged. Staging in memory, in an application's own store or on unmonitored hosts is missed, and cleanup can remove the evidence quickly."
+next = ["T1560.001", "T1005", "T1039", "T1041", "T1567"]
+
+[[triage]]
+if = "the data is gathered on the same system it came from: local folders, archives in temporary or public directories, the registry or a local database. Carry: staging path, file list, archive hash, writing process, account"
+then = "T1074.001"
+
+[[triage]]
+if = "data from other systems, accounts or cloud resources is brought to one collection point: a server, share, instance or storage location. Carry: collection point, every source, transfer method, account, volumes, and what left the collection point afterwards"
+then = "T1074.002"
+
+[disposition]
+confirm = "Unrelated sensitive data was gathered by an unexplained actor into one location, and was sent or readied to be sent."
+refute = "A job or person with a business reason made the collection and it stays within approved systems."
+open = "A bundle exists with no record of who built it. Preserve it, list contents and watch for retrieval."

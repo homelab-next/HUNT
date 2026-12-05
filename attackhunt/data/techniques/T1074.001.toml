@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone copied or archived data from a host into a local staging location ahead of removal."
+benign = "Backup agents, support bundle generators, installers, developers zipping projects and report jobs create archives in temporary folders. They have known parents, repeatable names and expected sources. Check file content rather than extension, the source folders, the account and whether anything reads the bundle outward."
+blind = "File reads are rarely audited, so only the write may show. Encrypted or renamed bundles hide content. Registry or database staging leaves no new archive. Deleted staging files may be gone."
+next = ["T1560.001", "T1005", "T1041", "T1567", "T1070.004"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "snapshot-creation"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Compress-Archive, 7-Zip, WinRAR or tar writing to TEMP, ProgramData, Public or the recycle bin folder."
+suspicious = "Password-protected or split archives; sources spanning several users or shares."
+carry = "Command line, archive path and hash, sources, user."
+basis = "ref:sigma:85a8e5ba-bd03-4bfb-bbfa-a4409a8f8b98"
+
+[[steps]]
+platform = "Windows"
+look = "Many files written to one directory in a short time by one process, including hidden or system-attributed folders."
+suspicious = "New hidden folder in a writable root receiving documents or mail from elsewhere."
+carry = "Directory, creator, file list, times."
+basis = "ref:hearth:H117"
+
+[[steps]]
+platform = "Windows"
+look = "Files whose content does not match their name, such as archives or mail dumps called .gif, .js or .log."
+suspicious = "Archive headers behind harmless extensions in staging or web-served folders."
+carry = "Path, real type, size, writer."
+basis = "ref:hearth:H370"
+
+[[steps]]
+platform = "Linux"
+look = "cp, find with -exec, rsync into /tmp, /var/tmp, /dev/shm or /mnt, then tar, gzip or zip."
+suspicious = "Sources include home folders, keys or database dumps; run by a service or odd session."
+carry = "Commands, staging path, archive size, user."
+basis = "analytic:AN0725"
+
+[[steps]]
+platform = "macOS"
+look = "ditto, zip or cp collecting into /private/tmp or the shared users folder, from Terminal or osascript."
+suspicious = "Keychains, browser data or documents gathered by an unsigned program."
+carry = "Parent, sources, archive, signer."
+basis = "analytic:AN0726"
+
+[[steps]]
+platform = "ESXi"
+look = "Snapshots created, or files and disk copies written into datastores from the shell."
+suspicious = "Snapshot or copy of a sensitive VM, such as a directory server, outside backup jobs."
+carry = "VM, files, account, session."
+basis = "ref:hearth:H497"
+
+[disposition]
+confirm = "A bundle of data from unrelated or sensitive locations was built by unexplained activity."
+refute = "The creator is a known tool or user and sources match its task."
+open = "The archive is encrypted or deleted and sources unknown. Recover it if possible and trace later transfers by size."
