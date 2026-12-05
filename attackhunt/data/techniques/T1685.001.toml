@@ -80,3 +80,27 @@ basis = "writer"
 confirm = "Coverage was reduced by an account or process with no mandate, especially close to credential access, lateral movement or other suspicious activity."
 refute = "The change comes from policy, an installer or a documented administrator action applied consistently, and logging of security events remained."
 open = "A gap or setting change without an identifiable author. Restore logging, collect forwarded records and other host traces around the start of the gap."
+
+[[evasion]]
+defeats = 1
+how = "Changes audit settings through programming interfaces or domain policy rather than the audit policy tool."
+still_seen = "Where the Security log is forwarded and policy change auditing is on, the effective change is still recorded as 4719."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Makes the change in a domain policy, so each host receives it as routine policy processing."
+still_seen = "Where directory change auditing is configured, the edit to the policy object names the account; changes written only to the policy's files may need file auditing on the domain controller."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 2
+how = "Leaves the service and settings in place but stops or interferes with its threads or memory."
+still_seen = "Forwarded records can show the host's event volume stopping while it is still up (step 6)."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "Suppresses only chosen events inside the logging path, so volume looks normal and no setting changes."
+gap = true
+needs = "memory integrity evidence for the event service, or an independent record of the same activity to compare"

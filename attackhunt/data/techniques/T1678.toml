@@ -68,3 +68,27 @@ basis = "analytic:AN1050"
 confirm = "An untrusted script or program waits for a long or random time, or tests uptime, and then downloads, executes, persists or connects, with no product or task that explains it."
 refute = "The wait belongs to a signed installer, a known script or a monitoring agent, and what follows it is that tool's usual work."
 open = "The wait is seen but nothing after it, or the code is gone. Keep watching the host past the delay's end and recover the file to see what it would run."
+
+[[evasion]]
+defeats = 1
+how = "Waits inside the program with timers or system calls, so no delay command or command line appears."
+still_seen = "Where process start times are retained with child starts, the program's own late child or first action still leaves a long gap after its start; step 2 measures it."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Hands the wait to the system scheduler: the first stage exits and a task or job runs the next one much later."
+still_seen = "Where task and job creation is recorded, the new entry shows its creator, command and a start time well after creation."
+module = "scheduled-job-creation"
+
+[[evasion]]
+defeats = 2
+how = "Waits inside a long-running trusted process, or acts only on a later user or system event, so no new process shows a measurable gap."
+gap = true
+needs = "API or thread-level tracing inside running processes, with injection records"
+
+[[evasion]]
+defeats = 3
+how = "Reads uptime or elapsed time through programming interfaces instead of the event log."
+gap = true
+needs = "API call tracing of time and uptime queries per process"

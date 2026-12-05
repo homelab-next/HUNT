@@ -48,10 +48,10 @@ why = "Shows what was done with the volumes after they were listed."
 
 [[steps]]
 platform = "Windows"
-look = "wmic logicaldisk get, Get-PSDrive -PSProvider FileSystem, Get-Volume, Get-Disk, fsutil fsinfo drives, mountvol, diskpart with list. Stack by account and parent."
+look = "wmic logicaldisk get, Get-PSDrive -PSProvider FileSystem, Get-Volume, Get-Disk, fsutil fsinfo drives, mountvol, queries of Win32_LogicalDisk or Win32_DiskDrive, diskpart run with a script (typed diskpart commands are not on the command line). Stack by account and parent."
 suspicious = "A parent that is a script host, office program, web server or remote execution service; volume serial or free space asked beside other discovery commands."
 carry = "Command line, account, logon ID, parent chain, neighbouring commands."
-basis = "ref:atomic:T1680"
+basis = "writer"
 
 [[steps]]
 platform = "Linux"
@@ -85,3 +85,27 @@ basis = "writer"
 confirm = "Disk listing by an account or process with no management role, in a burst of other discovery, and followed by access to volumes, shadow copy deletion, staging or encryption."
 refute = "The query comes from a known agent or an administrator doing a stated task, with their usual parent and nothing unusual after."
 open = "The listing is odd but nothing follows yet. Identify the session's origin and watch for volume access, share discovery or destructive commands."
+
+[[evasion]]
+defeats = 1
+how = "Asks for drives and volumes through programming interfaces inside its own process, starting no listing command."
+gap = true
+needs = "API call tracing of volume and disk queries per process"
+
+[[evasion]]
+defeats = 2
+how = "Reads disk and mount information from kernel pseudo-files with shell built-ins, so no listing program starts."
+gap = true
+needs = "file read auditing of the kernel's disk and mount information, tied to the session"
+
+[[evasion]]
+defeats = "all"
+how = "Runs the usual commands under an administrator or management account so they resemble inventory."
+still_seen = "Where logon records are retained, the origin, time and method of the session can still differ from that account's habit."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 5
+how = "Lists a few regions or resources at a time over days with an identity that already reads storage."
+still_seen = "Where the provider records read calls and they are retained, each listing still names identity, address and time; compare over weeks, not hours."
+module = "cloud-storage-enumeration"

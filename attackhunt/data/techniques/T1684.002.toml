@@ -63,3 +63,27 @@ basis = "analytic:AN1204"
 confirm = "A message claiming your domain or a partner's failed authentication or alignment, came from a server unrelated to that owner, and was not sent by them."
 refute = "The sending service is one the domain owner uses, confirmed by them, and the content is that service's routine mail."
 open = "Results are missing or the sender is a forwarder. Get the full headers, check the original hop and ask the domain owner."
+
+[[evasion]]
+defeats = 2
+how = "Sends through a service or host that the spoofed domain's own records authorise, so SPF or DKIM passes."
+still_seen = "Where full headers or message trace are kept, the Return-Path, signing domain, sending account or service may still differ from the owner's usual mail; if all match, this plan cannot tell."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Uses a trusted outside domain with no enforced policy instead of your own, so the own-domain and self-addressed filters miss it."
+still_seen = "Gateway results still record none or fail for that domain and the sending address (step 2), if inbound results are retained."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Resends a genuinely signed message to new recipients, so the signature still verifies."
+still_seen = "Where message trace is kept, envelope recipients absent from the To header and a sending server unlike the signer's usual one remain."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Delivers straight to the mailbox or a host that bypasses the filtering gateway, so no authentication result is recorded there."
+gap = true
+needs = "delivery records and authentication results from every inbound path, including direct-to-mailbox delivery"

@@ -56,3 +56,33 @@ basis = "writer"
 confirm = "A process rewrites, renames or deletes many files while consistently sparing system and executable types or named folders, or carries such a list and is not a sanctioned tool."
 refute = "The exclusion list belongs to a signed backup, sync or deployment tool, set by a known administrator, and the files are left intact."
 open = "A list or script is found but nothing has been altered yet. Isolate the host, recover the code and look for the same file elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "Keeps the exclusion logic inside a compiled program, so no script text holds the list."
+still_seen = "Where file auditing covers user and share data, the changed files beside untouched system and program types show the same pattern (step 3)."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Builds the list into the program or an encrypted configuration, passing nothing revealing on the command line."
+still_seen = "The start of a program with little local history from an unusual path remains, to be joined with the file changes it then makes."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Works slowly, in small batches or across several processes so no one process reaches a high rate."
+still_seen = "Where file audit records are retained for days, grouping changes by account, new extension or directory over a long window still shows what was spared."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "Changes files on shares from another machine, so the damaged host has no local process doing it."
+still_seen = "Where share access auditing is on at the file server, it names the account and source address that wrote or deleted the files."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 4
+how = "Builds a different file and configuration for each host so hash and list searches do not match."
+still_seen = "Where file creation is recorded, a repeated note name or new extension across hosts still links them, if the program creates either."
+module = "file-creation"
