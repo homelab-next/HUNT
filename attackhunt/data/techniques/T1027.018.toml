@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone hid code or data in non-printing Unicode characters so that a script, source file or name looks harmless or empty and is rebuilt at run time."
+benign = "Zero-width joiners are normal in emoji sequences and several languages; byte order marks open many files; word processors and web copy leave stray invisible characters. What is odd is long runs, in code or commands, near decoding and dynamic execution. Right-to-left override in file names is a masquerading hunt, not this."
+blind = "Editors, diffs and many logs drop or fail to show these characters. Collection that normalises text destroys the evidence. Content never captured cannot be counted."
+next = ["T1027.010", "T1059.007", "T1140", "T1036.002", "T1195.001"]
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Count code points in scripts and script block content: U+200B to U+200D, U+2060, U+FEFF, variation selectors, tag characters from U+E0000, Hangul filler U+3164 and U+FFA0."
+suspicious = "Long consecutive runs, or a file whose visible text is far shorter than its byte size."
+carry = "File, counts, offset, hash."
+basis = "analytic:AN2063"
+
+[[steps]]
+platform = "Windows"
+look = "Dynamic evaluation beside those runs: eval, Function, Proxy handlers, Invoke-Expression, character-to-byte loops."
+suspicious = "Invisible content converted to bits or bytes and executed."
+carry = "Decoded payload, interpreter, parent."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Package and repository files recently added or updated, searched for the same characters."
+suspicious = "A dependency update introducing a blank-looking block with a decoder."
+carry = "Package, version, who installed it."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "File names containing zero-width characters that make two names look identical."
+suspicious = "A look-alike beside a legitimate file, executed or opened."
+carry = "Exact byte name, creator."
+basis = "ref:atomic:T1027.018"
+
+[[steps]]
+platform = "Linux"
+look = "Scripts run by shells or interpreters with a high share of non-printing characters, with following processes and connections."
+suspicious = "Rare script, then child processes or traffic it does not visibly request."
+carry = "Script, decoded content, destinations."
+basis = "analytic:AN2064"
+
+[[steps]]
+platform = "macOS"
+look = "Same in shell, AppleScript and JavaScript for Automation sources opened and run."
+suspicious = "Invisible runs followed by osascript activity or network use."
+carry = "Script, process chain."
+basis = "analytic:AN2065"
+
+[disposition]
+confirm = "Decoding the invisible characters yields code or data that was executed or that has no honest purpose."
+refute = "The characters are explained by language text, emoji or byte order marks and nothing decodes them."
+open = "Runs are present but no decoder found. Search related files and importing code."

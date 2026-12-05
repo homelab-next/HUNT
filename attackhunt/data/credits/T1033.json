@@ -1,0 +1,32 @@
+{
+ "technique": "T1033",
+ "references": [
+  {
+   "id": "car:CAR-2013-04-002",
+   "source": "mitre-attack/car",
+   "name": "Quick execution of a series of suspicious commands",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2013-04-002.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:4096a49c-7de4-4da0-a230-c66ccd56ea5a",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious PowerShell Get Current User",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_susp_get_current_user.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8de1cbe8-d6f5-496d-8237-5f44a721c7a0",
+   "source": "SigmaHQ/sigma",
+   "name": "Whoami.EXE Execution Anomaly",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

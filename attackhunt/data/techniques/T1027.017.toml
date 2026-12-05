@@ -1,0 +1,92 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An SVG image carried script or embedded data that built a file, fetched one, redirected the user or drew a false login form."
+benign = "Design tools, web applications, icons and charts use SVG constantly, some with script for interactivity. Plain icons from internal repositories are normal. An SVG arriving by mail and opened in a browser from a local path is much rarer."
+blind = "If the SVG is viewed inside a web page or encrypted session, nothing may be saved. Credentials typed into a fake form leave only a web connection. Without the file content script cannot be told from drawing."
+next = ["T1027.006", "T1566.001", "T1566.002", "T1204.001", "T1056.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "New .svg files from mail, chat and downloads: read for script elements, event attributes such as onload, foreignObject, atob and long encoded strings."
+suspicious = "Script or encoded data in an attachment presented as an invoice, voice message or document."
+carry = "Hash, sender, embedded addresses."
+basis = "ref:atomic:T1027.017"
+
+[[steps]]
+platform = "Windows"
+look = "A browser opening a local .svg (from temporary or download folders), then new connections."
+suspicious = "Immediate redirect to a first-seen domain, or a page asking for a password."
+carry = "Addresses, user, time."
+basis = "analytic:AN1407"
+
+[[steps]]
+platform = "Windows"
+look = "Files written by the browser right after, and any script host or system program started from them."
+suspicious = "Archive or script appears, then wscript, mshta or rundll32 runs."
+carry = "Dropped file, process chain."
+basis = "analytic:AN1407"
+
+[[steps]]
+platform = "Windows"
+look = "Submissions from the page: form posts to outside hosts, then sign-ins for that user from new addresses."
+suspicious = "Credential entry followed by use elsewhere."
+carry = "Account, destination, sign-in records."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Downloaded SVG opened by xdg-open or a browser, followed by an interpreter or shell."
+suspicious = "python or bash started within minutes of the open."
+carry = "File, chain, destinations."
+basis = "analytic:AN1408"
+
+[[steps]]
+platform = "macOS"
+look = "SVG opened after download, then osascript, new connections or files in LaunchAgents or ~/Library."
+suspicious = "Persistence or script activity tied to the image."
+carry = "File, process, new items."
+basis = "analytic:AN1409"
+
+[disposition]
+confirm = "The SVG's content builds, fetches or redirects to something malicious and a user opened it."
+refute = "The script is part of a known application's graphics and contacts only its own services."
+open = "Script present but no effect seen. Decode it, block its addresses and find other recipients."

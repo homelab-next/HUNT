@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent data out in fixed or deliberately small pieces to stay under size limits or alerting thresholds."
+benign = "Resumable uploads, multipart cloud storage clients, update and backup tools and streaming protocols all send uniform chunks. Large file splitting for mail or media is ordinary. Check the program, destination and whether the data should leave at all."
+blind = "Uniform sizes may vanish inside shared encrypted services. Flow records without direction or per-connection detail cannot show it. Splitting inside one program leaves no files."
+next = ["T1041", "T1048", "T1029", "T1560", "T1074.001"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Per source and destination: many connections or requests with near-identical bytes sent, summed over a long window."
+suspicious = "Hundreds of same-sized uploads to a rare destination whose total is large though each is small."
+carry = "Source, process, destination, chunk size, total."
+basis = "analytic:AN0596"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts that read a file in a loop with a fixed buffer, often base64 encoding each piece before sending."
+suspicious = "Chunk loop followed by repeated web or name lookups."
+carry = "Script, source file, destination."
+basis = "ref:atomic:T1030"
+
+[[steps]]
+platform = "Linux"
+look = "split, or dd with block and count options, producing numbered pieces, followed by transfer."
+suspicious = "Pieces of an archive or database dump in temporary folders, on a host with no such job."
+carry = "Command, pieces, parent, account."
+basis = "ref:sigma:2dad0cba-c62a-4a4f-949f-5f6ecd619769"
+
+[[steps]]
+platform = "Linux"
+look = "Non-network-facing processes sending similarly sized payloads at even intervals."
+suspicious = "Rare process, new destination."
+carry = "Process, interval, size."
+basis = "analytic:AN0597"
+
+[[steps]]
+platform = "macOS"
+look = "split run on collected files, and uniform outbound payloads from launch agents or unexpected users."
+suspicious = "Chunk files then a steady series of uploads."
+carry = "Command, pieces, destination."
+basis = "ref:splunk:7f1c8bed-9bd4-40b0-a1df-c262cbade0fc"
+
+[[steps]]
+platform = "Linux"
+look = "Many files of one small size (for example 1 MB) leaving backup or storage servers."
+suspicious = "Server that normally sends only to its backup peers sending equal pieces elsewhere."
+carry = "Server, file names, destination."
+basis = "ref:hearth:H003"
+
+[[steps]]
+platform = "ESXi"
+look = "Flows from hypervisor management addresses to destinations outside the management network with uniform transfer sizes; split in shell history."
+suspicious = "Any such pattern from a hypervisor."
+carry = "Host, destination, files."
+basis = "writer"
+
+[disposition]
+confirm = "Chunked transfers carry data that should not leave, from a process or script with no business purpose."
+refute = "A known client's documented chunking to its expected service explains the sizes."
+open = "Uniform traffic with unknown content. Identify the process and watch for pieces on disk."

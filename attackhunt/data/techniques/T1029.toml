@@ -1,0 +1,112 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set collected data to leave at chosen times or fixed intervals so that the transfers blend in or avoid notice."
+benign = "Backups, sync clients, telemetry, monitoring agents and report jobs send on timers to the same places. Match each against known software, destination owner and change records; look at whether the source data and direction fit the job."
+blind = "Jittered or rare transfers hide the rhythm. Sleeps inside a long-running process show no scheduler record. Encrypted channels hide content. Short flow retention cannot show weekly or monthly cycles."
+next = ["T1041", "T1048", "T1567", "T1053", "T1074.001", "T1030"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "scheduled-job-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Outbound volume per host and destination over weeks; find repeats at the same hour or interval where bytes sent outweigh bytes received."
+suspicious = "A first-seen destination receiving uploads at a steady time, often outside working hours."
+carry = "Source, destination, schedule, bytes."
+basis = "analytic:AN1118"
+
+[[steps]]
+platform = "Windows"
+look = "The process behind them and whether a scheduled task or script starts it."
+suspicious = "A task running a script, archiver or transfer client from a user-writable path just before each burst."
+carry = "Task, command, account, creator."
+basis = "analytic:AN1118"
+
+[[steps]]
+platform = "Windows"
+look = "What is read or staged before each run."
+suspicious = "New archives appearing and disappearing around the transfer times."
+carry = "Staging path, file names, sizes."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "cron and systemd timer entries that run curl, scp, rsync, sftp or custom scripts, matched with flows at those times."
+suspicious = "An entry owned by an unexpected account, or sending to a host no job owner knows."
+carry = "Entry, script, destination, owner."
+basis = "analytic:AN1119"
+
+[[steps]]
+platform = "macOS"
+look = "launchd jobs with StartInterval or StartCalendarInterval whose program transfers data; match flows."
+suspicious = "A recently added agent from a user folder sending to the same outside address."
+carry = "Property list, program, destination."
+basis = "analytic:AN1120"
+
+[[steps]]
+platform = "Windows"
+look = "Programs that wait until a set hour inside their own loop: traffic to one destination that starts only in a window with no scheduler entry."
+suspicious = "Long-lived unknown process silent all day and active at one time."
+carry = "Process, window, parent, persistence."
+basis = "writer"
+
+[disposition]
+confirm = "Timed uploads of data from an unaccounted job or process to a destination nobody owns."
+refute = "A documented backup, sync or reporting job explains schedule, data and destination."
+open = "Rhythm seen but process or content unknown. Capture the next window."

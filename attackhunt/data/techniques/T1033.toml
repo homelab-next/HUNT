@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone who has gained a foothold asked a system who its owner is, who is logged on or which account they are running as."
+benign = "Logon scripts, management and inventory agents, installers, shell profiles and administrators run whoami, id or query user all the time. The command is common; the parent, account and what surrounds it are what separate it. Build a per-parent baseline."
+blind = "Environment variables, direct API calls and reading process owners leave no command. Commands typed within an interactive interpreter may be unrecorded. Implants with built-in discovery run nothing new."
+next = ["T1087.001", "T1087.002", "T1069", "T1082", "T1057", "T1049"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "whoami (also /all, /priv, /groups), quser, qwinsta, query user and net user; stack parent, account and host."
+suspicious = "Parent is a web server, database, office program or service; run as SYSTEM by an odd parent; renamed whoami."
+carry = "Command, parent chain, account, logon ID."
+basis = "ref:sigma:8de1cbe8-d6f5-496d-8237-5f44a721c7a0"
+
+[[steps]]
+platform = "Windows"
+look = "Script content reading identity: [Environment]::UserName, $env:UserName, WindowsIdentity GetCurrent, WMI Win32_ComputerSystem user name."
+suspicious = "In an encoded or downloaded script, alongside host and network queries."
+carry = "Script block, source."
+basis = "ref:sigma:4096a49c-7de4-4da0-a230-c66ccd56ea5a"
+
+[[steps]]
+platform = "Windows"
+look = "Bursts: several discovery commands from one parent or logon session within minutes."
+suspicious = "Identity check followed by group, network and process listing in a session that never did that before."
+carry = "Sequence, session, output files."
+basis = "ref:car:CAR-2013-04-002"
+
+[[steps]]
+platform = "Windows"
+look = "Remote asking: quser or query user with /server, and many hosts queried for sessions from one source."
+suspicious = "One workstation enumerating logged-on users across servers."
+carry = "Source, account, targets."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "whoami, id, w, who, last, or reading /etc/passwd from non-interactive parents."
+suspicious = "Run by a web or service account, cron addition or fresh remote session."
+carry = "Command, parent, user."
+basis = "analytic:AN0255"
+
+[[steps]]
+platform = "macOS"
+look = "whoami, who, w, id, dscl . list /Users from scripts, launch agents or apps."
+suspicious = "A downloaded app or agent collecting user names."
+carry = "Command, parent, signature."
+basis = "analytic:AN0256"
+
+[[steps]]
+platform = "Network Devices"
+look = "show users, show ssh and similar in command accounting."
+suspicious = "From an account or source address outside normal administration, or outside change windows."
+carry = "Device, account, source, commands."
+basis = "analytic:AN0257"
+
+[disposition]
+confirm = "Identity discovery from an unexpected parent or session, as part of wider reconnaissance nobody can explain."
+refute = "A known script, agent or administrator accounts for the command and its context."
+open = "A lone command with an unclear parent. Follow the session forward and back before closing."
