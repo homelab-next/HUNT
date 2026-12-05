@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone holding the krbtgt key forged a ticket-granting ticket and used it to obtain service tickets in the domain as any user."
+benign = "Service tickets with no matching 4768 on one domain controller are normal when another controller issued the TGT, when records are missing, across trusts, and for renewals. Legacy systems use RC4. Check all controllers over more than a ticket lifetime before concluding."
+blind = "A forged ticket with real account names, plausible lifetime and AES keys looks normal; tickets altered from genuine ones (diamond, sapphire) have a real 4768. Forging happens off network. Missing logs from any controller creates false gaps and hides use."
+next = ["T1003.006", "T1003.003", "T1550.003", "T1558.002", "T1021.002", "T1078.002"]
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Collect 4768 and 4769 from every domain controller; find account and client address pairs with 4769 but no 4768 or renewal (4770) within the ticket lifetime."
+suspicious = "Service tickets for a privileged or unexpected account that never authenticated, from a workstation."
+carry = "Account, client address, services, times."
+basis = "analytic:AN0405"
+
+[[steps]]
+platform = "Windows"
+look = "In those requests, check account names and domain against the directory, and encryption type (0x17 where the account and domain use AES)."
+suspicious = "A name that does not exist or is disabled, a wrong domain form, or RC4 from an AES-capable host."
+carry = "Names, encryption type, source host."
+basis = "ref:splunk:7d90f334-a482-11ec-908c-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Logon records for the pair: 4624, 4672 and 4634 on target servers; compare the account's real groups and ID with the rights granted."
+suspicious = "Special privileges for an account that holds none in the directory, or name and SID that disagree."
+carry = "Logon ID, target, privileges, source."
+basis = "analytic:AN0405"
+
+[[steps]]
+platform = "Windows"
+look = "On the source host, klist output of cached tickets: start and end times, encryption, client name."
+suspicious = "Lifetimes far beyond domain policy (years, for example), or a ticket for a different user than the session's."
+carry = "Ticket fields, logon session, user."
+basis = "analytic:AN0405"
+
+[[steps]]
+platform = "Windows"
+look = "Domain controller computer accounts requesting TGTs from addresses that are not that controller."
+suspicious = "A successful 4768 for a controller's account from elsewhere: stolen key or forged identity."
+carry = "Address, account; hunt that host."
+basis = "ref:sigma:9c5d2b84-1f7e-4a3c-d6b8-e04f9a17c523"
+
+[[steps]]
+platform = "Windows"
+look = "Forging and key theft: command lines with kerberos::golden, Rubeus golden or ticketer, .kirbi files, and earlier krbtgt replication (4662) or LSASS access on controllers."
+suspicious = "Any of these outside an agreed test."
+carry = "Host, user, tool hash, time krbtgt was exposed."
+basis = "ref:atomic:T1558.001"
+
+[disposition]
+confirm = "Tickets were used that the domain controllers cannot have issued, or forging commands are found, with privileged access following."
+refute = "Every anomaly traces to another controller, a trust, a legacy system or missing records."
+open = "A gap or odd field cannot be explained. Check the host's cached tickets and krbtgt exposure; if exposure is plausible, plan a double krbtgt password reset."

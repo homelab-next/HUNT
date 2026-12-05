@@ -1,0 +1,57 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used an inter-process communication channel to make another process run their code or commands."
+benign = "Almost every system uses pipes, sockets, COM, Mach messages and XPC constantly, and automation drives applications through them. Judge by who initiates, what runs as a result and whether that pairing is seen elsewhere."
+blind = "Most messages are not logged; usually only the resulting process or module shows. Named pipes used for command and control or between injected processes may belong to other techniques."
+next = ["T1055", "T1021.003", "T1071", "T1546.015", "T1059"]
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "named-pipe-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "a program or script activates a COM object (script ProgID, CLSID, dllhost.exe surrogate) and code runs in a server process"
+then = "T1559.001"
+
+[[triage]]
+if = "a document, spreadsheet or message with a DDE or DDEAUTO link makes an office application start a program"
+then = "T1559.002"
+
+[[triage]]
+if = "on macOS, an unexpected client talks to an XPC service or privileged helper that then acts with higher rights"
+then = "T1559.003"
+
+[disposition]
+confirm = "A channel was used by an untrusted party to cause execution in another process."
+refute = "The caller, server and resulting execution match installed software and its normal behaviour."
+open = "Only an unusual pipe or socket is seen with no execution. Identify both ends and watch for child processes."

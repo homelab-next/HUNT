@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone read or copied another identity's Kerberos credential cache on Linux or macOS in order to use its tickets."
+benign = "Kerberos libraries, SSH, file system mounts, SSSD and ticket renewal jobs read caches as their owner; scheduled jobs set KRB5CCNAME; backup agents may sweep temporary folders. What matters is a different user or an unrelated program reading, or the cache leaving the host."
+blind = "Without file access auditing, a root read of a cache leaves nothing. Caches held in the kernel keyring or in memory are not files. Offline use of a copied ticket on an unmanaged machine shows only at the domain controller. Keytab theft is a different target."
+next = ["T1550.003", "T1558.003", "T1552.001", "T1003.008", "T1021.004"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Watch reads and copies of /tmp/krb5cc_* and paths named in KRB5CCNAME or krb5.conf; compare reading user and program with the cache owner."
+suspicious = "root or another user reading it with cp, cat, tar, base64 or an interpreter."
+carry = "Reader, path, owner, destination."
+basis = "analytic:AN0069"
+
+[[steps]]
+platform = "Linux"
+look = "Access to SSSD's cache store: /var/lib/sss/secrets/secrets.ldb and .secrets.mkey."
+suspicious = "Any reader other than the SSSD services."
+carry = "Process, user, time; all principals on the host."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "klist, kinit and process environments: KRB5CCNAME pointing at another user's file or a new copy; ticket tools run by accounts that never used Kerberos."
+suspicious = "A session using a cache whose principal differs from its login user."
+carry = "Command, session, principal."
+basis = "analytic:AN0069"
+
+[[steps]]
+platform = "Linux"
+look = "Domain controller ticket requests for the principals cached on this host: client address."
+suspicious = "Requests from an address where that user does not work, without a fresh logon there."
+carry = "Principal, address, services."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Programs using the Kerberos framework against API: caches, and execution of ticket tools such as Bifrost or unsigned binaries; klist or kcc used to export caches."
+suspicious = "An unsigned or unrelated process enumerating or dumping tickets, or a cache written to a file."
+carry = "Binary, signer, parent, output file."
+basis = "analytic:AN0070"
+
+[disposition]
+confirm = "A cache was taken by someone other than its owner, or its ticket was used from a host or session the owner does not control."
+refute = "Reads are by the owner's own programs or a known system service and tickets are used only where expected."
+open = "A read is seen but not any use. End the owner's sessions, reissue credentials and watch domain controller requests for that principal."

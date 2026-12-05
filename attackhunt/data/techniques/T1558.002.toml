@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone holding a service or computer account's key forged service tickets and used them against that service without the domain controller issuing them."
+benign = "Cached service tickets live for hours, so a logon can follow its 4769 long after. Missing or delayed controller logs, local loopback authentication, delegation and trusted realms also break the match. Compare across all controllers and a full ticket lifetime."
+blind = "The domain controller never sees the forged ticket: detection rests on the service host's own records. Services that do not log Windows logons (many databases and web applications) show nothing there. Well-formed tickets with true group claims look genuine."
+next = ["T1558.003", "T1003.002", "T1003.001", "T1550.003", "T1558.001", "T1021.002"]
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On sensitive servers, 4624 Kerberos network logons; for each, look for a 4769 for that account and that service on any domain controller within the ticket lifetime."
+suspicious = "A logon with no ticket request anywhere."
+carry = "Account, source, server, service, logon ID."
+basis = "analytic:AN0675"
+
+[[steps]]
+platform = "Windows"
+look = "Group and privilege claims at logon (4627, 4672) compared with the account's real memberships."
+suspicious = "Domain Admins or special privileges claimed by an ordinary or nonexistent account, or mismatched name, domain and SID."
+carry = "Claimed groups and SIDs, true memberships."
+basis = "analytic:AN0675"
+
+[[steps]]
+platform = "Windows"
+look = "Logons as domain controller computer accounts from addresses that are not those controllers."
+suspicious = "A controller identity arriving from a workstation."
+carry = "Source, target, session activity."
+basis = "ref:sigma:b2e4a719-3c8f-4d1b-a507-f83c2d56e901"
+
+[[steps]]
+platform = "Windows"
+look = "On the source host: klist tickets with unusual lifetimes or encryption, forging commands (kerberos::golden with /service and /target, Rubeus silver), .kirbi files."
+suspicious = "A service ticket cached without a request, or these commands."
+carry = "Tool, user, targeted service name."
+basis = "ref:atomic:T1558.002"
+
+[[steps]]
+platform = "Windows"
+look = "How the key was got: earlier Kerberoasting of the service account, LSASS or registry secret dumping on the server."
+suspicious = "Exposure of the same service account before the anomalous logons."
+carry = "Account, exposure time, other services using that key."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What the session did on the service host: shares, service or task creation, data access."
+suspicious = "Administrative actions by an account that does not administer that server."
+carry = "Commands, files, further accounts."
+basis = "writer"
+
+[disposition]
+confirm = "A service accepted Kerberos access that no controller issued a ticket for, or with rights the account does not have."
+refute = "A matching ticket request is found on some controller, and claims agree with the directory."
+open = "Logs are incomplete. Inspect cached tickets on the source, and rotate the service account password if its hash may be exposed."
