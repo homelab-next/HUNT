@@ -88,7 +88,7 @@ def of(technique, platform):
 
 
 def words_of(technique, platform=None):
-    """{platform in lower case: status} of the technique's platforms, or of the one asked for; "rejected" for a plan
-    that fails its checks. What every answer, filter and catalogue says."""
-    names = technique.platforms if platform is None else [platform]
+    """{platform in lower case: status} of the technique's platforms, or of the one asked for (nothing when it does not
+    list that one); "rejected" for a plan that fails its checks. What every answer, filter and catalogue says."""
+    names = [p for p in technique.platforms if platform is None or same(p, platform)]
     return {name.lower(): "rejected" if technique.rejected else of(technique, name) for name in names}

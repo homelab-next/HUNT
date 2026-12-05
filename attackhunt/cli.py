@@ -19,10 +19,12 @@ import traceback
 from . import catalogue, checks, contract, describe, gaps as gap_types, outcome, status
 from .library import DATA, Library
 from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
-                    UnknownTechnique)
+                    UnknownTechnique, same)
 
 
 def status_line(technique, platform=None):
+    if platform and not any(same(platform, p) for p in technique.platforms):
+        return f"status: none ({technique.id} does not list {platform.lower()})"
     if technique.rejected:
         return "status: rejected (the plan of this technique fails its checks)"
     if technique.external:
@@ -293,7 +295,9 @@ def answer_json(args, rules_dir):
         return code
     except PlanRejected as error:
         technique = library.technique(args.id) if getattr(args, "id", None) in library.skeletons else None
-        return refuse("rejected", str(error), problems=[] if technique is None else technique.rejected)
+        # as the text of the refusal, each problem cut; a file can hold any number of them
+        problems = [] if technique is None else [p[:200] for p in technique.rejected[:20]]
+        return refuse("rejected", str(error), problems=problems)
     except UnknownTechnique as error:
         near = library._nearest(args.id)
         return refuse("unknown-id", str(error), nearest=[near] if near else [])

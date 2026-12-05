@@ -223,6 +223,13 @@ class Written(Base):
         self.assertEqual(set(listed["T1059.001"]["status"].values()), {"rejected"})
 
 
+    def test_a_rejected_plan_s_problems_are_capped(self):
+        keys = "".join(f"{'k' * 400}{n} = 1\n" for n in range(30))
+        (self.data / "techniques" / "T1059.001.toml").write_text(keys, encoding="utf-8")
+        problems = self.answer("get", "T1059.001", "--section", "steps", code=1)["error"]["problems"]
+        self.assertEqual((len(problems), max(len(p) for p in problems)), (20, 200))
+
+
 class Gaps(Base):
     PLANS = {"T1059.001": PLAN, "T1053.005": 'author = "x"\nsurprise = 1\n'}
 

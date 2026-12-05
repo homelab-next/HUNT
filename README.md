@@ -212,7 +212,8 @@ Add it to a client that takes the usual JSON form. Give the folder you cloned as
 ```
 
 Every answer starts with `status:`, the trust status per platform: of the one plan asked for, or counted over the plans
-in the answer, where each entry also carries its own.
+in the answer, where each entry also carries its own. A platform the technique does not list has no status
+(`status: none`, and nothing in `trust.status`).
 
 Each result also has `structuredContent`, the same answer as JSON (`library-answer/1`, what `--json` prints on the
 command line).

@@ -11,8 +11,9 @@ import time
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from attackhunt import __version__, describe, gaps
+from attackhunt import __version__, describe, gaps, mcp
 from attackhunt.library import DATA, Library
 from attackhunt.mcp import Tools
 from support import MODULE, PLAN, make_data
@@ -205,6 +206,27 @@ class OneLineTest(Server):
         error, text = self.tool("hunt_get", {"id": "T1059.001", "section": "hypothesis"})
         self.assertTrue(error)
         self.assertNotIn("tested (windows)", text)
+
+
+class SmallTruthsTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.data = make_data(tmp.name, {"T1059.001": PLAN}, {"process-creation": MODULE})
+
+    def test_a_platform_the_technique_does_not_list_has_no_status(self):
+        text, said = Tools(self.data).hunt_get({"id": "T1059.001", "platform": "Containers"})
+        self.assertEqual(text.split("\n")[0], "status: none (T1059.001 does not list containers)")
+        self.assertEqual(said["trust"]["status"], {})
+
+    def test_both_forms_of_an_answer_are_cut_at_the_same_place(self):
+        tools = Tools(self.data)
+        body = tools.library.technique("T1059.001").section("summary")
+        with mock.patch.object(mcp, "TEXT_CAP", len(body) + 5):
+            text, said = tools.hunt_get({"id": "T1059.001"})
+            text = mcp.clean(text, mcp.TEXT_CAP)
+        self.assertTrue(said["cut"])
+        self.assertEqual(text.split("\n", 1)[1], said["data"]["text"])
 
 
 class ScansTest(unittest.TestCase):

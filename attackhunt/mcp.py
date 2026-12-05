@@ -222,9 +222,11 @@ class Tools:
         except PlanRejected:
             raise ToolError(f"the {section} files of {number} fail their checks and are not served", head,
                             code="rejected") from None
+        # the cap is of the whole answer; the structured content is cut where the text is
+        room = TEXT_CAP - sum(len(line) + 1 for line in lines)
         lines.append(body)
-        cut = len(body) > TEXT_CAP
-        return "\n".join(lines), get_answer(technique, section, platform, clean(body, TEXT_CAP) if cut else body,
+        cut = len(body) > room
+        return "\n".join(lines), get_answer(technique, section, platform, clean(body, room) if cut else body,
                                             missing, head, self.private, cut)
 
     def hunt_outcome(self, arguments):
