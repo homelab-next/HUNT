@@ -80,3 +80,21 @@ basis = "analytic:AN0932"
 confirm = "cmstp ran an unsanctioned INF that executed code, reached out or elevated."
 refute = "The INF is the organisation's own connection profile from its deployment tool."
 open = "The INF is gone. Check children, DLL loads and file history, and search other hosts for the name."
+
+[[evasion]]
+defeats = 1
+how = "The elevation COM object behind cmstp is called directly, with no cmstp.exe process or INF."
+still_seen = "A child of the DllHost.exe surrogate with the CMSTPLUA class ID."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "cmstp.exe is copied and renamed, and the INF takes an ordinary extension and folder."
+still_seen = "Original file name on the process record, where collected, and any script host child or user-path library load."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "The INF and referenced files are removed right after the run."
+gap = true
+needs = "File content capture or retention for INF and scriptlet files"

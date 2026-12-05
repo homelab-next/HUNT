@@ -63,3 +63,21 @@ basis = "analytic:AN0558"
 confirm = "An unapproved or user-staged applet ran and did more than present settings."
 refute = "The applet is a signed vendor component opened by a user or installer."
 open = "The file is unsigned but quiet. Analyse it and check where else it exists."
+
+[[evasion]]
+defeats = 1
+how = "The applet is given a plausible name in a trusted-looking folder, or is registered so ordinary Control Panel use loads it."
+still_seen = "File creation and registry records, where kept, showing who added the file or CPLs value outside an install; the file's signer and rarity."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The library is loaded by a different host program, so no control.exe or Control_RunDLL command appears."
+still_seen = "Where module loads are recorded, a .cpl or unsigned library loaded from an unusual path."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "The applet does its work in-process without children or its own connections to a rare address."
+still_seen = "The load of an unsigned, newly written library by the applet host, where module loads are recorded."
+module = "module-load"

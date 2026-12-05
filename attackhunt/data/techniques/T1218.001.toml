@@ -63,3 +63,21 @@ basis = "analytic:AN0968"
 confirm = "A CHM from an untrusted source made hh.exe start programs, fetch content or drop files."
 refute = "The CHM is a known product's help file, unchanged, with no children or odd connections."
 open = "The CHM was opened with no visible effect. Obtain and decompile the file safely."
+
+[[evasion]]
+defeats = 1
+how = "The help content runs its code inside hh.exe or hands it to another service, so no suspicious direct child appears."
+still_seen = "Where recorded, files written or connections made by hh.exe, and the origin of the opened CHM."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The CHM is delivered inside a container or placed in an ordinary documents path with a plausible name."
+still_seen = "Where file creation is recorded, the arrival of a new CHM and the process that wrote it."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The CHM only presents a lure or link and the payload is started later by the user outside hh.exe."
+gap = true
+needs = "The retained CHM file and its content"

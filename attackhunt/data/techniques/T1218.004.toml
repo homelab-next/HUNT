@@ -76,3 +76,21 @@ basis = "ref:splunk:ccfeddec-43ec-11ec-b494-acde48001122"
 confirm = "InstallUtil ran an assembly nobody built or deployed, or one that spawned, connected or read credentials."
 refute = "The assembly belongs to a known product or the team's build, run by its installer or pipeline."
 open = "The assembly is missing. Search by name and hash, and review compiler and file records."
+
+[[evasion]]
+defeats = 1
+how = "The assembly is placed in a program or build folder under a plausible name, and InstallUtil is run by an ordinary-looking parent."
+still_seen = "A first-seen assembly hash, and where file creation is recorded, its recent write by an unrelated process."
+module = "file-creation"
+
+[[evasion]]
+defeats = 6
+how = "The assembly's code runs entirely inside InstallUtil using libraries it normally loads, with no child or connection."
+gap = true
+needs = "The assembly file, or in-memory .NET runtime telemetry"
+
+[[evasion]]
+defeats = "all"
+how = "A different signed .NET tool or the attacker's own loader is used instead."
+still_seen = "The newly written or compiled assembly and the compiler run, where file and process records are kept."
+module = "file-creation"

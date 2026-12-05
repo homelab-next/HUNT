@@ -71,3 +71,21 @@ basis = "ref:splunk:e13ceade-b673-4d34-adc4-4d9c01729753"
 confirm = "mshta ran remote, inline or unexplained content that spawned programs, downloaded files or set up persistence."
 refute = "The HTA is a known application's file with unchanged hash, run from its install location with its usual children."
 open = "Content is unavailable and effects are unclear. Retrieve it from cache, disk or proxy records and follow the host's activity after the run."
+
+[[evasion]]
+defeats = 1
+how = "Content is first saved locally or hidden in an ordinary-looking file, so no URL is on the command line."
+still_seen = "Where file creation and connections are recorded, the earlier write of that file and any later fetch by mshta.exe."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "The script is run through COM or another host of the HTML engine, so mshta.exe shows no telling command line or does not run."
+still_seen = "Where module loads are recorded, the HTML and script engine libraries in an unexpected process, and that process's children."
+module = "module-load"
+
+[[evasion]]
+defeats = 4
+how = "Further programs are started through an intermediary service, so they are not children of mshta.exe."
+still_seen = "Process records of the new programs at the same time, with unusual parents such as the WMI provider host or a task."
+module = "process-creation"
