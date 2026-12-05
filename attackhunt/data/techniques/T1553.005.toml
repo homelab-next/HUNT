@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone delivered or altered a file so that it lacks the Mark-of-the-Web and ran or opened without the warnings applied to internet files."
 benign = "Users mount installation images and extract archives from known vendors. Administrators run Unblock-File on their own scripts. Internal file servers and software deployment deliver files with no mark. Some archive tools do not pass the mark to extracted files. The question is the origin of the outer file and what ran from inside it."
-blind = "A file that never had a mark leaves no removal event. Alternate stream telemetry is often not collected, and non-NTFS volumes cannot hold the stream. Flaws that make Windows ignore an existing mark look like a normal launch."
+blind = "A file that never had a mark leaves no removal event. Alternate stream telemetry is often not collected, and FAT and exFAT volumes cannot hold the stream. Flaws that make Windows ignore an existing mark look like a normal launch."
 next = ["T1566.001", "T1204.002", "T1036", "T1218", "T1105"]
 
 [[evidence]]

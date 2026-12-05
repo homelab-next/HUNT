@@ -59,7 +59,7 @@ basis = "writer"
 
 [[steps]]
 platform = "macOS"
-look = "csrutil disable, nvram boot-argument changes that relax signing, and csrutil status across the fleet."
+look = "csrutil disable (it takes effect only from recovery, so in the running system expect failed attempts at most), nvram boot-argument changes that relax signing, and csrutil status across the fleet."
 suspicious = "A Mac reporting protection disabled that is not a listed test machine, particularly after an unexplained restart into recovery."
 carry = "Host, time of state change, who had physical or console access."
 basis = "analytic:AN1447"
@@ -80,7 +80,7 @@ open = "The state is weakened but the change predates logs. Restore enforcement 
 defeats = 1
 how = "Change the boot configuration without the usual command line, through other interfaces or its stored data."
 still_seen = "The boot configuration record at the next start showing test signing or integrity checks off."
-module = "host-status"
+module = "firmware-modification"
 
 [[evasion]]
 defeats = 2

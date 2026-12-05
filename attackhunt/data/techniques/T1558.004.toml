@@ -45,7 +45,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "Account changes: 4738 or 5136 turning on 'do not require Kerberos preauthentication' (userAccountControl 4194304)."
+look = "Account changes: 4738 or 5136 turning on 'do not require Kerberos preauthentication' (userAccountControl bit 4194304)."
 suspicious = "The flag set on a normal or privileged account, then removed after a request."
 carry = "Actor, target, set and unset times."
 basis = "ref:splunk:0cb847ee-9423-11ec-b2df-acde48001122"

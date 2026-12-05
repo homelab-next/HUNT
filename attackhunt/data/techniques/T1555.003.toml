@@ -84,7 +84,7 @@ basis = "ref:hearth:H126"
 
 [[steps]]
 platform = "Linux"
-look = "Opens of ~/.mozilla/firefox/*/logins.json and key4.db and ~/.config/google-chrome/*/Login Data (and Chromium equivalents); ptrace or gdb attaching to a browser or keyring daemon."
+look = "Opens of ~/.mozilla/firefox/*/logins.json and key4.db and ~/.config/google-chrome/*/Login Data (and Chromium equivalents; the snap build of Firefox keeps profiles under ~/snap/firefox/common/.mozilla/firefox); ptrace or gdb attaching to a browser or keyring daemon."
 suspicious = "Reader is a shell, interpreter, cp, tar or binary from /tmp or a hidden folder, or a different user than the profile owner, including root outside backup jobs."
 carry = "Process, user, files, parent, destination of copies."
 basis = "analytic:AN0106"

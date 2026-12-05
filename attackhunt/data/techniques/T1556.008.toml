@@ -32,7 +32,7 @@ platform = "Windows"
 [[steps]]
 platform = "Windows"
 look = "Across hosts, read Control\\NetworkProvider\\Order (ProviderOrder) and each Services\\<name>\\NetworkProvider\\ProviderPath; stack names, paths, signers and hashes."
-suspicious = "A rare provider name, unsigned or oddly signed DLL, or a name imitating a Windows provider."
+suspicious = "A rare provider name, unsigned or oddly signed DLL, or a name imitating a Windows provider. Recent Windows 11 releases withhold the password from providers unless MPR notifications are enabled by policy, so also question that policy being turned on."
 carry = "Service name, DLL path, hash, hosts."
 basis = "ref:hearth:H156"
 

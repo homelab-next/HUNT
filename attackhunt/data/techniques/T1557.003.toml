@@ -58,7 +58,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "Captures on the segment and client lease data (ipconfig /all): server identifier, router, DNS, static routes (option 121), WPAD (252), DHCPv6 DNS servers."
+look = "Captures on the segment (server identifier, router, DNS, static routes in option 121, WPAD in option 252, DHCPv6 DNS) and client state: ipconfig /all for server, gateway and DNS, route print for added routes."
 suspicious = "A server identifier outside the approved list, two offers per discover, or new IPv6 DNS on a network that does not use DHCPv6."
 carry = "Rogue address and MAC, options, victims, lease times."
 basis = "analytic:AN1290"

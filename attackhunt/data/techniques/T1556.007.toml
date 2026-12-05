@@ -96,7 +96,7 @@ basis = "analytic:AN0816"
 
 [[steps]]
 platform = "Office Suite"
-look = "Tenant federation and authentication settings: federated domain properties, issuer, signing certificates, accepted federated MFA."
+look = "Tenant federation and authentication settings: federated domain properties, issuer, signing certificates, accepted federated MFA. On the federation server, compare claim rules and relying party trusts with a saved export."
 suspicious = "A second signing certificate, changed issuer or sign-in URL, or the tenant newly trusting the federation server's MFA claim."
 carry = "Domain, old and new values, actor."
 basis = "analytic:AN0817"
