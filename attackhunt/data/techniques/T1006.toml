@@ -1,0 +1,66 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program is reading or writing a disk volume directly, below the file system, to take protected files or avoid file access controls and monitoring."
+benign = "Backup, imaging, defragmentation, disk encryption, partitioning, recovery and security products open raw volumes, as does Windows itself. They are signed, installed under the system or program folders and run on schedule. A script host, shell or unsigned binary doing it is a different matter."
+blind = "Raw reads create no per-file access record, so which files were taken is usually unknown. Without raw volume access telemetry only command lines show. Drivers and offline imaging bypass these sources. Network device storage actions may not be accounted."
+next = ["T1003.003", "T1003.002", "T1490", "T1005", "T1553.006"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-access"
+need = "required"
+platform = "Windows"
+why = "raw volume opens are the behaviour itself"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Processes opening a volume or physical disk device (\\\\.\\C:, \\\\.\\PhysicalDrive0) where raw read events are collected. Stack by image."
+suspicious = "A first-seen or unsigned image, or one outside the system and program folders, reading raw."
+carry = "Image, hash, user, volume, time."
+basis = "ref:sigma:db809f10-56ce-4420-8c86-d6a7d793c79c"
+
+[[steps]]
+platform = "Windows"
+look = "Script text opening a device path as a file stream, or loading NinjaCopy-style code that parses NTFS itself."
+suspicious = "FileStream on \\\\.\\ paths, or reflective loaders followed by copies of locked files."
+carry = "Script block, account, output file."
+basis = "ref:atomic:T1006"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in snapshot and copy utilities: vssadmin or wbadmin creating shadows or backups, esentutl copying, then reads from a shadow copy path."
+suspicious = "Run interactively or by a remote session, not a backup job; files taken are ntds.dit, SAM, SYSTEM or user data."
+carry = "Commands, shadow ID, copied files, destination."
+basis = "analytic:AN1193"
+
+[[steps]]
+platform = "Windows"
+look = "Outputs: new copies of locked files or unexplained image files soon after the raw access."
+suspicious = "Hive, directory database or mailbox copies in temp or share paths."
+carry = "Files, size, writer, where they went next."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command logs for copy flash:, format, partition and other operations on raw storage."
+suspicious = "A user or source that does not maintain the device, or copies of flash content off the device outside a change."
+carry = "Device, user, source, command, destination."
+basis = "analytic:AN1194"
+
+[disposition]
+confirm = "A process with no storage role opened a raw volume or made and read a shadow copy, and protected files or credential stores appear afterwards."
+refute = "The process is an installed backup, imaging or encryption product doing its scheduled job."
+open = "Raw access or a snapshot is seen but not what was read. Assume credential stores on that volume are exposed and check for their use."

@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on a host or device is searching local files, databases or configurations and gathering sensitive content to take away."
+benign = "Backup, indexing, anti-malware, migration and e-discovery tools read vast numbers of files; developers grep source trees; network staff pull running configurations on schedule. These are known binaries and accounts on regular timetables with fixed destinations. Compare with that account's own history and role."
+blind = "Copying with ordinary applications or inside a remote desktop session leaves little. File reads need auditing that is rarely complete. In-memory readers and offline disk copies are not seen. Collection alone does not show that data left."
+next = ["T1560", "T1074.001", "T1119", "T1041", "T1048", "T1552.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Recursive searches by extension or name (dir /s, Get-ChildItem -Recurse, WMI file queries) and scripts that then copy or compress the hits."
+suspicious = "Filters for documents, keys, mail or database files across user profiles, followed by many files appearing in one temporary folder."
+carry = "Command, account, patterns searched, staging path, file count."
+basis = "analytic:AN1070"
+
+[[steps]]
+platform = "Windows"
+look = "Local databases and application stores opened by tools: sqlite3 on browser profiles, sqlcmd against local databases, esentutl copying locked files."
+suspicious = "A non-owning process or user taking browser, mail, notes or product configuration databases."
+carry = "Tool, database, output file, parent."
+basis = "ref:sigma:24c77512-782b-448a-8950-eddb0785fc71"
+
+[[steps]]
+platform = "Linux"
+look = "find, grep -r, tar or cp over /home, /etc, /root and application directories, especially SSH keys and config files."
+suspicious = "Run by a web or service account, or a login from a new source, touching many users' data in minutes."
+carry = "Command, user, source session, archive name."
+basis = "analytic:AN1071"
+
+[[steps]]
+platform = "macOS"
+look = "Shell or osascript activity locating documents, keychain files or the Notes container, and copying them."
+suspicious = "osascript scripting Finder to copy data out of ~/Library, or a background process reading many user documents."
+carry = "Script, parent app, files taken, destination folder."
+basis = "ref:atomic:T1005"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command accounting for show running-config, show startup-config, more and copy of files, with any later tftp, ftp or scp destination."
+suspicious = "An unusual user, source or hour; configuration copied to an address that is not the backup server."
+carry = "Device, user, source address, commands, destination."
+basis = "analytic:AN1073"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and API activity reading host configuration or VM files: vim-cmd and esxcli listings, then reads or scp of datastore files."
+suspicious = "VM disks or host configuration files copied out by an account or source that does not manage backups."
+carry = "Host, account, source, files, volume."
+basis = "analytic:AN1074"
+
+[[steps]]
+platform = "ESXi"
+look = "Datastore browser or file downloads of virtual machine files recorded in host logs."
+suspicious = "A download of a whole disk image outside migration or backup work."
+carry = "VM, requesting account, client, time."
+basis = "ref:splunk:2e155547-aaac-49d3-b0ef-ceabc31fd364"
+
+[disposition]
+confirm = "Sensitive files or configurations were gathered by a process or account with no need for them, especially then staged, archived or sent."
+refute = "The reads match a backup, management or user task with its usual account, tool and destination."
+open = "A broad listing or read is seen but no staging or transfer. Check the account's origin and watch for archives and uploads."

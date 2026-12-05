@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process with enough privilege is reading other processes' memory through /proc to find passwords, tokens or keys."
+benign = "Debuggers, profilers, crash collectors, checkpoint tools and security agents read /proc/<pid>/mem or maps, and many programs read their own maps. Expected readers are installed packages run by developers or service units on hosts with that role; a shell loop over other users' processes is not."
+blind = "Reads through /proc are often not logged unless auditing watches for them, and a dd or interpreter one-liner looks generic. process_vm_readv and kernel modules bypass /proc. What was found in memory is not visible."
+next = ["T1078.003", "T1021.004", "T1003.008", "T1552", "T1068"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "Opens of /proc/<pid>/mem and /proc/<pid>/maps where the pid is another process, particularly sshd, login, display managers, keyring daemons or application servers."
+suspicious = "One reader walking many pids, or reading authentication processes; reader is a shell, dd, python or a binary from a writable folder."
+carry = "Reader, user, target processes, times."
+basis = "analytic:AN1631"
+
+[[steps]]
+platform = "Linux"
+look = "Command lines that find a pid then cut memory: pgrep or ps followed by grep on /proc/<pid>/maps, dd with skip and count on mem, then strings or grep for pass."
+suspicious = "The sequence in a script or interactive session as root, with output written to a file."
+carry = "Full script, output path, parent session, source address."
+basis = "ref:atomic:T1003.007"
+
+[[steps]]
+platform = "Linux"
+look = "Dumping tools: gcore or gdb attached to a running process, MimiPenguin, LaZagne, or interpreter scripts taking a pid as argument."
+suspicious = "Attach to a process the user does not develop or operate; core files in /tmp or /dev/shm."
+carry = "Tool path, hash, dump files, target."
+basis = "analytic:AN1631"
+
+[[steps]]
+platform = "Linux"
+look = "On build and CI hosts, job steps that locate the runner process and read its memory for secrets."
+suspicious = "A job reading the runner's mem or maps, then sending data out."
+carry = "Job, repository, commit, secrets that runner held."
+basis = "ref:hearth:H176"
+
+[[steps]]
+platform = "Linux"
+look = "Preparation: kernel.yama.ptrace_scope lowered, or privilege gained with sudo or an exploit just before the reads."
+suspicious = "A security setting relaxed and then memory reads in the same session."
+carry = "Setting change, user, session."
+basis = "writer"
+
+[disposition]
+confirm = "A process that is not a sanctioned tool read the memory of credential-holding processes, or produced a dump or search output from them."
+refute = "The reader is a packaged debugger or agent, run by its usual account on its own targets with a stated reason."
+open = "Only the process start is seen and not what it opened. Preserve the script and output, and treat credentials held by likely targets as exposed."

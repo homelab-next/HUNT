@@ -1,0 +1,55 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is reading or copying /etc/shadow, with /etc/passwd, to crack local password hashes offline."
+benign = "/etc/passwd is world-readable and read constantly by ordinary programs; its read alone means little. Shadow is read by login, password and account tools, backup and configuration management, and by administrators editing with vipw. Expected readers are packaged binaries under their own service accounts at usual times; a person or web service copying the file is not."
+blind = "Without read auditing on the file there is no record; shell built-ins and redirection show no telling command. Reading the raw disk, a snapshot or a backup avoids the path. Cracking happens elsewhere."
+next = ["T1110.002", "T1078.003", "T1021.004", "T1552.004", "T1068"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "File access to /etc/shadow, /etc/gshadow and the backups with a trailing hyphen. Stack by program and user over a baseline period."
+suspicious = "A first-seen reader; an interpreter, shell, pager, editor or copy tool; a web or database service account at all."
+carry = "Program, user, effective user, login session, time."
+basis = "analytic:AN1234"
+
+[[steps]]
+platform = "Linux"
+look = "Command lines naming shadow or passwd with cat, less, nano, vim, ed, cp, tar, base64, scp or curl, often under sudo."
+suspicious = "Output redirected to another file, encoded, archived or transferred; both files taken together."
+carry = "Command, destination file or host, parent chain."
+basis = "ref:splunk:16107e0e-71fc-11ec-b862-acde48001122"
+
+[[steps]]
+platform = "Linux"
+look = "Cracking preparation: unshadow, or john and hashcat, and files combining passwd and shadow lines."
+suspicious = "Any of these on a production host."
+carry = "Input and output files, user, hashes of tools."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Several kinds of secret read in a short window by one account: shadow, .env files, SSH private keys, application configuration."
+suspicious = "A service account sweeping them, relative to what it normally reads."
+carry = "Files list, account, process tree, outbound connections after."
+basis = "ref:hearth:H524"
+
+[[steps]]
+platform = "Linux"
+look = "How the reader got root: preceding sudo, su or exploit activity, and new set-uid copies of readers."
+suspicious = "Privilege gained minutes before the read by an account that does not usually use it."
+carry = "Escalation command, account, source address of the session."
+basis = "writer"
+
+[disposition]
+confirm = "Shadow contents were displayed, copied or sent out by a user or process with no account-administration or backup reason."
+refute = "The reader is a known authentication, backup or management process, or an administrator's documented task."
+open = "A privileged session read it but nothing shows the content leaving. Check for copies and archives, and watch the accounts."

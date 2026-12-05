@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with administrative or root rights is reading the cached domain credential verifiers on a host to crack them offline."
+benign = "Backup and forensic collection take the SECURITY hive or the cache database; endpoint management reads settings; identity administrators inspect SSSD caches when logons fail, with tools that print entries. Check the account, ticket and whether output stayed in a controlled place. Ordinary domain logons use the cache without any of these tools."
+blind = "Memory-resident readers may touch the registry without a command line. Registry and file reads need auditing that is often off. Offline disk or snapshot copies are not seen. Cracking happens elsewhere."
+next = ["T1110.002", "T1078.002", "T1003.004", "T1003.002", "T1003.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "Exports of the SECURITY hive with SYSTEM: reg save or reg export of HKLM\\SECURITY and HKLM\\SYSTEM, copies of those hive files from a shadow copy."
+suspicious = "Both taken close together, written to temp, user or share paths, by a shell or script, then moved or archived."
+carry = "Command lines, account, output files, host."
+basis = "analytic:AN1417"
+
+[[steps]]
+platform = "Windows"
+look = "Direct readers: command lines naming lsadump::cache, services or files named cachedump or pwdump, access to HKLM\\SECURITY\\Cache by anything but the system."
+suspicious = "Any of these outside a sanctioned test; a short-lived service installed to run as SYSTEM."
+carry = "Tool path, hash, service name, account."
+basis = "ref:sigma:a642964e-bead-4bed-8910-1bb4d63e3b4d"
+
+[[steps]]
+platform = "Windows"
+look = "Service installs (7045, 4697) and named pipes tied to dumping tools."
+suspicious = "Image path or pipe containing cachedump, or a random service launched from a temporary folder just before it."
+carry = "Service, binary, installing account, source host."
+basis = "ref:sigma:4976aa50-8f41-45c6-8b15-ab3fc10e79ed"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to CachedLogonsCount under HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon."
+suspicious = "The count raised on a host outside policy, which keeps more users' verifiers to collect."
+carry = "Old and new value, who changed it."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Reads or copies of SSSD cache databases (/var/lib/sss/db/) and Quest VAS cache (/var/opt/quest/vas/authcache/); tdbdump, ldbsearch or strings aimed at them."
+suspicious = "Run through sudo or root by a person or script outside identity administration, or the file copied elsewhere."
+carry = "User, command line, copied file, time."
+basis = "analytic:AN1418"
+
+[disposition]
+confirm = "The hive or cache database was exported, dumped or parsed by an account or tool with no approved reason."
+refute = "The access belongs to backup, forensic or troubleshooting work with a record and the copy is controlled or removed."
+open = "A hive export exists but its destination or use is unknown. Assume the cached users are exposed and watch their logons."
