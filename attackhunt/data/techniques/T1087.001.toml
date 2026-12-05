@@ -88,3 +88,27 @@ basis = "analytic:AN0849"
 confirm = "An unexpected process or session listed local accounts or administrators, with other discovery, then guessed passwords, used a listed account or changed groups."
 refute = "The queries belong to a known agent, installer or confirmed administrator task and recur the same way elsewhere."
 open = "The list was read but nothing followed. Record the process and watch the host for use of local accounts."
+
+[[evasion]]
+defeats = 1
+how = "Accounts and groups are read through system or management interfaces, so no net or PowerShell command line appears."
+still_seen = "Where account and group management auditing is on, 4798 or 4799 naming an unusual caller or subject."
+module = "group-enumeration"
+
+[[evasion]]
+defeats = 2
+how = "The query is made by a common system tool, so the calling process in the event looks expected."
+still_seen = "Where command lines are recorded, that tool's parent chain and arguments around the event time."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The account file is read with shell built-ins or by a program, with no cat or getent command."
+gap = true
+needs = "Read auditing on /etc/passwd with the reading process; even then it is noisy because the file is read constantly."
+
+[[evasion]]
+defeats = 4
+how = "A program queries the local directory through its interfaces without running dscl or similar tools."
+gap = true
+needs = "Endpoint records of directory service queries by process."

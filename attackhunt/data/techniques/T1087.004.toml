@@ -88,3 +88,27 @@ basis = "analytic:AN1090"
 confirm = "An identity with no review or administration role, or from an unfamiliar source, enumerated identities and roles, particularly followed by guessing, key creation or role changes."
 refute = "The calls come from a registered tool or confirmed administrator with matching history and source."
 open = "The caller is plausible but the source is new. Confirm with the owner, and watch that identity's next changes."
+
+[[evasion]]
+defeats = 1
+how = "One broad call or a few spaced calls replace a burst, so counts stay low."
+still_seen = "A principal making an identity-wide read it has never made, where such read events are logged."
+module = "cloud-service-enumeration"
+
+[[evasion]]
+defeats = 3
+how = "The collection tool presents the user agent of an ordinary client."
+still_seen = "Where directory read activity is logged, the breadth of object and role reads per application and token compared with history."
+module = "user-account-metadata"
+
+[[evasion]]
+defeats = 2
+how = "The identity check is skipped and listing starts straight away."
+still_seen = "IAM list and get calls by a key or session that has no history of them."
+module = "cloud-service-enumeration"
+
+[[evasion]]
+defeats = "all"
+how = "Listing is done with an approved inventory tool's own identity from its own host, or the platform does not log directory reads."
+gap = true
+needs = "Read activity logging for the directory, and host records showing who ran the approved tool."

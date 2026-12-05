@@ -100,3 +100,27 @@ basis = "analytic:AN0365"
 confirm = "A source or account with no directory role ran broad or privilege-focused enumeration, or a collection tool wrote its output, followed by guessing, ticket requests or movement against the results."
 refute = "The queries match a named application, scanner or administrator on its usual host, with the same filters as earlier weeks."
 open = "Query volume is unusual but the process is unknown. Collect from the source host and watch the privileged accounts."
+
+[[evasion]]
+defeats = 1
+how = "The directory is queried by code inside a process, with no recognisable command or cmdlet."
+still_seen = "Where connection records exist, directory ports contacted by a process that does not normally do so."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The collection tool is renamed or rebuilt and sends results onward without writing its usual files."
+still_seen = "Query breadth from that source: directory service query logs where enabled, otherwise its directory connections by process."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 3
+how = "Queries go through the directory web service, so the domain controller's query log may not name the real client."
+still_seen = "Connections to port 9389 from hosts and processes that are not administration tools, where connection records exist."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "Reading is slow and avoids obvious decoy or privileged objects, staying under the per-minute count."
+still_seen = "Where object auditing is set, distinct objects read per account over days compared with its history."
+module = "active-directory-object-access"

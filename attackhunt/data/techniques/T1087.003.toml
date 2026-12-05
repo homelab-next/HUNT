@@ -66,3 +66,27 @@ basis = "analytic:AN0642"
 confirm = "An unexpected user, script or application exported or paged through the whole address list, especially followed by phishing, spraying or odd sign-ins against those addresses."
 refute = "The export matches a migration, sync or signature tool, or an administrator's task, from its usual source."
 open = "Access is seen but not its extent. Review the identity's sign-ins and consents and watch for mail to the listed recipients."
+
+[[evasion]]
+defeats = 1
+how = "Recipient listing runs in a remote management session from a machine with no script logging."
+still_seen = "Where the mail server retains its web access and PowerShell logs, a remote shell session from that source and account."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "The directory is paged slowly under a familiar application, keeping each window's volume low."
+still_seen = "Where list calls are logged, records returned per caller and application summed over days, and a new source address."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 4
+how = "An existing session or already consented application is used, so no new consent appears."
+still_seen = "Where sign-in records include token use, that session or application seen from a new address or client."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = "all"
+how = "The address list is taken from a mail client's local cached copy on a machine that already holds it."
+gap = true
+needs = "File read records for the cached address book on the endpoint, with the reading process."

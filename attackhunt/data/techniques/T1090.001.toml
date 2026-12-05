@@ -147,3 +147,27 @@ basis = "analytic:AN0208"
 confirm = "An unapproved listener, rule or tool on an internal host relays traffic from other hosts to a suspect destination."
 refute = "The host is an approved proxy, jump host or developer tunnel with a known owner, expected clients and destinations."
 open = "The relay pattern is seen but not its process. Collect the listener list and connections live, check both ends, and follow the onward destination."
+
+[[evasion]]
+defeats = 1
+how = "The relay dials out to its clients or connects only briefly, so it never looks like a host accepting peers and holding sessions."
+still_seen = "Where internal flow records exist, session pairs on one host that match in time, whichever side opened them."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "Forwarding is done inside a process, with no port mapping, proxy setting or firewall rule changed."
+still_seen = "Where connection records exist, a process taking connections from peers while holding an onward session."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "Relaying is carried over named pipes through ordinary file sharing, so no new tool port or listener appears."
+still_seen = "Where pipe events are recorded, new or unusual pipe names connected between workstations."
+module = "named-pipe-metadata"
+
+[[evasion]]
+defeats = 1
+how = "The relay is placed on an approved jump host or proxy whose relaying is expected."
+still_seen = "Clients or onward destinations that are not in that host's approved record, in flow records."
+module = "network-traffic-flow"
