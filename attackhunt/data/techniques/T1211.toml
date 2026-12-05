@@ -67,7 +67,7 @@ platform = "SaaS"
 
 [[steps]]
 platform = "Windows"
-look = "Application log 1000 and 1001 faults in security and logging processes; Microsoft-Windows-Audit-CVE event 1; detections reported against \\\\globalroot paths."
+look = "Application log 1000 and 1001 faults in security and logging processes; Microsoft-Windows-Audit-CVE event 1; Defender antivirus detections (Defender operational log, 1116 and 1117) whose path contains GLOBALROOT."
 suspicious = "A fault on one host or a few, soon after an untrusted file or low-privilege process appears, or any CVE audit event."
 carry = "Faulting process and module, host, time, preceding processes."
 basis = "ref:sigma:48d91a3a-2363-43ba-a456-ca71ac3da5c2"
@@ -123,7 +123,7 @@ open = "A gap or crash with no cause found. Preserve dumps and the binaries, che
 defeats = 1
 how = "The flaw is used without crashing the component or raising an exploit report."
 still_seen = "Where other sources still record, a gap or drop in the component's expected events while the host is up."
-module = "host-status"
+module = "application-log-content"
 
 [[evasion]]
 defeats = 3

@@ -53,7 +53,7 @@ basis = "analytic:AN1464"
 
 [[steps]]
 platform = "Windows"
-look = "pubprn.vbs run or written outside its system folder under System32\\Printing_Admin_Scripts."
+look = "pubprn.vbs run or written outside its system folders under System32\\Printing_Admin_Scripts or SysWOW64\\Printing_Admin_Scripts."
 suspicious = "A copy in a user-writable folder, or one differing in hash from the system copy."
 carry = "Path, hash, writer."
 basis = "writer"

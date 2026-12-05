@@ -85,7 +85,7 @@ basis = "ref:sigma:12ba6a38-adb3-4d6b-91ba-a7fb248e3199"
 
 [[steps]]
 platform = "Linux"
-look = "chage -l, and cat, grep or less of /etc/login.defs, /etc/security/pwquality.conf and /etc/pam.d files."
+look = "chage -l, and cat, grep or less of /etc/login.defs, /etc/security/pwquality.conf, /etc/security/faillock.conf and /etc/pam.d files."
 suspicious = "By a web or service account, from a reverse shell, or as part of an enumeration script reading many such files."
 carry = "Command, user, parent, other files read."
 basis = "analytic:AN0456"
@@ -106,14 +106,14 @@ basis = "analytic:AN0458"
 
 [[steps]]
 platform = "Identity Provider"
-look = "API access logs for reads of password, lockout and authentication policies. For software and office tenants check admin shell and portal cmdlet records too."
+look = "API request logs (for Microsoft Graph, the Graph activity logs) for reads of password, lockout and authentication policies, and sign-ins to admin shells and portals. Directory and admin audit logs mostly record changes, not reads."
 suspicious = "A new app, token or ordinary user reading tenant policy."
 carry = "Actor, client, address."
 basis = "analytic:AN0459"
 
 [[steps]]
 platform = "SaaS"
-look = "Admin API or remote shell reads of tenant password and sign-in settings, including office suite tenants."
+look = "Admin API or remote shell reads of tenant password and sign-in settings, including office suite tenants, where API request logs record them. Microsoft 365 audit logs do not record Get- cmdlets, so there look for the admin shell sign-in."
 suspicious = "Reads followed by mailbox or setting changes in the same session."
 carry = "Session, actor, cmdlets."
 basis = "analytic:AN0460"

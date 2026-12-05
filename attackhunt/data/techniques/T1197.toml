@@ -34,7 +34,7 @@ platform = "Windows"
 look = "BITS-Client operational log: job creation (3), transfer start and stop (59, 60) and added file (16403). Stack remote host, local path and creating process across hosts."
 suspicious = "Remote host that is a bare address, file sharing site or rare domain; local file executable or script, or in Temp, ProgramData, AppData or Public; creator not an updater."
 carry = "Job ID and title, owner, URL, local path, creating process, bytes."
-basis = "evidence:application-log-content"
+basis = "analytic:AN0274"
 
 [[steps]]
 platform = "Windows"

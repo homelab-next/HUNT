@@ -68,7 +68,7 @@ basis = "analytic:AN0842"
 
 [[steps]]
 platform = "Windows"
-look = "Firewall rule events (2004, 2005, 2006) and listeners appearing close to that sequence, and the owning process."
+look = "Firewall rule events in the Windows Firewall With Advanced Security log (added 2004, 2071 or 2097; changed 2005 or 2073; deleted 2006 or 2052, depending on Windows version) and listeners appearing close to that sequence, and the owning process."
 suspicious = "A short-lived allow rule added by an unknown service or script, removed after the session."
 carry = "Rule, process, service, file hash."
 basis = "analytic:AN0842"
