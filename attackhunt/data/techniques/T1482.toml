@@ -63,3 +63,27 @@ basis = "writer"
 confirm = "Trust enumeration by an account or process with no directory role, as part of a discovery sequence or followed by activity in the trusted domain."
 refute = "A known administrator or scanner on its usual host and schedule, confirmed by its owner."
 open = "A single lookup with no context. Check the session's other commands and logon source, and keep the account under watch."
+
+[[evasion]]
+defeats = 1
+how = "A compiled program asks for trusts through system or directory interfaces, with no trust command line or script text."
+gap = true
+needs = "API-level tracing on the host, or traffic inspection or object access auditing at the domain controller."
+
+[[evasion]]
+defeats = 4
+how = "Trust objects are fetched by a broad query that never names the trust object class."
+still_seen = "Where LDAP client diagnostics are enabled, an unfamiliar process issuing very broad or high-volume directory queries."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Collection runs from a device we do not monitor, using a valid account, so there are no host records."
+gap = true
+needs = "Domain controller directory query logging or traffic content, or auditing of reads on trusted domain objects."
+
+[[evasion]]
+defeats = 5
+how = "Use of the trusted domain is put off until long after the enumeration."
+still_seen = "Where logon records are retained in the trusted domain, a first-ever logon by that account or from that host."
+module = "logon-session-creation"

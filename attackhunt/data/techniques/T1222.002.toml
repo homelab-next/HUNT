@@ -70,3 +70,27 @@ basis = "writer"
 confirm = "An unexplained permission, ownership or flag change enabled execution of an unknown file, access to protected data, or protection of attacker files."
 refute = "The change comes from a package, configuration management or build job with matching arguments elsewhere, and the target is its own."
 open = "The change is real but the actor is a shared or automation account. Recover the shell session and job definition, and examine the file."
+
+[[evasion]]
+defeats = 1
+how = "The file is handed to an interpreter or loader as an argument, so no execute bit is ever set."
+still_seen = "Where process creation with command lines is retained, an interpreter or loader started on a file in a temporary, home or web folder."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The payload arrives already executable, from an archive that keeps modes or a creating call that sets them, so no mode change follows."
+still_seen = "Where process creation is recorded, first execution of an unknown file from a writable folder."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "A program changes modes with its own calls, starting no chmod or chown process."
+still_seen = "Where audit rules cover the mode, ownership and attribute syscalls, the calls with the calling executable and login user (step 4)."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 3
+how = "File flags are set or cleared from inside a program, so no chattr process appears."
+gap = true
+needs = "Auditing of the file flag ioctl calls, or periodic collection of file attributes to compare."

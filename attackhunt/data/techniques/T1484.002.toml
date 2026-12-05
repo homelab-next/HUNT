@@ -70,3 +70,27 @@ basis = "analytic:AN1260"
 confirm = "A trust, federated domain or provider that nobody requested, or a changed certificate or setting no owner recognises."
 refute = "The partner, issuer and settings match an approved project, confirmed with both sides."
 open = "Change attributed to an administrator whose account may be compromised. Confirm out of band and review sign-ins that relied on it."
+
+[[evasion]]
+defeats = 2
+how = "The trust is changed through directory or management interfaces from elsewhere, with no trust command on a monitored host."
+still_seen = "The trust events or trusted domain object changes on the domain controllers (step 1), where that auditing is on."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 3
+how = "The new or altered trust is named and described to look like a known partner or an earlier migration."
+gap = true
+needs = "An authoritative record of approved partners, issuers, certificates and trust attributes to compare against."
+
+[[evasion]]
+defeats = "all"
+how = "No trust is changed: a stolen signing certificate is used to forge tokens instead."
+still_seen = "Where both identity provider and service sign-in logs are retained, a federated sign-in with no matching issuance at the provider."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 6
+how = "The new federation is left unused for a long period, so no sign-ins accompany the change."
+still_seen = "The audit entry for the domain, issuer or certificate change itself, where identity audit is retained long enough."
+module = "application-log-content"

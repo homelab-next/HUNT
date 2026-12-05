@@ -92,3 +92,27 @@ basis = "writer"
 confirm = "A GPO change or link that no administrator owns, delivering code, rights or weakened protection, or made from an unexpected account or host."
 refute = "The editor, source and settings match an approved change, and the files in SYSVOL hold only what was requested."
 open = "A change is attributed to an administrator without a ticket, or content was already reverted. Recover earlier versions from backup, confirm with the person and check clients for applied effects."
+
+[[evasion]]
+defeats = 1
+how = "Only files under SYSVOL are edited, leaving the directory object, including its version, unchanged."
+still_seen = "Where file auditing or share access auditing covers SYSVOL, the write with its account and source."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 3
+how = "A script or program that a policy already runs from a location outside the policy folder is replaced, so no policy changes."
+gap = true
+needs = "File auditing on every share and path that existing policies execute from."
+
+[[evasion]]
+defeats = 7
+how = "The setting is filtered to one or a few computers, so no fleet-wide effect appears."
+still_seen = "Where directory change auditing is on, the filter, permission or link change on the policy and who made it."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 5
+how = "A usual administrator account and standard console are used from the usual admin host."
+still_seen = "Where change auditing is retained, a policy version change that no ticket or administrator accounts for."
+module = "active-directory-object-modification"

@@ -66,3 +66,27 @@ basis = "analytic:AN0374"
 confirm = "The marker belongs to a process shown to be malicious, or matches a published family marker and the file confirms it."
 refute = "The lock belongs to installed, signed or package-owned software doing ordinary single-instance control."
 open = "An odd marker with an unidentified owner. Capture memory and the file before stopping it, and search the fleet for the name."
+
+[[evasion]]
+defeats = 1
+how = "Nothing relaunches the payload, so there are no short-lived duplicate starts."
+gap = true
+needs = "Handle listing or memory capture from the running process, or API-level tracing of mutex and lock creation."
+
+[[evasion]]
+defeats = 2
+how = "The marker name is derived per host or imitates a legitimate product, so name sweeps and reporting matches find nothing."
+still_seen = "On a live or imaged host where handles can be listed, a mutant held by an unsigned or unknown process, whatever its name."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 2
+how = "Single instance is enforced without a named mutex, for example by claiming another system resource that only one process can hold."
+gap = true
+needs = "API or syscall tracing of the suspect process, or analysis of the sample."
+
+[[evasion]]
+defeats = 3
+how = "The lock is held on an existing, ordinary-looking file outside temporary and hidden folders."
+gap = true
+needs = "Lock syscall auditing across all paths, with the owning executable."
