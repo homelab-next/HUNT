@@ -151,6 +151,42 @@ list as a lead, not a count to the last gap. After writing or changing a gap run
 - Living-off-the-land lists: names and links only; GTFOBins and LOLBAS are GPL-3.0, LOLDrivers Apache-2.0.
 - OCSF class and attribute names: Apache-2.0.
 
+## Outcomes: handing a hunt's result on
+
+HUNT runs nothing. Whoever ran a hunt, a person or an agent, records its result as `hunt-outcome/1`, the small TOML
+record that CLEAR (the response library) reads.
+
+```sh
+python3 -m attackhunt outcome new T1003.001 --platform Windows > ../hunt-T1003.001.toml
+python3 -m attackhunt outcome check ../hunt-T1003.001.toml     # prints "sound", or what is wrong
+```
+
+Keep a filled outcome out of every repository: it names your hosts.
+
+`new` fills in the technique, the platform, the plan's hash and, per step, its number and evidence ids. It leaves the
+result empty, and copies none of the steps' words (read those with `hunt get`).
+
+| key | what goes in it |
+|---|---|
+| `disposition` | `confirm`, `refute` or `open`. CLEAR takes it as a confirmed, refuted or suspected finding. |
+| `[carry]` `host` | the one host the result is about; needed. Another host is another file. |
+| `[carry]` `time` | when, in UTC (`YYYY-MM-DDTHH:MM:SSZ`), or empty |
+| `[[steps]]` `carried`, `note` | the values a step said to carry, and a remark. Remove the steps you did not run. |
+
+CLEAR makes findings from `technique`, `platform`, `disposition` and `[carry]` only; it ignores `[[steps]]`, though it
+reads their text as source material, so an address in `carried` has to be accounted for in its record.
+
+`check` reads a plain file of at most 100,000 bytes and refuses unknown keys, a step or evidence id the plan does not
+have, and what CLEAR's reader would drop (for example a key that is not on a line of its own). An outcome of an older
+plan is reported as `stale:` and is not a failure. Exit 0 sound, 1 problems, 2 a file it cannot read. It checks the
+form, never whether the result is true.
+
+The test that passes a filled outcome through CLEAR's own adapter runs when `HUNT_CLEAR_PATH` names a copy of CLEAR:
+
+```sh
+HUNT_CLEAR_PATH=../CLEAR python3 -m unittest discover -s tests -k Clear
+```
+
 ## MCP server: the plans for an agent
 
 `python3 -m attackhunt.mcp` (installed: `hunt-mcp`) serves the plans over the
@@ -182,6 +218,7 @@ in the answer, where each entry also carries its own.
 | `hunt_list` | `tactic`, `platform`, `evidence`, `status`, `limit` (50, at most 200) | matching IDs, names and statuses |
 | `hunt_find` | `query`; `limit` (10, at most 50) | IDs ranked by keyword score over names, hypotheses and descriptions; no model |
 | `hunt_gaps` | `type`, `limit` (20, at most 100) | the types of missing data ranked; with `type`, its gaps |
+| `hunt_outcome` | `id`, `platform` | a blank [outcome record](#outcomes-handing-a-hunts-result-on); the file is every line after the `status:` line |
 
 Private things are set by you, in the server's `env`, never by a tool's arguments: `HUNT_RULES_DIR` (your rules
 overlay) and `HUNT_TABLES` (your table names, used with `binding`). **What they hold is then sent to the client, and so

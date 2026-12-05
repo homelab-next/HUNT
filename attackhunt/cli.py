@@ -1,5 +1,6 @@
 """The hunt command: get one plan or one part of it, list techniques, list the evasion gaps, check the written files,
-print the hashes for a record, list the public tests a test case can name, write the catalogue another library reads.
+print the hashes for a record, list the public tests a test case can name, write the catalogue another library reads,
+write and check the record of a hunt's result.
 
 Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
 """
@@ -8,7 +9,7 @@ import argparse
 import os
 import sys
 
-from . import catalogue, checks, gaps as gap_types, status
+from . import catalogue, checks, gaps as gap_types, outcome, status
 from .library import DATA, Library
 from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
                     UnknownTechnique)
@@ -143,6 +144,15 @@ def write_catalogue(library, args):
     return 0
 
 
+def outcomes(library, args):
+    if args.action == "new":
+        print(outcome.template(library, args.id, args.platform), end="")
+        return 0
+    problems, notes = outcome.check(library, args.file)
+    print("\n".join([*problems, *notes, *([] if problems else ["sound"])]))
+    return 1 if problems else 0
+
+
 def parser():
     top = argparse.ArgumentParser(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
     top.add_argument("--data", help="a data folder other than the package's")
@@ -169,6 +179,12 @@ def parser():
     of = commands.add_parser("hash", help="the hashes a review or test record names")
     of.add_argument("id")
     of.add_argument("--binding", help="also the hash of the binding a test run went through")
+    result = commands.add_parser("outcome", help="a hunt's result as hunt-outcome/1, the record CLEAR reads")
+    actions = result.add_subparsers(dest="action", required=True)
+    blank = actions.add_parser("new", help="print a blank outcome of a technique and platform")
+    blank.add_argument("id")
+    blank.add_argument("--platform", required=True)
+    actions.add_parser("check", help="check a filled outcome").add_argument("file")
     return top
 
 
@@ -190,6 +206,8 @@ def main(argv=None):
             return hashes(library, args)
         if args.command == "gaps":
             return gaps(library, args.type)
+        if args.command == "outcome":
+            return outcomes(library, args)
         if args.command == "catalogue":
             return write_catalogue(library, args)
         if args.command == "testcases":

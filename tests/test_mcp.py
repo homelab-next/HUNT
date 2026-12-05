@@ -30,7 +30,7 @@ source = "lake"
 table = "processes"
 fields = { "command line" = "cmd" }
 '''
-TOOLS = ["hunt_find", "hunt_gaps", "hunt_get", "hunt_list"]
+TOOLS = ["hunt_find", "hunt_gaps", "hunt_get", "hunt_list", "hunt_outcome"]
 
 
 def meta(version=MODERN):

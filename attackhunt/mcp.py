@@ -21,7 +21,7 @@ import time
 import traceback
 from collections import Counter, deque
 
-from . import gaps as gap_types, status
+from . import gaps as gap_types, outcome, status
 from .cli import gap_head, status_line
 from .library import DATA, Library
 from .model import SECTIONS, PlanRejected, UnknownBinding
@@ -174,6 +174,21 @@ class Tools:
             raise ToolError(f"the {section} files of {number} fail their checks and are not served", head) from None
         return "\n".join(lines)
 
+    def hunt_outcome(self, arguments):
+        number = text_argument(arguments, "id", 40, required=True)
+        platform = text_argument(arguments, "platform", required=True)
+        if not ID_FORM.fullmatch(number) or number not in self.library.skeletons:
+            raise ToolError(f"unknown technique {number!r}: an ATT&CK ID is like T1059 or T1059.001")
+        technique = self.library.technique(number)
+        wanted = technique.resolve_platform(platform)
+        if technique.rejected:
+            raise ToolError("the plan is not served", "status: rejected (the plan of this technique fails its checks)")
+        head = status_line(technique, wanted)
+        try:
+            return f"{head}\n{outcome.template(self.library, number, platform)}"
+        except ValueError as error:
+            raise ToolError(str(error), head) from None
+
     def binding(self, name, head):
         valid = sorted(p.stem for p in self.library.data_dir.glob("bindings/*.toml"))
         if not BINDING_FORM.fullmatch(name) or name not in valid:
@@ -305,6 +320,10 @@ TOOL_LIST = [
           {"tactic": _string("for example persistence"), "platform": _string("for example Linux"),
            "evidence": _string("an evidence module, for example process-creation"),
            "status": _string("a trust status", enum=list(status.STATUSES)), "limit": _limit(50, 200)}),
+    _tool("hunt_outcome", "A blank hunt-outcome/1 record of a technique on a platform, to be filled in after the hunt: "
+                          "every line after the status line is the file. Nothing is written or run.",
+          {"id": _string("ATT&CK ID, for example T1059.001"),
+           "platform": _string("an ATT&CK platform the plan has steps for, for example Windows")}, ["id", "platform"]),
 ]
 ARGUMENTS = {tool["name"]: set(tool["inputSchema"]["properties"]) for tool in TOOL_LIST}
 
