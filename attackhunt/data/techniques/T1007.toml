@@ -68,3 +68,21 @@ basis = "analytic:AN1327"
 confirm = "The listing comes from an unexplained process or session, alongside other discovery or followed by service tampering or abuse."
 refute = "The parent is a known agent, installer or administrator task with the usual command and timing."
 open = "A lone listing from a shared or admin account. Check the session's source and what happened next."
+
+[[evasion]]
+defeats = 1
+how = "Enumerate services through programming interfaces inside a running process."
+gap = true
+needs = "API-level or management-interface call telemetry for service enumeration"
+
+[[evasion]]
+defeats = 2
+how = "Spread discovery commands over hours or days so no burst forms."
+still_seen = "Where process starts are retained, each command with its parent and user, grouped over a longer window."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Read unit and init files directly instead of asking the service manager."
+gap = true
+needs = "File read auditing of the service definition directories, with the reading process"

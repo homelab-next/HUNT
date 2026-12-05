@@ -64,3 +64,21 @@ basis = "analytic:AN1194"
 confirm = "A process with no storage role opened a raw volume or made and read a shadow copy, and protected files or credential stores appear afterwards."
 refute = "The process is an installed backup, imaging or encryption product doing its scheduled job."
 open = "Raw access or a snapshot is seen but not what was read. Assume credential stores on that volume are exposed and check for their use."
+
+[[evasion]]
+defeats = 1
+how = "Do the raw read with a legitimate signed disk, imaging or forensic utility, which looks like an expected reader."
+still_seen = "Where process starts are collected, that utility appearing on a host or under an account that does not use it."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Parse the file system in compiled code, so there is no script text."
+still_seen = "Where raw volume access is collected, the unfamiliar image opening the volume."
+module = "drive-access"
+
+[[evasion]]
+defeats = 4
+how = "Send what was read straight off the host, with no local copy of the locked files."
+gap = true
+needs = "Per-process outbound transfer volume or captured content, tied to the process that opened the volume"

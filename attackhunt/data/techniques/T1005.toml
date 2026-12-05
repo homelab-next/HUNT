@@ -114,3 +114,21 @@ basis = "ref:splunk:2e155547-aaac-49d3-b0ef-ceabc31fd364"
 confirm = "Sensitive files or configurations were gathered by a process or account with no need for them, especially then staged, archived or sent."
 refute = "The reads match a backup, management or user task with its usual account, tool and destination."
 open = "A broad listing or read is seen but no staging or transfer. Check the account's origin and watch for archives and uploads."
+
+[[evasion]]
+defeats = 1
+how = "Open known paths or search inside own code, with no search command line."
+still_seen = "Where file reads are audited on sensitive folders, one process reading many files that its role does not need."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "Take a few chosen files slowly and send them without staging them in one place."
+gap = true
+needs = "File read auditing on the sensitive data with a long baseline, or content-aware records of outbound transfers"
+
+[[evasion]]
+defeats = 6
+how = "Read device configuration through a management protocol instead of interactive show or copy commands."
+still_seen = "Where flows on the management network are recorded, a management session to the device from a source that does not normally manage it."
+module = "network-traffic-flow"

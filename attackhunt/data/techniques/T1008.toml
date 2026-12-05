@@ -83,3 +83,21 @@ basis = "analytic:AN1379"
 confirm = "One process, after failures to a first destination, moved to a second one with no legitimate owner, and the process or file is unexplained."
 refute = "The alternatives are configured or documented failover for an identified product."
 open = "The pattern exists but the process or second destination is unknown. Collect traffic and the binary before blocking everything."
+
+[[evasion]]
+defeats = 1
+how = "Wait hours or days after the failure before using the alternative."
+still_seen = "Where connection history is long enough, the second destination is still new for that process and host."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Fall back to a popular service the organisation already uses, on the same port."
+gap = true
+needs = "Request-level records from decrypted traffic, showing which account or resource on the service the process uses"
+
+[[evasion]]
+defeats = 1
+how = "Use a different program for the alternative channel, so no single process shows both."
+still_seen = "Where flows are recorded per host, repeated failures to one destination followed by a new destination from the same host."
+module = "network-traffic-flow"

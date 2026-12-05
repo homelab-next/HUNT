@@ -63,7 +63,7 @@ basis = "analytic:AN0272"
 [[steps]]
 platform = "macOS"
 look = "osascript asking System Events for processes or window names; binaries calling CGWindowListCopyWindowInfo or NSRunningApplication where API telemetry exists."
-suspicious = "An unsigned or background program polling these, or prompting for accessibility permission without a clear purpose."
+suspicious = "An unsigned or background program polling these, or prompting for Accessibility or Screen Recording permission without a clear purpose."
 carry = "Program, signer, script, permissions granted."
 basis = "analytic:AN0273"
 
@@ -71,3 +71,21 @@ basis = "analytic:AN0273"
 confirm = "An unaccountable process collects window titles, particularly in a loop or with screen, keystroke or clipboard capture or outbound traffic."
 refute = "The caller is a known accessibility, automation, support or productivity tool."
 open = "Only an API or script fragment is seen. Examine the binary or script fully and watch for collection and upload."
+
+[[evasion]]
+defeats = 1
+how = "Call the window functions from a compiled program, with no script text."
+gap = true
+needs = "API call telemetry for window enumeration and title reads on the endpoint"
+
+[[evasion]]
+defeats = 2
+how = "Build the program elsewhere and bring it in, so nothing is compiled on the host."
+still_seen = "Where process starts are collected, a first-seen binary running from a user or temporary folder. It does not show that windows were listed."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Ask the display server through its libraries instead of running the named utilities."
+gap = true
+needs = "Display server client or API telemetry showing which program reads window properties"
