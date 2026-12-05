@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "A file run by an elevated installer was written by another party and differs from the package's own."
 refute = "Writer, signer and hash match the vendor's package and deployment."
 open = "The write and run are seen but the file is gone. Retrieve the package, compare its contents and check the user who could write there."
+
+[[evasion]]
+defeats = 1
+how = "Restore the original file after the elevated run, so a later look at the folder matches the package."
+still_seen = "Where file writes are recorded and retained, a second writer to the same path around the execution."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "Have the replacement do its work and then start the original, so the install succeeds as usual."
+still_seen = "Where process creation is recorded, an extra child level with a hash that differs from the same package elsewhere."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Plant a library the installer's helper loads, leaving the helper executable itself unchanged."
+still_seen = "Where library loads are recorded, an elevated helper loading an unfamiliar or unsigned file from the temporary folder."
+module = "module-load"

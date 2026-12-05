@@ -68,3 +68,21 @@ basis = "analytic:AN0435"
 confirm = "A dylib not shipped by the vendor is loaded from a search path of a legitimate program, or the program behaves abnormally after loading it."
 refute = "The library comes from the vendor's update or a developer's own build and verifies accordingly."
 open = "The file is in place but no load is recorded. Preserve it, check the program's search order and watch the next launch."
+
+[[evasion]]
+defeats = 4
+how = "Re-sign the altered application and library with another or ad hoc identity, so a bare verification succeeds."
+still_seen = "Comparing the signer and team identifier with the vendor's release still shows a different or missing identity."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 1
+how = "Plant the library before monitoring began, or as part of a repackaged copy of the application."
+gap = true
+needs = "A vendor release or known-good file list and hashes for the application bundle"
+
+[[evasion]]
+defeats = 5
+how = "Pass calls through to the real library and stay quiet, so the application behaves normally."
+still_seen = "Where library loads are recorded, a library not previously loaded by that application, with its path and hash."
+module = "module-load"

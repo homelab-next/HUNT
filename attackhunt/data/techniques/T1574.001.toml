@@ -82,3 +82,27 @@ basis = "writer"
 confirm = "An unexplained DLL, not from the program's vendor, loads into a legitimate program from a planted or altered location, particularly with persistence or outbound activity from that process."
 refute = "The DLL's hash and signer match the vendor's release, an installer or update put it there, and the same pair is on other hosts with that product."
 open = "The DLL or program is gone, or the signer is unknown and no load record exists. Recover the files from the host or a copy of the folder and examine the exports and imports."
+
+[[evasion]]
+defeats = 1
+how = "Use a DLL carrying a valid signature, or add it to a program's own folder under Program Files with admin rights."
+still_seen = "Where file writes and module loads are recorded, a DLL new to the fleet whose writer or signer does not match the vendor."
+module = "module-load"
+
+[[evasion]]
+defeats = 7
+how = "Keep the loaded code quiet, or choose a host program that normally uses the network and starts often."
+still_seen = "The load record of the unfamiliar DLL and its file write remain where those are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "Remove the DLL or restore the original after it has loaded."
+still_seen = "Where file events and module loads are retained, the write, the load with its hash and the later removal."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Have the altered DLL arrive inside a trojanised installer or update of the product itself."
+gap = true
+needs = "Known-good hashes from the vendor held independently, or analysis of the DLL's behaviour"

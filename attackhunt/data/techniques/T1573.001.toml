@@ -112,3 +112,21 @@ basis = "analytic:AN0404"
 confirm = "An unexplained process sends symmetrically encrypted data to an untrusted peer, confirmed by a recovered key, routine or clearly opaque non-standard payloads."
 refute = "The scheme belongs to a known product and peer."
 open = "Payloads look random but could be compression. Decode headers, find the binary and look for the key."
+
+[[evasion]]
+defeats = 1
+how = "Place the encrypted data inside a normal TLS session, so the extra layer is not visible on the wire."
+gap = true
+needs = "Decryption at a proxy, or the key and routine recovered from the sample or its memory"
+
+[[evasion]]
+defeats = 1
+how = "Encode or pad the ciphertext to resemble ordinary text fields, so entropy and opacity tests pass."
+still_seen = "Where connections are recorded per process, an unusual program repeatedly contacting one rare peer."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Build the cipher into the program, so no crypto library load marks it out."
+still_seen = "Where connections are recorded per process, the unfamiliar binary and its connections to a rare address."
+module = "network-connection-creation"

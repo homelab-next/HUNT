@@ -102,3 +102,27 @@ basis = "ref:hearth:B073"
 confirm = "A tunnel nobody approved connects an internal host or service to an outside or unexpected endpoint, particularly with persistence or remote logons through it."
 refute = "Owner, purpose, endpoint and exposed port match an approved remote access or development practice."
 open = "A suspected tunnel with an unattributed endpoint or process. Capture traffic, identify the listener on both ports and block if no owner appears."
+
+[[evasion]]
+defeats = 1
+how = "Put the forwarding settings in configuration or own code, so no forwarding flag or known tool name appears."
+still_seen = "Where connections are recorded per process, an unfamiliar process holding sessions both to a remote peer and to internal services."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Use the tunnelling feature of a tool or service already sanctioned, under an outside account."
+still_seen = "The tool start and its sessions remain where process creation is recorded; check the host, user and time against approved use."
+module = "process-creation"
+
+[[evasion]]
+defeats = 7
+how = "Connect only briefly and on demand, with little traffic, so no long or high-volume session stands out."
+still_seen = "Where flows are retained for weeks, repeated short sessions from one host to a rare endpoint."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "Run the tunnel inside ordinary web or DNS traffic to a domain that looks unremarkable."
+gap = true
+needs = "Decrypted proxy records or the tunnel client's binary and configuration to show what is carried"
