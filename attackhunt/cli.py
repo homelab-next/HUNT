@@ -1,5 +1,5 @@
 """The hunt command: get one plan or one part of it, list techniques, list the evasion gaps, check the written files,
-print the hashes for a record, list the public tests a test case can name.
+print the hashes for a record, list the public tests a test case can name, write the catalogue another library reads.
 
 Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
 """
@@ -8,7 +8,7 @@ import argparse
 import os
 import sys
 
-from . import checks, gaps as gap_types, status
+from . import catalogue, checks, gaps as gap_types, status
 from .library import DATA, Library
 from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
                     UnknownTechnique)
@@ -134,6 +134,15 @@ def gaps(library, kind=None):
     return 0
 
 
+def write_catalogue(library, args):
+    found, rejected = catalogue.build(library, args.date)
+    print(catalogue.dumps(found))
+    if rejected:
+        print(f"hunt: parts rejected and not listed, run hunt check: {', '.join(rejected)}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def parser():
     top = argparse.ArgumentParser(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
     top.add_argument("--data", help="a data folder other than the package's")
@@ -154,6 +163,9 @@ def parser():
     missing.add_argument("--type", help="list one type's gaps")
     cases = commands.add_parser("testcases", help="the public tests a test case can name")
     cases.add_argument("--list", required=True, metavar="ID", help="a technique's harvested test GUIDs and names")
+    shot = commands.add_parser("catalogue", help="every item, for another library to match against")
+    shot.add_argument("--json", action="store_true", required=True, help="as library-catalogue/1")
+    shot.add_argument("--date", help="the day the snapshot is taken, YYYY-MM-DD; without it none is written")
     of = commands.add_parser("hash", help="the hashes a review or test record names")
     of.add_argument("id")
     of.add_argument("--binding", help="also the hash of the binding a test run went through")
@@ -178,6 +190,8 @@ def main(argv=None):
             return hashes(library, args)
         if args.command == "gaps":
             return gaps(library, args.type)
+        if args.command == "catalogue":
+            return write_catalogue(library, args)
         if args.command == "testcases":
             return testcases(library, args)
         for number in library.list(args.tactic, args.evidence, args.platform, args.status):
