@@ -258,12 +258,16 @@ def build_prompt(library, number, cache, budget=BUDGET):
 _REASONING = r"(?:think|thinking|reasoning|reflection)"
 
 
-def clean(content):
-    """The TOML in an answer: reasoning, code fences and a leading remark taken off."""
+def strip_reasoning(content):
     text = re.sub(rf"(?is)<({_REASONING})>.*?</\1>", "", content)
     # reasoning whose opening tag the server ate, then reasoning that never ended
     text = re.split(rf"(?i)</{_REASONING}>", text)[-1]
-    text = re.split(rf"(?i)<{_REASONING}>", text)[0]
+    return re.split(rf"(?i)<{_REASONING}>", text)[0]
+
+
+def clean(content):
+    """The TOML in an answer: reasoning, code fences and a leading remark taken off."""
+    text = strip_reasoning(content)
     fenced = re.findall(r"(?ms)^[ \t]*```[\w-]*[ \t]*\n(.*?)(?:^[ \t]*```[ \t]*$|\Z)", text)
     if fenced:
         text = max(fenced, key=len)

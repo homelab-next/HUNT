@@ -110,6 +110,19 @@ A passing draft is only `drafted`: the checks cannot tell whether a step really 
 
 A plan that rests on a reference carries that source's licence terms; the basis names which one.
 
+## The adversarial pass
+
+```sh
+python3 -m attackhunt.critique T1059.001 --draft DIR --out DIR2 --base-url URL --model NAME --critic-model NAME2
+```
+
+A critic (`--critic-model`, else the writer) gets the draft and the writer's whole brief and is told to attack it:
+factual errors, unsupported artefacts, missing or flooding thresholds, missing benign look-alikes and platforms,
+sibling confusion, filler. The writer then answers every defect, fixed or rejected with a reason, in a revision that
+passes the same checks and retry loop. `DIR2/<ID>.toml` is that v2 (author: the writer), `DIR2/<ID>.json` holds the
+defects and what was done with each. It is **not a review**: no record is written, "fixed" is the writer's own claim,
+and the plan stays `drafted`.
+
 ## Status
 
 One per technique and platform, computed from the files: `external`; `not-covered` (the technique lists the platform
