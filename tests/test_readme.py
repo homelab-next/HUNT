@@ -1,0 +1,72 @@
+"""The README's first-use section: every command in it runs, in a copy of the repository as a newcomer would."""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+# not run here: they fetch from the network or install into an environment
+SKIPPED = ("git clone", "cd HUNT", "python3 -m venv", ". .venv/bin/activate", "pip install")
+
+DETECTION = """title: Example
+id: 00000000-aaaa-bbbb-cccc-000000000001
+tags:
+    - attack.t1053.005
+logsource:
+    product: windows
+detection:
+    selection:
+        a: b
+    condition: selection
+"""
+
+
+def section():
+    text = (REPO / "README.md").read_text(encoding="utf-8")
+    found = re.search(r"(?ms)^## Start here$(.*?)(?=^## )", text)
+    return found[1] if found else ""
+
+
+class ReadmeTest(unittest.TestCase):
+    def test_what_the_section_covers(self):
+        said = section()
+        self.assertTrue(said, "the README has no 'Start here' section")
+        for needle in ("pip install", "python3 -m attackhunt", "--section", "skeleton", "drafted", "reviewed", "tested",
+                       "external", "not-covered", "--binding ocsf", "--rules-dir", "HUNT_RULES_DIR", "gaps",
+                       "docs/testing.md", "Apache", "Detection Rule License", "BSD", "MITRE"):
+            self.assertIn(needle, said)
+
+    def test_every_command_runs(self):
+        commands = [line.split("  #")[0].strip()
+                    for block in re.findall(r"(?ms)^```sh\n(.*?)^```", section()) for line in block.splitlines()]
+        commands = [c for c in commands if c and not c.startswith("#") and not c.startswith(SKIPPED)]
+        self.assertGreater(len(commands), 10)
+        with tempfile.TemporaryDirectory() as temporary:
+            copy = Path(temporary) / "HUNT"
+            shutil.copytree(REPO / "attackhunt", copy / "attackhunt", ignore=shutil.ignore_patterns("__pycache__"))
+            (Path(temporary) / "my-detections").mkdir()
+            (Path(temporary) / "my-detections" / "example.yml").write_text(DETECTION, encoding="utf-8")
+            (Path(temporary) / "my-tables.toml").write_text('[tables]\nprocess_activity = "mine"\n', encoding="utf-8")
+            env = {k: v for k, v in os.environ.items() if k not in ("HUNT_RULES_DIR", "HUNT_TABLES", "PYTHONPATH")}
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
+            for command in commands:
+                # "hunt" is the installed name of the same program
+                line = re.sub(r"(^|(?<= ))hunt(?= )", f"{sys.executable} -m attackhunt", command)
+                line = re.sub(r"^python3(?= )", sys.executable, line)
+                with self.subTest(command=command):
+                    done = subprocess.run(["bash", "-c", line], cwd=copy, env=env, capture_output=True, text=True,
+                                          timeout=120)
+                    self.assertEqual(done.returncode, 0, done.stderr[-500:])
+
+    def test_what_a_build_leaves_is_ignored(self):
+        ignored = (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()
+        for line in ("build/", "*.egg-info/", ".venv/"):
+            self.assertIn(line, ignored)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -12,9 +12,135 @@ The package is `attackhunt`; the command is `hunt`.
 
 How a plan earns `tested`, step by step: `docs/testing.md`.
 
+New here: start at [Start here](#start-here).
+
 A hunt plan for every technique, pulled by ID, one section at a time. Python 3.11 or later and its standard library
 only; this folder can be copied elsewhere as it is. The design is in
 `docs/specs/2026-12-04-hunt-plans-design.md`.
+
+## Start here
+
+For someone who has never seen this repository. You need Python 3.11 or later and nothing else at run time.
+
+### Install
+
+```sh
+git clone <the URL of this repository> HUNT
+cd HUNT
+python3 -m attackhunt check        # prints "clean"
+```
+
+That is enough: from the repository's folder `python3 -m attackhunt` is the command. To have it as `hunt` from anywhere:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+pip install .                      # needs a package index, to fetch setuptools for the build
+hunt check
+```
+
+An installed `hunt` reads the data that was installed with it: after changing files, install again (or use
+`pip install -e .`). The commands that rebuild data (`harvest`, `lol`, `rules build`) are run from the repository.
+
+### Pull a plan, or one part of it
+
+A plan is asked for by its ATT&CK ID, spelled as MITRE spells it. The first line is always how far to trust it.
+
+```sh
+python3 -m attackhunt get T1053.005
+python3 -m attackhunt get T1053.005 --section steps --platform windows
+python3 -m attackhunt get T1053.005 --section benign
+python3 -m attackhunt get T1053.005 --section detection      # MITRE's own text
+python3 -m attackhunt list --tactic persistence --platform linux --status drafted
+python3 -m attackhunt list --evidence process-creation --platform windows
+```
+
+Sections: `summary`, `detection`, `mitigations`, `hypothesis`, `evidence`, `steps`, `benign`, `disposition`, `next`,
+`blind`, `evasion`, `lol` (living-off-the-land programs), `rules` and `sources` (whose public material it drew on).
+
+### What a status means
+
+One per technique **and platform**, computed from the files, never typed.
+
+| status | meaning | what to do with it |
+|---|---|---|
+| `skeleton` | MITRE's structure only, nothing written for the platform | write the hunt yourself |
+| `drafted` | written by a model or a person; passes the mechanical checks | read it as a lead, check every artefact |
+| `reviewed` | someone other than its author passed this version | still unproven on real data |
+| `tested` | a recorded run found the technique and did not flag a harmless look-alike | proven for that binding only |
+| `external` | happens outside your own telemetry (reconnaissance, resource development) | use outside sources |
+| `not-covered` | the technique lists the platform, MITRE has no analytic for it | anything shown is unsupported by MITRE |
+
+Most plans are `drafted` and, today, none is `tested`. How a plan earns it: `docs/testing.md`. HUNT runs nothing and
+sends nothing: it is read by a person or an agent.
+
+### Bindings: where the evidence is
+
+A plan names kinds of evidence, never your product's fields. A binding says where each kind is. The `ocsf` one gives
+an OCSF event class and attribute paths:
+
+```sh
+python3 -m attackhunt get T1053.005 --platform windows --binding ocsf
+python3 -m attackhunt get T1053.005 --section steps --binding ocsf --tables ../my-tables.toml
+```
+
+The first line then names any required evidence the binding does not have, and each step shows the class, table and
+fields, with `no field for:` what has none. Table names are placeholders; put yours in a private file such as
+`../my-tables.toml` (see "Written files" below). To map another environment, copy the data folder, add
+`bindings/<name>.toml` and read it with `--data`, which goes before the command:
+
+```sh
+cp -r attackhunt/data ../my-data
+python3 -m attackhunt --data ../my-data check
+python3 -m attackhunt --data ../my-data get T1053.005 --binding ocsf
+```
+
+Keep that copy private: it describes your environment.
+
+### Detection rules, public and your own
+
+The `rules` section points at public Sigma and Emerging Threats Open rules; it never holds rule text.
+
+```sh
+python3 -m attackhunt get T1053.005 --section rules
+python3 -m attackhunt.rules coverage
+```
+
+Your own rules go in a private folder outside the repository. Import your Sigma (`attack.tXXXX` tags) and Suricata
+(`mitre_technique_id` metadata) files from, say, `../my-detections`, then read with `--rules-dir`, or set
+`HUNT_RULES_DIR` once:
+
+```sh
+python3 -m attackhunt.rules import ../my-detections --out ../my-overlay
+python3 -m attackhunt get T1053.005 --section rules --rules-dir ../my-overlay
+python3 -m attackhunt check --rules-dir ../my-overlay
+python3 -m attackhunt.rules coverage --rules-dir ../my-overlay
+HUNT_RULES_DIR=../my-overlay python3 -m attackhunt get T1053.005 --section rules
+```
+
+Imported rules start as `candidate`. Set `status = "deployed"` in the overlay's files for the ones that really run;
+importing again keeps it.
+
+### Gaps: what a hunt cannot see
+
+`blind` says it in words; `evasion`, where a plan has it, says how a step is avoided and what would still show it.
+`gaps` lists every recorded gap across the plans, grouped by the data you would need.
+
+```sh
+python3 -m attackhunt get T1059.001 --section blind
+python3 -m attackhunt get T1059.001 --section evasion
+python3 -m attackhunt gaps
+```
+
+### Licences
+
+- This repository: Apache License 2.0 (`LICENSE`, `NOTICE`).
+- MITRE ATT&CK content: MITRE's terms, with their copyright statement (below and in `NOTICE`).
+- Plans that drew on public detection material credit it (`--section sources`); those sources keep their licences.
+- Rules listed: Sigma under the Detection Rule License 1.1 (name the author); Emerging Threats Open under the BSD
+  licence in `NOTICE`. Take a rule from its own source, under its own licence.
+- Living-off-the-land lists: names and links only; GTFOBins and LOLBAS are GPL-3.0, LOLDrivers Apache-2.0.
+- OCSF class and attribute names: Apache-2.0.
 
 ## Regenerating the skeletons
 
@@ -275,7 +401,7 @@ requires on the platform, and while the platform's test case is sound, unchanged
 ## Tests
 
 ```sh
-cd hunts && python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v          # from the repository's folder
 ```
 
 ## MITRE ATT&CK
