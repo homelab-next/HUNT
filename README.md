@@ -10,6 +10,8 @@ look-alikes that **narrow** it, and how to **triage** the result and where to hu
 
 The package is `attackhunt`; the command is `hunt`.
 
+How a plan earns `tested`, step by step: `docs/testing.md`.
+
 A hunt plan for every technique, pulled by ID, one section at a time. Python 3.11 or later and its standard library
 only; this folder can be copied elsewhere as it is. The design is in
 `docs/specs/2026-12-04-hunt-plans-design.md`.
