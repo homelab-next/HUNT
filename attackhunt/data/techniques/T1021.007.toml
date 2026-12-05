@@ -87,3 +87,21 @@ basis = "writer"
 confirm = "The owner denies the session, or it came from a source or client with no business purpose and went on to enumerate, change access or collect data."
 refute = "The owner and records account for the session: known device or admin workstation, expected role, actions that match the task."
 open = "The source is a shared egress or the session may be a replayed token. Compare token issue and use addresses, revoke sessions and keep watching the identity."
+
+[[evasion]]
+defeats = 1
+how = "A live session or token is replayed or driven from the user's own device, so identity, application, device and address look as usual."
+gap = true
+needs = "Endpoint process and network records on the user's host, or token binding data, showing what drove the cloud calls."
+
+[[evasion]]
+defeats = 1
+how = "A federation token is forged or issued outside the normal sign-in path, so no matching provider authentication precedes the cloud session."
+still_seen = "The service or cloud account still records the federated sign-in; where federation server issuance logs are kept, there is no matching issuance for it."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 4
+how = "Enumeration is narrow and spread over days, so no burst stands out."
+still_seen = "Where cloud audit records are retained long enough, calls and resources this identity never used before, summed per identity over weeks."
+module = "cloud-service-enumeration"

@@ -66,7 +66,7 @@ basis = "writer"
 [[steps]]
 platform = "Windows"
 look = "5038 or 6281 code integrity failures naming new files."
-suspicious = "An image whose hash no longer matches its signature, outside disk errors or known security software."
+suspicious = "An image whose hash no longer matches its signature, outside disk errors or known security software. These cover mainly drivers and protected images; silence says little."
 carry = "File path, hash, when it appeared."
 basis = "ref:sigma:470ec5fa-7b4e-4071-b200-4c753100f49b"
 
@@ -95,3 +95,21 @@ basis = "analytic:AN1530"
 confirm = "The file is mostly filler added to a small program that has no legitimate source, or a padding command was run on something that was then executed."
 refute = "The size is explained by real content from a known publisher with a valid signature."
 open = "The file cannot be collected or is gone. Search for its name and the trimmed hash elsewhere and examine what it did when run."
+
+[[evasion]]
+defeats = 1
+how = "Only enough junk is added to change the hash or exceed one scanner's limit, so the file is not remarkably large."
+still_seen = "The execution of a rare, unsigned file from an unusual source is still recorded; do not depend on size alone."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The filler is varied or realistic data placed in resources or sections, so there are no long runs of one byte."
+still_seen = "Where file metadata and hashes are collected, a failed or missing signature and a size out of line with the program's behaviour and with other copies of that name."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 4
+how = "Padding is applied before the file reaches the host, so no padding command runs there."
+still_seen = "Where file creation is recorded, the arrival of the file, its size and what wrote it."
+module = "file-creation"

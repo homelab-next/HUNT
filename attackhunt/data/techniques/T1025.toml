@@ -107,3 +107,27 @@ basis = "writer"
 confirm = "A process nobody can account for enumerated or copied files from the drive, especially into a staging folder or archive."
 refute = "The user or a known backup or media agent did the reads, and the files stayed where the user's work puts them."
 open = "A drive was inserted but file reads were not audited. Look for staged copies, recent-file traces and ask the owner of the drive."
+
+[[evasion]]
+defeats = 2
+how = "The drive is searched and copied through system calls inside one program, so no listing or copy command appears."
+still_seen = "Where removable storage auditing is on, 4663 shows that program reading many files on the drive."
+module = "file-access"
+
+[[evasion]]
+defeats = 3
+how = "Reads are made by the file manager, a backup agent or another program that normally touches removable media, or are paced slowly."
+still_seen = "Where file creation is recorded, copies or archives of the drive's documents in places that program or user does not normally write."
+module = "file-creation"
+
+[[evasion]]
+defeats = 7
+how = "Files are sent out straight from the drive or from memory, with no staged copy on the host."
+still_seen = "Where file access on the volume is audited and flows are kept, reads on the drive followed by outbound volume from the same process or host."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "The volume is read as a raw device, so per-file access records are not produced."
+gap = true
+needs = "Records of raw volume or block device access by process."

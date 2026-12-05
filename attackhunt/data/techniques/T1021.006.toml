@@ -80,3 +80,27 @@ basis = "ref:splunk:bef21d24-297e-45e3-9b9a-c6ac45450474"
 confirm = "A WinRM session from a source or account with no management role, or one whose account owner denies it, runs discovery, credential access, persistence or further movement."
 refute = "The source is a sanctioned management host, the account is its service or admin account, and commands match the scheduled job or ticket."
 open = "Session content was not logged or the source is unmonitored. Examine the source host, check the account's other logons, and enable script logging where it recurs."
+
+[[evasion]]
+defeats = 1
+how = "The session is made from a sanctioned management host with its own service or admin account, so the source, account and destination pairing looks normal."
+still_seen = "Where logons and process creation are collected on the management host, who was signed in to it and which process started the client; on targets, commands that match no scheduled job."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "Work is done with cmdlets and .NET calls inside the remote runspace, so the host process starts no child."
+still_seen = "Where script block logging is on at the target, 4104 content from the runspace; the logon for the session is also recorded where logon auditing is kept."
+module = "script-execution"
+
+[[evasion]]
+defeats = 2
+how = "Commands are started through WMI carried over WinRM, so they are not children of wsmprovhost.exe or winrshost.exe."
+still_seen = "Children of WmiPrvSE.exe on the target at the time of an inbound connection on 5985 or 5986 and a network logon."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "A non-Windows or custom client is used from an unmanaged device, so no source-side command or client event exists."
+still_seen = "The target still has the network logon with the source address and, where connection or flow records are kept, the inbound connection."
+module = "logon-session-creation"

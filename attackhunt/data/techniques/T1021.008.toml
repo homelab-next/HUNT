@@ -21,10 +21,10 @@ platform = "IaaS"
 
 [[steps]]
 platform = "IaaS"
-look = "Control plane records of connections: SendSSHPublicKey, SendSerialConsoleSSHPublicKey, StartSession, ResumeSession, or a serial console connect action. Stack caller, machine, method and source address over 30 days or more."
+look = "Control plane records of connections: SendSSHPublicKey, SendSerialConsoleSSHPublicKey, StartSession, ResumeSession, OpenTunnel (connect endpoint), or a serial console connect action. Stack caller, machine, method and source address over 30 days or more."
 suspicious = "A caller or role that never used the method; a pipeline or workload identity opening an interactive session; first-seen address; access to machines outside the caller's team."
 carry = "Caller, temporary key ID, instance ID, session ID, address, time."
-basis = "analytic:AN0594"
+basis = "writer"
 
 [[steps]]
 platform = "IaaS"
@@ -58,3 +58,27 @@ basis = "writer"
 confirm = "The caller cannot be accounted for, or the session was followed by credential access, new persistence or movement to more machines."
 refute = "A named operator with a ticket opened the session, and the guest activity matches the task."
 open = "Connection records exist but no guest or session logs. Inspect the machine for new accounts, keys and files, and turn session logging on."
+
+[[evasion]]
+defeats = 3
+how = "The session is used only as a tunnel for port forwarding to SSH, remote desktop or another host, so commands do not run under the session worker."
+still_seen = "The session start record keeps the caller, target and, for session manager, the session document requested; tunnel openings through a connect endpoint are recorded too."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 1
+how = "An operator's or pipeline's existing role that already uses the method is taken over, so the caller is not new."
+still_seen = "Where guest process telemetry exists, commands in the session that do not match that operator's or pipeline's usual work; the connection record gives the source address to compare."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Machines are visited one at a time over a long period."
+still_seen = "First-time pairs of caller and machine in the control plane records, counted over weeks where they are retained."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 3
+how = "A serial console or session is used where session logging is off and the guest has no process telemetry."
+gap = true
+needs = "Session content logging or guest command auditing on the machine, enabled before the session."
