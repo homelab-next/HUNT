@@ -73,3 +73,27 @@ basis = "analytic:AN2077"
 confirm = "An app password the owner did not make or knowingly shared is used, especially from a new source with mail or file access."
 refute = "The owner confirms creating it for a named device whose sign-ins match."
 open = "The owner is unsure. Revoke it, review what it accessed and watch for new ones."
+
+[[evasion]]
+defeats = 1
+how = "Persuades the user to create the password themselves, so creation comes from their own device and address."
+still_seen = "Where sign-in method and source are logged, later legacy or app password use from a source unlike the user's remains."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 2
+how = "Waits long after creation before using the password."
+still_seen = "The first use from a new source or protocol is still in sign-in records, if compared with a baseline longer than the delay."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 3
+how = "Reads little, irregularly, from addresses near the user's location."
+still_seen = "Where mailbox access records are kept, access by a client or protocol the user does not use can remain."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 4
+how = "Asks for the password by phone, chat or personal mail outside the organisation's mail."
+gap = true
+needs = "reports from users or records of the outside channel"

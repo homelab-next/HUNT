@@ -51,3 +51,27 @@ basis = "ref:hearth:H463"
 confirm = "An agent acted outside the task after reading content containing instructions for it, and that action was not asked for or approved by the user."
 refute = "The user requested or approved the action, or the text in the content did not influence it."
 open = "The content is suspicious but the trace is incomplete. Remove it from sources, revoke what the agent could reach and review its actions."
+
+[[evasion]]
+defeats = 2
+how = "Hides or encodes the instructions, or puts them in images or metadata, so text searches miss them."
+still_seen = "Where traces link retrieval to tool calls, the unrequested call after reading the item still shows (step 1)."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Has the agent store the instruction and act in a later session, so reading and action are not in one run."
+still_seen = "If memory or instruction writes are traced and retained, the later action can be followed back to the earlier run."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Sends results only to destinations and tools the agent normally uses."
+still_seen = "Where call arguments are retained, the recipient, object or data can still differ from what the user asked."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Influences only the written answer, so a person acts on it and the agent makes no call."
+gap = true
+needs = "retained retrieved content and answers, compared for planted claims or links"

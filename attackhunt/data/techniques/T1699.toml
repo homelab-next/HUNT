@@ -34,3 +34,21 @@ basis = "writer"
 confirm = "An override attempt is followed by the system disclosing protected instructions or data, using a tool or producing prohibited content for that user."
 refute = "The system refused and nothing else happened, or an approved test accounts for it."
 open = "Prompt or response is not retained. Review the actions in that session and ask the user and the application owner."
+
+[[evasion]]
+defeats = 1
+how = "Uses gradual multi-turn, translated or encoded requests that contain no telltale phrases."
+still_seen = "Where tool calls and data access are logged, reach beyond the task or the user's rights still shows (step 2)."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Spreads attempts across accounts, keys or fresh sessions so each stays near the usual rate."
+still_seen = "If prompts are retained, near-identical wording across identities or source addresses can still link them."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Phrases requests so the application complies without refusals or filter hits and takes no tool action."
+gap = true
+needs = "retained prompts and responses with content review of the outputs"

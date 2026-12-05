@@ -69,3 +69,27 @@ basis = "analytic:AN2079"
 confirm = "Data outside the task reached an unapproved destination through the agent, with injected or otherwise unrequested instructions preceding it."
 refute = "The user asked for that transfer, or it is a known integration with its usual data, tool and destination."
 open = "Out-of-scope reads or an injected instruction are seen but no completed transfer. Check the agent's replies, links and other sessions that took in the same content."
+
+[[evasion]]
+defeats = 2
+how = "Sends to an attacker-held recipient or space inside a service the agent is approved to use."
+still_seen = "Where the destination service records the recipient, tenant or object, it can still be new to this agent."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Puts the data in the visible reply, or in a link or image address the user's client fetches, with no send tool."
+gap = true
+needs = "retained agent replies and client or proxy records of the addresses fetched"
+
+[[evasion]]
+defeats = 1
+how = "Moves small, encoded or summarised pieces over several sessions."
+still_seen = "If traces are retained, repeated out-of-task reads followed by writes to one destination can still be joined across sessions."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 5
+how = "Hands the transfer to a scheduled job or detached program outside the agent's process tree."
+still_seen = "Where connections are recorded with their process, the outbound connection remains; step 4's file reads help tie it back."
+module = "network-connection-creation"
