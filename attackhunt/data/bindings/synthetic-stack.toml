@@ -1,0 +1,62 @@
+# Where each kind of evidence is in the invented company's "stack" lake (PATH's synth/catalogue-stack/sources/).
+# A field of a JSON column is written column.path. What has no entry here is evidence that lake does not hold, or
+# holds in a shape one entry cannot say. An entry holds only for the platforms it names, when it names any.
+
+[evidence.process-creation]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "process image" = "data_json.win.eventdata.image", "command line" = "data_json.win.eventdata.commandLine", "parent process" = "data_json.win.eventdata.parentImage", "user" = "data_json.win.eventdata.user", "host" = "agent_name", "time" = "event_timestamp" }
+
+[evidence.command-execution]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Linux"]
+fields = { "command line" = "data_json.audit.command", "user" = "data_json.audit.auid", "host" = "agent_name", "time" = "event_timestamp" }
+
+[evidence.user-account-authentication]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "user" = "data_json.win.eventdata.targetUserName", "source address" = "data_json.win.eventdata.ipAddress", "logon type" = "data_json.win.eventdata.logonType", "result" = "data_json.win.system.eventID", "host" = "agent_name", "time" = "event_timestamp" }
+
+[evidence.logon-session-creation]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "user" = "data_json.win.eventdata.targetUserName", "source address" = "data_json.win.eventdata.ipAddress", "logon type" = "data_json.win.eventdata.logonType", "host" = "agent_name", "time" = "event_timestamp" }
+
+[evidence.logon-session-metadata]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "user" = "data_json.win.eventdata.targetUserName", "logon type" = "data_json.win.eventdata.logonType", "source host" = "data_json.win.eventdata.workstationName", "host" = "agent_name", "time" = "event_timestamp" }
+
+[evidence.network-connection-creation]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "process image" = "data_json.win.eventdata.image", "source address" = "data_json.win.eventdata.sourceIp", "destination address" = "data_json.win.eventdata.destinationIp", "destination port" = "data_json.win.eventdata.destinationPort", "destination name" = "data_json.win.eventdata.destinationHostname", "host" = "agent_name", "time" = "event_timestamp" }
+
+[evidence.network-traffic-flow]
+source = "ocsf"
+table = "ocsf_network_activity"
+fields = { "source address" = "src_endpoint_ip", "destination address" = "dst_endpoint_ip", "destination port" = "dst_endpoint_port", "protocol" = "connection_info_protocol_name", "bytes in" = "traffic_bytes_in", "bytes out" = "traffic_bytes_out", "time" = "time" }
+
+[evidence.file-creation]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "file path" = "data_json.win.eventdata.targetFilename", "process image" = "data_json.win.eventdata.image", "host" = "agent_name", "time" = "event_timestamp" }
+
+[evidence.file-modification]
+source = "ocsf"
+table = "ocsf_file_activity"
+platforms = ["Linux"]
+fields = { "file path" = "file_path", "process image" = "actor_process_name", "host" = "agent_name", "time" = "time" }
+
+[evidence.windows-registry-key-modification]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "registry key" = "data_json.win.eventdata.targetObject", "value" = "data_json.win.eventdata.details", "host" = "agent_name", "time" = "event_timestamp" }

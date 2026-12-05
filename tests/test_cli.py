@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from attackhunt import cli
+from attackhunt import checks, cli
+from attackhunt.library import DATA, Library
 from support import MODULE, PLAN, TRIAGE, make_data
 
 HUNTS = Path(__file__).parent.parent
@@ -105,6 +106,110 @@ class ListAndCheckTest(Base):
                                "--platform", "linux"], cwd=HUNTS, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout, "status: skeleton (linux)\nnot covered: MITRE has no analytic for linux\n")
+
+
+LAB = """
+[evidence.process-creation]
+source = "wazuh-archive"
+table = "wazuh_events"
+platforms = ["Windows"]
+fields = { "process image" = "data_json.win.eventdata.image", "command line" = "data_json.win.eventdata.commandLine" }
+"""
+
+BARE = """
+[evidence.file-creation]
+source = "wazuh-archive"
+table = "wazuh_events"
+fields = {}
+"""
+
+TWO = PLAN.replace('''[[steps]]''', '''[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+why = "The script is saved first."
+
+[[steps]]''', 1) + '''
+[[steps]]
+platform = "Windows"
+look = "A script written to disk."
+suspicious = "A new script in a user folder."
+carry = "path"
+basis = "evidence:file-creation"
+'''
+
+
+class BindingTest(Base):
+    MODULES = {"process-creation": MODULE, "file-creation": MODULE.replace("Process creation", "File creation")}
+    BINDINGS = {"lab": LAB, "bare": BARE}
+    PLANS = {"T1059.001": TWO}
+
+    def test_the_bound_source_is_shown_beside_each_steps_evidence(self):
+        code, out, _ = self.hunt("get", "T1059.001", "--binding", "lab", "--section", "steps")
+        self.assertEqual(code, 0)
+        self.assertIn("evidence process-creation: source wazuh-archive, table wazuh_events", out)
+        self.assertIn("command line = data_json.win.eventdata.commandLine", out)
+        self.assertIn("no field for: parent process, user", out)
+        # beside its own step: the first before the second step, the second step's evidence after it
+        first, second = out[out.index("1. [Windows]"):].split("2. [Windows]")
+        self.assertIn("process-creation: source", first)
+        self.assertNotIn("file-creation", first)
+        self.assertIn("evidence file-creation: not bound here", second)
+        self.assertNotIn("process-creation", second)
+
+    def test_missing_required_evidence_is_the_first_line(self):
+        for extra in ([], ["--section", "steps"], ["--section", "benign"], ["--platform", "windows"]):
+            with self.subTest(extra=extra):
+                code, out, _ = self.hunt("get", "T1059.001", "--binding", "lab", *extra)
+                self.assertEqual(code, 0)
+                self.assertEqual(out.splitlines()[0], "missing evidence here: file-creation")
+                self.assertTrue(out.splitlines()[1].startswith("status: "))
+        code, out, _ = self.hunt("get", "T1059.001", "--binding", "bare")
+        self.assertEqual(out.splitlines()[0], "missing evidence here: process-creation")
+
+    def test_a_binding_for_another_platform_does_not_count(self):
+        (self.data / "bindings" / "other.toml").write_text(LAB.replace('["Windows"]', '["Linux"]'), encoding="utf-8")
+        code, out, _ = self.hunt("get", "T1059.001", "--binding", "other")
+        self.assertEqual(out.splitlines()[:1], ["missing evidence here: file-creation, process-creation"])
+        self.assertIn("evidence process-creation: not bound here", out)
+
+    def test_nothing_missing_has_no_such_line(self):
+        (self.data / "bindings" / "all.toml").write_text(
+            LAB + BARE.replace("fields = {}", 'fields = { "user" = "agent_name" }'), encoding="utf-8")
+        code, out, _ = self.hunt("get", "T1059.001", "--binding", "all")
+        self.assertEqual((code, out.splitlines()[0][:8]), (0, "status: "))
+        self.assertIn("user = agent_name", out)
+
+    def test_an_unknown_binding_exits_2(self):
+        for name in ("nothing", "../bindings/lab"):
+            code, out, err = self.hunt("get", "T1059.001", "--binding", name)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("valid: bare, lab", err)
+
+    def test_binding_checks(self):
+        self.assertEqual(self.hunt("check")[:2], (0, "clean\n"))
+        for text, needle in (
+            (LAB.replace('"command line"', '"process hash"'), "module process-creation has no attribute 'process hash'"),
+            (LAB.replace("process-creation", "made-up"), "'made-up' is not a data component"),
+            (LAB + 'query = "x"\n', "unknown key 'query'"),
+            (LAB.replace('table = "wazuh_events"\n', ""), "missing process-creation table"),
+            (LAB.replace('["Windows"]', '["Plan9"]'), "unknown platform 'Plan9'"),
+        ):
+            with self.subTest(needle=needle):
+                (self.data / "bindings" / "lab.toml").write_text(text, encoding="utf-8")
+                code, out, _ = self.hunt("check")
+                self.assertEqual(code, 1)
+                self.assertIn(f"bindings/lab.toml: {needle}", out)
+                code, out, err = self.hunt("get", "T1059.001", "--binding", "lab")
+                self.assertEqual((code, out), (1, ""))
+
+
+class ShippedBindingTest(unittest.TestCase):
+    def test_the_synthetic_stack_binding_is_clean_and_loads(self):
+        library = Library()
+        binding = library.binding("synthetic-stack")
+        self.assertIn("process-creation", binding)
+        self.assertEqual(checks.check(DATA), [])
 
 
 if __name__ == "__main__":

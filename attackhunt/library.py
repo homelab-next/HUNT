@@ -11,7 +11,7 @@ import weakref
 from pathlib import Path
 
 from . import checks, status as statuses
-from .model import Hunt, Technique, UnknownTechnique, load_attack
+from .model import Hunt, PlanRejected, Technique, UnknownBinding, UnknownTechnique, load_attack
 
 DATA = Path(__file__).parent / "data"
 
@@ -54,6 +54,18 @@ class Library:
             return {}
         data, broken = checks.load(path)
         return {} if broken or checks.record_problems(data) else data
+
+    def binding(self, name):
+        """A binding's entries, keyed by evidence module."""
+        paths = {p.stem: p for p in sorted(self.data_dir.glob("bindings/*.toml"))}
+        if name not in paths:
+            raise UnknownBinding(f"unknown binding {name!r}; valid: {', '.join(paths) or 'none'}")
+        data, broken = checks.load(paths[name])
+        problems = [broken] if broken else \
+            checks.binding_problems(data, checks.components(self.skeletons), self.modules, set(self.platforms))
+        if problems:
+            raise PlanRejected(f"the binding {name} is rejected, run hunt check: {'; '.join(problems[:3])}")
+        return data.get("evidence", {})
 
     def technique(self, number):
         """The technique of exactly this ID: another spelling is refused, never matched."""

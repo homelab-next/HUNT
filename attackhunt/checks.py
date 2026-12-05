@@ -243,6 +243,42 @@ def record_problems(data):
     return out
 
 
+BINDING_KEYS = ("source", "table", "fields", "platforms")
+
+
+def binding_problems(data, known, modules, platforms):
+    """known: the data components there are; modules: the modules written so far; platforms: in lower case.
+
+    An entry for a component that has no module yet is allowed: its attribute names are checked once there is one.
+    """
+    out = []
+    _unknown(data, ("evidence",), "", out)
+    entries = data.get("evidence", {})
+    if not isinstance(entries, dict):
+        return [*out, "evidence must be a table"]
+    for component, entry in entries.items():
+        if component not in known:
+            out.append(f"{component!r} is not a data component of any analytic")
+        if not isinstance(entry, dict):
+            out.append(f"{component} must be a table")
+            continue
+        _unknown(entry, BINDING_KEYS, f" in {component}", out)
+        for key in ("source", "table"):
+            _text(entry, key, out, f"{component} {key}")
+        fields = entry.get("fields")
+        if not isinstance(fields, dict) or not all(isinstance(v, str) and v for v in fields.values()):
+            out.append(f"{component} fields must be a table of plain attribute = field")
+        elif component in modules:
+            attributes = modules[component].get("attributes", [])
+            out += [f"module {component} has no attribute {name!r}" for name in fields if name not in attributes]
+        named = entry.get("platforms", [])
+        if not isinstance(named, list) or not all(isinstance(p, str) for p in named):
+            out.append(f"{component} platforms must be a list of platforms")
+        else:
+            out += [f"unknown platform {p!r} in {component}" for p in named if p.lower() not in platforms]
+    return out
+
+
 def load(path):
     """(the file's content, None) or (None, the problem)."""
     try:
@@ -269,11 +305,15 @@ def check(data_dir):
     skeletons = load_attack(data_dir)
     if not skeletons:
         return ["attack: no skeletons"]
-    modules = {p.stem for p in data_dir.glob("evidence/*.toml")}
+    modules = {p.stem: load(p)[0] or {} for p in data_dir.glob("evidence/*.toml")}
+    platforms = {p.lower() for s in skeletons.values()
+                 for p in [*s["platforms"], *(p for a in s["detection"]["analytics"] for p in a["platforms"])]}
     return [
         *_folder(data_dir, "evidence", components(skeletons), "not a data component of any analytic",
                  lambda _, data: module_problems(data)),
         *_folder(data_dir, "techniques", skeletons, "not a live technique ID",
                  lambda number, data: plan_problems(number, data, skeletons, modules)),
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
+        *_folder(data_dir, "bindings", {p.stem for p in data_dir.glob("bindings/*.toml")}, "not a TOML file",
+                 lambda _, data: binding_problems(data, components(skeletons), modules, platforms)),
     ]

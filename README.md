@@ -44,6 +44,16 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
   (`plan_sha256`, `platform`, `binding`, `data_build`, `runner`, `date`, `found_positive`, `flagged_lookalike`).
   `plan_sha256` is `sha256sum` of the plan file, so an edit leaves earlier records behind.
 
+- `bindings/<name>.toml`: one `[evidence.<component_id>]` per kind of evidence an environment holds: `source`,
+  `table`, `fields` (plain attribute = field) and, when it holds only for some, `platforms`. An attribute must be one
+  of the module's; an entry whose module is not written yet is checked once it is. The package ships
+  `synthetic-stack`, for PATH's invented "stack" lake. A real environment's binding is private: keep it in a copy of
+  the data folder and read it with `--data`.
+
+`get ... --binding <name>` says under each step where its evidence is. When required evidence has no entry, the first
+line is `missing evidence here: <modules>`. A step's evidence is the module its basis names; otherwise the plan's
+evidence for the step's platform, narrowed to what its basis analytic names.
+
 ## Status
 
 One per technique and platform, computed from the files: `external`; `skeleton` (nothing written for the platform);

@@ -23,6 +23,10 @@ class UnknownPlatform(ValueError):
 
 
 class PlanRejected(ValueError):
+    """A written file that fails its checks: it is not served."""
+
+
+class UnknownBinding(ValueError):
     pass
 
 
@@ -42,6 +46,14 @@ def is_external(tactics):
 
 def same(a, b):
     return a.lower() == b.lower()
+
+
+def bound(binding, component, platform):
+    """The binding's entry for this evidence on this platform, or None."""
+    entry = binding.get(component)
+    if entry is None or ("platforms" in entry and not any(same(platform, p) for p in entry["platforms"])):
+        return None
+    return entry
 
 
 @dataclass
@@ -125,7 +137,37 @@ class Technique:
             return []
         return [t for t in self.hunt.triage if any(same(platform, p) for p in self.library.platforms_of(t["then"]))]
 
-    def section(self, name, platform=None):
+    def step_evidence(self, step):
+        """The evidence modules a step reads: its basis when that is a module; else the plan's evidence for the
+        platform, narrowed to what the basis analytic names."""
+        kind, _, value = step["basis"].partition(":")
+        if kind == "evidence":
+            return [value]
+        planned = list(dict.fromkeys(e["id"] for e in self.evidence_for(step["platform"])))
+        if kind == "analytic":
+            named = {e["component_id"] for a in self.analytics() if a["id"] == value for e in a["evidence"]}
+            return [component for component in planned if component in named] or planned
+        return planned
+
+    def missing(self, binding, platform=None):
+        """The required evidence the binding does not have, sorted."""
+        return sorted({e["id"] for e in self.evidence_for(platform)
+                       if e["need"] == "required" and bound(binding, e["id"], e["platform"]) is None})
+
+    def bound_line(self, binding, component, platform):
+        entry = bound(binding, component, platform)
+        if entry is None:
+            return f"   evidence {component}: not bound here"
+        fields = entry["fields"]
+        parts = [f"source {entry['source']}, table {entry['table']}",
+                 ", ".join(f"{name} = {value}" for name, value in fields.items())]
+        without = [a for a in self.library.modules.get(component, {}).get("attributes", []) if a not in fields]
+        if without:
+            parts.append(f"no field for: {', '.join(without)}")
+        return f"   evidence {component}: {'; '.join(p for p in parts if p)}"
+
+    def section(self, name, platform=None, binding=None):
+        """One section. With a binding (library.binding(name)) each step says where its evidence is."""
         if name not in SECTIONS:
             raise UnknownSection(f"unknown section {name!r}; valid: {', '.join(SECTIONS)}")
         platform = self.resolve_platform(platform)
@@ -142,7 +184,7 @@ class Technique:
             more = f" (and {len(self.rejected) - 3} more)" if len(self.rejected) > 3 else ""
             raise PlanRejected(f"the plan of {self.id} is rejected, run hunt check: "
                                f"{'; '.join(p[:200] for p in self.rejected[:3])}{more}")
-        return self._hunt_section(name, platform)
+        return self._hunt_section(name, platform, binding)
 
     def _summary(self):
         lines = [f"{self.id} {self.name}", f"tactics: {', '.join(self.tactics)}",
@@ -163,7 +205,7 @@ class Technique:
             lines += [f"  evidence {e['component_id']}: {e['source_name']} {e['channel']}" for e in a["evidence"]]
         return "\n".join(lines)
 
-    def _hunt_section(self, name, platform):
+    def _hunt_section(self, name, platform, binding):
         written = self.steps_for(platform) or self.evidence_for(platform) or self.triage_for(platform) \
             or (self.hunt is not None and self.hunt.external)
         if platform and not written:
@@ -175,7 +217,7 @@ class Technique:
             return f"not written: no hunt plan for {self.id}"
         if self.hunt.external:
             return self.hunt.external if name == "steps" else "external: see the steps section"
-        text = getattr(self, f"_{name}")(platform)
+        text = self._steps(platform, binding) if name == "steps" else getattr(self, f"_{name}")(platform)
         return text or f"not written: the plan of {self.id} has no {name}"
 
     def _hypothesis(self, platform):
@@ -204,14 +246,16 @@ class Technique:
                 lines.append(f"  why: {entry['why']}")
         return "\n".join(lines)
 
-    def _steps(self, platform):
+    def _steps(self, platform, binding):
         if self.hunt.triage:
             return "\n".join(f"- if {t['if']}: hunt {t['then']} {self.library.name_of(t['then'])}"
                              for t in self.triage_for(platform))
-        blocks = []
+        lines = []
         for number, step in enumerate(self.steps_for(platform), 1):
-            blocks.append("\n".join(self.step_lines(number, step)))
-        return "\n".join(blocks)
+            lines += self.step_lines(number, step)
+            if binding is not None:
+                lines += [self.bound_line(binding, c, step["platform"]) for c in self.step_evidence(step)]
+        return "\n".join(lines)
 
     def step_lines(self, number, step):
         return [f"{number}. [{step['platform']}] look: {step['look']}",

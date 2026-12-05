@@ -8,7 +8,8 @@ import sys
 
 from . import checks, status
 from .library import DATA, Library
-from .model import HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownPlatform, UnknownSection, UnknownTechnique
+from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
+                    UnknownTechnique)
 
 
 def status_line(technique, platform=None):
@@ -19,10 +20,10 @@ def status_line(technique, platform=None):
     return "status: " + ", ".join(f"{p}={status.of(technique, p)}" for p in technique.platforms)
 
 
-def whole_plan(technique, platform=None):
+def whole_plan(technique, platform=None, binding=None):
     """The summary and the hunt. MITRE's detection and mitigations are shown only when asked for."""
     blocks = [technique.section("summary", platform)]
-    texts = [(name, technique.section(name, platform)) for name in HUNT_SECTIONS]
+    texts = [(name, technique.section(name, platform, binding)) for name in HUNT_SECTIONS]
     if technique.hunt is not None and technique.hunt.external:
         blocks.append(f"## external\n{technique.hunt.external}")
     elif len({text for _, text in texts}) == 1:
@@ -36,7 +37,13 @@ def whole_plan(technique, platform=None):
 def get(library, args):
     technique = library.technique(args.id)
     platform = technique.resolve_platform(args.platform)
-    body = technique.section(args.section, platform) if args.section else whole_plan(technique, platform)
+    binding = None if args.binding is None else library.binding(args.binding)
+    body = technique.section(args.section, platform, binding) if args.section \
+        else whole_plan(technique, platform, binding)
+    missing = [] if binding is None else technique.missing(binding, platform)
+    if missing:
+        # before everything else: this environment cannot run the hunt as written
+        print(f"missing evidence here: {', '.join(missing)}")
     print(status_line(technique, platform))
     print(body)
     return 0
@@ -50,6 +57,7 @@ def parser():
     one.add_argument("id")
     one.add_argument("--section", help=", ".join(SECTIONS))
     one.add_argument("--platform")
+    one.add_argument("--binding", help="show where each step's evidence is in an environment")
     many = commands.add_parser("list", help="the techniques that match")
     for name in ("tactic", "evidence", "platform", "status"):
         many.add_argument(f"--{name}")
@@ -73,6 +81,6 @@ def main(argv=None):
     except PlanRejected as error:
         print(f"hunt: {error}", file=sys.stderr)
         return 1
-    except (UnknownTechnique, UnknownSection, UnknownPlatform, ValueError) as error:
+    except (UnknownTechnique, UnknownSection, UnknownPlatform, UnknownBinding, ValueError) as error:
         print(f"hunt: {error}", file=sys.stderr)
         return 2
