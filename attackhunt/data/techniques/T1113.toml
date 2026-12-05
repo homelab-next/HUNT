@@ -81,10 +81,10 @@ basis = "analytic:AN0981"
 
 [[steps]]
 platform = "Linux"
-look = "xwd -root, import -window root and similar capture tools in process or execve records."
+look = "xwd -root, import -window root, scrot, gnome-screenshot, grim (Wayland) and similar capture tools in process or execve records."
 suspicious = "Started by cron, a service account, an SSH session pointing DISPLAY at another user's desktop, or a script that loops."
 carry = "Command line, user, DISPLAY value, output files."
-basis = "analytic:AN0982"
+basis = "writer"
 
 [[steps]]
 platform = "Windows"
@@ -97,3 +97,27 @@ basis = "writer"
 confirm = "A script, hidden or remote process captured the screen, saved or sent the images, and no user or tool owner accounts for it."
 refute = "The capture traces to a user action or an approved sharing, support, testing or monitoring product."
 open = "Images exist but their writer is unknown, or only a library load is seen. Open the images and search the host for the process that made them."
+
+[[evasion]]
+defeats = 1
+how = "A compiled program or existing implant captures through graphics APIs, with no script or known tool."
+gap = true
+needs = "API-level tracing of screen capture calls; graphics library loads alone are not enough."
+
+[[evasion]]
+defeats = 3
+how = "Images are saved under other extensions or inside a container file."
+still_seen = "Repeated writes at intervals by an unexpected process; inspect file content, not the name."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "Images stay in memory and leave over an existing channel."
+gap = true
+needs = "Decrypted network content or memory capture of the process."
+
+[[evasion]]
+defeats = 5
+how = "Capture is done from inside an application that already holds the screen recording permission."
+gap = true
+needs = "API-level capture tracing and injection or add-on evidence for that application."

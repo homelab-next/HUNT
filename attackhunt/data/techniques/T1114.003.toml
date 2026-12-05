@@ -107,3 +107,21 @@ basis = "analytic:AN1592"
 confirm = "A rule or setting forwards mail to an address the owner and administrators do not recognise, or was made in a session the owner did not make."
 refute = "The owner or a ticket accounts for the rule and the destination is a known address."
 open = "A forwarding rule exists with no creation record or the owner is unreachable. Disable it and review the account's sign-ins."
+
+[[evasion]]
+defeats = 1
+how = "The rule is made or hidden by editing mailbox properties directly, so ordinary rule events or listings miss it."
+still_seen = "Where message tracing is retained, copies still leaving to the outside recipient."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Mail is passed on by an automation flow or add-in instead of a forwarding setting."
+still_seen = "Outbound messages or connector actions to outside recipients, where those logs are kept."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "The rule only moves or hides mail inside the mailbox and the attacker reads it by signing in."
+gap = true
+needs = "Mailbox item access records and sign-in history for the account."

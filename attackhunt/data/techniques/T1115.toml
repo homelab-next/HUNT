@@ -85,3 +85,21 @@ basis = "ref:hearth:H158"
 confirm = "A background or remote process read the clipboard repeatedly or saved or sent its contents, with no user task behind it."
 refute = "The reads come from an installed tool or a user's own terminal session and the data stays local."
 open = "A single read with no visible output or a read by a long-running program. Check what that process wrote and sent afterwards."
+
+[[evasion]]
+defeats = 1
+how = "The clipboard is read through system APIs by a compiled program or implant, with no cmdlet."
+gap = true
+needs = "API-level tracing of clipboard reads, or memory capture of the process."
+
+[[evasion]]
+defeats = 3
+how = "A program reads the pasteboard directly, without pbpaste or AppleScript."
+gap = true
+needs = "Application-level pasteboard access tracing on the Mac."
+
+[[evasion]]
+defeats = 5
+how = "A custom client talks to the display server instead of running the clipboard tools."
+gap = true
+needs = "Display server client tracing identifying which program requested the selection."

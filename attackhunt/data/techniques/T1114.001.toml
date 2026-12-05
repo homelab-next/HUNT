@@ -68,3 +68,27 @@ basis = "analytic:AN0130"
 confirm = "A process that is not the mail client or a sanctioned tool copied mail files or exported messages, and the user does not claim it."
 refute = "The access is the mail client, indexing, backup or a user's own archive or approved migration."
 open = "A mail file was copied by an administrator or tool with no ticket, or only script text exists. Trace where the copy went."
+
+[[evasion]]
+defeats = 1
+how = "Mail is read from within Outlook by an add-in or injected code."
+gap = true
+needs = "Add-in inventory, module loads into Outlook and the traffic or files it produces."
+
+[[evasion]]
+defeats = 3
+how = "Messages or copies are saved under other extensions or straight into an archive."
+still_seen = "Where file access auditing covers the profile folders, the earlier read of the mail file by that process."
+module = "file-access"
+
+[[evasion]]
+defeats = 4
+how = "A compiled program drives Outlook instead of a script."
+still_seen = "Where Outlook was not already running, its start by automation, with the calling activity nearby in process records."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The mail file is taken from a volume snapshot or backup copy, so the live file is not opened."
+gap = true
+needs = "Snapshot and backup access records naming who read which copy."

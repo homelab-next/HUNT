@@ -90,3 +90,27 @@ basis = "writer"
 confirm = "A mailbox was read, searched or exported by an address, application or account that its owner and the mail administrators cannot account for."
 refute = "The client or application is approved, its consent and scope are recorded, and the owner or ticket explains the access."
 open = "An odd sign-in without item records, or an unknown application with unclear owner. Revoke or watch its tokens and review consent."
+
+[[evasion]]
+defeats = 1
+how = "A well-known or already approved application identity is used to read mail."
+still_seen = "Where item access records exist, the session's address, client string and volume against that user's history."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "An existing application with mail permissions is given a new secret or certificate, so no new consent appears."
+still_seen = "Where directory audit logs are retained, the credential added to the application, then sign-ins as it."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "A stolen token is replayed from an address and client resembling the user's own."
+gap = true
+needs = "Device-bound session identifiers and item access records that separate sessions."
+
+[[evasion]]
+defeats = 5
+how = "The export request and its file are removed after collection."
+still_seen = "Where administrator command logging is retained, the export and removal cmdlets."
+module = "command-execution"
