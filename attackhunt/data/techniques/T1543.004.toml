@@ -63,3 +63,27 @@ basis = "writer"
 confirm = "A daemon whose program is unsigned or unexplained, or that imitates a vendor's name, with no install or management record."
 refute = "Label, signer, path and install source match a product or managed deployment."
 open = "The program is missing or only the plist remains. Search peers for the label and hash and recover the writer."
+
+[[evasion]]
+defeats = 1
+how = "An existing daemon's program is replaced or altered, so no plist is created or changed."
+still_seen = "Where file monitoring covers daemon program paths, the write to the program and a hash that differs from peers."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The plist runs a validly signed interpreter or tool, with a neutral label, and the harmful part is in its arguments or a script."
+still_seen = "Where process records are kept, a root process under launchd whose arguments name a script or unusual file."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The daemon is registered from inside an application bundle (newer macOS), so nothing is added under /Library/LaunchDaemons."
+still_seen = "Where process records are kept, a root process started by launchd from a rare or newly installed bundle."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Nothing is loaded by command; the plist simply waits for the next restart."
+still_seen = "Where file monitoring is retained, the plist's creation and its writer before the restart."
+module = "file-creation"

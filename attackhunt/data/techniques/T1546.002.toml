@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "SCRNSAVE.EXE points to an unsigned or unexplained file, set by something other than policy or the user's settings dialog."
 refute = "The value matches corporate policy or installed signed software and the file verifies."
 open = "The file is missing or only the value remains. Recover it and check the user's other hosts."
+
+[[evasion]]
+defeats = 1
+how = "The configured screen saver file is replaced in place, so no setting changes."
+still_seen = "Where file monitoring covers .scr files, the write and a hash or signature that no longer matches."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The setting is pushed through a tampered group policy, so the writer and uniformity look administrative."
+still_seen = "Where directory change auditing covers policy objects, the policy modification and the account that made it."
+module = "active-directory-object-modification"
+
+[[evasion]]
+defeats = 4
+how = "The screen saver only does its work inside its own process, with no child process or registry write."
+still_seen = "Where process records carry hashes, the execution of a rare or unsigned .scr."
+module = "process-creation"

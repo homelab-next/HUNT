@@ -73,3 +73,27 @@ basis = "writer"
 confirm = "A persistent container or object nobody owns, with a foreign image or host access, created by an unexpected identity."
 refute = "Manifest, pipeline run and owner account for it and the image digest is the approved one."
 open = "The creator is a shared or service account token. Trace that token's other use and source."
+
+[[evasion]]
+defeats = 1
+how = "The container has no restart policy; a host service or scheduled job starts it again instead."
+still_seen = "Where host file or process records are kept, runtime commands run repeatedly from a unit or scheduled job."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "An existing legitimate workload is patched to a different image through the usual deployment identity, so no new object or odd creator appears."
+still_seen = "Where pod records carry image digests, a digest that no approved build produced."
+module = "pod-creation"
+
+[[evasion]]
+defeats = 4
+how = "The runtime is driven through its socket or API by a program, so no client command line is seen."
+still_seen = "Where runtime events are retained, the create and start of the container with its image and mounts."
+module = "container-creation"
+
+[[evasion]]
+defeats = 2
+how = "A static pod manifest is placed on a node, so the workload is not submitted through cluster admission."
+still_seen = "Where node file monitoring is in place, the new manifest in the static pod directory and its writer."
+module = "file-creation"

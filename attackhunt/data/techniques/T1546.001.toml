@@ -58,3 +58,27 @@ basis = "analytic:AN0170"
 confirm = "A handler command runs a script, interpreter or unknown binary that then passes the file on, and no installed product explains it."
 refute = "The handler belongs to installed signed software or a user's own choice."
 open = "The target file is gone or the writer unknown. Recover it and search other hosts and users for the same command."
+
+[[evasion]]
+defeats = 1
+how = "The handler command is left alone and the program it names is replaced or planted at that path."
+still_seen = "Where file monitoring covers handler targets, the write to the program and a hash or signer that differs from peers."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "A new extension or ProgID of the attacker's own is registered, so no common type or existing handler changes."
+still_seen = "Where key creation is audited, a class key for an extension seen on one or few hosts."
+module = "windows-registry-key-creation"
+
+[[evasion]]
+defeats = 5
+how = "The handler starts a renamed or ordinary-looking program, not a shell or script host, which then opens the file in the usual viewer."
+still_seen = "Where process records are kept, a rare image started with the document path that then starts the real viewer."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The values are written through the registry interface by a program, with no assoc, ftype or reg command."
+still_seen = "Where registry auditing covers these keys, the value write and the writing process."
+module = "windows-registry-key-modification"
