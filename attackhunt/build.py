@@ -14,6 +14,9 @@ from pathlib import Path
 
 URL = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json"
 
+# bytes of the downloaded file; the pinned one is far under it
+DOWNLOAD_CAP = 200_000_000
+
 ID_FILE = re.compile(r"^T\d{4}(\.\d{3})?\.json$")
 _ADDRESS = re.compile(r"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?!\d)")
 _HOME = re.compile(r"(?<![\w<])/(home|Users)/(?=[A-Za-z_])")
@@ -167,7 +170,9 @@ def main(argv=None):
         data = Path(args.source).read_bytes()
     else:
         with urllib.request.urlopen(URL, timeout=120) as response:
-            data = response.read()
+            data = response.read(DOWNLOAD_CAP + 1)
+        if len(data) > DOWNLOAD_CAP:
+            raise ValueError("the downloaded STIX file is too large")
     bundle = json.loads(data.decode("utf-8"))
     skeletons = skeleton(bundle)
     meta = _meta(bundle, data, skeletons)

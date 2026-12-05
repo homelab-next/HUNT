@@ -5,24 +5,19 @@ The files are the real copy. The index is built from them in memory when it is f
 
 import difflib
 import hashlib
-import json
 import re
 import sqlite3
 import weakref
 from pathlib import Path
 
-from . import checks, gaps as gap_types, status as statuses
+from . import checks, contract, gaps as gap_types, status as statuses
 from .model import Binding, Hunt, PlanRejected, Technique, UnknownBinding, UnknownTechnique, load_attack
 
 DATA = Path(__file__).parent / "data"
 
 
-def _sha256(data):
-    return hashlib.sha256(data).hexdigest()
-
-
 def file_sha256(path):
-    return _sha256(Path(path).read_bytes())
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def _renamed(entries, path):
@@ -120,7 +115,7 @@ class Library:
         credits = self.data_dir / "credits" / f"{skeleton['id']}.json"
         if credits.is_file():
             parts["credits"] = file_sha256(credits)
-        return _sha256(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        return contract.sha256(parts)
 
     def binding_hash(self, name):
         """The SHA-256 of a binding's file; the name is one binding() accepts."""
@@ -143,7 +138,7 @@ class Library:
         script = checks.lookalike_script(self.data_dir, data)
         # the look-alike is part of the case: a changed script leaves earlier test runs behind
         parts = {"case": file_sha256(path), "lookalike": None if script is None else file_sha256(script)}
-        return data, _sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode("utf-8")), []
+        return data, contract.sha256(parts), []
 
     def binding(self, name, tables=None):
         """A binding's entries, keyed by evidence module. tables: a private TOML file of real table names (see

@@ -6,20 +6,12 @@ section's text, and it takes no rules overlay, table names or binding, so nothin
 comes from the clock or the machine: the same data folder gives the same bytes.
 """
 
-import datetime
-import hashlib
 import json
-import re
 
-from . import __version__, status
+from . import __version__, checks, contract, status
 from .model import SECTIONS, PlanRejected
 
 SCHEMA = "library-catalogue/1"
-
-
-def _sha256(value):
-    text = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def _written(technique, name):
@@ -63,16 +55,8 @@ def _item(technique):
     if technique.hunt is not None and not technique.rejected:
         item["plan_sha256"] = technique.hunt.sha256
     # the hash is of the item and of what its sections say
-    item["sha256"] = _sha256({**item, "sections": texts})
+    item["sha256"] = contract.sha256({**item, "sections": texts})
     return item, faults
-
-
-def as_date(value):
-    """YYYY-MM-DD, a real date; anything else is refused."""
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
-        raise ValueError(f"a date is YYYY-MM-DD, not {value!r}")
-    datetime.date.fromisoformat(value)
-    return value
 
 
 def build(library, taken=None):
@@ -90,9 +74,11 @@ def build(library, taken=None):
         if faults:
             rejected.append(number)
     found = {"schema": SCHEMA, "library": "hunt", "version": __version__, "items": items, "vocab": {}}
-    found["content_sha256"] = _sha256(found)
+    found["content_sha256"] = contract.sha256(found)
     if taken is not None:
-        found["taken"] = as_date(taken)
+        if checks.as_date(taken) is None:
+            raise ValueError(f"a date is YYYY-MM-DD, not {taken!r}")
+        found["taken"] = taken
     return found, rejected
 
 

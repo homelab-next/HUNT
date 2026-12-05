@@ -1,7 +1,9 @@
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from attackhunt import build
 
@@ -96,6 +98,15 @@ class WriteTest(unittest.TestCase):
             build.write(build.skeleton(bundle()), {}, out)
             self.assertFalse((out / "T9999.json").exists())
             self.assertTrue((out / "notes.txt").exists())
+
+
+class DownloadTest(unittest.TestCase):
+    def test_a_download_over_the_cap_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(build, "DOWNLOAD_CAP", 10, create=True), \
+                mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b" " * 11)):
+            with self.assertRaisesRegex(ValueError, "too large"):
+                build.main(["--out", tmp])
 
 
 if __name__ == "__main__":

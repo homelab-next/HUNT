@@ -25,7 +25,7 @@ import traceback
 from collections import Counter, deque
 
 from . import __version__, contract, describe, gaps as gap_types, outcome, status
-from .cli import gap_head, gaps_answer, get_answer, list_answer, status_line
+from .cli import check_gap_type, gap_head, gaps_answer, get_answer, list_answer, status_line
 from .library import DATA, Library
 from .model import SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection
 
@@ -192,13 +192,18 @@ class Tools:
                 f"{len(said['commands'])} commands, {len(said['tools'])} tools; the structured content lists its "
                 "schemas and words", said)
 
-    def hunt_get(self, arguments):
+    def technique_id(self, arguments):
+        """The id argument, of a technique there is."""
         number = text_argument(arguments, "id", 40, required=True)
         if not ID_FORM.fullmatch(number) or number not in self.library.skeletons:
             near = self.library._nearest(number)
             raise ToolError(f"unknown technique {number!r}: an ATT&CK ID is like T1059 or T1059.001"
                             + (f"; nearest valid ID: {near}" if near else ""), code="unknown-id",
                             nearest=[near] if near else [])
+        return number
+
+    def hunt_get(self, arguments):
+        number = self.technique_id(arguments)
         section = text_argument(arguments, "section") or "summary"
         if section not in SECTIONS:
             raise ToolError(f"unknown section {section!r}; valid: {', '.join(SECTIONS)}", code="unknown-section")
@@ -230,12 +235,8 @@ class Tools:
                                             missing, head, self.private, cut)
 
     def hunt_outcome(self, arguments):
-        number = text_argument(arguments, "id", 40, required=True)
+        number = self.technique_id(arguments)
         platform = text_argument(arguments, "platform", required=True)
-        if not ID_FORM.fullmatch(number) or number not in self.library.skeletons:
-            near = self.library._nearest(number)
-            raise ToolError(f"unknown technique {number!r}: an ATT&CK ID is like T1059 or T1059.001",
-                            code="unknown-id", nearest=[near] if near else [])
         technique = self.library.technique(number)
         wanted = technique.resolve_platform(platform)
         head = status_line(technique, wanted)
@@ -335,9 +336,8 @@ class Tools:
         types, _ = gap_types.load_taxonomy(self.library.data_dir)
         scans = self.scans()
         found, rejected = self.gaps(scans)
-        if kind is not None and kind not in {*types, *found, gap_types.UNCLASSIFIED}:
-            raise ToolError(f"unknown gap type {kind!r}; valid: "
-                            f"{', '.join(sorted({*types, *found, gap_types.UNCLASSIFIED}))}")
+        if kind is not None:
+            check_gap_type(types, found, kind)   # a ValueError is answered as bad-input
         entries = [e for es in found.values() for e in es] if kind is None else found.get(kind, [])
         per = {}
         for number in dict.fromkeys(e[0] for e in (entries if kind is None else entries[:limit])):

@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from attackhunt import __version__, catalogue, contract
+from attackhunt import __version__, contract
 
 SAMPLE = {"b": [1, {"d": "é", "c": None}], "a": {"z": True, "y": "x\n\t"}}
 KEYS = ["command", "cut", "data", "library", "notes", "ok", "private", "schema", "trust", "version"]
@@ -24,9 +24,6 @@ class Bytes(unittest.TestCase):
         self.assertEqual(contract.canonical({"b": 1, "a": "é"}), b'{"a":"\xc3\xa9","b":1}')
         with self.assertRaises(ValueError):
             contract.canonical(float("nan"))
-
-    def test_the_hash_is_the_catalogue_s(self):
-        self.assertEqual(contract.sha256(SAMPLE), catalogue._sha256(SAMPLE))
 
     def test_dumps_reads_back_and_ends_with_one_newline(self):
         found = contract.answer("get", SAMPLE)
