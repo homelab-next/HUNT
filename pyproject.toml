@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "attackhunt"
+version = "0.1.0"
+description = "A pullable hunt plan for every MITRE ATT&CK technique"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+hunt = "attackhunt.cli:main"
+
+[tool.setuptools]
+packages = ["attackhunt"]
+
+[tool.setuptools.package-data]
+attackhunt = ["data/**/*"]
