@@ -47,7 +47,7 @@ basis = "ref:hearth:H235"
 
 [[steps]]
 platform = "Network Devices"
-look = "SNMP writes to configuration-copy objects (vendor config-copy MIB, under 1.3.6.1.4.1.9.9.96) and the resulting config-copy log entries."
+look = "SNMP writes to configuration-copy objects (vendor config-copy MIB, under 1.3.6.1.4.1.9.9.96) and any config-copy notifications or log entries; a copy out may leave none on the device."
 suspicious = "A SetRequest from an unapproved or spoofed-looking source followed by a transfer from that device."
 carry = "Source, community, server address and file name set."
 basis = "ref:hearth:H235"
@@ -65,7 +65,7 @@ refute = "The retrieval is a known backup, audit or ticketed session going to th
 open = "A transfer or request is seen without content or account. Assume exposure of secrets if replies were large and rotate them."
 
 [[evasion]]
-defeats = 1
+defeats = 3
 how = "The configuration is displayed in an encrypted session and saved by the client, so the device starts no transfer."
 still_seen = "The display command with its account and source, where command accounting is configured and retained."
 module = "command-execution"

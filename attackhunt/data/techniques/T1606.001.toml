@@ -71,7 +71,7 @@ basis = "analytic:AN0483"
 
 [[steps]]
 platform = "Windows"
-look = "Writes to browser cookie databases in user profiles by processes other than that browser, and command lines setting session cookies."
+look = "Writes to browser cookie databases in user profiles by processes other than that browser, and command lines setting session cookies. File creation events do not show a write into an existing database; that needs file access auditing (Security event 4663 with an audit entry on the file) or an equivalent sensor."
 suspicious = "A script or unsigned program writing the store, or injecting cookies through a browser's debugging port."
 carry = "Process, command line, user, target site, following sign-ins."
 basis = "analytic:AN0484"

@@ -44,7 +44,7 @@ why = "certificate and key extraction tools"
 [[steps]]
 platform = "Identity Provider"
 look = "Federated sign-ins matched to issuance on your federation servers (events 1200 and 1202, version dependent) and to domain ticket requests (4769)."
-suspicious = "A sign-in with no issuance or authentication behind it; unknown issuer; lifetime (NotOnOrAfter) beyond the configured one."
+suspicious = "A sign-in with no issuance behind it; unknown issuer; lifetime (NotOnOrAfter) beyond the configured one. A missing 4769 alone is weak: form or external sign-ins and already cached tickets need not produce one."
 carry = "User, issuer, assertion ID, address, application."
 basis = "analytic:AN0418"
 

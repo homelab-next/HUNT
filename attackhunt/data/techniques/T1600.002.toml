@@ -15,9 +15,10 @@ need = "required"
 platform = "Network Devices"
 
 [[evidence]]
-id = "module-load"
+id = "host-status"
 need = "helpful"
 platform = "Network Devices"
+why = "processor load history picks out a change to software encryption"
 
 [[evidence]]
 id = "network-traffic-content"
@@ -40,7 +41,7 @@ basis = "analytic:AN1360"
 
 [[steps]]
 platform = "Network Devices"
-look = "Module status from management polling or device logs, and engine statistics (for example show crypto engine)."
+look = "Module status from management polling or device logs, and engine statistics (on IOS-like systems the show crypto engine commands, such as show crypto engine configuration)."
 suspicious = "A healthy module changing to disabled with no error, or counters no longer rising while tunnels stay busy."
 carry = "Module name, state history, counters, uptime."
 basis = "analytic:AN1360"
