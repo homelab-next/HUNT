@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a cloud provider's own connection method (instance connect, session manager, serial console) to get an interactive shell on a virtual machine and move through the estate."
+benign = "Operations teams use session manager and serial console to fix broken or private machines, usually named staff, with a ticket, a few machines at a time. Deployment tooling pushes short-lived SSH keys. Check the caller, the ticket, whether the machine was unreachable by normal means, and what was typed."
+blind = "Session content is kept only if session logging was turned on. Serial console input may leave no process record that ties it to the cloud caller. Without guest telemetry you see that a connection was opened, not what was done. Running a script through the cloud API without a session is T1651, not this."
+next = ["T1078.004", "T1021.004", "T1651", "T1098.004", "T1552.005", "T1550.001"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Control plane records of connections: SendSSHPublicKey, SendSerialConsoleSSHPublicKey, StartSession, ResumeSession, or a serial console connect action. Stack caller, machine, method and source address over 30 days or more."
+suspicious = "A caller or role that never used the method; a pipeline or workload identity opening an interactive session; first-seen address; access to machines outside the caller's team."
+carry = "Caller, temporary key ID, instance ID, session ID, address, time."
+basis = "analytic:AN0594"
+
+[[steps]]
+platform = "IaaS"
+look = "Count targets and keys per identity in a short window, including SSH public keys pushed to machines."
+suspicious = "One identity pushing keys or opening sessions to many machines in minutes, above its own history."
+carry = "Identity, instance list, key material, success and failure counts."
+basis = "ref:splunk:62afb4a9-d9d0-464a-9326-aacf61c5a9f2"
+
+[[steps]]
+platform = "IaaS"
+look = "On the guest: processes under the cloud agent's session worker (for example ssm-session-worker, running as ssm-user), or SSH logons right after a pushed key. Read the session's child processes."
+suspicious = "Credential file or instance metadata access, new accounts or SSH keys, security tooling stopped, scanning of neighbours."
+carry = "Commands, guest account, files written, onward connections."
+basis = "analytic:AN0594"
+
+[[steps]]
+platform = "IaaS"
+look = "Changes just before the first session: serial console enabled for the account, agent role or session permissions attached, login passwords reset on the machine through the provider."
+suspicious = "Access switched on or granted shortly before use, outside provisioning code."
+carry = "Who changed it, which permission, which machines now reachable."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "What the machine's attached role and the caller did afterwards."
+suspicious = "The instance role used from a new place or for enumeration soon after the session, or further sessions from that machine to others."
+carry = "Role, API calls, next machines; repeat step 1 on each."
+basis = "writer"
+
+[disposition]
+confirm = "The caller cannot be accounted for, or the session was followed by credential access, new persistence or movement to more machines."
+refute = "A named operator with a ticket opened the session, and the guest activity matches the task."
+open = "Connection records exist but no guest or session logs. Inspect the machine for new accounts, keys and files, and turn session logging on."

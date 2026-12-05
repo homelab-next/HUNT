@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a directory-synchronised or federated identity to sign in to a cloud control plane, office suite or SaaS service and move there from the on-premises environment."
+benign = "Staff reach cloud consoles through single sign-on all day. Administrators run cloud command line tools from admin workstations; pipelines sign in with service identities from fixed addresses. Travel, a new device, a VPN exit or a newly rolled-out tool all look first-seen. Check the device, the second factor, the change record and whether the same account's endpoint shows the sign-in being made."
+blind = "A stolen session or token used from the user's own host looks like the user. Read-only browsing of a console may leave little record. Cloud audit retention is often short and some data-access logging is off by default. Cloud-only accounts that are not synchronised or federated are better hunted as cloud account abuse."
+next = ["T1078.004", "T1550.001", "T1550.004", "T1087.004", "T1069.003", "T1098.003"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Single sign-on and consent events to cloud management applications (console, management API, command line clients). Stack identity, application, client type, device and source address over 30 days or more. Mark which identities are synchronised from the on-premises directory."
+suspicious = "A user who never managed cloud resources reaching a management application or a command line client; an on-premises service or helpdesk account signing in to the cloud at all; an unmanaged device."
+carry = "Identity, application, address, device, session or correlation ID, time."
+basis = "analytic:AN0018"
+
+[[steps]]
+platform = "IaaS"
+look = "Console and federated entry: ConsoleLogin, AssumeRole, AssumeRoleWithSAML or the equivalent. Note role taken, identity source and user agent."
+suspicious = "A first-seen role for that person; a privileged role taken from a new address or client; role sessions chained onwards to other accounts or projects."
+carry = "Role, session name, temporary key ID, account or project, address."
+basis = "analytic:AN0017"
+
+[[steps]]
+platform = "IaaS"
+look = "GetSigninToken from signin.amazonaws.com, which turns API credentials into a console session. Set aside the user agent your single sign-on portal normally sends."
+suspicious = "A console session built from keys or role credentials by an unusual client or address, with no portal sign-in before it."
+carry = "Source credential, user agent, address, console session that followed."
+basis = "ref:sigma:f8103686-e3e8-46f3-be72-65f7fcb4aa53"
+
+[[steps]]
+platform = "IaaS"
+look = "The first hour of each unusual session: list, describe and get calls, then changes. Compare with what that identity normally calls."
+suspicious = "A burst of enumeration across many services or regions, then new keys, role changes or new resources."
+carry = "API calls in order, resources touched, new credentials created."
+basis = "analytic:AN0017"
+
+[[steps]]
+platform = "Office Suite"
+look = "UserLoggedIn followed by mail item and file access. Note client application and user agent."
+suspicious = "Sign-in through a command line or scripting client by a user who works only in the mail and browser clients, then wide mailbox or document access."
+carry = "Client, address, mailboxes and files opened, volume."
+basis = "analytic:AN0019"
+
+[[steps]]
+platform = "SaaS"
+look = "Sign-ins arriving by federation, API token use and administrator actions in each connected service. Line them up with the identity provider session that should precede each."
+suspicious = "Access or admin action with no matching provider sign-in, or from an address unlike the provider session; first-ever use of the service by that identity."
+carry = "Service, token or session ID, actions, records exported."
+basis = "analytic:AN0020"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Walk back to the on-premises side: the same account's recent endpoint logons, password resets and any change on the synchronisation or federation servers. On those hosts check for cloud tool use (Connect-AzAccount, Connect-MgGraph, az login, gcloud auth login)."
+suspicious = "The cloud sign-in follows a compromise sign on that account's host, or the tools run under a user or host that has no cloud duty."
+carry = "Source host, process and user; other identities cached there."
+basis = "writer"
+
+[disposition]
+confirm = "The owner denies the session, or it came from a source or client with no business purpose and went on to enumerate, change access or collect data."
+refute = "The owner and records account for the session: known device or admin workstation, expected role, actions that match the task."
+open = "The source is a shared egress or the session may be a replayed token. Compare token issue and use addresses, revoke sessions and keep watching the identity."

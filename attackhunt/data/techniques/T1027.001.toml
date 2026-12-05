@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone appended or inserted junk data into an executable or script to change its hash, defeat signatures or push it past scanners' size limits."
+benign = "Installers, games, self-extracting packages, firmware and statically linked programs are large for good reason. Disk and benchmark tools create big random or zero files. Signed files with a large overlay are common for installers. Judge by what the extra bytes are (repetitive or random filler), whether the signature still verifies and where the file came from."
+blind = "Padding done before delivery leaves no padding command on your hosts. Without file size and content inspection only the hash differs. Large files may be skipped by collection tools themselves. Padding with realistic data looks like resources."
+next = ["T1027.009", "T1027.002", "T1027.016", "T1204.002", "T1553.002"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Executables and libraries new to downloads, temporary and profile folders that are far larger than usual for such files on your hosts (for example hundreds of MB). Note whether a small download expanded to a huge file."
+suspicious = "A large rare binary that compressed to a tiny archive, then ran; hundreds of MB from a vendorless, unsigned file."
+carry = "Hash, size, path, origin, who ran it."
+basis = "analytic:AN1528"
+
+[[steps]]
+platform = "Windows"
+look = "Inspect the candidate's structure: size past the last section, long runs of one byte, a bloated resource or section, signature state."
+suspicious = "Most of the file is filler; the signature fails or is absent; removing the tail leaves a working small program."
+carry = "Overlay size, filler pattern, hash without the filler."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "5038 or 6281 code integrity failures naming new files."
+suspicious = "An image whose hash no longer matches its signature, outside disk errors or known security software."
+carry = "File path, hash, when it appeared."
+basis = "ref:sigma:470ec5fa-7b4e-4071-b200-4c753100f49b"
+
+[[steps]]
+platform = "Linux"
+look = "dd with if=/dev/zero, /dev/urandom or /dev/random appending to an existing file, truncate -s +N, or shell redirection with >> onto a program."
+suspicious = "The target is an ELF file or script, especially in /tmp, /dev/shm or a home folder, and is then made executable or run."
+carry = "Command, target before and after size and hash, user."
+basis = "ref:sigma:c52a914f-3d8b-4b2a-bb75-b3991e75f8ba"
+
+[[steps]]
+platform = "macOS"
+look = "dd from /dev/zero or a random device, or truncate -s +, writing onto a Mach-O file, app bundle content or script."
+suspicious = "Padding applied to something that then runs or is placed for persistence."
+carry = "Command, file, hashes, parent process."
+basis = "ref:sigma:95361ce5-c891-4b0a-87ca-e24607884a96"
+
+[[steps]]
+platform = "macOS"
+look = "Unusually large new Mach-O files in user or temporary folders, then their execution."
+suspicious = "Unsigned, rare, mostly filler."
+carry = "Hash, size, quarantine origin, launcher."
+basis = "analytic:AN1530"
+
+[disposition]
+confirm = "The file is mostly filler added to a small program that has no legitimate source, or a padding command was run on something that was then executed."
+refute = "The size is explained by real content from a known publisher with a valid signature."
+open = "The file cannot be collected or is gone. Search for its name and the trimmed hash elsewhere and examine what it did when run."

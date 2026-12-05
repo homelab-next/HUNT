@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone searched a removable drive attached to a host they control and collected files from it."
+benign = "Users copy their own files from USB sticks; backup, sync, media import and scanning software read whole drives on insert. Imaging and forensic staff do bulk copies. Check the process (the file manager with a person at it, or a known agent) against a script or shell, and whether the drive and user are expected."
+blind = "Needs removable storage auditing or file-level telemetry; without it only the device insertion is seen. Reads by the file manager look like normal use. Drives attached to unmonitored machines, and phones or cameras that do not mount as volumes, are missed."
+next = ["T1119", "T1560", "T1074.001", "T1052.001", "T1091", "T1120"]
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Device arrivals: 6416 (PnP auditing), new keys under SYSTEM\\CurrentControlSet\\Enum\\USBSTOR, and optical or card reader mounts. Record drive letter and serial for each host and user."
+suspicious = "A drive seen on a host with data of value but never before in the estate, or arriving where removable media is unusual. Insertion alone is not collection; go on."
+carry = "Serial, drive letter, host, signed-in user, insert and removal times."
+basis = "analytic:AN1410"
+
+[[steps]]
+platform = "Windows"
+look = "Processes naming the removable drive letter: dir /s, tree, findstr /s, robocopy, xcopy, Get-ChildItem -Recurse, or Get-Volume filtered on DriveType Removable."
+suspicious = "Recursive listing filtered to documents, run by a shell or script rather than a person browsing; parent is a remote session, implant or scheduled job."
+carry = "Command line, parent chain, extensions sought."
+basis = "ref:atomic:T1025"
+
+[[steps]]
+platform = "Windows"
+look = "4663 on removable storage (needs that audit subcategory): group by process and drive."
+suspicious = "One unusual process reading many documents on the drive in minutes, well above what that user's normal use produces."
+carry = "Process, file list, count, bytes."
+basis = "analytic:AN1410"
+
+[[steps]]
+platform = "Windows"
+look = "WMI event subscriptions or scripts waiting for a volume to arrive, then copying."
+suspicious = "Collection that starts by itself seconds after insertion, with no user program involved."
+carry = "Subscription or script, destination folder, other hosts with the same."
+basis = "ref:hearth:H225"
+
+[[steps]]
+platform = "Linux"
+look = "Mounts under /media, /run/media or /mnt in system logs, then execve of find, ls -R, cp, rsync, tar or zip naming those paths."
+suspicious = "Searches or archiving of the mounted volume by a service account, a remote shell or a cron job."
+carry = "Device, mount point, command, user, output path."
+basis = "analytic:AN1411"
+
+[[steps]]
+platform = "macOS"
+look = "New volumes under /Volumes, then processes and file reads under them: cp, ditto, zip, tar, find, scripts."
+suspicious = "A script, launch agent or remote shell reading documents from the volume without Finder activity by the user."
+carry = "Volume name, process, parent, files read."
+basis = "analytic:AN1412"
+
+[[steps]]
+platform = "Windows"
+look = "Where the files went: new copies or archives in staging folders, then outbound transfer."
+suspicious = "Documents from the drive reappearing in a temporary or hidden folder, packed, then sent out."
+carry = "Staging path, archive name and hash, destination."
+basis = "writer"
+
+[disposition]
+confirm = "A process nobody can account for enumerated or copied files from the drive, especially into a staging folder or archive."
+refute = "The user or a known backup or media agent did the reads, and the files stayed where the user's work puts them."
+open = "A drive was inserted but file reads were not audited. Look for staged copies, recent-file traces and ask the owner of the drive."

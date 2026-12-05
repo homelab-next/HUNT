@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran an executable whose real code is compressed, encrypted or virtualised by a packer so that the file on disk does not show what it does."
+benign = "Commercial protectors and UPX are used by legitimate vendors, games, licensing code and in-house tools; bundled Python or similar programs unpack at start. Runtimes with just-in-time compilers make writable memory executable. Check signer, spread across hosts, install path and age before the packer."
+blind = "A custom packer may leave a normal-looking section layout. Memory permission changes are rarely logged by default. Static inspection needs the file. Unpacking inside one process shows almost nothing in process events."
+next = ["T1620", "T1055", "T1140", "T1027.009", "T1027.013"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-modification"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Rare executables newly run: inspect section names (UPX0, UPX1, .MPRESS1 and the like), high entropy, sections with raw size near zero but large virtual size, very few imports."
+suspicious = "Packed, unsigned or rare, in a user-writable path, with a vendor-like name."
+carry = "Hash, packer, path, signer, parent, first seen."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What such a process does at start: handles to other processes, children, connections."
+suspicious = "A small unknown program that opens other processes or spawns shells just after launch; activity its file shows no sign of."
+carry = "Access rights requested, targets, children, destinations."
+basis = "analytic:AN0066"
+
+[[steps]]
+platform = "Linux"
+look = "New ELF files that run from /tmp, /dev/shm or home folders; look for UPX! marks or altered packer headers, missing section headers, high entropy."
+suspicious = "Packed binary on a server or device that ships no packed software, particularly with the packer header altered so standard unpacking fails."
+carry = "Hash, header details, how it arrived, persistence."
+basis = "ref:hearth:H102"
+
+[[steps]]
+platform = "Linux"
+look = "mprotect adding execute to writable memory by those processes, where it is recorded."
+suspicious = "A process with no just-in-time runtime making written memory executable, then connecting out."
+carry = "Process, memory region, following actions."
+basis = "analytic:AN0067"
+
+[[steps]]
+platform = "macOS"
+look = "Rare Mach-O binaries executed from user folders: packer marks, high-entropy segments, unusual segment names, no valid signature."
+suspicious = "Packed and ad hoc signed or unsigned, quarantine origin from a browser or chat."
+carry = "Hash, signature, origin, children."
+basis = "analytic:AN0068"
+
+[[steps]]
+platform = "Windows"
+look = "Compare section tables of the file against other versions of the same named product to separate protection from disguise."
+suspicious = "A file dressed as a known product whose layout is unlike every genuine copy."
+carry = "Differences, hashes of genuine and suspect."
+basis = "ref:hearth:M057"
+
+[disposition]
+confirm = "The unpacked code or its behaviour is malicious, or a packed rare file has no owner and acts like a loader."
+refute = "A known publisher signs it, it matches the installed product elsewhere, and its behaviour fits."
+open = "Packed but quiet and unattributed. Unpack or run it in an isolated analysis system and search for the hash elsewhere."
