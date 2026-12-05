@@ -611,16 +611,61 @@ def _case_files(data_dir, skeletons, modules, refs):
     return out
 
 
-BINDING_KEYS = ("source", "table", "fields", "platforms")
+BINDING_KEYS = ("source", "table", "fields", "platforms", "class", "class_uid", "note")
+NO_HOME_CAP = 300
 
 
-def binding_problems(data, known, modules, platforms):
-    """known: the data components there are; modules: the modules written so far; platforms: in lower case.
+def ocsf_record(data_dir):
+    """What ocsf.py verified (data/ocsf.json): {"version", "classes": {name: {uid, paths}}}, or None."""
+    try:
+        data = json.loads(Path(data_dir, "ocsf.json").read_bytes().decode("utf-8"))
+        classes = {n: {"uid": c["uid"], "paths": set(c["paths"])} for n, c in data["classes"].items()}
+        return {"version": data["version"], "classes": classes}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return None
+
+
+def _class_problems(component, entry, verified):
+    """A binding entry that names an OCSF class: it, its uid and every path must be among those verified."""
+    name, fields = entry.get("class"), entry.get("fields")
+    published = (verified or {}).get("classes", {}).get(name) if isinstance(name, str) else None
+    if published is None:
+        return [f"{component}: {str(name)[:60]!r} is not a verified OCSF class (python3 -m attackhunt.ocsf)"]
+    out = []
+    if entry.get("class_uid") != published["uid"]:
+        out.append(f"{component}: class_uid of {name} is {published['uid']}")
+    for path in fields.values() if isinstance(fields, dict) else ():
+        if isinstance(path, str) and path not in published["paths"]:
+            out.append(f"{component}: {path[:80]!r} is not a verified attribute of {name} "
+                       "(python3 -m attackhunt.ocsf)")
+    return out
+
+
+def _ocsf_problems(data, entries, known, modules, verified):
+    """A binding that names an OCSF version accounts for every module: mapped, or said to have no home."""
+    out = []
+    homeless = data.get("no_home", {})
+    if not isinstance(homeless, dict) or not all(
+            isinstance(v, str) and v and len(v) <= NO_HOME_CAP and v.isprintable() for v in homeless.values()):
+        return [f"no_home must be a table of module = one line of why, at most {NO_HOME_CAP} characters"]
+    out += [f"{c!r} in no_home is not a data component of any analytic" for c in homeless if c not in known]
+    out += [f"{c} is both mapped and in no_home" for c in sorted(set(homeless) & set(entries))]
+    if "ocsf_version" not in data:
+        return out
+    if data["ocsf_version"] != (verified or {}).get("version"):
+        out.append("ocsf_version is not the version verified (python3 -m attackhunt.ocsf)")
+    out += [f"{c} is neither mapped nor listed in no_home" for c in sorted(set(modules) - set(entries) - set(homeless))]
+    return out
+
+
+def binding_problems(data, known, modules, platforms, verified=None):
+    """known: the data components there are; modules: the modules written so far; platforms: in lower case;
+    verified: ocsf_record() of the data folder.
 
     An entry for a component that has no module yet is allowed: its attribute names are checked once there is one.
     """
     out = []
-    _unknown(data, ("evidence",), "", out)
+    _unknown(data, ("evidence", "no_home", "ocsf_version"), "", out)
     entries = data.get("evidence", {})
     if not isinstance(entries, dict):
         return [*out, "evidence must be a table"]
@@ -631,6 +676,9 @@ def binding_problems(data, known, modules, platforms):
             out.append(f"{component} must be a table")
             continue
         _unknown(entry, BINDING_KEYS, f" in {component}", out)
+        if "class" in entry or "class_uid" in entry:
+            out += _class_problems(component, entry, verified)
+        _text(entry, "note", out, f"{component} note", NO_HOME_CAP, required=False)
         for key in ("source", "table"):
             _text(entry, key, out, f"{component} {key}")
         fields = entry.get("fields")
@@ -644,7 +692,7 @@ def binding_problems(data, known, modules, platforms):
             out.append(f"{component} platforms must be a list of platforms")
         else:
             out += [f"unknown platform {p!r} in {component}" for p in named if p.lower() not in platforms]
-    return out
+    return out + _ocsf_problems(data, entries, known, modules, verified)
 
 
 def load(path):
@@ -858,5 +906,6 @@ def check(data_dir, refs=None, rules_dir=None):
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
         *_case_files(data_dir, skeletons, modules, refs),
         *_folder(data_dir, "bindings", {p.stem for p in data_dir.glob("bindings/*.toml")}, "not a TOML file",
-                 lambda _, data: binding_problems(data, components(skeletons), modules, platforms)),
+                 lambda _, data: binding_problems(data, components(skeletons), modules, platforms,
+                                                  ocsf_record(data_dir))),
     ]

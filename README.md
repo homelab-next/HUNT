@@ -73,9 +73,29 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
 
 - `bindings/<name>.toml`: one `[evidence.<component_id>]` per kind of evidence an environment holds: `source`,
   `table`, `fields` (plain attribute = field) and, when it holds only for some, `platforms`. An attribute must be one
-  of the module's; an entry whose module is not written yet is checked once it is. The package ships
-  `synthetic-stack`, for PATH's invented "stack" lake. A real environment's binding is private: keep it in a copy of
+  of the module's; an entry whose module is not written yet is checked once it is. The package ships `ocsf`
+  (below) and `synthetic-stack`, for PATH's invented "stack" lake. A real environment's binding is private: keep it in a copy of
   the data folder and read it with `--data`.
+
+`bindings/ocsf.toml` is for environments that keep their records in [OCSF](https://schema.ocsf.io) 1.10.0: per module
+an event class (`class`, `class_uid`) and attribute paths, or a line under `[no_home]` saying why OCSF has no class for
+it (87 modules mapped to 25 classes, 11 with no home). Which class holds what is this project's judgement; that the
+class, uid and every path exist is checked:
+
+```sh
+python3 -m attackhunt get T1059.001 --binding ocsf
+python3 -m attackhunt get T1059.001 --binding ocsf --tables my-tables.toml   # or HUNT_TABLES=my-tables.toml
+python3 -m attackhunt.ocsf        # after editing the binding: verify against schema.ocsf.io, write data/ocsf.json
+```
+
+The table names in it are placeholders, `<class name>`. Your real ones go in a private file, which is never part of
+the repository:
+
+```toml
+[tables]
+process_activity = "your_index_or_table"
+"*" = "everything_else"       # optional: every class not named
+```
 
 `get ... --binding <name>` says under each step where its evidence is. When required evidence has no entry, the first
 line is `missing evidence here: <modules>`. A step's evidence is the module its basis names; otherwise the plan's

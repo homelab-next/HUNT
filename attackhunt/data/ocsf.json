@@ -1,0 +1,485 @@
+{
+ "version": "1.10.0",
+ "source": "https://schema.ocsf.io/1.10.0",
+ "classes": {
+  "api_activity": {
+   "uid": 6003,
+   "caption": "API Activity",
+   "paths": [
+    "actor.application.name",
+    "actor.iam_role.name",
+    "actor.process.cmd_line",
+    "actor.process.file.path",
+    "actor.session.credential_uid",
+    "actor.session.expiration_time",
+    "actor.session.is_mfa",
+    "actor.session.issuer",
+    "actor.session.uid",
+    "actor.user.name",
+    "actor.user.type",
+    "api.operation",
+    "api.request.containers.hash.value",
+    "api.request.containers.image.name",
+    "api.request.containers.is_privileged",
+    "api.request.containers.name",
+    "api.request.containers.uid",
+    "api.request.data",
+    "api.response.code",
+    "api.response.containers.hash.value",
+    "api.response.containers.image.labels",
+    "api.response.containers.image.name",
+    "api.response.containers.image.uid",
+    "api.service.name",
+    "cloud.account.uid",
+    "cloud.region",
+    "device.hostname",
+    "device.uid",
+    "http_request.user_agent",
+    "resources.name",
+    "resources.namespace",
+    "resources.type",
+    "resources.uid",
+    "src_endpoint.ip",
+    "status",
+    "time"
+   ]
+  },
+  "authentication": {
+   "uid": 3002,
+   "caption": "Authentication",
+   "paths": [
+    "activity_name",
+    "auth_protocol",
+    "authentication_token.encryption_details.algorithm",
+    "authentication_token.kerberos_flags",
+    "authentication_token.type",
+    "authentication_token.uid",
+    "certificate.subject",
+    "dst_endpoint.hostname",
+    "http_request.user_agent",
+    "is_mfa",
+    "logon_process.file.path",
+    "logon_type",
+    "service.name",
+    "session.issuer",
+    "session.uid",
+    "src_endpoint.hostname",
+    "src_endpoint.ip",
+    "status",
+    "status_code",
+    "status_detail",
+    "time",
+    "user.domain",
+    "user.name"
+   ]
+  },
+  "datastore_activity": {
+   "uid": 6005,
+   "caption": "Datastore Activity",
+   "paths": [
+    "activity_name",
+    "actor.iam_role.name",
+    "actor.user.name",
+    "cloud.account.uid",
+    "cloud.region",
+    "databucket.file.name",
+    "databucket.file.size",
+    "databucket.name",
+    "databucket.type",
+    "http_request.user_agent",
+    "src_endpoint.ip",
+    "status",
+    "status_code",
+    "time"
+   ]
+  },
+  "dns_activity": {
+   "uid": 4003,
+   "caption": "DNS Activity",
+   "paths": [
+    "answers.rdata",
+    "answers.ttl",
+    "dst_endpoint.ip",
+    "query.hostname",
+    "query.type",
+    "rcode",
+    "time"
+   ]
+  },
+  "email_activity": {
+   "uid": 4009,
+   "caption": "Email Activity",
+   "paths": [
+    "actor.user.name",
+    "device.hostname",
+    "email.files.hashes.value",
+    "email.files.name",
+    "email.from",
+    "email.message_uid",
+    "email.subject",
+    "email.to",
+    "src_endpoint.ip",
+    "status",
+    "time"
+   ]
+  },
+  "entity_management": {
+   "uid": 3004,
+   "caption": "Entity Management",
+   "paths": [
+    "access_mask",
+    "activity_name",
+    "actor.process.cmd_line",
+    "actor.process.file.path",
+    "actor.session.uid",
+    "actor.user.name",
+    "device.hostname",
+    "entity.name",
+    "entity.type",
+    "entity.uid",
+    "src_endpoint.ip",
+    "status",
+    "time"
+   ]
+  },
+  "file_activity": {
+   "uid": 1001,
+   "caption": "File System Activity",
+   "paths": [
+    "activity_name",
+    "actor.process.cmd_line",
+    "actor.process.file.path",
+    "actor.process.pid",
+    "actor.user.name",
+    "device.hostname",
+    "file.created_time",
+    "file.download_info.src_url",
+    "file.hashes.value",
+    "file.modified_time",
+    "file.name",
+    "file.owner.name",
+    "file.path",
+    "file.security_descriptor",
+    "file.shannon_entropy",
+    "file.signatures.certificate.subject",
+    "file.signatures.state",
+    "file.size",
+    "file.type",
+    "file.xattributes",
+    "status",
+    "time"
+   ]
+  },
+  "file_hosting": {
+   "uid": 6006,
+   "caption": "File Hosting Activity",
+   "paths": [
+    "activity_name",
+    "actor.user.name",
+    "expiration_time",
+    "file.name",
+    "http_request.user_agent",
+    "share_type",
+    "src_endpoint.ip",
+    "status",
+    "time"
+   ]
+  },
+  "group_management": {
+   "uid": 3006,
+   "caption": "Group Management",
+   "paths": [
+    "activity_name",
+    "actor.user.name",
+    "device.hostname",
+    "group.name",
+    "src_endpoint.ip",
+    "time",
+    "users.name"
+   ]
+  },
+  "http_activity": {
+   "uid": 4002,
+   "caption": "HTTP Activity",
+   "paths": [
+    "connection_info.protocol_name",
+    "dst_endpoint.ip",
+    "dst_endpoint.port",
+    "file.name",
+    "http_request.http_method",
+    "http_request.url.url_string",
+    "http_request.user_agent",
+    "src_endpoint.ip",
+    "time",
+    "tls.certificate.issuer",
+    "tls.certificate.subject",
+    "tls.sni",
+    "traffic.bytes_out"
+   ]
+  },
+  "kernel_activity": {
+   "uid": 1003,
+   "caption": "Kernel Activity",
+   "paths": [
+    "actor.process.file.path",
+    "actor.process.parent_process.file.path",
+    "actor.process.pid",
+    "actor.user.name",
+    "device.hostname",
+    "kernel.path",
+    "kernel.system_call",
+    "status_code",
+    "time"
+   ]
+  },
+  "kernel_extension_activity": {
+   "uid": 1002,
+   "caption": "Kernel Extension Activity",
+   "paths": [
+    "actor.process.cmd_line",
+    "actor.process.file.path",
+    "actor.user.name",
+    "device.hostname",
+    "driver.file.hashes.value",
+    "driver.file.name",
+    "driver.file.path",
+    "driver.file.signatures.certificate.subject",
+    "driver.file.signatures.state",
+    "driver.file.version",
+    "status",
+    "time"
+   ]
+  },
+  "memory_activity": {
+   "uid": 1004,
+   "caption": "Memory Activity",
+   "paths": [
+    "activity_name",
+    "actor.process.file.path",
+    "actor.process.pid",
+    "actor.user.name",
+    "device.hostname",
+    "process.file.path",
+    "process.pid",
+    "size",
+    "time"
+   ]
+  },
+  "module_activity": {
+   "uid": 1005,
+   "caption": "Module Activity",
+   "paths": [
+    "actor.process.file.path",
+    "actor.process.pid",
+    "actor.user.name",
+    "device.hostname",
+    "module.file.path",
+    "module.file.signatures.certificate.subject",
+    "module.file.signatures.state",
+    "time"
+   ]
+  },
+  "network_activity": {
+   "uid": 4001,
+   "caption": "Network Activity",
+   "paths": [
+    "activity_name",
+    "actor.process.file.path",
+    "actor.process.pid",
+    "actor.user.name",
+    "connection_info.direction",
+    "connection_info.protocol_name",
+    "device.hostname",
+    "dst_endpoint.hostname",
+    "dst_endpoint.ip",
+    "dst_endpoint.port",
+    "duration",
+    "src_endpoint.ip",
+    "time",
+    "traffic.bytes_in",
+    "traffic.bytes_out"
+   ]
+  },
+  "osint_inventory_info": {
+   "uid": 5021,
+   "caption": "OSINT Inventory Info",
+   "paths": [
+    "osint.answers.hostname",
+    "osint.answers.rdata",
+    "osint.answers.ttl",
+    "osint.answers.type",
+    "osint.file.hashes.value",
+    "osint.file.name",
+    "osint.file.signatures.certificate.fingerprints.value",
+    "osint.file.signatures.certificate.serial_number",
+    "osint.file.signatures.certificate.subject",
+    "osint.file.size",
+    "osint.file.type",
+    "osint.malware.name",
+    "osint.whois.created_time",
+    "osint.whois.domain",
+    "osint.whois.domain_contacts.email_addr",
+    "osint.whois.domain_contacts.name",
+    "osint.whois.last_seen_time",
+    "osint.whois.name_servers",
+    "osint.whois.registrar",
+    "osint.whois.status"
+   ]
+  },
+  "peripheral_activity": {
+   "uid": 1010,
+   "caption": "Peripheral Activity",
+   "paths": [
+    "activity_name",
+    "actor.user.name",
+    "device.hostname",
+    "peripheral_device.name",
+    "peripheral_device.serial_number",
+    "peripheral_device.type",
+    "peripheral_device.vendor_id_list",
+    "time"
+   ]
+  },
+  "process_activity": {
+   "uid": 1007,
+   "caption": "Process Activity",
+   "paths": [
+    "actor.process.cmd_line",
+    "actor.process.file.path",
+    "actor.process.pid",
+    "actor.session.uid",
+    "actor.user.name",
+    "device.hostname",
+    "exit_code",
+    "process.cmd_line",
+    "process.file.hashes.value",
+    "process.file.path",
+    "process.integrity",
+    "process.parent_process.cmd_line",
+    "process.parent_process.file.path",
+    "process.pid",
+    "process.session.uid",
+    "process.user.name",
+    "requested_permissions",
+    "status",
+    "terminating_signal",
+    "time"
+   ]
+  },
+  "registry_key_activity": {
+   "uid": 201001,
+   "caption": "Registry Key Activity",
+   "paths": [
+    "activity_name",
+    "actor.process.cmd_line",
+    "actor.process.file.path",
+    "actor.process.pid",
+    "actor.session.uid",
+    "actor.user.name",
+    "device.hostname",
+    "reg_key.path",
+    "status",
+    "time"
+   ]
+  },
+  "registry_value_activity": {
+   "uid": 201002,
+   "caption": "Registry Value Activity",
+   "paths": [
+    "activity_name",
+    "actor.process.file.path",
+    "actor.user.name",
+    "device.hostname",
+    "reg_value.data",
+    "reg_value.path",
+    "time"
+   ]
+  },
+  "scheduled_job_activity": {
+   "uid": 1006,
+   "caption": "Scheduled Job Activity",
+   "paths": [
+    "actor.session.uid",
+    "actor.user.name",
+    "device.hostname",
+    "job.file.path",
+    "job.job_actions.cmd_line",
+    "job.job_triggers.last_run_time",
+    "job.job_triggers.next_run_time",
+    "job.job_triggers.type",
+    "job.name",
+    "job.user.name",
+    "status",
+    "time"
+   ]
+  },
+  "script_activity": {
+   "uid": 1009,
+   "caption": "Script Activity",
+   "paths": [
+    "actor.process.cmd_line",
+    "actor.process.file.path",
+    "actor.process.parent_process.file.path",
+    "actor.process.pid",
+    "actor.user.name",
+    "device.hostname",
+    "script.file.path",
+    "script.script_content",
+    "script.uid",
+    "status",
+    "time"
+   ]
+  },
+  "smb_activity": {
+   "uid": 4006,
+   "caption": "SMB Activity",
+   "paths": [
+    "activity_name",
+    "actor.user.name",
+    "dst_endpoint.hostname",
+    "file.path",
+    "share",
+    "src_endpoint.hostname",
+    "src_endpoint.ip",
+    "status",
+    "time"
+   ]
+  },
+  "user_management": {
+   "uid": 3007,
+   "caption": "User Management",
+   "paths": [
+    "activity_name",
+    "actor.session.uid",
+    "actor.user.name",
+    "device.hostname",
+    "http_request.user_agent",
+    "iam_roles.name",
+    "src_endpoint.ip",
+    "status",
+    "time",
+    "user.domain",
+    "user.name",
+    "user.type"
+   ]
+  },
+  "windows_service_activity": {
+   "uid": 201004,
+   "caption": "Windows Service Activity",
+   "paths": [
+    "activity_name",
+    "actor.process.file.path",
+    "actor.user.name",
+    "device.hostname",
+    "status",
+    "time",
+    "win_service.cmd_line",
+    "win_service.name",
+    "win_service.service_file.path",
+    "win_service.service_start_name",
+    "win_service.service_start_type",
+    "win_service.service_type"
+   ]
+  }
+ }
+}

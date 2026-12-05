@@ -1,0 +1,673 @@
+# Each kind of evidence in OCSF (the Open Cybersecurity Schema Framework, https://schema.ocsf.io): the event class
+# and, per plain attribute, the attribute path. Every class, uid and path is checked against the published schema of
+# ocsf_version: python3 -m attackhunt.ocsf writes data/ocsf.json, and "check" holds this file to it.
+#
+# An attribute with no entry has no path that was found sure enough: it is left out and shown as "no field for".
+# A module under [no_home] has no OCSF class that holds it. Choosing the class is this project's judgement.
+# Some attributes (actor, device, cloud, api and others) come from OCSF profiles, which your producer must apply.
+# A path through a list (resources, users, answers) means any entry of it.
+#
+# table is a placeholder, <class name>. Do not edit it here for your environment: put the real names in a private file
+# and give it with --tables FILE or HUNT_TABLES=FILE:
+#   [tables]
+#   process_activity = "your_index_or_table"
+#   "*" = "everything_else"
+
+ocsf_version = "1.10.0"
+
+[evidence.active-directory-credential-request]
+source = "ocsf"
+class = "authentication"
+class_uid = 3002
+table = "<authentication>"
+note = "ticket activities"
+fields = { "time" = "time", "domain controller" = "dst_endpoint.hostname", "account name" = "user.name", "account domain" = "user.domain", "service name" = "service.name", "source address" = "src_endpoint.ip", "source host" = "src_endpoint.hostname", "request type" = "activity_name", "encryption type" = "authentication_token.encryption_details.algorithm", "ticket options" = "authentication_token.kerberos_flags", "authentication protocol" = "auth_protocol", "certificate details" = "certificate.subject", "result code" = "status_code" }
+
+[evidence.active-directory-object-access]
+source = "ocsf"
+class = "entity_management"
+class_uid = 3004
+table = "<entity_management>"
+fields = { "time" = "time", "domain controller" = "device.hostname", "actor" = "actor.user.name", "actor logon id" = "actor.session.uid", "object name" = "entity.name", "object type" = "entity.type", "operation" = "activity_name", "access rights" = "access_mask", "source address" = "src_endpoint.ip", "result" = "status" }
+
+[evidence.active-directory-object-creation]
+source = "ocsf"
+class = "entity_management"
+class_uid = 3004
+table = "<entity_management>"
+fields = { "time" = "time", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "object type" = "entity.type", "object name" = "entity.name", "operation" = "activity_name", "logon id" = "actor.session.uid", "result" = "status" }
+
+[evidence.active-directory-object-deletion]
+source = "ocsf"
+class = "entity_management"
+class_uid = 3004
+table = "<entity_management>"
+fields = { "time" = "time", "domain controller" = "device.hostname", "actor" = "actor.user.name", "actor logon id" = "actor.session.uid", "object name" = "entity.name", "object class" = "entity.type", "object id" = "entity.uid", "action" = "activity_name", "result" = "status" }
+
+[evidence.active-directory-object-modification]
+source = "ocsf"
+class = "entity_management"
+class_uid = 3004
+table = "<entity_management>"
+fields = { "time" = "time", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "target object" = "entity.name", "object type" = "entity.type", "operation" = "activity_name", "logon id" = "actor.session.uid", "result" = "status" }
+
+[evidence.active-dns]
+source = "ocsf"
+class = "dns_activity"
+class_uid = 4003
+table = "<dns_activity>"
+fields = { "time" = "time", "query name" = "query.hostname", "record type" = "query.type", "answer value" = "answers.rdata", "time to live" = "answers.ttl", "response code" = "rcode", "resolver" = "dst_endpoint.ip" }
+
+[evidence.application-log-content]
+source = "ocsf"
+class = "email_activity"
+class_uid = 4009
+table = "<email_activity>"
+note = "mail records only: other application logs have no single class"
+fields = { "time" = "time", "user" = "actor.user.name", "sender" = "email.from", "recipient" = "email.to", "subject" = "email.subject", "message id" = "email.message_uid", "attachment name" = "email.files.name", "attachment hash" = "email.files.hashes.value", "source address" = "src_endpoint.ip", "result" = "status", "host" = "device.hostname" }
+
+[evidence.cloud-service-disable]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "service" = "api.service.name", "resource name" = "resources.name", "region" = "cloud.region", "account" = "cloud.account.uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.cloud-service-enumeration]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "service" = "api.service.name", "action" = "api.operation", "target resource" = "resources.name", "query" = "api.request.data", "region" = "cloud.region", "result" = "status", "error code" = "api.response.code", "session id" = "actor.session.uid" }
+
+[evidence.cloud-service-metadata]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "session id" = "actor.session.uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "service" = "api.service.name", "action" = "api.operation", "target resource" = "resources.name", "application" = "actor.application.name", "region" = "cloud.region", "result" = "status" }
+
+[evidence.cloud-service-modification]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "service" = "api.service.name", "action" = "api.operation", "target resource" = "resources.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "region" = "cloud.region", "result" = "status" }
+
+[evidence.cloud-storage-access]
+source = "ocsf"
+class = "datastore_activity"
+class_uid = 6005
+table = "<datastore_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "action" = "activity_name", "bucket or container" = "databucket.name", "object name" = "databucket.file.name", "bytes" = "databucket.file.size", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "region" = "cloud.region", "result" = "status" }
+
+[evidence.cloud-storage-creation]
+source = "ocsf"
+class = "datastore_activity"
+class_uid = 6005
+table = "<datastore_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "activity_name", "bucket or container" = "databucket.name", "region" = "cloud.region", "account" = "cloud.account.uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.cloud-storage-deletion]
+source = "ocsf"
+class = "datastore_activity"
+class_uid = 6005
+table = "<datastore_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "activity_name", "resource type" = "databucket.type", "object name" = "databucket.file.name", "region" = "cloud.region", "result" = "status", "error code" = "status_code" }
+
+[evidence.cloud-storage-enumeration]
+source = "ocsf"
+class = "datastore_activity"
+class_uid = 6005
+table = "<datastore_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "activity_name", "bucket" = "databucket.name", "region" = "cloud.region", "result" = "status", "error code" = "status_code" }
+
+[evidence.cloud-storage-metadata]
+source = "ocsf"
+class = "file_hosting"
+class_uid = 6006
+table = "<file_hosting>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "activity_name", "object name" = "file.name", "sharing link type" = "share_type", "link expiry" = "expiration_time", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.cloud-storage-modification]
+source = "ocsf"
+class = "datastore_activity"
+class_uid = 6005
+table = "<datastore_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "activity_name", "bucket" = "databucket.name", "object name" = "databucket.file.name", "region" = "cloud.region", "result" = "status" }
+
+[evidence.command-execution]
+source = "ocsf"
+class = "process_activity"
+class_uid = 1007
+table = "<process_activity>"
+note = "a command a shell runs without starting a process is not a process record"
+fields = { "command line" = "process.cmd_line", "user" = "actor.user.name", "host" = "device.hostname", "time" = "time", "interpreter" = "process.file.path", "session id" = "process.session.uid" }
+
+[evidence.container-creation]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+note = "OCSF has no container class: this is the runtime's or orchestrator's API call"
+fields = { "time" = "time", "container id" = "api.request.containers.uid", "container name" = "api.request.containers.name", "image" = "api.request.containers.image.name", "image digest" = "api.request.containers.hash.value", "user" = "actor.user.name", "host" = "device.hostname", "privileged" = "api.request.containers.is_privileged" }
+
+[evidence.container-enumeration]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "api.operation", "container id" = "api.request.containers.uid", "image" = "api.request.containers.image.name", "command line" = "actor.process.cmd_line", "process image" = "actor.process.file.path", "result" = "status" }
+
+[evidence.container-start]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+note = "OCSF has no container class: this is the runtime's or orchestrator's API call"
+fields = { "time" = "time", "host" = "device.hostname", "container id" = "api.request.containers.uid", "container name" = "api.request.containers.name", "image" = "api.request.containers.image.name", "image digest" = "api.request.containers.hash.value", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "privileged" = "api.request.containers.is_privileged", "action" = "api.operation", "result" = "status" }
+
+[evidence.domain-registration]
+source = "ocsf"
+class = "osint_inventory_info"
+class_uid = 5021
+table = "<osint_inventory_info>"
+note = "outside intelligence, not your own telemetry"
+fields = { "domain" = "osint.whois.domain", "registrar" = "osint.whois.registrar", "created time" = "osint.whois.created_time", "registrant name" = "osint.whois.domain_contacts.name", "registrant email" = "osint.whois.domain_contacts.email_addr", "name server" = "osint.whois.name_servers", "resolved address" = "osint.answers.rdata", "record type" = "osint.answers.type", "last seen time" = "osint.whois.last_seen_time", "status" = "osint.whois.status" }
+
+[evidence.drive-creation]
+source = "ocsf"
+class = "peripheral_activity"
+class_uid = 1010
+table = "<peripheral_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "device type" = "peripheral_device.type", "device name" = "peripheral_device.name", "vendor id" = "peripheral_device.vendor_id_list", "serial number" = "peripheral_device.serial_number", "user" = "actor.user.name", "action" = "activity_name" }
+
+[evidence.driver-load]
+source = "ocsf"
+class = "kernel_extension_activity"
+class_uid = 1002
+table = "<kernel_extension_activity>"
+note = "activity Load"
+fields = { "time" = "time", "host" = "device.hostname", "driver path" = "driver.file.path", "file hash" = "driver.file.hashes.value", "signed" = "driver.file.signatures.state", "signer" = "driver.file.signatures.certificate.subject", "signature status" = "driver.file.signatures.state", "driver name" = "driver.file.name", "load result" = "status" }
+
+[evidence.file-access]
+source = "ocsf"
+class = "file_activity"
+class_uid = 1001
+table = "<file_activity>"
+fields = { "time" = "time", "file path" = "file.path", "process image" = "actor.process.file.path", "user" = "actor.user.name", "access type" = "activity_name", "host" = "device.hostname" }
+
+[evidence.file-creation]
+source = "ocsf"
+class = "file_activity"
+class_uid = 1001
+table = "<file_activity>"
+fields = { "time" = "time", "file path" = "file.path", "process image" = "actor.process.file.path", "user" = "actor.user.name", "host" = "device.hostname", "file hash" = "file.hashes.value" }
+
+[evidence.file-deletion]
+source = "ocsf"
+class = "file_activity"
+class_uid = 1001
+table = "<file_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "process image" = "actor.process.file.path", "process id" = "actor.process.pid", "file path" = "file.path", "file name" = "file.name", "file hash" = "file.hashes.value", "file size" = "file.size", "command line" = "actor.process.cmd_line", "result" = "status" }
+
+[evidence.file-metadata]
+source = "ocsf"
+class = "file_activity"
+class_uid = 1001
+table = "<file_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "file path" = "file.path", "file name" = "file.name", "file hash" = "file.hashes.value", "file size" = "file.size", "file type" = "file.type", "owner" = "file.owner.name", "permissions" = "file.security_descriptor", "extended attributes" = "file.xattributes", "created time" = "file.created_time", "modified time" = "file.modified_time", "signer" = "file.signatures.certificate.subject", "signature status" = "file.signatures.state", "download origin" = "file.download_info.src_url", "entropy" = "file.shannon_entropy", "user" = "actor.user.name", "process image" = "actor.process.file.path" }
+
+[evidence.file-modification]
+source = "ocsf"
+class = "file_activity"
+class_uid = 1001
+table = "<file_activity>"
+fields = { "file path" = "file.path", "process image" = "actor.process.file.path", "user" = "actor.user.name", "host" = "device.hostname", "time" = "time", "change type" = "activity_name", "file hash" = "file.hashes.value" }
+
+[evidence.firewall-disable]
+source = "ocsf"
+class = "entity_management"
+class_uid = 3004
+table = "<entity_management>"
+note = "the rule or profile as a managed entity; direction, ports and ranges have no attribute here"
+fields = { "time" = "time", "user" = "actor.user.name", "host" = "device.hostname", "device" = "device.hostname", "source address" = "src_endpoint.ip", "action" = "activity_name", "rule name" = "entity.name", "process image" = "actor.process.file.path", "command line" = "actor.process.cmd_line", "result" = "status" }
+
+[evidence.firewall-rule-modification]
+source = "ocsf"
+class = "entity_management"
+class_uid = 3004
+table = "<entity_management>"
+note = "the rule or profile as a managed entity; direction, ports and ranges have no attribute here"
+fields = { "time" = "time", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "device" = "device.hostname", "rule name" = "entity.name", "rule id" = "entity.uid", "action" = "activity_name", "result" = "status" }
+
+[evidence.group-enumeration]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+note = "directory or cloud listing calls; a listing command on a host is a process record"
+fields = { "time" = "time", "user" = "actor.user.name", "host" = "device.hostname", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "group name" = "resources.name", "action" = "api.operation", "process image" = "actor.process.file.path", "command line" = "actor.process.cmd_line", "logon id" = "actor.session.uid", "result" = "status" }
+
+[evidence.group-metadata]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "application" = "actor.application.name", "action" = "api.operation", "group name" = "resources.name", "target resource" = "resources.name", "result" = "status" }
+
+[evidence.group-modification]
+source = "ocsf"
+class = "group_management"
+class_uid = 3006
+table = "<group_management>"
+fields = { "time" = "time", "actor" = "actor.user.name", "group" = "group.name", "member" = "users.name", "action" = "activity_name", "host" = "device.hostname", "source address" = "src_endpoint.ip" }
+
+[evidence.image-creation]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "image name" = "resources.name", "host" = "device.hostname", "region" = "cloud.region", "source address" = "src_endpoint.ip", "result" = "status" }
+
+[evidence.image-metadata]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+note = "what a registry or runtime answers about an image"
+fields = { "time" = "time", "image name" = "api.response.containers.image.name", "image id" = "api.response.containers.image.uid", "image digest" = "api.response.containers.hash.value", "labels" = "api.response.containers.image.labels", "user" = "actor.user.name" }
+
+[evidence.image-modification]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "api.operation", "image name" = "resources.name", "result" = "status" }
+
+[evidence.instance-creation]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "action" = "api.operation", "instance id" = "resources.uid", "instance name" = "resources.name", "region" = "cloud.region", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.instance-deletion]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "instance id" = "resources.uid", "instance name" = "resources.name", "region" = "cloud.region", "account" = "cloud.account.uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.instance-enumeration]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "api.operation", "target resource" = "resources.name", "region" = "cloud.region", "result" = "status", "error code" = "api.response.code" }
+
+[evidence.instance-metadata]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "instance id" = "resources.uid", "region" = "cloud.region", "account" = "cloud.account.uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.instance-modification]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "api.operation", "instance id" = "resources.uid", "region" = "cloud.region", "result" = "status" }
+
+[evidence.instance-start]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "action" = "api.operation", "instance id" = "resources.uid", "region" = "cloud.region", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.instance-stop]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "action" = "api.operation", "instance id" = "resources.uid", "instance name" = "resources.name", "region" = "cloud.region", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.kernel-module-load]
+source = "ocsf"
+class = "kernel_extension_activity"
+class_uid = 1002
+table = "<kernel_extension_activity>"
+note = "activity Load"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "process image" = "actor.process.file.path", "command line" = "actor.process.cmd_line", "module name" = "driver.file.name", "module path" = "driver.file.path", "version" = "driver.file.version", "signed" = "driver.file.signatures.state", "signer" = "driver.file.signatures.certificate.subject", "load result" = "status" }
+
+[evidence.logon-session-creation]
+source = "ocsf"
+class = "authentication"
+class_uid = 3002
+table = "<authentication>"
+note = "activity Logon"
+fields = { "user" = "user.name", "source address" = "src_endpoint.ip", "logon type" = "logon_type", "host" = "dst_endpoint.hostname", "time" = "time", "logon id" = "session.uid", "authentication method" = "auth_protocol", "source host" = "src_endpoint.hostname", "process image" = "logon_process.file.path" }
+
+[evidence.logon-session-metadata]
+source = "ocsf"
+class = "authentication"
+class_uid = 3002
+table = "<authentication>"
+fields = { "user" = "user.name", "logon type" = "logon_type", "source host" = "src_endpoint.hostname", "host" = "dst_endpoint.hostname", "time" = "time", "session id" = "session.uid", "source address" = "src_endpoint.ip", "action" = "activity_name" }
+
+[evidence.malware-content]
+source = "ocsf"
+class = "osint_inventory_info"
+class_uid = 5021
+table = "<osint_inventory_info>"
+note = "outside intelligence or a sample analysis"
+fields = { "file hash" = "osint.file.hashes.value", "file name" = "osint.file.name", "file type" = "osint.file.type", "file size" = "osint.file.size", "signer" = "osint.file.signatures.certificate.subject", "certificate serial number" = "osint.file.signatures.certificate.serial_number" }
+
+[evidence.malware-metadata]
+source = "ocsf"
+class = "osint_inventory_info"
+class_uid = 5021
+table = "<osint_inventory_info>"
+note = "outside intelligence or a sample analysis"
+fields = { "file hash" = "osint.file.hashes.value", "file name" = "osint.file.name", "file type" = "osint.file.type", "file size" = "osint.file.size", "signer" = "osint.file.signatures.certificate.subject", "certificate fingerprint" = "osint.file.signatures.certificate.fingerprints.value", "family" = "osint.malware.name" }
+
+[evidence.module-load]
+source = "ocsf"
+class = "module_activity"
+class_uid = 1005
+table = "<module_activity>"
+note = "activity Load"
+fields = { "time" = "time", "process image" = "actor.process.file.path", "module path" = "module.file.path", "signed" = "module.file.signatures.state", "signer" = "module.file.signatures.certificate.subject", "host" = "device.hostname", "user" = "actor.user.name", "process id" = "actor.process.pid" }
+
+[evidence.named-pipe-metadata]
+source = "ocsf"
+class = "file_activity"
+class_uid = 1001
+table = "<file_activity>"
+note = "filter file.type_id = Named Pipe; other local channels have no class"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "process image" = "actor.process.file.path", "process id" = "actor.process.pid", "pipe or channel name" = "file.path", "operation" = "activity_name", "result" = "status" }
+
+[evidence.network-connection-creation]
+source = "ocsf"
+class = "network_activity"
+class_uid = 4001
+table = "<network_activity>"
+fields = { "process image" = "actor.process.file.path", "source address" = "src_endpoint.ip", "destination address" = "dst_endpoint.ip", "destination port" = "dst_endpoint.port", "destination name" = "dst_endpoint.hostname", "host" = "device.hostname", "time" = "time", "user" = "actor.user.name", "process id" = "actor.process.pid", "protocol" = "connection_info.protocol_name", "direction" = "connection_info.direction" }
+
+[evidence.network-share-access]
+source = "ocsf"
+class = "smb_activity"
+class_uid = 4006
+table = "<smb_activity>"
+fields = { "time" = "time", "server" = "dst_endpoint.hostname", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "source host" = "src_endpoint.hostname", "share name" = "share", "relative file path" = "file.path", "action" = "activity_name", "result" = "status" }
+
+[evidence.network-traffic-content]
+source = "ocsf"
+class = "http_activity"
+class_uid = 4002
+table = "<http_activity>"
+note = "HTTP only: queried names are in dns_activity (see active-dns)"
+fields = { "time" = "time", "source address" = "src_endpoint.ip", "destination address" = "dst_endpoint.ip", "destination port" = "dst_endpoint.port", "protocol" = "connection_info.protocol_name", "url" = "http_request.url.url_string", "method" = "http_request.http_method", "user agent" = "http_request.user_agent", "server name" = "tls.sni", "certificate subject" = "tls.certificate.subject", "certificate issuer" = "tls.certificate.issuer", "bytes out" = "traffic.bytes_out", "file name" = "file.name" }
+
+[evidence.network-traffic-flow]
+source = "ocsf"
+class = "network_activity"
+class_uid = 4001
+table = "<network_activity>"
+fields = { "source address" = "src_endpoint.ip", "destination address" = "dst_endpoint.ip", "destination port" = "dst_endpoint.port", "protocol" = "connection_info.protocol_name", "bytes in" = "traffic.bytes_in", "bytes out" = "traffic.bytes_out", "time" = "time", "duration" = "duration", "connection state" = "activity_name" }
+
+[evidence.os-api-execution]
+source = "ocsf"
+class = "kernel_activity"
+class_uid = 1003
+table = "<kernel_activity>"
+note = "system calls; library calls inside a process have no field here"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "process image" = "actor.process.file.path", "process id" = "actor.process.pid", "parent process" = "actor.process.parent_process.file.path", "function name" = "kernel.system_call", "target object" = "kernel.path", "return result" = "status_code" }
+
+[evidence.passive-dns]
+source = "ocsf"
+class = "osint_inventory_info"
+class_uid = 5021
+table = "<osint_inventory_info>"
+note = "outside intelligence, not your own telemetry"
+fields = { "query name" = "osint.answers.hostname", "record type" = "osint.answers.type", "answer value" = "osint.answers.rdata", "registered domain" = "osint.whois.domain", "name server" = "osint.whois.name_servers", "time to live" = "osint.answers.ttl" }
+
+[evidence.pod-creation]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "namespace" = "resources.namespace", "pod name" = "resources.name", "image" = "api.request.containers.image.name", "privileged" = "api.request.containers.is_privileged", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.pod-enumeration]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "verb" = "api.operation", "resource type" = "resources.type", "namespace" = "resources.namespace", "object name" = "resources.name", "result" = "status", "status code" = "api.response.code" }
+
+[evidence.process-access]
+source = "ocsf"
+class = "process_activity"
+class_uid = 1007
+table = "<process_activity>"
+note = "activity Open"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "source process image" = "actor.process.file.path", "source process id" = "actor.process.pid", "source command line" = "actor.process.cmd_line", "target process image" = "process.file.path", "target process id" = "process.pid", "target user" = "process.user.name", "requested access rights" = "requested_permissions", "result" = "status" }
+
+[evidence.process-creation]
+source = "ocsf"
+class = "process_activity"
+class_uid = 1007
+table = "<process_activity>"
+fields = { "process image" = "process.file.path", "command line" = "process.cmd_line", "parent process" = "process.parent_process.file.path", "user" = "actor.user.name", "host" = "device.hostname", "time" = "time", "process id" = "process.pid", "parent command line" = "process.parent_process.cmd_line", "logon id" = "actor.session.uid", "file hash" = "process.file.hashes.value", "integrity level" = "process.integrity" }
+
+[evidence.process-modification]
+source = "ocsf"
+class = "memory_activity"
+class_uid = 1004
+table = "<memory_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "source process image" = "actor.process.file.path", "source process id" = "actor.process.pid", "target process image" = "process.file.path", "target process id" = "process.pid", "operation" = "activity_name", "region size" = "size" }
+
+[evidence.process-termination]
+source = "ocsf"
+class = "process_activity"
+class_uid = 1007
+table = "<process_activity>"
+note = "activity Terminate"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "process image" = "process.file.path", "process id" = "process.pid", "parent process" = "process.parent_process.file.path", "exit code" = "exit_code", "signal" = "terminating_signal", "terminating process" = "actor.process.file.path" }
+
+[evidence.scheduled-job-creation]
+source = "ocsf"
+class = "scheduled_job_activity"
+class_uid = 1006
+table = "<scheduled_job_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "task name" = "job.name", "command" = "job.job_actions.cmd_line", "run as" = "job.user.name", "trigger" = "job.job_triggers.type", "logon id" = "actor.session.uid" }
+
+[evidence.scheduled-job-metadata]
+source = "ocsf"
+class = "scheduled_job_activity"
+class_uid = 1006
+table = "<scheduled_job_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "job name" = "job.name", "job path" = "job.file.path", "command" = "job.job_actions.cmd_line", "trigger" = "job.job_triggers.type", "run-as account" = "job.user.name", "last run time" = "job.job_triggers.last_run_time", "next run time" = "job.job_triggers.next_run_time", "run result" = "status" }
+
+[evidence.scheduled-job-modification]
+source = "ocsf"
+class = "scheduled_job_activity"
+class_uid = 1006
+table = "<scheduled_job_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "task name" = "job.name", "command" = "job.job_actions.cmd_line", "run as" = "job.user.name", "trigger" = "job.job_triggers.type", "logon id" = "actor.session.uid" }
+
+[evidence.script-execution]
+source = "ocsf"
+class = "script_activity"
+class_uid = 1009
+table = "<script_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "script content" = "script.script_content", "script path" = "script.file.path", "interpreter" = "actor.process.file.path", "process id" = "actor.process.pid", "parent process" = "actor.process.parent_process.file.path", "command line" = "actor.process.cmd_line", "script block id" = "script.uid", "result" = "status" }
+
+[evidence.service-creation]
+source = "ocsf"
+class = "windows_service_activity"
+class_uid = 201004
+table = "<windows_service_activity>"
+platforms = ["Windows"]
+note = "Windows extension: OCSF has no class for a service of another system"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "service name" = "win_service.name", "binary path" = "win_service.service_file.path", "start type" = "win_service.service_start_type", "run-as account" = "win_service.service_start_name", "service type" = "win_service.service_type" }
+
+[evidence.service-metadata]
+source = "ocsf"
+class = "windows_service_activity"
+class_uid = 201004
+table = "<windows_service_activity>"
+platforms = ["Windows"]
+note = "Windows extension: OCSF has no class for a service of another system"
+fields = { "time" = "time", "host" = "device.hostname", "service name" = "win_service.name", "service path" = "win_service.service_file.path", "command line" = "win_service.cmd_line", "start type" = "win_service.service_start_type", "service account" = "win_service.service_start_name", "action" = "activity_name", "user" = "actor.user.name", "process image" = "actor.process.file.path" }
+
+[evidence.service-modification]
+source = "ocsf"
+class = "windows_service_activity"
+class_uid = 201004
+table = "<windows_service_activity>"
+platforms = ["Windows"]
+note = "Windows extension: OCSF has no class for a service of another system"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "process image" = "actor.process.file.path", "service name" = "win_service.name", "binary or module path" = "win_service.service_file.path", "action" = "activity_name", "result" = "status" }
+
+[evidence.snapshot-creation]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "snapshot id" = "resources.uid", "region" = "cloud.region", "account" = "cloud.account.uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.snapshot-deletion]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "snapshot id" = "resources.uid", "region" = "cloud.region", "account" = "cloud.account.uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.snapshot-metadata]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "api.operation", "snapshot id" = "resources.uid", "region" = "cloud.region", "result" = "status" }
+
+[evidence.snapshot-modification]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "action" = "api.operation", "snapshot id" = "resources.uid", "region" = "cloud.region", "result" = "status" }
+
+[evidence.user-account-authentication]
+source = "ocsf"
+class = "authentication"
+class_uid = 3002
+table = "<authentication>"
+fields = { "user" = "user.name", "source address" = "src_endpoint.ip", "logon type" = "logon_type", "result" = "status", "host" = "dst_endpoint.hostname", "time" = "time", "failure reason" = "status_detail", "authentication method" = "auth_protocol", "source host" = "src_endpoint.hostname", "application" = "service.name", "user agent" = "http_request.user_agent" }
+
+[evidence.user-account-creation]
+source = "ocsf"
+class = "user_management"
+class_uid = 3007
+table = "<user_management>"
+fields = { "time" = "time", "actor" = "actor.user.name", "new account" = "user.name", "host" = "device.hostname", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.user-account-deletion]
+source = "ocsf"
+class = "user_management"
+class_uid = 3007
+table = "<user_management>"
+fields = { "time" = "time", "user" = "actor.user.name", "target account" = "user.name", "account type" = "user.type", "domain" = "user.domain", "host" = "device.hostname", "source address" = "src_endpoint.ip", "logon id" = "actor.session.uid", "action" = "activity_name", "result" = "status" }
+
+[evidence.user-account-metadata]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "user" = "actor.user.name", "account type" = "actor.user.type", "role" = "actor.iam_role.name", "access key id" = "actor.session.credential_uid", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "region" = "cloud.region", "mfa used" = "actor.session.is_mfa" }
+
+[evidence.user-account-modification]
+source = "ocsf"
+class = "user_management"
+class_uid = 3007
+table = "<user_management>"
+fields = { "time" = "time", "actor" = "actor.user.name", "target account" = "user.name", "action" = "activity_name", "role" = "iam_roles.name", "source address" = "src_endpoint.ip", "result" = "status" }
+
+[evidence.volume-creation]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "role" = "actor.iam_role.name", "action" = "api.operation", "volume id" = "resources.uid", "region" = "cloud.region", "source address" = "src_endpoint.ip", "process image" = "actor.process.file.path", "result" = "status" }
+
+[evidence.volume-deletion]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "volume id or name" = "resources.uid", "account" = "cloud.account.uid", "source address" = "src_endpoint.ip", "result" = "status" }
+
+[evidence.volume-modification]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+fields = { "time" = "time", "actor" = "actor.user.name", "action" = "api.operation", "volume id or name" = "resources.uid", "source address" = "src_endpoint.ip", "result" = "status" }
+
+[evidence.web-credential-creation]
+source = "ocsf"
+class = "authentication"
+class_uid = 3002
+table = "<authentication>"
+fields = { "time" = "time", "user" = "user.name", "issuer" = "session.issuer", "application or audience" = "service.name", "credential type" = "authentication_token.type", "session id" = "session.uid", "token id" = "authentication_token.uid", "authentication method" = "auth_protocol", "multi-factor used" = "is_mfa", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "result" = "status" }
+
+[evidence.web-credential-usage]
+source = "ocsf"
+class = "api_activity"
+class_uid = 6003
+table = "<api_activity>"
+note = "a use of a token is a call made with it"
+fields = { "time" = "time", "user" = "actor.user.name", "role" = "actor.iam_role.name", "source address" = "src_endpoint.ip", "user agent" = "http_request.user_agent", "session id" = "actor.session.uid", "issuer" = "actor.session.issuer", "application" = "actor.application.name", "multifactor result" = "actor.session.is_mfa", "expiry time" = "actor.session.expiration_time", "device id" = "device.uid", "result" = "status" }
+
+[evidence.windows-registry-key-access]
+source = "ocsf"
+class = "registry_key_activity"
+class_uid = 201001
+table = "<registry_key_activity>"
+platforms = ["Windows"]
+note = "Windows extension"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "key path" = "reg_key.path", "access type" = "activity_name", "process image" = "actor.process.file.path", "process id" = "actor.process.pid", "command line" = "actor.process.cmd_line", "logon id" = "actor.session.uid", "result" = "status" }
+
+[evidence.windows-registry-key-creation]
+source = "ocsf"
+class = "registry_key_activity"
+class_uid = 201001
+table = "<registry_key_activity>"
+platforms = ["Windows"]
+note = "Windows extension"
+fields = { "time" = "time", "host" = "device.hostname", "user" = "actor.user.name", "process image" = "actor.process.file.path", "process id" = "actor.process.pid", "key path" = "reg_key.path", "action" = "activity_name" }
+
+[evidence.windows-registry-key-modification]
+source = "ocsf"
+class = "registry_value_activity"
+class_uid = 201002
+table = "<registry_value_activity>"
+platforms = ["Windows"]
+note = "Windows extension; key creation and deletion are in registry_key_activity"
+fields = { "registry key" = "reg_value.path", "value" = "reg_value.data", "host" = "device.hostname", "time" = "time", "process image" = "actor.process.file.path", "user" = "actor.user.name", "action" = "activity_name" }
+
+[no_home]
+"certificate-registration" = "No class holds a certificate issued to someone else; certificate objects sit inside other events."
+"drive-access" = "No class for opening a raw drive or volume; file and peripheral classes record other things."
+"drive-modification" = "No class for writes to a disk, partition or boot sector below the file system."
+"driver-metadata" = "No class for the state of an installed driver or extension; only its load and unload."
+"firmware-modification" = "No class for a change to firmware or boot settings."
+"host-status" = "No class for processor, memory or GPU load."
+"process-metadata" = "No class or attributes for an interpreter engine's start, version or runspace."
+"response-content" = "No class for what an internet scan of someone else's host returned."
+"response-metadata" = "No class for an internet scan's record of a service."
+"social-media" = "No class for posts, profiles or connections on a social platform."
+"wmi-creation" = "No class for WMI objects, queries or consumers."

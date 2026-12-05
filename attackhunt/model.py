@@ -48,6 +48,14 @@ def same(a, b):
     return a.lower() == b.lower()
 
 
+class Binding(dict):
+    """A binding's entries by evidence module; no_home says why a module has none."""
+
+    def __init__(self, entries=(), no_home=()):
+        super().__init__(entries)
+        self.no_home = dict(no_home)
+
+
 def bound(binding, component, platform):
     """The binding's entry for this evidence on this platform, or None."""
     entry = binding.get(component)
@@ -160,13 +168,17 @@ class Technique:
     def bound_line(self, binding, component, platform):
         entry = bound(binding, component, platform)
         if entry is None:
-            return f"   evidence {component}: not bound here"
+            why = getattr(binding, "no_home", {}).get(component)
+            return f"   evidence {component}: " + (f"no OCSF home: {why}" if why else "not bound here")
         fields = entry["fields"]
-        parts = [f"source {entry['source']}, table {entry['table']}",
+        named = f"class {entry['class']} ({entry['class_uid']}), " if "class" in entry else ""
+        parts = [f"source {entry['source']}, {named}table {entry['table']}",
                  ", ".join(f"{name} = {value}" for name, value in fields.items())]
         without = [a for a in self.library.modules.get(component, {}).get("attributes", []) if a not in fields]
         if without:
             parts.append(f"no field for: {', '.join(without)}")
+        if "note" in entry:
+            parts.append(f"note: {entry['note']}")
         return f"   evidence {component}: {'; '.join(p for p in parts if p)}"
 
     def section(self, name, platform=None, binding=None):

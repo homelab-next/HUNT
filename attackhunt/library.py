@@ -12,7 +12,7 @@ import weakref
 from pathlib import Path
 
 from . import checks, status as statuses
-from .model import Hunt, PlanRejected, Technique, UnknownBinding, UnknownTechnique, load_attack
+from .model import Binding, Hunt, PlanRejected, Technique, UnknownBinding, UnknownTechnique, load_attack
 
 DATA = Path(__file__).parent / "data"
 
@@ -23,6 +23,25 @@ def _sha256(data):
 
 def file_sha256(path):
     return _sha256(Path(path).read_bytes())
+
+
+def _renamed(entries, path):
+    """The entries with the table names of an override file: [tables] with name = "real name", where name is an
+    entry's OCSF class (or, in a binding without classes, its table) and "*" is every other one."""
+    data, broken = checks.load(path) if Path(path).is_file() else (None, "there is no such file")
+    if broken:
+        raise ValueError(f"the table names file: {broken}")
+    names = data.get("tables")
+    if set(data) != {"tables"} or not isinstance(names, dict):
+        raise ValueError("the table names file must hold [tables] and nothing else")
+    if not all(isinstance(v, str) and v and v.isprintable() for v in names.values()):
+        raise ValueError("the table names file: each name must be text")
+    keys = {component: entry.get("class", entry["table"]) for component, entry in entries.items()}
+    unknown = sorted(set(names) - set(keys.values()) - {"*"})
+    if unknown:
+        raise ValueError(f"the table names file names what this binding has not: {', '.join(unknown)[:200]}")
+    return {component: {**entry, "table": names.get(keys[component], names.get("*", entry["table"]))}
+            for component, entry in entries.items()}
 
 
 class Library:
@@ -126,17 +145,22 @@ class Library:
         parts = {"case": file_sha256(path), "lookalike": None if script is None else file_sha256(script)}
         return data, _sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode("utf-8")), []
 
-    def binding(self, name):
-        """A binding's entries, keyed by evidence module."""
+    def binding(self, name, tables=None):
+        """A binding's entries, keyed by evidence module. tables: a private TOML file of real table names (see
+        _renamed); the binding's file is not changed."""
         paths = {p.stem: p for p in sorted(self.data_dir.glob("bindings/*.toml"))}
         if name not in paths:
             raise UnknownBinding(f"unknown binding {name!r}; valid: {', '.join(paths) or 'none'}")
         data, broken = checks.load(paths[name])
         problems = [broken] if broken else \
-            checks.binding_problems(data, checks.components(self.skeletons), self.modules, set(self.platforms))
+            checks.binding_problems(data, checks.components(self.skeletons), self.modules, set(self.platforms),
+                                    checks.ocsf_record(self.data_dir))
         if problems:
             raise PlanRejected(f"the binding {name} is rejected, run hunt check: {'; '.join(problems[:3])}")
-        return data.get("evidence", {})
+        entries = data.get("evidence", {})
+        if tables is not None:
+            entries = _renamed(entries, tables)
+        return Binding(entries, data.get("no_home", {}))
 
     def technique(self, number):
         """The technique of exactly this ID: another spelling is refused, never matched."""

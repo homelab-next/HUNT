@@ -44,7 +44,8 @@ def whole_plan(technique, platform=None, binding=None):
 def get(library, args):
     technique = library.technique(args.id)
     platform = technique.resolve_platform(args.platform)
-    binding = None if args.binding is None else library.binding(args.binding)
+    tables = args.tables or os.environ.get("HUNT_TABLES") or None
+    binding = None if args.binding is None else library.binding(args.binding, tables)
     body = technique.section(args.section, platform, binding) if args.section \
         else whole_plan(technique, platform, binding)
     missing = [] if binding is None else technique.missing(binding, platform)
@@ -122,6 +123,7 @@ def parser():
     one.add_argument("--section", help=", ".join(SECTIONS))
     one.add_argument("--platform")
     one.add_argument("--binding", help="show where each step's evidence is in an environment")
+    one.add_argument("--tables", help="a private file of your real table names for the binding (also HUNT_TABLES)")
     many = commands.add_parser("list", help="the techniques that match")
     for name in ("tactic", "evidence", "platform", "status"):
         many.add_argument(f"--{name}")
