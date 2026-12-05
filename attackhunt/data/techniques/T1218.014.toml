@@ -80,3 +80,21 @@ basis = "analytic:AN0622"
 confirm = "An untrusted console or component made mmc.exe execute commands, load planted code or fetch content."
 refute = "A system or vendor console, unchanged, used by an administrator for its purpose."
 open = "The console is unavailable. Recover it and correlate with how the user received it."
+
+[[evasion]]
+defeats = 1
+how = "The console is placed in an ordinary documents path under a believable name, or opened by double-click."
+still_seen = "Where file creation is recorded, the arrival of a new .msc file; its content when retrieved."
+module = "file-creation"
+
+[[evasion]]
+defeats = 5
+how = "Script runs inside mmc.exe, or work is handed to another service, so no shell child appears."
+still_seen = "Script engine libraries loaded by mmc.exe, where module loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "A system console is left unchanged and the hostile component is supplied through per-user class registrations or environment settings."
+still_seen = "Where registry auditing covers the user hive, new class or profiler values before the console opened."
+module = "windows-registry-key-modification"

@@ -73,3 +73,21 @@ basis = "analytic:AN1207"
 confirm = "mavinject injected an unsanctioned DLL, particularly into a sensitive process."
 refute = "App-V on this host launched it with a published package's DLL."
 open = "The target or DLL is gone. Dump the process if still running and search for the DLL name elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "A renamed copy is used, or it is started by a process made to look like the usual virtualisation parent."
+still_seen = "Original file name and parent image path on the process record, and the DLL path, which is not a published package's."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "A benign-looking target is chosen and the DLL is named like a system or vendor library."
+still_seen = "An unsigned or rare module loaded into the target, where module loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = "all"
+how = "The injection is done by the attacker's own code instead, with no mavinject.exe."
+still_seen = "Where recorded, process access into the target and a new unsigned module in it."
+module = "process-access"

@@ -88,3 +88,21 @@ basis = "analytic:AN0377"
 confirm = "A tunnel the host's user did not create or that signs in with an account that is not theirs or the organisation's, especially with shell activity or file transfer under it."
 refute = "The user confirms the tunnel, it uses their approved account on a development machine, and the child processes match their work."
 open = "The tunnel is real but the sign-in account is unknown. Stop it, preserve the profile and logs, and confirm the account with the user and the provider's records if you have them."
+
+[[evasion]]
+defeats = 1
+how = "The editor's command line program is renamed or run from an unusual folder, with settings that keep arguments plain."
+still_seen = "Name lookups for the tunnel service domains by an unfamiliar process, where DNS is recorded by process."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The tunnel is set up on a developer's machine in working hours, where this traffic is already normal."
+still_seen = "Where process and persistence records are kept, a new service or logon item and child commands unlike the user's work."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The tunnel signs in with an attacker-held account and its traffic stays inside the vendor's encrypted service."
+gap = true
+needs = "Provider-side sign-in and tunnel records naming the account"

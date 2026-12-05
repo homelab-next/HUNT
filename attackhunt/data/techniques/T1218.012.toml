@@ -63,3 +63,21 @@ basis = "analytic:AN0118"
 confirm = "verclsid ran a CLSID pointing at unexplained code, from an odd parent or with children or connections."
 refute = "The CLSID is an installed product's shell extension checked by explorer."
 open = "The CLSID no longer resolves. Check registry change history and other hosts."
+
+[[evasion]]
+defeats = 1
+how = "The object is registered so that Explorer itself checks it, giving the normal parent."
+still_seen = "Where registry auditing covers class registrations, a new per-user CLSID server or scriptlet entry."
+module = "windows-registry-key-creation"
+
+[[evasion]]
+defeats = 3
+how = "The registration is removed after the run, so resolving the CLSID later finds nothing."
+still_seen = "Registry write and deletion records for that CLSID, where retained."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 5
+how = "The object's code acts inside verclsid.exe with no child or connection."
+still_seen = "An unsigned or user-path library loaded by verclsid.exe, where module loads are recorded."
+module = "module-load"

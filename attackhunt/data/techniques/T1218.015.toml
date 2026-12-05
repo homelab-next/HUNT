@@ -112,3 +112,21 @@ basis = "analytic:AN0073"
 confirm = "The application ran commands or modified resources that no update, plugin or developer activity explains."
 refute = "Children and file changes match the vendor's release behaviour or a known development task."
 open = "Resources differ but nothing ran visibly. Diff against a clean package of the same version."
+
+[[evasion]]
+defeats = 1
+how = "Behaviour is set through application configuration or modified resources instead of launch switches."
+still_seen = "Where file creation or modification is recorded, writes to resources or configuration by something other than the updater."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Code runs inside the application's own script engine and starts no child."
+still_seen = "Where recorded, the application's connections to destinations the same version on other hosts does not use."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "Content is changed only in memory or in web content the application loads remotely, leaving local files unchanged."
+gap = true
+needs = "In-application script telemetry or captured loaded content"
