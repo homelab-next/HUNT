@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used AutoIt or AutoHotkey, as an interpreter with a script or as a compiled executable, to run malicious actions on Windows."
+benign = "IT staff and users write automation, hotkeys and installer wrappers in both; some commercial products ship compiled scripts. These sit in program folders or a managed share, are launched by the user, a login script or deployment tool, and are long-standing. Enumerate that population first, then judge new, rare and writable-folder instances."
+blind = "Compiled scripts look like ordinary executables and may be packed. Script logic is not logged: only process, file and network effects show. Renamed interpreters defeat name matching. Automation that only sends keystrokes or clicks leaves few records."
+next = ["T1056.001", "T1055.012", "T1105", "T1053.005", "T1027", "T1566.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "AutoIt3.exe, AutoHotkey executables and renamed copies (by original file name), with .au3, .a3x or .ahk arguments or /AutoIt3ExecuteScript."
+suspicious = "Run from ProgramData, AppData, Temp or Downloads; renamed interpreter; script with a misleading extension."
+carry = "Interpreter hash, script path, parent."
+basis = "ref:hearth:H275"
+
+[[steps]]
+platform = "Windows"
+look = "New files: interpreter plus script dropped together, or a script sharing its interpreter's name."
+suspicious = "Written by an archive tool, shortcut-launched shell, office program or downloader."
+carry = "Paths, writer, origin."
+basis = "analytic:AN0942"
+
+[[steps]]
+platform = "Windows"
+look = "Parent chain of the interpreter or compiled script."
+suspicious = "LNK-started cmd or PowerShell, mail attachment or installer from a download extracting then running it."
+carry = "Full chain, source file."
+basis = "analytic:AN0942"
+
+[[steps]]
+platform = "Windows"
+look = "Process access and children from the interpreter or compiled executable."
+suspicious = "Starting RegAsm, MSBuild or similar and writing into it, or opening browsers or lsass."
+carry = "Target, rights, children."
+basis = "analytic:AN0942"
+
+[[steps]]
+platform = "Windows"
+look = "Persistence pointing at the interpreter or script: scheduled tasks, Run keys, Startup shortcuts."
+suspicious = "Update-sounding names that run a script from a writable folder every few minutes."
+carry = "Entry, command, creator."
+basis = "ref:hearth:B040"
+
+[[steps]]
+platform = "Windows"
+look = "Network connections and files of keystrokes, screenshots or credentials made by these processes."
+suspicious = "An automation script talking outbound or growing a data file."
+carry = "Destinations, output files."
+basis = "writer"
+
+[disposition]
+confirm = "A script or compiled binary nobody owns runs from a writable location and injects, persists, downloads, records or connects out."
+refute = "Script content and origin match an owned automation or a signed product."
+open = "A compiled or encoded script cannot be read. Extract or detonate it and hunt its hash and file names elsewhere."

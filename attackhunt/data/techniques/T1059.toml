@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran commands or scripts through an interpreter or command line to carry out their actions."
+benign = "Administrators, scheduled maintenance, deployment and management agents, developers and vendor software run interpreters all day. Baseline interpreter, parent, account, host role and script path; repeats across a fleet from the same tooling are usually routine."
+blind = "Interpreters embedded in other programs, custom or renamed ones, and commands typed into an already running session may leave no process record. Without script, command or audit logging only the launch is seen."
+next = ["T1204", "T1566", "T1053", "T1105", "T1027"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[triage]]
+if = "PowerShell: powershell.exe or pwsh, the PowerShell engine hosted in another process, script block records."
+then = "T1059.001"
+
+[[triage]]
+if = "macOS AppleScript: osascript, .scpt or .applescript files, compiled script apps."
+then = "T1059.002"
+
+[[triage]]
+if = "Windows command shell: cmd.exe, .bat or .cmd files."
+then = "T1059.003"
+
+[[triage]]
+if = "Unix shell: sh, bash, zsh, dash or ash and shell scripts on Linux, macOS or ESXi (not hypervisor management commands)."
+then = "T1059.004"
+
+[[triage]]
+if = "Visual Basic family: wscript or cscript running .vbs, VBA macros in office documents, VB.NET scripting."
+then = "T1059.005"
+
+[[triage]]
+if = "Python: python interpreters, .py files, or packaged Python executables."
+then = "T1059.006"
+
+[[triage]]
+if = "JavaScript or JScript: .js through wscript, node, or macOS JavaScript for Automation."
+then = "T1059.007"
+
+[[triage]]
+if = "Commands on a router, switch or firewall CLI or its device scripting."
+then = "T1059.008"
+
+[[triage]]
+if = "Actions made by calling a cloud, identity, office or SaaS API from a CLI, SDK, module or cloud shell."
+then = "T1059.009"
+
+[[triage]]
+if = "AutoIt or AutoHotkey interpreter, .au3, .a3x or .ahk script, or a compiled script executable."
+then = "T1059.010"
+
+[[triage]]
+if = "Lua: the lua interpreter, .lua scripts, or Lua running inside an application or device."
+then = "T1059.011"
+
+[[triage]]
+if = "Hypervisor command line on a virtualisation host, such as esxcli or vim-cmd acting on host or guests."
+then = "T1059.012"
+
+[[triage]]
+if = "Container tools or APIs used to run commands: docker or kubectl exec and run, or the daemon or cluster API."
+then = "T1059.013"
+
+[disposition]
+confirm = "An interpreter ran content nobody accounts for, from an unusual parent, account or source, with harmful or evasive effect."
+refute = "The script and its caller match a known tool, schedule or person with a stated task."
+open = "The launch is seen but not the content. Recover script files, history or logs and trace the parent."

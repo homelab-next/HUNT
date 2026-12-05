@@ -1,0 +1,67 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a cloud provider's API, through a CLI, SDK, script or cloud shell, with an identity they should not control, to act on the environment."
+benign = "Infrastructure-as-code pipelines, automation roles, posture scanners, backup tools and administrators call APIs from CLIs all day: known roles, known egress addresses, stable client strings and call sets. New services or a new engineer shift the baseline, so confirm with the owner and the change record before treating novelty as hostile."
+blind = "Many read and data-plane calls are not logged unless enabled. User agents are chosen by the caller. Calls made from the victim's own host or pipeline with its own credentials look normal. Commands run inside an instance are not in the control-plane log."
+next = ["T1078.004", "T1098.001", "T1580", "T1526", "T1552.005", "T1651"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Per identity, client user agent: CLI, SDK, PowerShell module, cloud shell. Compare with that identity's history."
+suspicious = "A console-only person suddenly calling from a CLI or SDK, an attack or file-browser tool string, or a workload role used from a desktop client."
+carry = "Identity, key ID, user agent, address."
+basis = "analytic:AN0215"
+
+[[steps]]
+platform = "IaaS"
+look = "Source of each credential's calls; for instance roles, calls from outside the instance's own addresses."
+suspicious = "Same key from two distant places, or temporary credentials used outside their workload."
+carry = "Addresses, session, issue time."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Bursts of list, get and describe calls across services, with their access-denied results."
+suspicious = "Broad probing well above the identity's baseline, many denials, regions never used."
+carry = "Call names, regions, errors."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Changing calls after authentication: users, keys, login profiles, policies, compute, network and logging settings."
+suspicious = "New access keys or console passwords for other users, policy attachment, logging stopped."
+carry = "Resources changed, new identities."
+basis = "analytic:AN0215"
+
+[[steps]]
+platform = "IaaS"
+look = "Specific client traces such as a GUI storage browser creating users, keys or templated policies."
+suspicious = "A tool nobody in the organisation uses, or a policy left with placeholder values."
+carry = "User agent, created objects."
+basis = "ref:sigma:db014773-d9d9-4792-91e5-133337c0ffee"
+
+[[steps]]
+platform = "IaaS"
+look = "On hosts: cloud CLI or SDK use and cloud shell history reading local credential files."
+suspicious = "Run by an unexpected user or process, especially after credential files were read."
+carry = "Host, profile used, commands."
+basis = "analytic:AN0215"
+
+[disposition]
+confirm = "API calls by an identity its owner does not recognise, or from a place or client with no purpose, that probe or change resources."
+refute = "Owner or pipeline accounts for the calls, source and client, and changes match approved configuration."
+open = "Calls are unusual but harmless so far, or the identity is shared. Rotate or restrict the credential and trace how it was issued."

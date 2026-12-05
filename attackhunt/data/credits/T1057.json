@@ -1,0 +1,41 @@
+{
+ "technique": "T1057",
+ "references": [
+  {
+   "id": "car:CAR-2013-04-002",
+   "source": "mitre-attack/car",
+   "name": "Quick execution of a series of suspicious commands",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2013-04-002.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:4e2f5868-08d4-413d-899f-dc2f1508627b",
+   "source": "SigmaHQ/sigma",
+   "name": "Process Discovery",
+   "author": "Ömer Günal, oscd.community, CheraaghiMilad",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/linux/process_creation/proc_creation_lnx_susp_running_process_discovery.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:63332011-f057-496c-ad8d-d2b6afb27f96",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Tasklist Discovery Command",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/process_creation/proc_creation_win_tasklist_basic_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ccb5742c-c248-4982-8c5c-5571b9275ad3",
+   "source": "SigmaHQ/sigma",
+   "name": "Recon Command Output Piped To Findstr.EXE",
+   "author": "Nasreddine Bencherchali (Nextron Systems), frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_findstr_recon_pipe_output.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

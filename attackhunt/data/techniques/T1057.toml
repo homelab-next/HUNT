@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone listed running processes to learn what a system or device does and which defences or targets are there, as a step in an intrusion."
+benign = "Process listing is constant: administrators troubleshooting, monitoring and inventory agents, health checks, service scripts using ps or pgrep, task viewers and installers checking whether a program runs. These repeat with the same parent, arguments and schedule. What matters is an unusual account or parent, filtering for security or backup software, and neighbouring discovery commands."
+blind = "Listing through native interfaces inside a process leaves no command. Reading /proc directly is rarely audited. Output kept in memory leaves no file. Built-in shell commands on appliances need command accounting. One listing alone is seldom decidable."
+next = ["T1518.001", "T1082", "T1033", "T1007", "T1055", "T1003.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "tasklist (/v, /svc, /m), Get-Process, query process, wmic process queries; note parent and user."
+suspicious = "Parent is an office program, web server, script host or unknown binary; a service account that never ran it."
+carry = "Command, parent chain, user, host."
+basis = "ref:sigma:63332011-f057-496c-ad8d-d2b6afb27f96"
+
+[[steps]]
+platform = "Windows"
+look = "Listings filtered or piped to findstr, find or Where-Object for particular names."
+suspicious = "Searching for security, backup, database or browser processes, or lsass."
+carry = "Names sought, output file."
+basis = "ref:sigma:ccb5742c-c248-4982-8c5c-5571b9275ad3"
+
+[[steps]]
+platform = "Windows"
+look = "Bursts of discovery from one session: process list with account, network, host and domain commands."
+suspicious = "Several within a short window relative to that user's habit, output redirected to a file."
+carry = "Sequence, logon ID, files."
+basis = "ref:car:CAR-2013-04-002"
+
+[[steps]]
+platform = "Linux"
+look = "ps, pgrep, pstree, top, htop, atop executions and their ancestry; loops over /proc/*/cmdline or comm."
+suspicious = "Run under a web or database service account, from a temporary-folder script, or soon after a first login from a new source."
+carry = "Command, parent, user, session."
+basis = "ref:sigma:4e2f5868-08d4-413d-899f-dc2f1508627b"
+
+[[steps]]
+platform = "macOS"
+look = "ps, top, launchctl list and AppleScript process listing, with parents."
+suspicious = "Called by a downloaded app, document, launch agent or osascript with no user in a terminal."
+carry = "Command, parent, signer."
+basis = "analytic:AN0097"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and command history: esxcli system process list, ps."
+suspicious = "Run in an SSH session from an unusual address, or shell access just enabled."
+carry = "Account, source, following commands."
+basis = "analytic:AN0098"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command accounting for show processes and similar."
+suspicious = "A first-seen account or source, off hours, together with configuration and neighbour listing."
+carry = "Account, source, command list."
+basis = "analytic:AN0099"
+
+[disposition]
+confirm = "Listing comes from an unexplained account or program and leads into targeting: security tool tampering, injection, credential access or collection."
+refute = "The caller is a known agent, script or administrator with matching schedule and task."
+open = "A lone listing with an unclear parent. Follow the same session for what it did next."

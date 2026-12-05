@@ -1,0 +1,74 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used the command line or built-in scripting of a network device to run commands that change or inspect it for their own ends."
+benign = "Network engineers and automation platforms log in and run show and configuration commands constantly: from management hosts, with named or automation accounts, inside change windows, followed by a saved configuration that matches the source of truth. Monitoring tools poll with read-only commands on a fixed schedule."
+blind = "Console access, devices without command accounting or remote logging, local accounts and implants in the system image may leave nothing. Logging can be turned off by the intruder before other commands. Commands run inside a device shell or script may not be recorded individually."
+next = ["T1078", "T1601", "T1685", "T1040", "T1021.004", "T1602.002"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Management logins (SSH, telnet, console): account, source, method, privilege level and time; failures before success."
+suspicious = "A source outside management networks, a new or dormant account, telnet where unused, or logins outside any change."
+carry = "Account, source, device, session times."
+basis = "analytic:AN0399"
+
+[[steps]]
+platform = "Network Devices"
+look = "Raising privilege (enable or equivalent) and entering configuration mode in command accounting."
+suspicious = "Accounts that only ever read now configuring."
+carry = "Command list per session."
+basis = "analytic:AN0399"
+
+[[steps]]
+platform = "Network Devices"
+look = "Commands that blind or redirect: no logging, changed logging hosts, removed accounting, traffic mirroring or capture, new tunnels or access list edits, terminal monitor."
+suspicious = "Any without a change record, especially first in a session."
+carry = "Exact commands and affected settings."
+basis = "analytic:AN0399"
+
+[[steps]]
+platform = "Network Devices"
+look = "Device scripting: Tcl shell, event-triggered scripts or applets, guest shell, script files in flash."
+suspicious = "New automation nobody deployed, or scripts fetched from an outside server."
+carry = "Script text, trigger, origin."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Compare running, startup and approved configurations, and images and files on storage."
+suspicious = "Unapproved accounts, keys, boot settings or files; running differs from startup after the session."
+carry = "Differences, file hashes."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "File transfer commands (copy to or from tftp, ftp, scp, http)."
+suspicious = "Configuration or images sent to or fetched from an unknown server."
+carry = "Server address, file names."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "The same account or source across other devices."
+suspicious = "Identical commands on many devices in a short time."
+carry = "Device list, order."
+basis = "writer"
+
+[disposition]
+confirm = "Commands from an unapproved account, source or time change, capture or disable something, with no change record."
+refute = "The session matches a ticket or automation run and the resulting configuration is the approved one."
+open = "Logs are missing or show a login only. Compare configuration and image against known good and review the management path."
