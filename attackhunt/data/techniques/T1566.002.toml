@@ -117,3 +117,21 @@ basis = "writer"
 confirm = "The link leads to a credential, code, consent or malware delivery page and a recipient interacted, or a download, grant or odd sign-in followed."
 refute = "The sender and destination are a real service the recipient expected, the final page is benign and nothing unusual followed."
 open = "The page is gone or gated and the click's outcome is unknown. Block the destination, remove other copies, ask the user, and watch their sign-ins and host."
+
+[[evasion]]
+defeats = 2
+how = "Gate the page and bounce through reputable services, so scanners and later checks see harmless content."
+still_seen = "Where the user's web requests are recorded in full, the redirect chain and a final destination new to the estate."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Carry the link as a QR code or image so it is opened on a personal phone outside proxy and host records."
+still_seen = "If a captured credential or token is then used, a sign-in for that user from a new device or network in the provider's records."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 7
+how = "Replay the captured session through an address and device description that resemble the user's own."
+gap = true
+needs = "Session or token records that tie each request to a device, and the account's activity under that session"

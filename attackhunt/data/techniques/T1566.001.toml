@@ -187,3 +187,21 @@ basis = "writer"
 confirm = "A delivered attachment is shown to be malicious, opened or not. Execution is confirmed separately, when opening it led to a script, shell, dropped program or new destination."
 refute = "Inspection of the file itself shows it is harmless and its sender is verified, or it is an agreed exercise. An unopened copy refutes only execution on that host, never the delivery."
 open = "The attachment cannot be retrieved or inspected (encrypted, deleted), or mail records are missing. Recover a copy from any recipient and detonate it safely."
+
+[[evasion]]
+defeats = 2
+how = "Lock the content in an encrypted archive or serve it only under certain conditions, so inspection of the copy shows nothing harmful."
+still_seen = "If it is opened on a host that records file writes, the extracted scripts, programs or shortcuts and their writer."
+module = "file-creation"
+
+[[evasion]]
+defeats = 4
+how = "Have the document hand execution to a system service, so the script or program is not a child of the document application."
+still_seen = "Where process creation is recorded, a script host or shell started by the WMI provider or task scheduler soon after the document was opened."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Send from a real partner mailbox, continuing an existing thread, so sender, domain checks and recipients look normal."
+still_seen = "If opening leads to code in a new process and creation is recorded, a shell or script host under the document or archive program."
+module = "process-creation"

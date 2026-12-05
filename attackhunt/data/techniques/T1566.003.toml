@@ -95,3 +95,21 @@ basis = "ref:hearth:H444"
 confirm = "Content delivered through an outside service ran malicious code or led to access being granted."
 refute = "The contact and file are verified and behave as claimed."
 open = "A download is suspicious but unexecuted, or the message is unavailable. Obtain it from the user and examine the file."
+
+[[evasion]]
+defeats = 1
+how = "Deliver through a route that records no download origin, such as an archive that drops the mark or a cloned repository."
+still_seen = "Where process creation is recorded, a program or interpreter running from a download, extraction or newly cloned folder."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Talk the user into typing or pasting a command, so no downloaded file is opened at all."
+still_seen = "Where command lines are recorded, a user-started shell fetching or decoding content soon after the contact."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Move the exchange and the requested action to a personal phone or device."
+gap = true
+needs = "The user's report and the messages from the device; work records show only later account use"

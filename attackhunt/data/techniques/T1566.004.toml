@@ -90,3 +90,21 @@ basis = "analytic:AN0686"
 confirm = "The user or helpdesk confirms a deceptive call followed by access, installation or account changes."
 refute = "The call and actions match a verified support case."
 open = "Actions look prompted but no call record exists. Interview the user and hold the new factor or tool until verified."
+
+[[evasion]]
+defeats = 1
+how = "Call personal mobiles or use a chat app's voice call, so no corporate call record exists."
+gap = true
+needs = "User reports, with the number and time, or records from the device or calling service"
+
+[[evasion]]
+defeats = 2
+how = "Direct the user to the support tool the organisation already approves."
+still_seen = "Where that tool keeps session records, a session whose far end is not a known helpdesk account and has no ticket."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "Phone the helpdesk as the user, so the reset or new factor is made by legitimate staff."
+still_seen = "The provider still records the reset or new factor, then sign-ins; compare device and network with the user's history."
+module = "user-account-authentication"
