@@ -98,3 +98,21 @@ basis = "analytic:AN1168"
 confirm = "A caller repeatedly invokes a costly operation, or crafts parameters that make it costly, and load and failures follow."
 refute = "Load comes from legitimate scheduled or business use, or from a code regression affecting all callers."
 open = "Resource spikes with no request detail. Add duration and parameter logging and profile the next spike."
+
+[[evasion]]
+defeats = 1
+how = "The costly calls are spread across many accounts and addresses."
+still_seen = "Where durations are logged per endpoint, one route or parameter pattern taking an unusual share of processing time."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "The request only queues work, which runs and loads the system after the caller has gone."
+still_seen = "Where job logs are kept, the queued jobs, their parameters and submitting accounts."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "The expensive part sits in a request body or nested input that is not logged."
+gap = true
+needs = "Logging of parameter sizes or bodies, or application performance tracing."

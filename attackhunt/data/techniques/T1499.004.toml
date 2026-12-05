@@ -113,3 +113,21 @@ basis = "analytic:AN0853"
 confirm = "Crashes line up with a particular sender, input or exploit, or the dump shows a known flaw being triggered."
 refute = "The fault reproduces without outside input and a patch, configuration or hardware cause explains it."
 open = "Repeated crashes with no input kept. Keep dumps, capture traffic to the service and check the version against advisories."
+
+[[evasion]]
+defeats = 1
+how = "Crashes are triggered rarely and at chosen times, so no burst forms."
+still_seen = "Where crash records are retained over weeks, recurrence of the same faulting module and exception."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "The input hangs the service without crashing it, so no fault record is written."
+gap = true
+needs = "Application-level health checks and request logs showing the last request handled."
+
+[[evasion]]
+defeats = 5
+how = "The triggering input is encrypted in transit or not kept, so crashes cannot be matched to it."
+gap = true
+needs = "Server-side request logging, or retained crash dumps."

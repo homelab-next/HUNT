@@ -111,3 +111,27 @@ basis = "analytic:AN0492"
 confirm = "Request or handshake volume well above baseline, from sources behaving unlike clients, with workers or connections exhausted."
 refute = "The surge is a known crawler, test, campaign or faulty client and stops when that is addressed."
 open = "Load without readable logs. Raise logging, capture at the next burst and compare source mix."
+
+[[evasion]]
+defeats = 1
+how = "Requests are spread over many sources, each at a human rate."
+still_seen = "Where request logs hold client details, a shared client fingerprint, path pattern or missing page assets across those sources."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Clients imitate browsers and load a realistic mix of pages."
+still_seen = "Where application logs are kept, traffic rising without matching sign-ins, purchases or other completed transactions."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Connections are few in requests, slow or incomplete, so access logs stay quiet."
+still_seen = "Where connection states are collected, many long-open connections to the service port."
+module = "host-status"
+
+[[evasion]]
+defeats = "all"
+how = "An upstream proxy or filtering service hides the real senders behind its own addresses."
+gap = true
+needs = "Forwarded client address logging, or the provider's request logs."

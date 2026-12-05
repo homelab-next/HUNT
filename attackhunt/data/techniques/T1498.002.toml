@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Third-party servers are being made to send large replies to a victim: against our services, by our hosts sending forged requests, or through our own servers as reflectors."
 benign = "Resolvers, time servers and monitoring exchange much DNS, NTP and SNMP with known clients, both directions, with queries preceding replies. Large DNSSEC answers are normal for a resolver that asked. Scanners send single probes, not sustained streams."
-blind = "Spoofed requests can only be seen where they leave or arrive; many networks and cloud platforms drop them first. The victim cannot learn the real attacker from reply sources. Application protocols over TCP do not amplify this way."
+blind = "Spoofed requests can only be seen where they leave or arrive; many networks and cloud platforms drop them first. The victim cannot learn the real attacker from reply sources. Reflection that abuses TCP, such as through middleboxes, is not covered by these UDP steps."
 next = ["T1498.001", "T1499", "T1583.005", "T1584.004", "T1046"]
 
 [[evidence]]
@@ -106,3 +106,21 @@ basis = "analytic:AN1143"
 confirm = "Unsolicited replies from many reflectors overwhelm a target, or our host sends or answers requests carrying a victim's address."
 refute = "Each reply matches a request from a real local client, at normal rates."
 open = "Replies are seen without matching request records. Capture both directions at the edge and check for asymmetric routing."
+
+[[evasion]]
+defeats = 1
+how = "A reflector protocol or port outside the usual list is used."
+still_seen = "Where inbound flows are kept, large unsolicited UDP volume from many servers with no outbound request."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "Each of our reflectors is asked only at a low rate, with ordinary query types."
+still_seen = "Where flows are collected from all of them, replies to one external address far larger than its requests, summed across servers."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "Forged requests are sent from systems outside our monitoring, so the sender is never seen."
+gap = true
+needs = "Reflector operators' or upstream provider records of where the requests entered."

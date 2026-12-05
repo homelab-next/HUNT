@@ -94,3 +94,21 @@ basis = "writer"
 confirm = "Far more incomplete or stray TCP packets than baseline, with connection-state exhaustion on the host and lost service."
 refute = "Handshakes complete normally, or the surge matches a test, scan or failover."
 open = "Symptoms without packet data. Capture at the next occurrence and record connection state counts."
+
+[[evasion]]
+defeats = 3
+how = "Handshakes are completed and connections then held, so the half-open ratio looks normal."
+still_seen = "Where connection state counts are collected, established connections far above history."
+module = "host-status"
+
+[[evasion]]
+defeats = 2
+how = "The rate stays below queue overflow messages while still degrading service."
+still_seen = "Where flow records are kept, incomplete or stray TCP packets well above baseline."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 3
+how = "Forged and rotating sources prevent per-source blocking or attribution."
+gap = true
+needs = "Upstream provider tracing and ingress records."
