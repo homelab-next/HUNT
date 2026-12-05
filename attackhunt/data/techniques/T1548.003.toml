@@ -87,3 +87,21 @@ basis = "writer"
 confirm = "Sudo rules or caching were loosened without authorisation, or a process rode another session's rights to run root commands."
 refute = "The rule or command is deployed by configuration management or confirmed by the administrator and matches the account's job."
 open = "A broad rule exists with unknown origin. Check history, backups and peers, remove or narrow it, and review the beneficiary's root activity."
+
+[[evasion]]
+defeats = 1
+how = "A rule is added, used and removed again, so the files look unchanged at collection."
+still_seen = "Where file changes are recorded, the writes to sudoers paths, and the sudo log entry made in between."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The rule comes from a directory service or another included location, leaving the watched files untouched."
+still_seen = "The sudo log or process records showing an account running commands as root that it never ran before."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 4
+how = "The cached credential is used from the user's own terminal by a shell function, alias or wrapper, so sudo looks like theirs."
+still_seen = "Where home folders are monitored, a recent change to a shell startup file or an unfamiliar file that shadows sudo."
+module = "file-modification"

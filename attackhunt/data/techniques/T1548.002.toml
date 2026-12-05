@@ -80,3 +80,21 @@ basis = "analytic:AN1094"
 confirm = "A user-writable change or planted library is followed by an elevated process that no prompt, installer or management action explains."
 refute = "The elevation matches an approved prompt or product, no hijack key or planted file exists, and the child belongs to that software."
 open = "Only a setting change or a lone key is seen. Check what ran next on that logon, whether the account is meant to be an administrator, and recover removed keys from backups or hive files."
+
+[[evasion]]
+defeats = 1
+how = "The registry values are written by a program through the API and removed within seconds of the elevation."
+still_seen = "Where registry changes are recorded, the write and delete under the user's classes or environment keys around an auto-elevated start."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 2
+how = "An elevated COM object does the work, so no auto-elevated program starts the next process."
+still_seen = "An elevated child of dllhost.exe, or a file written to a protected folder by it, where process and file records exist."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The code stays inside the elevated Windows program as a loaded library and starts no child."
+still_seen = "An unsigned or user-writable library loaded by that program, where module loads are collected."
+module = "module-load"

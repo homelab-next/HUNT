@@ -63,3 +63,21 @@ basis = "analytic:AN0871"
 confirm = "A StubPath nobody owns names unrecognised code or a script command, or it ran at a user's logon."
 refute = "The component belongs to Windows, an installed product or a documented management package."
 open = "The target is missing or no user has logged on since. Recover the file and watch the next logon."
+
+[[evasion]]
+defeats = 1
+how = "The StubPath is set, run for the intended user and then restored or deleted."
+still_seen = "Registry change records for both writes, where auditing of the Installed Components keys is retained."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "The component borrows a familiar product name and starts a signed system program that loads the real code from its arguments."
+still_seen = "The full command line of the process run at a user's logon, where command lines are recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "A new component key is added in place of raising the version of an existing one."
+still_seen = "Creation of a key under Installed Components that peer hosts do not have."
+module = "windows-registry-key-creation"

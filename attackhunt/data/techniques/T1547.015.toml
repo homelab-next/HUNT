@@ -60,7 +60,7 @@ basis = "analytic:AN0340"
 
 [[steps]]
 platform = "macOS"
-look = "Registration calls such as SMLoginItemSetEnabled where API telemetry exists."
+look = "Registration calls such as SMLoginItemSetEnabled, or SMAppService on newer releases, where API telemetry exists."
 suspicious = "Caller is not a known application or runs from a writable folder."
 carry = "Caller, helper identifier, time."
 basis = "analytic:AN0340"
@@ -76,3 +76,21 @@ basis = "analytic:AN0340"
 confirm = "A login item nobody installed starts unrecognised code at login."
 refute = "Each item belongs to an application the user or management installed, signed and unaltered."
 open = "The item's target is missing or the store cannot be parsed. Collect the store and app bundle."
+
+[[evasion]]
+defeats = 3
+how = "The item is added through system interfaces directly, with no AppleScript."
+still_seen = "Where user Library folders are monitored, a change to the background item store with no install or user action."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The helper sits inside a signed application the user installed and trusts, so name, path and developer look normal."
+gap = true
+needs = "Bundle contents compared with the vendor's release, or file events inside application bundles kept since installation."
+
+[[evasion]]
+defeats = 2
+how = "The item is removed after it has run and added again before logout, so a listing in between shows nothing."
+still_seen = "Repeated changes to the store, and the program's start at each login, where those records are retained."
+module = "process-creation"

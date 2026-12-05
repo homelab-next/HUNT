@@ -85,3 +85,27 @@ basis = "analytic:AN0308"
 confirm = "An unowned or altered file carries the bit, or an unprivileged user obtained a privileged shell or action through one."
 refute = "The file is package-owned, unmodified and used as intended, or the bit was set by a known install or change."
 open = "A bit was set and removed, or the file is gone, with no record of its runs. Recover it and review the account's activity."
+
+[[evasion]]
+defeats = 1
+how = "The bit arrives with an extracted archive, mounted media or a package, or is set by a program calling the system directly, so no chmod command appears."
+still_seen = "A later run where effective UID is root and real UID is not, from an unfamiliar path, where both are recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The file is removed or the bit cleared after use, so a scan finds nothing."
+still_seen = "Earlier execution records showing the elevation from that path, if retained."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The helper sets its real UID to root before starting anything else, so later processes show no mismatch."
+still_seen = "The helper's own run with differing UIDs, and root processes under a session that logged in as an ordinary user, where the login identity is recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "A file capability is granted without setcap, instead of a mode bit, so mode scans and command records show nothing."
+gap = true
+needs = "File capability inventory over time, or audit of extended attribute writes on executables."
