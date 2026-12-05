@@ -83,3 +83,21 @@ basis = "analytic:AN1099"
 confirm = "An unauthorised component changes what is shown or computed."
 refute = "The change is a vendor update, plug-in or intended setting."
 open = "Output is wrong with no altered file found. Capture the process memory and compare with a clean host."
+
+[[evasion]]
+defeats = 1
+how = "Change templates, report definitions, scripts or settings that shape the output, leaving signed programs and libraries intact."
+still_seen = "Where writes to the application's folders are recorded, a change to those files by a process that is not its updater."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Hook the viewing application only in memory, so files and signatures stay as shipped."
+still_seen = "Where cross-process access is recorded, an unexpected process opening the application with rights to write its memory."
+module = "process-access"
+
+[[evasion]]
+defeats = 4
+how = "Deliver the altered library inside a package or update that local package verification accepts as installed."
+gap = true
+needs = "Known-good hashes or builds from the vendor, held independently of the host"

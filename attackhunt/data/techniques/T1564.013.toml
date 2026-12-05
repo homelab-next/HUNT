@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "A bind mount conceals a process or file with no runtime or administrator to explain it."
 refute = "The mount belongs to a container runtime, sandbox or documented configuration."
 open = "A suspicious mount existed but is gone. Search persistence and watch for it to return."
+
+[[evasion]]
+defeats = 2
+how = "Make the mount from own code, including through the newer mount interfaces, so no mount command runs and no mount call carries a bind flag."
+still_seen = "While the mount stays in place, the live mount table still lists a target under a numbered /proc directory."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 3
+how = "Choose a stand-in process whose name and parent look ordinary and keep the hidden workload light, so listings raise no disagreement."
+still_seen = "Where flows are recorded off the host, its connections to destinations the claimed service has no reason to reach."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 5
+how = "Have an already running program remake the mount, leaving no unit, cron or fstab line for it."
+still_seen = "Where mount system calls are audited and retained, repeated mounts over /proc targets by the same long-running process."
+module = "os-api-execution"

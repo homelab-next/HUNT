@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "An attribute holds code that a loader extracts and runs."
 refute = "The attribute is system, security label or application metadata with a known writer."
 open = "Opaque attribute data with no reader seen. Preserve file and attributes and search for the name elsewhere."
+
+[[evasion]]
+defeats = 4
+how = "Write the attribute through system calls from a native program or script library, so no xattr command line exists."
+still_seen = "A scan of the affected folders still shows the large or unfamiliar attribute while it stays on the file."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 5
+how = "Read, decode and run the value inside one loader program, with no xattr command and no pipeline."
+gap = true
+needs = "Records of attribute reads by process, or the loader itself recovered and analysed"
+
+[[evasion]]
+defeats = 3
+how = "Split the content into small values under names that resemble system or application attributes, across several files."
+gap = true
+needs = "A known-good baseline of attribute names and value hashes per file to compare against"

@@ -60,8 +60,8 @@ basis = "writer"
 
 [[steps]]
 platform = "Windows"
-look = "Metadata that disagrees: modification times earlier than creation or unchanged though content hash differs from backup."
-suspicious = "Timestamps restored after a write."
+look = "Metadata that disagrees with content: compare current hashes and modification times with a dated backup."
+suspicious = "Content differs while the modification time does not. A modification time before creation is normal for copied files."
 carry = "Both hashes, times, backup date."
 basis = "writer"
 
@@ -90,3 +90,21 @@ basis = "writer"
 confirm = "Data differs from trusted sources and was written by an unauthorised process or account."
 refute = "The owner confirms a correction, import or maintenance task."
 open = "A difference without a writer. Preserve the current and backup copies and narrow the time window."
+
+[[evasion]]
+defeats = 1
+how = "Make the changes through the owning application or database service with valid credentials, so only the expected process writes."
+still_seen = "Where application or database audit records are kept, the account, source host and time of changes that no business request explains."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Turn off or narrow database auditing before changing records, or remove the audit rows afterwards."
+still_seen = "Where audit records and audit setting changes are shipped off the host as written, the earlier copy and the change to the settings."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "Apply the same change to replicas and reachable backups, or let it age into them, so internal copies agree."
+gap = true
+needs = "An offline or append-only copy, or an external party's records, that the writer could not alter"

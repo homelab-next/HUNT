@@ -73,3 +73,21 @@ basis = "analytic:AN0704"
 confirm = "Endpoint records prove content changed in transit and an unexplained component sits on the path."
 refute = "A documented transformation accounts for the difference."
 open = "Records differ but no interposer is found. Capture at several points on the next transfer."
+
+[[evasion]]
+defeats = 1
+how = "Alter the data before the origin computes its hash, total or signature, so both ends agree on the wrong value."
+gap = true
+needs = "A record of the intended transaction made independently of the sending system"
+
+[[evasion]]
+defeats = 2
+how = "Alter on a gateway or middleware host the traffic already crosses, so the application gains no new next hop, proxy or listener."
+gap = true
+needs = "Message copies or hashes taken on both sides of each intermediate system"
+
+[[evasion]]
+defeats = 4
+how = "Change the transfer service's own binaries, plug-ins or configuration instead of tracing or preloading into it."
+still_seen = "Where writes to the service's folders are recorded, a change to its code or settings outside an update or change record."
+module = "file-modification"
