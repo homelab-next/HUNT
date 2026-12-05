@@ -36,7 +36,7 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "On targets: 4624 type 10 (with network level authentication a type 3 comes first). TerminalServices logs: RemoteConnectionManager 1149, LocalSessionManager 21. Microsoft documents type 7 as unlock and a reconnect as 4778. A type 7 on reconnect is not documented: keep any with a remote source, and confirm what your hosts log. Stack source, account and target over 30 days or more."
+look = "On targets: 4624 type 10 (with network level authentication a type 3 comes first). TerminalServices logs: RemoteConnectionManager 1149, LocalSessionManager 21. Type 7 is an unlock and alone does not show a reconnect: use 4778 for that. A type 7 may come with a reconnect (not documented), so keep one that falls beside a 4778. Stack source, account and target over 30 days or more."
 suspicious = "A first-seen source, account and target combination; workstation to workstation; a service account; hours the account never works."
 carry = "Source address, account, target, logon ID, session ID, start time."
 basis = "analytic:AN0931"
