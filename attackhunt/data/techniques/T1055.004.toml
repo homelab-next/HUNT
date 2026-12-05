@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone queued their code as an asynchronous procedure call to a thread of another process, often one just created suspended."
 benign = "Windows and many programs queue calls to their own threads for I/O completion. Software installers, sandboxes, security products and compatibility shims create processes suspended and prepare them before resume. What matters is a queue into a foreign process pointing at memory the source wrote, from a source without that history."
-blind = "Queuing a call is not logged natively and many collectors do not record it. No remote thread is created, so thread-creation hunts miss it. Atom table writes (AtomBombing) avoid WriteProcessMemory. A queued call only runs when the thread becomes alertable."
+blind = "Queuing a call is not logged natively and many collectors do not record it. No remote thread is created, so thread-creation hunts miss it. Atom table writes (AtomBombing) avoid WriteProcessMemory. An ordinary queued call runs only when the thread becomes alertable; the special user APC variant does not wait."
 next = ["T1055.003", "T1055.012", "T1055.001", "T1134.004", "T1055"]
 
 [[evidence]]
@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "A foreign process queued a call into memory it had written in another, and that process then ran code unlike its own."
 refute = "The source is a signed installer, sandbox or protection product with that behaviour on all its hosts."
 open = "A suspended child is seen without call telemetry. Check its memory and parent binary; compare with other launches by that parent."
+
+[[evasion]]
+defeats = 2
+how = "Queue into a thread of an already running process, so no suspended child is created."
+still_seen = "The process handle open with write rights from an unusual source, where access records are collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 1
+how = "Share a mapped section with the target instead of writing into it, and call the interfaces directly."
+still_seen = "Executable memory in the target that no module accounts for, where memory is inspected."
+module = "process-modification"
+
+[[evasion]]
+defeats = 1
+how = "Point the queued call at code already present in the target, leaving no new module or region."
+gap = true
+needs = "Kernel or interface telemetry of cross-process APC queuing with the routine and arguments."

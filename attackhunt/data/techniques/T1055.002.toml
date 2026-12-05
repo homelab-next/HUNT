@@ -76,3 +76,27 @@ basis = "analytic:AN0297"
 confirm = "A process with no legitimate reason wrote executable code into another and started it, or unbacked code is running and acting there."
 refute = "The source is a signed debugger or product doing the same everywhere, and memory regions match its documented behaviour."
 open = "Access or thread record without memory content. Dump the target while it lives and check the source on other hosts."
+
+[[evasion]]
+defeats = 2
+how = "Place the code through a shared section instead of allocating and writing remotely."
+still_seen = "Executable memory in the target with no matching file, where memory is inspected."
+module = "process-modification"
+
+[[evasion]]
+defeats = 3
+how = "Put the code over a legitimately loaded module so the thread starts inside a known image."
+still_seen = "A difference between that module in memory and its file, where memory is compared."
+module = "process-modification"
+
+[[evasion]]
+defeats = 1
+how = "Choose a target outside the commonly abused list, one that normally talks to the network."
+still_seen = "The handle open by a source that peers never show reaching that target, where access records are collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 4
+how = "Keep the injected content encrypted and non-executable while idle, or exit before capture."
+gap = true
+needs = "Interface or kernel telemetry of remote writes and protection changes at the time they happen."

@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "An unexplained process rewrote another's memory and a thread's context, and the target then executed foreign code."
 refute = "The source is a signed debugger or protection product, used by someone who needs it or deployed fleet-wide."
 open = "Only a thread-rights handle open is seen. Collect memory of the target and the source binary before concluding."
+
+[[evasion]]
+defeats = 2
+how = "Call the system interfaces directly so the ordered thread and memory calls are not recorded."
+still_seen = "The process handle open with memory write rights, where process access records are collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 5
+how = "Run from a region that looks file-backed, such as an overwritten legitimate module."
+still_seen = "A mismatch between the module in memory and on disk, where memory is compared."
+module = "process-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Run briefly, restore the original context and clean the written memory, with no outward activity."
+gap = true
+needs = "Interface or kernel telemetry of thread context changes and remote writes as they happen."

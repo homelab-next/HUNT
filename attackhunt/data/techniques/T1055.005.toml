@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "A process's callbacks differ from its file or point to injected memory, and the code behind them is not part of the program."
 refute = "Callbacks match the file on disk and the file is a known signed or licensed-protected build."
 open = "Memory was not captured and only the suspicious writes remain. Keep the parent sample and hunt its launches elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "Change entries of the callback array rather than the headers, so writes to the image base are not seen."
+still_seen = "Callback pointers in memory that differ from the file, where memory is compared."
+module = "process-modification"
+
+[[evasion]]
+defeats = 3
+how = "Ship the callback in the file itself, so memory and disk agree."
+still_seen = "A new, rare or unsigned executable starting on the host, where process records with hashes are kept."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Restore the callback pointers and release the code once it has run."
+gap = true
+needs = "Interface or kernel telemetry of writes into the process at the time, or memory capture during execution."

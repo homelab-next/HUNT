@@ -88,3 +88,27 @@ basis = "analytic:AN1095"
 confirm = "A DLL nobody accounts for was loaded into a process by another with no reason to inject, or mapped without a file, and the target acted on it."
 refute = "Source and DLL are signed products with matching history and spread, and the target behaves as usual."
 open = "A suspicious load or thread is seen but the DLL is gone or the source unknown. Dump the target and search other hosts for the DLL name and hash."
+
+[[evasion]]
+defeats = 3
+how = "Map the library by hand or load it from memory, so no module-load record is made."
+still_seen = "Executable private memory holding image content in the target, where memory is inspected while it runs."
+module = "process-modification"
+
+[[evasion]]
+defeats = 1
+how = "Start the load through a queued call or a hijacked thread instead of a new thread at a load-library address."
+still_seen = "The load of an unusual DLL into the target, where module loads are collected."
+module = "module-load"
+
+[[evasion]]
+defeats = 3
+how = "Use a signed DLL, or place it under a program folder with a plausible name."
+still_seen = "The DLL being new or rare for that program across hosts, where module loads are stacked."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "Call the system interfaces directly so user-level hooks record no memory or thread calls."
+still_seen = "The handle open into the target with write rights, where process access records are collected."
+module = "process-access"
