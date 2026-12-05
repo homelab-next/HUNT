@@ -41,7 +41,7 @@ basis = "ref:sigma:5f03babb-12db-4eec-8c82-7b4cb5580868"
 
 [[steps]]
 platform = "Windows"
-look = "INSTALLDRIVER and new driver entries under SOFTWARE\\ODBC\\ODBCINST.INI."
+look = "INSTALLDRIVER (read the Driver= path), CONFIGDSN or CONFIGSYSDSN soon after it, and new driver entries under SOFTWARE\\ODBC\\ODBCINST.INI; match renamed copies of odbcconf by original file name."
 suspicious = "A driver whose DLL is not from a database vendor or sits outside program folders."
 carry = "Driver name, DLL path, hash."
 basis = "writer"

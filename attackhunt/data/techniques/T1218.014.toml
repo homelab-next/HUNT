@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone ran code through mmc.exe by having it open a crafted or user-staged .msc console or activate a chosen component."
-benign = "Administrators open system consoles (such as gpedit.msc or services.msc) from System32 many times a day, and some products ship their own .msc in program folders. Consoles saved by administrators on admin workstations recur there. Check origin, content and children."
+benign = "Administrators open system consoles (such as gpedit.msc or services.msc) from System32 many times a day, and some products ship their own .msc in program folders. Consoles saved by administrators on admin workstations recur there. Check origin, content and children. A system console opened by its usual name loads only installed libraries; a profiler that developers or monitoring software configure is machine-wide, signed and present before the day of interest."
 blind = "Actions taken inside a console by clicking leave little. A console that runs script in-process may spawn nothing. Remote use of the MMC application object over DCOM is covered by T1021.003."
 next = ["T1204.002", "T1548.002", "T1021.003", "T1059.001", "T1566.001", "T1546.015"]
 
@@ -58,7 +58,7 @@ basis = "ref:sigma:a9c73e8b-3b2d-4c45-8ef2-5f9a9c9998ad"
 [[steps]]
 platform = "Windows"
 look = "Unsigned or user-path libraries loaded by mmc.exe, and CLSID registrations it newly activates."
-suspicious = "A per-user snap-in registration or DLL planted to be picked up by an elevated console."
+suspicious = "A per-user snap-in registration or DLL planted to be picked up by an elevated console, or profiler variables set under the user's Environment key before a system console is opened."
 carry = "DLL, CLSID, who wrote them."
 basis = "ref:splunk:7f04349c-e30d-11eb-bc7f-acde48001122"
 

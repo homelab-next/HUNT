@@ -33,15 +33,15 @@ basis = "analytic:AN1308"
 
 [[steps]]
 platform = "Windows"
-look = "Unusual call forms: export by ordinal (#1), a UNC or WebDAV path, javascript: with mshtml RunHTMLApplication, and no arguments at all."
+look = "Unusual call forms: export by ordinal (#1), a UNC or WebDAV path, javascript: with mshtml RunHTMLApplication, -sta with a class ID, no arguments at all, and renamed or relocated copies of rundll32 matched by original file name."
 suspicious = "Ordinal calls into files outside system folders; any script protocol; a bare rundll32 that then connects or spawns, a sign it was started to be injected."
 carry = "Full command line, children, remote host."
 basis = "ref:sigma:e79a9e79-eb72-4e78-a628-0e7e8f59e89c"
 
 [[steps]]
 platform = "Windows"
-look = "Proxy exports in signed DLLs: url.dll OpenURL or FileProtocolHandler, zipfldr.dll RouteTheCall, shell32.dll ShellExec_RunDLL or Control_RunDLL, advpack or setupapi INF installs, comsvcs MiniDump."
-suspicious = "These pointing at a downloaded or user-folder file or URL; MiniDump of lsass is credential dumping."
+look = "Proxy exports in signed DLLs: url.dll OpenURL or FileProtocolHandler, zipfldr.dll RouteTheCall, shell32.dll ShellExec_RunDLL or Control_RunDLL, advpack or setupapi INF installs, comsvcs MiniDump, advpack RegisterOCX, desk.cpl InstallScreenSaver, ieframe or shdocvw OpenURL on a .url file, pcwutl LaunchApplication, mshtml PrintHTML."
+suspicious = "These pointing at a downloaded, share or user-folder file, INF or URL, or written with caret or mixed-case padding; MiniDump of lsass is credential dumping."
 carry = "Target file or URL, what it started."
 basis = "ref:sigma:e593cf51-88db-4ee1-b920-37e89012a3c9"
 

@@ -33,15 +33,15 @@ basis = "ref:sigma:52cad028-0ff0-4854-8f67-d25dfcbc78b4"
 
 [[steps]]
 platform = "Windows"
-look = "hh.exe command lines opening files from Downloads, Temp, mail attachment caches, archives or shares."
-suspicious = "A recently arrived CHM, especially named like an invoice or document."
+look = "hh.exe command lines (including renamed copies, by original file name) opening files from Downloads, Temp, mail attachment caches, archives or shares, or handed a program or script instead of a help file."
+suspicious = "A recently arrived CHM, especially named like an invoice or document; any argument that is an executable, since hh.exe then only serves as its parent."
 carry = "File, hash, how it arrived."
 basis = "ref:sigma:e8a95b5e-c891-46e2-b33a-93937d3abc31"
 
 [[steps]]
 platform = "Windows"
 look = "hh.exe given http, https or UNC paths, and its network connections."
-suspicious = "Help content fetched from a host that is no known software vendor."
+suspicious = "Help content, or a script or program file, fetched from a host that is no known software vendor."
 carry = "URL, destination, other hosts."
 basis = "ref:sigma:f57c58b3-ee69-4ef5-9041-455bf39aaa89"
 
