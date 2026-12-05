@@ -1,0 +1,77 @@
+{
+ "technique": "T1021.003",
+ "references": [
+  {
+   "id": "atomic:T1021.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Remote Services: Distributed Component Object Model",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1021.003/T1021.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:05a2ab7e-ce11-4b63-86db-ab32e763e11d",
+   "source": "SigmaHQ/sigma",
+   "name": "MMC Spawning Windows Shell",
+   "author": "Karneades, Swisscom CSIRT",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mmc_susp_child_process.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:10c14723-61c7-4c75-92ca-9af245723ad2",
+   "source": "SigmaHQ/sigma",
+   "name": "HackTool - Potential Impacket Lateral Movement Activity",
+   "author": "Ecco, oscd.community, Jonhnathan Ribeiro, Tim Rauch",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hktl_impacket_lateral_movement.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:551d9c1f-816c-445b-a7a6-7a3864720d60",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Excel.EXE DCOM Lateral Movement Via ActivateMicrosoftApp",
+   "author": "Aaron Stratton",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_office_excel_dcom_lateral_movement.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f1f3bf22-deb2-418d-8cce-e1a45e46a5bd",
+   "source": "SigmaHQ/sigma",
+   "name": "MMC20 Lateral Movement",
+   "author": "@2xxeformyshirt (Security Risk Advisors) - rule; Teymur Kheirkhabarov (idea)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mmc_mmc20_lateral_movement.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f354eba5-623b-450f-b073-0b5b2773b6aa",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential DCOM InternetExplorer.Application DLL Hijack - Image Load",
+   "author": "Roberto Rodriguez @Cyb3rWard0g, Open Threat Research (OTR), wagga",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_iexplore_dcom_iertutil_dll_hijack.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:d4f42098-4680-11ec-ad07-3e22fbd008af",
+   "source": "splunk/security_content",
+   "name": "Remote Process Instantiation via DCOM and PowerShell",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/remote_process_instantiation_via_dcom_and_powershell.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:f6601940-4c74-11ec-b9b7-3e22fbd008af",
+   "source": "splunk/security_content",
+   "name": "Mmc LOLBAS Execution Process Spawn",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/mmc_lolbas_execution_process_spawn.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

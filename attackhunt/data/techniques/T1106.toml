@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Malicious code called operating system APIs or system calls directly to start processes, allocate and run memory or load code, avoiding shells and ordinary tools."
+benign = "Every program uses native APIs; this is not a signal alone. Security agents, debuggers, language runtimes with just-in-time compilers, browsers, games with anti-cheat, installers and administration scripts allocate executable memory or declare imports. Hunt rarity and context: unsigned or oddly placed code, an unusual parent, no on-disk backing, followed by network or credential activity."
+blind = "Without call or syscall tracing most API use is invisible; process and load records show only side effects. Direct and indirect syscalls and unhooking defeat user-mode monitoring. Statically linked code loads no telling libraries. Injection into other processes (T1055) and script interpreters (T1059) deserve their own hunts."
+next = ["T1055", "T1620", "T1027.007", "T1059.001", "T1003.001", "T1129"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts and command lines declaring or resolving native functions: DllImport with Add-Type, GetDelegateForFunctionPointer, names like VirtualAlloc, CreateThread, NtCreateThreadEx; compilers run by script hosts."
+suspicious = "Memory allocation plus thread or process creation in a script, especially decoded or downloaded text."
+carry = "Script text, parent, user, any compiled file."
+basis = "ref:sigma:9f22ccd5-a435-453b-af96-bf99cbb594d4"
+
+[[steps]]
+platform = "Windows"
+look = "Rare unsigned processes in writable paths: what they load and start, and process creation with no interpreter in between."
+suspicious = "A new binary or an office or script process loading libraries it never loads, then spawning children or touching other processes."
+carry = "Hash, path, loads, children."
+basis = "analytic:AN1465"
+
+[[steps]]
+platform = "Windows"
+look = "Process access records and call traces: handles with write or thread rights whose call stack includes memory not backed by a module, or does not pass through ntdll as normal calls do."
+suspicious = "Unbacked or unknown frames from a program with no just-in-time compiler; direct syscall behaviour."
+carry = "Source and target, access mask, stack."
+basis = "ref:sigma:3f3f3506-1895-401b-9cc3-e86b16e630d0"
+
+[[steps]]
+platform = "Linux"
+look = "Audited ptrace, executable mmap or mprotect, memfd_create and execve from rare or writable-path programs; process image replaced under the same PID."
+suspicious = "A service or temporary-directory binary doing these when its history never did, or execution from an anonymous or deleted file."
+carry = "Process, syscalls, parent, hashes."
+basis = "analytic:AN1466"
+
+[[steps]]
+platform = "Linux"
+look = "Libraries mapped from /tmp, /dev/shm, home directories or deleted files into running processes."
+suspicious = "A mapped object with no package owner, particularly in a long-running service."
+carry = "Library path and hash, hosting process."
+basis = "analytic:AN1466"
+
+[[steps]]
+platform = "macOS"
+look = "Unsigned or newly seen executables and dylibs, dynamic library loads from user-writable paths, and children started without a shell."
+suspicious = "An ad hoc signed binary under a user folder loading libraries and launching processes or altering memory of others."
+carry = "Signing details, path, loads, lineage."
+basis = "analytic:AN1467"
+
+[[steps]]
+platform = "Windows"
+look = "For each lead, what followed: network connections, credential store access, persistence, or protected settings such as a process marked critical."
+suspicious = "Any of these from a process already odd in its loading or memory use."
+carry = "Follow-on indicators and a memory capture."
+basis = "writer"
+
+[disposition]
+confirm = "A rare or injected process performed execution or memory operations with no software reason, tied to hostile follow-on activity or malicious content on analysis."
+refute = "The behaviour belongs to signed, expected software with a known need, present identically on peers."
+open = "Odd loads or calls with no effects seen. Capture memory and the binary for analysis; absence of call tracing means no negative conclusion."

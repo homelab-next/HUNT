@@ -1,0 +1,50 @@
+{
+ "technique": "T1098.001",
+ "references": [
+  {
+   "id": "atomic:T1098.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Account Manipulation: Additional Cloud Credentials",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1098.001/T1098.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H393",
+   "source": "THORCollective/HEARTH",
+   "name": "One application writing credentials into another — client secrets grafted onto an MSP management tool and a security product, expiring in 2028",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H393.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:cbb67ecc-fb70-4467-9350-c910bdf7c628",
+   "source": "SigmaHQ/sigma",
+   "name": "Added Credentials to Existing Application",
+   "author": "Mark Morowczynski '@markmorow', Bailey Bercik '@baileybercik'",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/azure/audit_logs/azure_app_credential_added.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:bfa745d4-4e43-4ff1-ad15-2f663fdf5cbf",
+   "source": "splunk/security_content",
+   "name": "Azure AD Federated Identity Credential Added To Service Principal",
+   "author": "descambiado, Onur Mustafa Erdogan, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/azure_ad_federated_identity_credential_added_to_service_principal.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:e3adc0d3-9e4b-4b5d-b662-12cec1adff2a",
+   "source": "splunk/security_content",
+   "name": "Azure AD Service Principal New Client Credentials",
+   "author": "Mauricio Velazco, Gowthamaraj Rajendran, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/cloud/azure_ad_service_principal_new_client_credentials.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

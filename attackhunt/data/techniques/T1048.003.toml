@@ -1,0 +1,120 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent data out over an unencrypted protocol such as FTP, HTTP, DNS, ICMP or TFTP, to a destination other than the command and control channel."
+benign = "Backup jobs, device configuration archiving, scanners that send to FTP, update telemetry and old integrations use clear protocols. They run on a schedule, from fixed hosts, to known servers, with steady volume. Chatty DNS from content delivery and reputation services is common: check the domain's owner and age. Judge volume and direction against that host's own history."
+blind = "Encoded or split data in DNS, ICMP or headers may stay under volume baselines. Without content capture only size and destination are known. Traffic leaving by unmonitored links is missed. Encrypted alternatives (T1048.001, .002), the C2 channel (T1041) and uploads to web services (T1567) are separate hunts."
+next = ["T1560.001", "T1074.001", "T1041", "T1567.002", "T1071.004", "T1602.002"]
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Windows"
+why = "Volume and direction per destination are what show data leaving."
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Flows and proxy or protocol logs: bytes sent out per host and destination over FTP, TFTP, plain HTTP POST or PUT, SMTP and WebDAV, against that host's baseline."
+suspicious = "Large or repeated uploads to a first-seen address, more sent than received, archive content types or file names, protocol not matching port."
+carry = "Source, destination, protocol, volume, file names, times."
+basis = "analytic:AN0423"
+
+[[steps]]
+platform = "Windows"
+look = "Processes behind it: ftp.exe with -s scripts, PowerShell upload methods or Send-MailMessage, curl -T or -F, rundll32 davclnt.dll,DavSetCookie, and archive creation just before."
+suspicious = "A script host or unusual binary uploading after reading many files."
+carry = "Command line, files read, parent, user."
+basis = "ref:sigma:982e9f2d-1a85-4d5b-aea4-31f5e97c6555"
+
+[[steps]]
+platform = "Windows"
+look = "Covert encoding on any host: DNS query counts, label length and unique subdomains per registered domain; ICMP echo size and count per destination."
+suspicious = "Many long, random-looking names under one rare domain, or large or numerous echo payloads to an outside address."
+carry = "Domain or address, bytes estimated, process."
+basis = "ref:splunk:1a67f15a-f4ff-4170-84e9-08cf6f75d6f5"
+
+[[steps]]
+platform = "Linux"
+look = "curl, wget --post-file, ftp, tftp, nc, /dev/tcp redirections or a one-line web server serving a staging folder, with preceding tar or zip."
+suspicious = "A service account or fresh session moving archives out, or inbound pulls from a temporary listener."
+carry = "Command, files, peer address."
+basis = "analytic:AN0424"
+
+[[steps]]
+platform = "macOS"
+look = "Scripts or non-browser binaries making plain HTTP or FTP connections after reading documents or user data."
+suspicious = "osascript, shell or an unsigned program uploading archives."
+carry = "Lineage, files, destination."
+basis = "analytic:AN0425"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell commands that copy configuration, logs or snapshots and any clear-protocol connection from the hypervisor's management address."
+suspicious = "Traffic to a non-management destination, or a transfer script in a temporary folder."
+carry = "Account, command, destination, datastore files."
+basis = "analytic:AN0426"
+
+[[steps]]
+platform = "Network Devices"
+look = "copy commands to ftp:, tftp: or http: targets in command accounting, and matching flows from device addresses."
+suspicious = "Configuration sent to a server that is not the archive server, or by an unusual administrator."
+carry = "Device, user, file, target; treat secrets in it as exposed."
+basis = "analytic:AN0427"
+
+[disposition]
+confirm = "Data left over a clear protocol to a destination with no business owner, especially after collection or archiving, or captured content is internal data."
+refute = "The flow is a documented job: known destination, owner, schedule and usual volume, content as expected."
+open = "Volume or pattern is odd but content is unavailable. Start capture, inspect the host's file access and check the destination's registration."

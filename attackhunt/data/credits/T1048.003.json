@@ -1,0 +1,68 @@
+{
+ "technique": "T1048.003",
+ "references": [
+  {
+   "id": "atomic:T1048.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Exfiltration Over Alternative Protocol: Exfiltration Over Unencrypted Non-C2 Protocol",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1048.003/T1048.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:982e9f2d-1a85-4d5b-aea4-31f5e97c6555",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious WebDav Client Execution Via Rundll32.EXE",
+   "author": "Nasreddine Bencherchali (Nextron Systems), Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_rundll32_webdav_client_susp_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:cb39d16b-b3b6-4a7a-8222-1cf24b686ffc",
+   "source": "SigmaHQ/sigma",
+   "name": "Data Exfiltration with Wget",
+   "author": "Pawel Mazur",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/auditd/execve/lnx_auditd_data_exfil_wget.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:1a67f15a-f4ff-4170-84e9-08cf6f75d6f5",
+   "source": "splunk/security_content",
+   "name": "DNS Query Length With High Standard Deviation",
+   "author": "Bhavin Patel, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/network/dns_query_length_with_high_standard_deviation.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:54dc1265-2f74-4b6d-b30d-49eb506a31b3",
+   "source": "splunk/security_content",
+   "name": "Protocol or Port Mismatch",
+   "author": "Rico Valdez, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/network/protocol_or_port_mismatch.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:8a9e5f2b-6d4c-4e7f-9b3a-1c8d7f5e2a9b",
+   "source": "splunk/security_content",
+   "name": "Cisco ASA - Device File Copy to Remote Location",
+   "author": "Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/application/cisco_asa___device_file_copy_to_remote_location.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:e2b36208-a364-11eb-8909-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Plain HTTP POST Exfiltrated Data",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/web/plain_http_post_exfiltrated_data.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

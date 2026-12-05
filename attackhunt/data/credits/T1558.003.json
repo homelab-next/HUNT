@@ -1,0 +1,77 @@
+{
+ "technique": "T1558.003",
+ "references": [
+  {
+   "id": "atomic:T1558.003",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Steal or Forge Kerberos Tickets: Kerberoasting",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1558.003/T1558.003.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:496a0e47-0a33-4dca-b009-9e6ca3591f39",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Kerberos RC4 Ticket Encryption",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_susp_rc4_kerberos.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:7ec2c172-dceb-4c10-92c9-87c1881b7e18",
+   "source": "SigmaHQ/sigma",
+   "name": "HackTool - Rubeus Execution",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_hktl_rubeus.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a861d835-af37-4930-bcd6-5b178bfb54df",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Kerberos Ticket Request via PowerShell Script - ScriptBlock",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_request_kerberos_ticket.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:eca91c7c-9214-47b9-b4c5-cb1d7e4f2350",
+   "source": "SigmaHQ/sigma",
+   "name": "Uncommon Outbound Kerberos Connection - Security",
+   "author": "Ilyas Ochkov, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_susp_outbound_kerberos_connection.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:5cc67381-44fa-4111-8a37-7a230943f027",
+   "source": "splunk/security_content",
+   "name": "Kerberoasting spn request with RC4 encryption",
+   "author": "Jose Hernandez, Patrick Bareiss, Mauricio Velazco, Dean Luxton, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/kerberoasting_spn_request_with_rc4_encryption.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:dbe30a35-b56d-4a7a-82c4-2433da06b342",
+   "source": "splunk/security_content",
+   "name": "Windows AD Computer SPN Modified By User Account",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_ad_computer_spn_modified_by_user_account.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:eb3e6702-8936-11ec-98fe-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Unusual Number of Kerberos Service Tickets Requested",
+   "author": "Mauricio Velazco, Dean Luxton, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/unusual_number_of_kerberos_service_tickets_requested.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

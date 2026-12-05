@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added their own key, secret, certificate, password or federated trust to a cloud account or application to keep or raise access."
+benign = "Pipelines and administrators rotate keys and secrets, onboarding creates login profiles, and application owners renew certificates before expiry. Expected changes come from the usual automation or owner, from known addresses, with a ticket, and the old credential is later removed. A second credential on an identity is not proof: check who added it, to what privilege, and where it is first used."
+blind = "Credentials added before log retention show only in an inventory. Some products record the change without saying which credential type. Use of a stolen existing key adds nothing. New accounts (T1136.003), role grants (T1098.003), added MFA devices (T1098.005) and mail delegation are related hunts."
+next = ["T1078.004", "T1098.003", "T1136.003", "T1098.005", "T1528", "T1114.002"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "active-directory-object-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Directory audit entries adding a secret, certificate or federated identity credential to an application or service principal, and app passwords added to users."
+suspicious = "Actor is not an owner or the usual pipeline; the app holds high permissions or was long unused; a very long lifetime; added from a new address."
+carry = "Actor, target app and ID, credential ID, expiry, source address."
+basis = "analytic:AN1469"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Sign-ins by that application or user after the change, split by credential used, address and resource, compared with its history."
+suspicious = "The new credential used from a new network or hosting provider, reading mail, files or directory data the app did not before."
+carry = "Sign-in addresses, resources, times."
+basis = "evidence:user-account-authentication"
+
+[[steps]]
+platform = "IaaS"
+look = "Management audit events CreateAccessKey, CreateLoginProfile, UpdateLoginProfile, ImportKeyPair, CreateKeyPair and service account key creation, by actor and target."
+suspicious = "One principal creating credentials for another, for an admin or dormant user, by an unusual tool or address, or many in a short time."
+carry = "Actor, target identity, key ID, user agent, region."
+basis = "analytic:AN1470"
+
+[[steps]]
+platform = "IaaS"
+look = "SSH public keys added to project, instance or user login metadata."
+suspicious = "A key added outside provisioning automation, for a privileged login, followed by connections from outside."
+carry = "Key fingerprint, instances affected, actor."
+basis = "analytic:AN1470"
+
+[[steps]]
+platform = "SaaS"
+look = "API key, token, OAuth client or app password creation in collaboration and productivity services."
+suspicious = "Created by a user who never did so, just after a risky sign-in, or with broad scopes."
+carry = "User, key or client ID, scopes, address."
+basis = "analytic:AN1471"
+
+[[steps]]
+platform = "IaaS"
+look = "Trace the actor backwards: how it authenticated before the change, and every other change in that session, including logging settings and permissions."
+suspicious = "A leaked or long-lived key, new location, enumeration then credential creation."
+carry = "Initial credential, full list of changes, other identities touched."
+basis = "writer"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Periodic inventory: every credential on applications and privileged identities, with creation date, owner and last use; compare with the audit trail and the previous inventory."
+suspicious = "A credential nobody claims, on a first-party or high-permission app, or with no matching change record."
+carry = "Credential IDs to revoke."
+basis = "writer"
+
+[disposition]
+confirm = "A credential nobody authorised was added, by an unexpected actor or address, or it has been used from infrastructure foreign to the owner."
+refute = "The owner or pipeline confirms the change, it matches a rotation or ticket, and use of the credential fits the application's history."
+open = "The credential exists but its creation predates logs or it was never used. Ask the owner; if unclaimed, revoke it and review the identity's activity."

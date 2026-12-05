@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with valid credentials activated a COM object on a remote host over DCOM to run code there and move laterally."
+benign = "Management consoles, software inventory, monitoring, backup and some line-of-business applications use DCOM and WMI across hosts, from fixed servers with the same service accounts and the same targets. Local COM activation starts many processes with -Embedding. A hit matters when the activation came from another host: tie it to a network logon, then check whether that source and account normally manage the target."
+blind = "Port 135 and dynamic RPC ports carry much legitimate traffic and the object called is not logged by default. Objects that run inside an existing process or load a library may start no child. WMI, remote service, task and WinRM execution have their own hunts; local COM hijacking is T1546.015."
+next = ["T1047", "T1021.002", "T1021.006", "T1078", "T1546.015", "T1003.001", "T1112"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On targets, children of COM server processes used remotely: mmc.exe -Embedding (MMC20), explorer.exe (ShellWindows, ShellBrowserWindow), office programs started with -Embedding or /automation."
+suspicious = "These parents starting cmd, PowerShell, script hosts, rundll32 or a binary from a writable path, shortly after a network logon."
+carry = "Parent and child command lines, logon ID, user, time."
+basis = "analytic:AN0791"
+
+[[steps]]
+platform = "Windows"
+look = "COM servers started by svchost.exe (DcomLaunch) where the user has no interactive session: office or browser automation on a server, or a rare local server."
+suspicious = "An office or console application appearing on a server or another user's host only because something remote asked for it."
+carry = "Process, account, preceding 4624 source."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Pair 4624 type 3 (and 4648 on the source) with inbound port 135 plus a dynamic port connection and the process starts within a couple of minutes. Stack source, account, target over a baseline."
+suspicious = "A first-seen source and account pair, workstation to workstation, or one source touching many hosts in turn."
+carry = "Source address and host, account, all targets."
+basis = "analytic:AN0791"
+
+[[steps]]
+platform = "Windows"
+look = "On sources: scripts or commands using GetTypeFromProgID or GetTypeFromCLSID with a computer name, ExecuteShellCommand, MMC20.Application, ActivateMicrosoftApp, or dcomexec-style tools."
+suspicious = "A user or script host instantiating objects on named remote hosts."
+carry = "Script text, targets, parent chain."
+basis = "ref:splunk:d4f42098-4680-11ec-ad07-3e22fbd008af"
+
+[[steps]]
+platform = "Windows"
+look = "Tool output habits: command shells with output redirected to \\\\127.0.0.1\\ADMIN$\\ files under a COM server parent, and quickly deleted files in ADMIN$."
+suspicious = "Redirected, quiet-mode shells whose parent is mmc, explorer or another COM server."
+carry = "Commands issued, source of the logon."
+basis = "ref:sigma:10c14723-61c7-4c75-92ca-9af245723ad2"
+
+[[steps]]
+platform = "Windows"
+look = "Libraries and files placed for a COM object to load: unusual DLL loads by COM servers, or new DLLs copied over the network just before activation."
+suspicious = "A server process loading an unsigned or recently written library from a user or temporary folder."
+carry = "DLL hash, path, who wrote it."
+basis = "ref:sigma:f354eba5-623b-450f-b073-0b5b2773b6aa"
+
+[[steps]]
+platform = "Windows"
+look = "Preparation: changes to DCOM settings, AppID permissions or RunAs values, EnableDCOM, or office security settings on the target, often via remote registry."
+suspicious = "Permissions widened or macro and trust settings lowered just before remote activation."
+carry = "Key, old and new data, actor."
+basis = "writer"
+
+[disposition]
+confirm = "A remote logon by an account or source with no management role led to a COM server starting commands or loading unexpected code."
+refute = "Source, account and target belong to a known management or application integration and the child processes are its documented ones."
+open = "A network logon and a COM server start coincide but nothing runs. Capture the server's modules and the source's process records."

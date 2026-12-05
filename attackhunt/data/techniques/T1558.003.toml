@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A domain user requested Kerberos service tickets for accounts with service principal names in order to crack their passwords offline."
+benign = "Every client requests service tickets all day. Application servers, monitoring, scanners and sign-in brokers request many services. Old systems and accounts without AES settings legitimately get RC4. Judge each requester against its own history: which services, how many, which encryption, from which address. A known assessment scanner or an inventory tool should be confirmed with its owner, not assumed."
+blind = "Offline cracking is invisible. Slow requests for one or two targets look like use. AES requests give weaker hashes but are still crackable and defeat RC4 filters. Domain controllers not auditing service ticket operations record nothing. Tickets sniffed off the network or taken from memory, forged tickets and AS-REP roasting are separate hunts."
+next = ["T1087.002", "T1558.004", "T1078.002", "T1003.001", "T1021.002", "T1558.002"]
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On every domain controller, 4769 where the service is a user account (not ending in $, not krbtgt). Per requesting account and address, count distinct such services in short windows against its own 30-day history."
+suspicious = "A user or workstation asking for many more user-account services than usual, or for services it has never used, especially in a burst."
+carry = "Requester, client address, service names, encryption types, times."
+basis = "analytic:AN0444"
+
+[[steps]]
+platform = "Windows"
+look = "In the same events, ticket encryption type 0x17 or 0x18 (RC4) where the service account normally gets AES (0x11, 0x12), and requesters that normally negotiate AES."
+suspicious = "A downgrade to RC4 for a requester or service with an AES history. RC4 everywhere for a legacy service is configuration."
+carry = "Request details and the account's supported encryption setting."
+basis = "ref:splunk:5cc67381-44fa-4111-8a37-7a230943f027"
+
+[[steps]]
+platform = "Windows"
+look = "Slow roasting and decoys: requests for service accounts nobody uses, or a decoy SPN, and for privileged accounts that carry SPNs, however few."
+suspicious = "Any ticket request for a decoy, or a first-time requester of a dormant privileged service account."
+carry = "Requester and address; list of exposed accounts."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "On the requesting host: setspn -Q or -T, scripts or script block logs referencing KerberosRequestorSecurityToken, Invoke-Kerberoast or servicePrincipalName searches, and Rubeus-style kerberoast arguments."
+suspicious = "SPN listing followed by ticket requests from a user who does not administer services."
+carry = "Process, script text, output files, user."
+basis = "ref:sigma:a861d835-af37-4930-bcd6-5b178bfb54df"
+
+[[steps]]
+platform = "Windows"
+look = "Non-system processes connecting to port 88 on domain controllers, or opening LSASS around the request time."
+suspicious = "A tool speaking Kerberos itself instead of through the operating system, or ticket extraction from memory."
+carry = "Binary, hash, parent, host."
+basis = "ref:sigma:eca91c7c-9214-47b9-b4c5-cb1d7e4f2350"
+
+[[steps]]
+platform = "Windows"
+look = "SPNs added to user accounts shortly before requests for them (directory change 5136 on servicePrincipalName)."
+suspicious = "An SPN set on a normal or privileged user by an unusual actor, then removed: targeted roasting."
+carry = "Target, actor, add and remove times."
+basis = "ref:splunk:dbe30a35-b56d-4a7a-82c4-2433da06b342"
+
+[[steps]]
+platform = "Windows"
+look = "After suspect requests, logons by the targeted service accounts (4624, 4648, 4672)."
+suspicious = "A service account used from a new host, interactively, or by the requester's source days later."
+carry = "Account, source, targets."
+basis = "analytic:AN0444"
+
+[disposition]
+confirm = "An account with no service role requested an unusual set of service tickets, backed by enumeration or tooling on its host, or a targeted account is later misused."
+refute = "The requester is an application, scanner or assessment confirmed by its owner, and its request pattern matches its history or ticket."
+open = "Request anomalies exist but the source host has no process records. Check that host, and rotate long random passwords on the targeted accounts."
