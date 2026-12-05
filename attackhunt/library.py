@@ -26,7 +26,11 @@ def file_sha256(path):
 
 
 class Library:
-    def __init__(self, data_dir=None):
+    def __init__(self, data_dir=None, rules_dir=None):
+        """rules_dir: a private rules overlay, read beside the data folder's public one."""
+        self.rules_dir = None if rules_dir is None else Path(rules_dir)
+        if self.rules_dir is not None and not self.rules_dir.is_dir():
+            raise ValueError(f"the rules folder {str(self.rules_dir)!r} is not there")
         self.data_dir = Path(data_dir) if data_dir is not None else DATA
         self.skeletons = load_attack(self.data_dir)
         # lower case -> MITRE's spelling
@@ -56,6 +60,25 @@ class Library:
             return guess
         close = difflib.get_close_matches(guess, list(self.skeletons), n=1, cutoff=0.5)
         return close[0] if close else None
+
+    def rules(self, number):
+        """([(entry, whether it is private)], {type: public rules not listed}) of a technique.
+
+        A private entry of a rule that is also public takes its place.
+        """
+        public, problems = checks.load_rules(self.data_dir / "rules", number)
+        private, faults = ({"rules": [], "more": {}}, []) if self.rules_dir is None \
+            else checks.load_rules(self.rules_dir, number)
+        problems = [*problems, *(f"private: {fault}" for fault in faults)]
+        if problems:
+            raise PlanRejected(f"the rules of {number} are rejected, run hunt check: {'; '.join(problems[:3])}")
+        own = {(e["type"], e["id"]) for e in private["rules"]}
+        entries = [(e, True) for e in private["rules"]] \
+            + [(e, False) for e in public["rules"] if (e["type"], e["id"]) not in own]
+        more = dict(public["more"])
+        for kind, count in private["more"].items():
+            more[kind] = more.get(kind, 0) + count
+        return entries, more
 
     def _records(self, number):
         """A record file with any fault in it counts for nothing."""

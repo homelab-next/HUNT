@@ -140,6 +140,51 @@ revoked without a mapped replacement is left out. The commands, descriptions and
 is never committed; a drafter or critic prompt includes a little of it as context that is no basis. The section is
 asked for by name, is not part of the whole plan and is not part of a plan's hash.
 
+## Rules
+
+Per technique, references to detection rules and **never their text**. `data/rules/<ID>.toml`:
+
+```toml
+more = { suricata = 7 }          # optional: how many of a type are not listed
+
+[[rules]]
+type = "sigma"                   # sigma, suricata, yara, custom or other
+id = "<rule uuid or sid>"
+name = "<title or message>"
+source = "<where it is from>"
+url = "https://..."              # optional
+status = "public"                # public, candidate, deployed or retired
+note = "<one line, 300 at most>" # optional; also author and licence
+```
+
+```sh
+python3 -m attackhunt get T1059.001 --section rules
+python3 -m attackhunt get T1059.001 --section rules --rules-dir DIR   # or HUNT_RULES_DIR=DIR
+python3 -m attackhunt check --rules-dir DIR
+python3 -m attackhunt.rules coverage --rules-dir DIR                  # --list "none" names them
+python3 -m attackhunt.rules import PATH --out DIR                     # your Sigma and Suricata files
+python3 -m attackhunt.rules build                                     # the public layer; needs the harvest cache
+```
+
+**Public layer** (`data/rules/`, written by `build`; do not edit it): the Sigma rules the harvest found tagged with the
+technique (title, id, author, licence, link) and the Emerging Threats Open Suricata rules whose metadata names it
+(`mitre_technique_id`; sid, message and the file that holds it). At most 20 of each type per technique, ET rules the
+newest first, with a count of the rest. ET Open rules with sids 2000000 to 2799999 are BSD licensed (`NOTICE`); no
+other ET sid is listed, nor a rule that is switched off. Sigma rules are under the Detection Rule License 1.1.
+`data/rules/_meta.json` records what was read.
+
+**Private overlay:** a folder of `<ID>.toml` files of the same form, kept outside the repository, given with
+`--rules-dir` or `HUNT_RULES_DIR`. It is merged when read, its entries are marked `PRIVATE` and listed first, and an
+entry for a public rule takes that rule's place. HUNT never writes it into the repository.
+
+`import PATH --out DIR` reads Sigma files (`attack.tXXXX` tags) and Suricata files
+(`metadata: mitre_technique_id TXXXX`) and writes references into `DIR` (which may not be inside the repository), as
+`candidate` unless `--status` says otherwise. Running it again keeps the status, note, url and source you set. It
+lists the rules that carry no technique tag. A parent technique has only the rules tagged with its own ID; the
+section names the sub-techniques that have some.
+
+Rules are not part of a plan's hash or status.
+
 ## Drafting with a model
 
 ```sh

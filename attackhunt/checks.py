@@ -764,8 +764,78 @@ def _lol_files(data_dir, skeletons):
     return out
 
 
-def check(data_dir, refs=None):
-    """refs: the folder of harvested references; without one that is there, a "ref:" basis is checked for form only."""
+# data/rules/<ID>.toml (rules.py writes them) and a private overlay of the same form: [[rules]] entries that point at
+# a rule. Never the rule: no other key, and every value one short line.
+RULE_TYPES = ("sigma", "suricata", "yara", "custom", "other")
+RULE_STATUSES = ("public", "candidate", "deployed", "retired")
+RULE_KEYS = ("type", "id", "name", "source", "url", "status", "author", "licence", "note")
+RULE_CAPS = {"id": 100, "name": 300, "source": 100, "url": 300, "author": 300, "licence": 100, "note": 300}
+RULE_REQUIRED = ("id", "name", "source")
+
+
+def _rule(entry, where):
+    out = []
+    _unknown(entry, RULE_KEYS, f" in {where}", out)
+    for key, kinds in (("type", RULE_TYPES), ("status", RULE_STATUSES)):
+        if entry.get(key) not in kinds:
+            out.append(f"{where} {key} must be one of {', '.join(kinds)}")
+    for key, cap in RULE_CAPS.items():
+        value = entry.get(key)
+        if value is None and key not in RULE_REQUIRED:
+            continue
+        if not isinstance(value, str) or not value or len(value) > cap or not value.isprintable():
+            out.append(f"{where} {key} must be one line of text, at most {cap} characters")
+        elif key == "url" and not re.fullmatch(r"https?://\S+", value):
+            out.append(f"{where} url must be an http or https address")
+    return out
+
+
+def load_rules(folder, number):
+    """({"rules": [...], "more": {type: count}}, problems) of folder/<number>.toml; no file is no entry and no
+    problem."""
+    nothing = {"rules": [], "more": {}}
+    path = Path(folder, f"{number}.toml")
+    if not path.is_file():
+        return nothing, []
+    data, broken = load(path)
+    if broken:
+        return nothing, [broken]
+    out = []
+    _unknown(data, ("rules", "more"), "", out)
+    entries = _tables(data, "rules", out)
+    more = data.get("more", {})
+    if not isinstance(more, dict) or not all(k in RULE_TYPES and type(v) is int and v > 0 for k, v in more.items()):
+        out.append("more must be a table of type = how many are not listed")
+        more = {}
+    seen = set()
+    for position, entry in enumerate(entries, 1):
+        where = f"rule {position}"
+        found = _rule(entry, where)
+        out += found
+        if not found:
+            if (entry["type"], entry["id"]) in seen:
+                out.append(f"{where} repeats {entry['type']} {entry['id']}")
+            seen.add((entry["type"], entry["id"]))
+    return (nothing if out else {"rules": entries, "more": more}), out
+
+
+def _rule_files(folder, label, skeletons, strict):
+    """strict: the package's own layer holds nothing else; a person's folder may."""
+    out = []
+    directory = Path(folder)
+    for path in sorted(directory.iterdir()) if directory.is_dir() else []:
+        if path.name == "_meta.json" or (not strict and path.suffix != ".toml"):
+            continue
+        if path.suffix != ".toml" or path.stem not in skeletons:
+            out.append(f"{label}/{path.name}: not a live technique ID")
+            continue
+        out += [f"{label}/{path.name}: {p}" for p in load_rules(directory, path.stem)[1][:20]]
+    return out
+
+
+def check(data_dir, refs=None, rules_dir=None):
+    """refs: the folder of harvested references; without one that is there, a "ref:" basis is checked for form only.
+    rules_dir: a private rules overlay to check too."""
     refs = REFS if refs is None else refs
     data_dir = Path(data_dir)
     skeletons = load_attack(data_dir)
@@ -783,6 +853,8 @@ def check(data_dir, refs=None):
                      {e["id"] for e in load_credits(data_dir, number)[0]})),
         *_credit_files(data_dir, skeletons),
         *_lol_files(data_dir, skeletons),
+        *_rule_files(data_dir / "rules", "rules", skeletons, True),
+        *([] if rules_dir is None else _rule_files(rules_dir, "private rules", skeletons, False)),
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
         *_case_files(data_dir, skeletons, modules, refs),
         *_folder(data_dir, "bindings", {p.stem for p in data_dir.glob("bindings/*.toml")}, "not a TOML file",

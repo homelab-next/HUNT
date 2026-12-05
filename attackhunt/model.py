@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HUNT_SECTIONS = ("hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind")
-SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS, "evasion", "lol", "sources")
+SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS, "evasion", "lol", "rules", "sources")
 DISPOSITIONS = ("confirm", "refute", "open")
 EXTERNAL_TACTICS = frozenset({"reconnaissance", "resource-development"})
 
@@ -185,6 +185,8 @@ class Technique:
             return self._detection(platform)
         if name == "lol":
             return self._lol(platform)
+        if name == "rules":
+            return self._rules()
         self.refuse_if_rejected()
         if name == "sources":
             return self._sources()
@@ -244,6 +246,30 @@ class Technique:
         named = ", ".join(f"{spec['title']} (github.com/{spec['repo']}, {spec['licence']})"
                           for source, spec in LOL_SOURCES.items() if any(e["source"] == source for e in entries))
         return "\n".join([*lines, f"From {named}. Names, kinds and ids only: the text is theirs, at the links."])
+
+    def _rules(self):
+        """The rules that point at the technique, the owner's first; references only. It needs no written plan, and a
+        rule names no platform here."""
+        entries, more = self.library.rules(self.id)
+        lines = []
+        for entry, private in entries:
+            said = [entry["status"], entry["source"], *([entry["licence"]] if "licence" in entry else [])]
+            by = f" by {entry['author']}" if "author" in entry else ""
+            lines.append(f"- {'PRIVATE ' if private else ''}[{entry['type']}] {entry['name']} ({', '.join(said)}){by}")
+            lines.append(f"  id {entry['id']}" + (f"  {entry['url']}" if "url" in entry else ""))
+            if "note" in entry:
+                lines.append(f"  note: {entry['note']}")
+        lines += [f"and {count} more {kind} rules not listed here" for kind, count in sorted(more.items())]
+        if not lines:
+            lines.append(f"none: no rule is listed for {self.id}")
+        under = []
+        for sub in self.subtechniques:
+            found, extra = self.library.rules(sub)
+            if found or extra:
+                under.append(f"{sub} ({len(found) + sum(extra.values())})")
+        if under:
+            lines.append(f"sub-techniques with rules: {', '.join(under)}")
+        return "\n".join(lines)
 
     def _sources(self):
         """Who the references behind the plan are from; the same for every platform."""

@@ -5,6 +5,7 @@ Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not k
 """
 
 import argparse
+import os
 import sys
 
 from . import checks, status
@@ -124,7 +125,9 @@ def parser():
     many = commands.add_parser("list", help="the techniques that match")
     for name in ("tactic", "evidence", "platform", "status"):
         many.add_argument(f"--{name}")
-    commands.add_parser("check", help="check the written files")
+    checked = commands.add_parser("check", help="check the written files")
+    for command in (one, checked):
+        command.add_argument("--rules-dir", help="your private rules overlay (also HUNT_RULES_DIR)")
     commands.add_parser("gaps", help="every recorded evasion gap, grouped by the data needed")
     cases = commands.add_parser("testcases", help="the public tests a test case can name")
     cases.add_argument("--list", required=True, metavar="ID", help="a technique's harvested test GUIDs and names")
@@ -136,12 +139,16 @@ def parser():
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    rules_dir = getattr(args, "rules_dir", None) or os.environ.get("HUNT_RULES_DIR") or None
     try:
         if args.command == "check":
-            problems = checks.check(args.data or DATA)
+            if rules_dir is not None and not os.path.isdir(rules_dir):
+                raise ValueError(f"the rules folder {rules_dir!r} is not there")
+            problems = checks.check(args.data or DATA, rules_dir=rules_dir)
             print("\n".join(problems) or "clean")
             return 1 if problems else 0
-        library = Library(args.data)
+        # only get reads rules: a bad HUNT_RULES_DIR stops nothing else
+        library = Library(args.data, rules_dir if args.command == "get" else None)
         if args.command == "get":
             return get(library, args)
         if args.command == "hash":
