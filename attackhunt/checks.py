@@ -9,6 +9,7 @@ import re
 import tomllib
 from pathlib import Path
 
+from . import gaps
 from .model import DISPOSITIONS, is_external, load_attack, same
 
 # caps in characters; "step" is look, suspicious and carry together
@@ -894,6 +895,44 @@ def _rule_files(folder, label, skeletons, strict):
     return out
 
 
+def _gap_files(data_dir, skeletons):
+    """The taxonomy of gap types and the assignment, for a data folder that has data/gaps/: every gap of a plan must
+    have a type of the taxonomy."""
+    if not (data_dir / "gaps").is_dir():
+        return []
+    types, faults = gaps.load_taxonomy(data_dir)
+    out = [f"gaps/taxonomy.toml: {fault}" for fault in faults]
+    binding = data_dir / "bindings" / "ocsf.toml"
+    entries = (load(binding)[0] or {}).get("evidence") if binding.is_file() else None
+    if isinstance(entries, dict):
+        classes = {e.get("class") for e in entries.values() if isinstance(e, dict)}
+        out += [f"gaps/taxonomy.toml: type {name!r}: the OCSF binding has no class {c!r}"
+                for name, entry in types.items() for c in entry["ocsf"] if c not in classes]
+    assigned, faults = gaps.load_assigned(data_dir)
+    out += [f"gaps/assigned.json: {fault}" for fault in faults]
+    out += [f"gaps/assigned.json: {name[:60]}: unknown type {kind[:40]!r}"
+            for name, kind in assigned.items() if kind not in types]
+    seen, unread = set(), set()
+    for path in sorted(data_dir.glob("techniques/*.toml")):
+        data = load(path)[0]
+        if data is None or path.stem not in skeletons:
+            unread.add(path.stem)
+            continue
+        entries = data.get("evasion", [])
+        for position, entry in enumerate(entries if isinstance(entries, list) else [], 1):
+            if not (isinstance(entry, dict) and entry.get("gap") is True
+                    and isinstance(entry.get("needs"), str) and isinstance(entry.get("how"), str)):
+                continue
+            name = gaps.key(path.stem, entry)
+            seen.add(name)
+            if name not in assigned:
+                out.append(f"techniques/{path.name}: evasion {position}: the gap has no type: "
+                           "run python3 -m attackhunt.gaps")
+    out += [f"gaps/assigned.json: {name[:60]}: no plan has this gap: run python3 -m attackhunt.gaps"
+            for name in assigned if name not in seen and name.partition(":")[0] not in unread]
+    return out
+
+
 def check(data_dir, refs=None, rules_dir=None):
     """refs: the folder of harvested references; without one that is there, a "ref:" basis is checked for form only.
     rules_dir: a private rules overlay to check too."""
@@ -914,6 +953,7 @@ def check(data_dir, refs=None, rules_dir=None):
                      {e["id"] for e in load_credits(data_dir, number)[0]})),
         *_credit_files(data_dir, skeletons),
         *_lol_files(data_dir, skeletons),
+        *_gap_files(data_dir, skeletons),
         *_rule_files(data_dir / "rules", "rules", skeletons, True),
         *([] if rules_dir is None else _rule_files(rules_dir, "private rules", skeletons, False)),
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),

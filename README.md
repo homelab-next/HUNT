@@ -124,13 +124,22 @@ importing again keeps it.
 ### Gaps: what a hunt cannot see
 
 `blind` says it in words; `evasion`, where a plan has it, says how a step is avoided and what would still show it.
-`gaps` lists every recorded gap across the plans, grouped by the data you would need.
+`gaps` ranks the types of missing data by the number of gaps and techniques they would touch, with the OCSF event
+classes that would hold such data; `--type` lists one type's gaps.
 
 ```sh
 python3 -m attackhunt get T1059.001 --section blind
 python3 -m attackhunt get T1059.001 --section evasion
 python3 -m attackhunt gaps
+python3 -m attackhunt gaps --type process-memory
 ```
+
+A gap's type is set by keyword rules over its "needs" words (`attackhunt/gaps.py`), from the first thing it names.
+The types are in `data/gaps/taxonomy.toml`, the result in `data/gaps/assigned.json`; no model is used. It is right
+about four times in five (a hand-read sample of 125 gaps the rules had not been tuned on: 99 right; the rules were
+then adjusted for those misses, which was not measured again), so read a type's
+list as a lead, not a count to the last gap. After writing or changing a gap run `python3 -m attackhunt.gaps`;
+`check` names a gap that has no type.
 
 ### Licences
 
@@ -162,7 +171,7 @@ python3 -m attackhunt get T1059.001                                       # the 
 python3 -m attackhunt get T1059.001 --section steps --platform windows
 python3 -m attackhunt list --tactic execution --evidence process-creation  # also --platform, --status
 python3 -m attackhunt check                                               # the written files
-python3 -m attackhunt gaps                                                # evasion gaps, by the data needed
+python3 -m attackhunt gaps                                                # evasion gaps, by type of missing data
 python3 -m attackhunt hash T1059.001 --binding synthetic-stack            # what a record names
 ```
 
@@ -187,7 +196,8 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
   `"all"`), `how` (what an adversary does differently, at the level a defender needs: no instructions, no commands),
   and exactly one of `still_seen` with `module` (what would still show it, in which evidence module) or `gap = true`
   with `needs` (the data it would take). `get ID --section evasion` shows it, a plan that has it shows it in `get`,
-  and `gaps` lists every gap across the plans grouped by `needs` (case and spacing ignored). The checks cannot tell a
+  and `gaps` groups every gap across the plans by the type of data `needs` names (`data/gaps/`; run
+  `python3 -m attackhunt.gaps` after changing one). The checks cannot tell a
   description from an instruction; review does. The plan's hash covers it and the modules it names.
 - `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`) and `[[test]]`
   (`plan_sha256`, `platform`, `binding`, `binding_sha256`, `data_build`, `runner`, `date`, `found_positive`,

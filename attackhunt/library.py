@@ -11,7 +11,7 @@ import sqlite3
 import weakref
 from pathlib import Path
 
-from . import checks, status as statuses
+from . import checks, gaps as gap_types, status as statuses
 from .model import Binding, Hunt, PlanRejected, Technique, UnknownBinding, UnknownTechnique, load_attack
 
 DATA = Path(__file__).parent / "data"
@@ -182,25 +182,18 @@ class Library:
         return technique
 
     def gaps(self):
-        """({needed data: [(ID, which step, how)]}, the rejected plans' IDs): every gap the evasion sections record.
+        """({type: [(ID, which step, needed data, how)]}, the rejected plans' IDs): every gap the evasion sections
+        record, under the type data/gaps/assigned.json gives it ("unclassified" for none).
 
-        The most wanted data first; case and spacing do not split a group.
+        The type with the most gaps first.
         """
-        found, rejected = {}, []
-        for path in sorted(self.data_dir.glob("techniques/*.toml")):
-            if path.stem not in self.skeletons:
-                continue
-            technique = self.technique(path.stem)
-            if technique.hunt is None:
-                rejected.append(path.stem)
-                continue
-            for entry in technique.hunt.evasion:
-                if entry.get("gap"):
-                    needs = " ".join(entry["needs"].split())
-                    found.setdefault(needs.lower(), (needs, []))[1].append(
-                        (path.stem, technique.defeated(entry), entry["how"]))
-        ordered = sorted(found.items(), key=lambda item: (-len(item[1][1]), item[0]))
-        return dict(group for _, group in ordered), rejected
+        assigned, _ = gap_types.load_assigned(self.data_dir)
+        entries, rejected = gap_types.of_plans(self)
+        found = {}
+        for name, technique, entry in entries:
+            found.setdefault(assigned.get(name, gap_types.UNCLASSIFIED), []).append(
+                (technique.id, technique.defeated(entry), " ".join(entry["needs"].split()), entry["how"]))
+        return dict(sorted(found.items(), key=lambda item: (-len(item[1]), item[0]))), rejected
 
     def _build_index(self):
         db = sqlite3.connect(":memory:")

@@ -8,7 +8,7 @@ import argparse
 import os
 import sys
 
-from . import checks, status
+from . import checks, gaps as gap_types, status
 from .library import DATA, Library
 from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
                     UnknownTechnique)
@@ -99,15 +99,35 @@ def testcases(library, args):
     return 0
 
 
-def gaps(library):
-    """Every gap across the plans, grouped by the data that would be needed."""
+def gap_head(types, kind, entries):
+    """One line for a type: its name, how much of the plans it covers, what it is."""
+    count, techniques = len(entries), len({entry[0] for entry in entries})
+    said = types.get(kind, {})
+    classes = ", ".join(said.get("ocsf", [])) or "none"
+    return (f"{kind}: {count} gap{'s' * (count != 1)}, {techniques} technique{'s' * (techniques != 1)}"
+            + (f"; {said['title']} (OCSF: {classes})" if said else ""))
+
+
+def gaps(library, kind=None):
+    """The types of missing data across the plans' gaps, the most wanted first; or one type's gaps."""
+    types, _ = gap_types.load_taxonomy(library.data_dir)
     found, rejected = library.gaps()
-    for needs, entries in found.items():
-        print(f"{needs} ({len(entries)})")
-        for number, which, how in entries:
-            print(f"  {number} {which}: {how}")
-    if not found:
-        print("no gap is recorded")
+    if kind is not None:
+        valid = sorted({*types, *found, gap_types.UNCLASSIFIED})
+        if kind not in valid:
+            raise ValueError(f"unknown gap type {kind!r}; valid: {', '.join(valid)}")
+        entries = found.get(kind, [])
+        if entries:
+            print(gap_head(types, kind, entries))
+        for number, which, needs, how in entries:
+            print(f"  {number} {which}: {how}\n    needs: {needs}")
+        if not entries:
+            print("no gap is recorded of this type")
+    else:
+        for name, entries in found.items():
+            print(gap_head(types, name, entries))
+        if not found:
+            print("no gap is recorded")
     if rejected:
         print(f"hunt: rejected plans not counted, run hunt check: {', '.join(rejected)}", file=sys.stderr)
         return 1
@@ -130,7 +150,8 @@ def parser():
     checked = commands.add_parser("check", help="check the written files")
     for command in (one, checked):
         command.add_argument("--rules-dir", help="your private rules overlay (also HUNT_RULES_DIR)")
-    commands.add_parser("gaps", help="every recorded evasion gap, grouped by the data needed")
+    missing = commands.add_parser("gaps", help="the evasion gaps, by the type of data that is missing")
+    missing.add_argument("--type", help="list one type's gaps")
     cases = commands.add_parser("testcases", help="the public tests a test case can name")
     cases.add_argument("--list", required=True, metavar="ID", help="a technique's harvested test GUIDs and names")
     of = commands.add_parser("hash", help="the hashes a review or test record names")
@@ -156,7 +177,7 @@ def main(argv=None):
         if args.command == "hash":
             return hashes(library, args)
         if args.command == "gaps":
-            return gaps(library)
+            return gaps(library, args.type)
         if args.command == "testcases":
             return testcases(library, args)
         for number in library.list(args.tactic, args.evidence, args.platform, args.status):

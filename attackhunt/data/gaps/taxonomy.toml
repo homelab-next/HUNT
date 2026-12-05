@@ -1,0 +1,104 @@
+# The types of missing data an evasion gap is grouped under. attackhunt/gaps.py gives each gap one of them from the
+# words of its "needs" (python3 -m attackhunt.gaps writes assigned.json). ocsf names the event classes of
+# bindings/ocsf.toml that would hold such data; an empty list means none of those classes does. The mapping is this
+# project's judgement: having the class does not close a gap, which usually asks for a record few producers write.
+
+[types.api-call-tracing]
+title = "API, system call and in-process telemetry"
+what = "Which calls a process made: interfaces, system calls, injection and messages between programs."
+ocsf = ["process_activity", "memory_activity", "module_activity", "kernel_activity"]
+
+[types.process-memory]
+title = "Process and kernel memory inspection"
+what = "Memory captures, images and scans, and records of memory writes or protection changes."
+ocsf = ["memory_activity"]
+
+[types.file-registry-audit]
+title = "Endpoint file and registry audit"
+what = "Who read or changed a file, registry value or attribute, including read auditing and disk records."
+ocsf = ["file_activity", "registry_key_activity", "registry_value_activity"]
+
+[types.integrity-baseline]
+title = "Comparison with a known state"
+what = "Baselines, vendor references, inventories, periodic snapshots and independent second records."
+ocsf = []
+
+[types.script-command-capture]
+title = "Script, command and session capture"
+what = "Script content, shell and console commands, keystrokes and session recording."
+ocsf = ["script_activity", "process_activity"]
+
+[types.host-process-records]
+title = "Process, module and connection records"
+what = "Which program, module or extension acted on a host, where those records do not exist or do not say."
+ocsf = ["process_activity", "module_activity", "network_activity"]
+
+[types.sample-analysis]
+title = "The sample or artefact itself"
+what = "The file, script or package as it was, and its analysis or a sandbox run."
+ocsf = ["osint_inventory_info"]
+
+[types.authentication-session]
+title = "Authentication and session detail"
+what = "Sign-ins, tickets, tokens, and what ties a session to a device or a person."
+ocsf = ["authentication"]
+
+[types.identity-directory]
+title = "Directory and identity-provider audit"
+what = "Directory queries, changes and replication data, federation and issuance records."
+ocsf = ["entity_management", "user_management", "group_management"]
+
+[types.network-content]
+title = "Network payload"
+what = "Decrypted traffic, request and response content, and packet captures."
+ocsf = ["http_activity", "network_activity"]
+
+[types.network-flow-dns]
+title = "Flow, DNS and off-host network records"
+what = "Connections, volumes and name lookups, often seen from a point away from the host."
+ocsf = ["network_activity", "dns_activity"]
+
+[types.service-app-logs]
+title = "Server-side and application logs"
+what = "What a service, database, broker or application records about the requests it served."
+ocsf = ["api_activity", "http_activity", "datastore_activity"]
+
+[types.saas-devops-audit]
+title = "SaaS and development platform audit"
+what = "Tenant audit, shared documents, add-ins, source control and pipeline history."
+ocsf = ["api_activity", "file_hosting"]
+
+[types.cloud-control-data]
+title = "Cloud control-plane and data-plane logs"
+what = "Cloud API and data access events, workload and container telemetry, billing."
+ocsf = ["api_activity", "datastore_activity"]
+
+[types.email-mailbox]
+title = "Email content and mailbox audit"
+what = "Messages and their content, mailbox item access and mail transport records."
+ocsf = ["email_activity"]
+
+[types.backup-virtualisation]
+title = "Backup, hypervisor and storage access"
+what = "Records of the layers under a system: hypervisor, backup and storage platforms."
+ocsf = []
+
+[types.firmware-hardware]
+title = "Hardware, firmware and boot"
+what = "Firmware and boot measurements, flash reads, management controllers."
+ocsf = []
+
+[types.physical-radio-device]
+title = "Physical, radio and peripheral"
+what = "Physical inspection, wireless and Bluetooth, ports, cameras and microphones."
+ocsf = ["peripheral_activity"]
+
+[types.people-third-party]
+title = "People, providers and outside parties"
+what = "Reports and confirmations from people, upstream providers, vendors and outside intelligence."
+ocsf = []
+
+[types.other]
+title = "Other"
+what = "Nothing the classifier's words match."
+ocsf = []

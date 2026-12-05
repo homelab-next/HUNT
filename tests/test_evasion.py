@@ -112,17 +112,14 @@ class GapsTest(Base):
         + GAP.replace("Script block text", "script  block TEXT") + GAP.replace("Script block text", "Memory content")}
     MODULES = MODULES
 
-    def test_every_gap_grouped_by_the_data_needed(self):
+    def test_every_gap_is_listed_and_without_a_taxonomy_none_has_a_type(self):
         code, out, err = self.hunt("gaps")
         self.assertEqual((code, err), (0, ""))
-        lines = out.splitlines()
-        heads = [line for line in lines if not line.startswith(" ")]
-        # the most wanted first; spelling and spacing do not split a group
-        self.assertEqual([h.lower() for h in heads], ["script block text (2)", "memory content (1)"])
-        first = lines[1:lines.index(heads[1])]
-        self.assertEqual([line.split()[0] for line in first], ["T1053.005", "T1059.001"])
-        self.assertIn("all steps", first[0])
-        self.assertNotIn("no new PowerShell process", out)
+        self.assertTrue(out.startswith("unclassified: 3 gaps, 2 techniques"), out)
+        listed = self.hunt("gaps", "--type", "unclassified")[1]
+        for needle in ("T1053.005 all steps", "needs: Memory content", "T1059.001 all steps"):
+            self.assertIn(needle, listed)
+        self.assertNotIn("no new PowerShell process", listed)
 
     def test_a_rejected_plan_is_named_and_none_is_said(self):
         (self.data / "techniques" / "T1053.005.toml").write_text("author = 1", encoding="utf-8")
