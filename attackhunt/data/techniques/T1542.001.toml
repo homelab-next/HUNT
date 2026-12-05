@@ -1,0 +1,93 @@
+author = "claude-sonnet-5-5"
+hypothesis = "System firmware (BIOS or UEFI) on a host or network device was modified so that code runs before the operating system and survives reinstallation."
+benign = "Vendor and management tools flash firmware in patch cycles, from a deployment agent, with signed packages, across many identical models, to published versions. Some hardware makers use the Windows platform binary table to start their own agent (wpbbin.exe) at every boot: check the signer and that the same model ships it. Secure boot is also turned off by technicians for imaging."
+blind = "A modified chip can report the old version. Physical programming leaves no host record. The operating system rarely records flash writes. Reading flash needs privileged tooling and a known good image, which some vendors do not publish."
+next = ["T1542.002", "T1542.003", "T1495", "T1553.006", "T1601", "T1014"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "firmware-modification"
+need = "helpful"
+platform = "Windows"
+why = "only a firmware measurement shows the change"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "drive-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Executions of firmware flash or configuration utilities and loads of their low-level drivers, with parent and account. Compare with the patch tooling's usual path."
+suspicious = "A flash tool or hardware-access driver run by an interactive user or script, from a temporary folder, or on a single host outside a cycle."
+carry = "Tool, hash, driver, command line, account."
+basis = "analytic:AN0275"
+
+[[steps]]
+platform = "Windows"
+look = "wpbbin.exe in System32: when it appeared, its signer and its execution. The file is written from a firmware table at boot."
+suspicious = "An unsigned or unfamiliar wpbbin.exe, one on a model whose peers have none, or one that returns after deletion and reboot."
+carry = "File hash, signer, host model, firmware version."
+basis = "ref:sigma:e94b9ddc-eec5-4bb8-8a58-b9dc5f4e185f"
+
+[[steps]]
+platform = "Windows"
+look = "Compare firmware version, vendor, date and secure boot state across inventory snapshots and peer models."
+suspicious = "A version that matches no vendor release, a downgrade, or secure boot disabled with no ticket."
+carry = "Host, old and new values, window of change."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "For hosts still in doubt, read the flash with a firmware analysis tool and compare modules with the vendor image."
+suspicious = "Added or altered boot or runtime modules; flash write protection off."
+carry = "Dump hash, differing modules."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Device logs and configuration history for firmware transfers (TFTP, FTP, SCP) and upgrade commands, with the session that issued them."
+suspicious = "A transfer from a host that is not the management server, or an upgrade outside a window."
+carry = "Device, image name, source address, user."
+basis = "analytic:AN0276"
+
+[[steps]]
+platform = "Network Devices"
+look = "Boot image and firmware variables, running version, and image hash checked against the vendor's published value; unplanned reloads."
+suspicious = "A boot path pointing to an unfamiliar file, a hash mismatch, or a reload soon after the change."
+carry = "Image file, hash, reload time."
+basis = "analytic:AN0276"
+
+[disposition]
+confirm = "A flash dump or boot-time component differs from the vendor image, or a flash operation has no owner and unexplained boot behaviour follows."
+refute = "Firmware matches the vendor release for the model, and any flashing matches a recorded update."
+open = "Version looks right but no dump or reference exists. Take a flash image offline and compare with an identical clean unit."

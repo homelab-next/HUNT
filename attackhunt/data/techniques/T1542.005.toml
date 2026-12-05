@@ -1,0 +1,53 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A network device was set to boot its operating system from a TFTP server, so that it loads an unauthorised image."
+benign = "Some sites netboot on purpose, and technicians use TFTP to recover or upgrade devices. That uses the documented server and image names, a change record and a vendor-matching hash. TFTP is also used for configuration backups and phone provisioning: look at file names and direction."
+blind = "An image already running may hide the change in its own output. Changes at the console or ROM monitor prompt may not be logged. TFTP flows on unmonitored segments are missed."
+next = ["T1542.004", "T1601", "T1078", "T1557"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Running and startup configuration, command accounting and diffs for boot system tftp, config-register changes and boot variables."
+suspicious = "A TFTP boot line that is new, or points outside the management network."
+carry = "Device, server, image name, user, source address."
+basis = "analytic:AN1603"
+
+[[steps]]
+platform = "Network Devices"
+look = "Boot messages and show version output for the source of the system image."
+suspicious = "The image loaded from a network server where peers boot from local flash."
+carry = "Image path, boot time, reason for reload."
+basis = "analytic:AN1603"
+
+[[steps]]
+platform = "Network Devices"
+look = "TFTP flows to or from network devices, especially around reloads."
+suspicious = "Image-sized transfers from an unknown server or a user workstation."
+carry = "Server address, file, bytes, time."
+basis = "ref:splunk:cc590c66-f65f-48f2-986a-4797244762f8"
+
+[[steps]]
+platform = "Network Devices"
+look = "Verify the running and served images against vendor hashes."
+suspicious = "A mismatch, or a file that changed on the legitimate TFTP server."
+carry = "Hashes, server file times, who wrote them."
+basis = "writer"
+
+[disposition]
+confirm = "A device boots or is set to boot from an unapproved server or an image whose hash is not the vendor's."
+refute = "Server, image and hash are the approved ones and the change is recorded."
+open = "The setting exists but the server or image is gone. Preserve the running image and configuration and verify them with the vendor."

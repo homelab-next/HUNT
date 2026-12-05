@@ -1,0 +1,84 @@
+author = "claude-sonnet-5-5"
+hypothesis = "The boot sectors, EFI system partition or boot loader of a host were altered so that attacker code runs before the operating system kernel."
+benign = "Feature updates, bootloader and kernel packages, disk encryption, dual-boot installs, imaging, backup and partition tools all write here. Judge by the writing process, its signer and a matching update or ticket; the same new file hash on many patched hosts is servicing. Administrators set test signing on driver development machines only."
+blind = "Raw disk writes are often not recorded. A running bootkit can show clean content to reads from the live system, so check offline. Changes made from other boot media leave nothing. Firmware implants below the disk are not covered."
+next = ["T1542.001", "T1561.002", "T1553.006", "T1014", "T1495"]
+
+[[evidence]]
+id = "drive-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+why = "mount and boot configuration commands"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+why = "disk and boot loader tools are commands"
+
+[[steps]]
+platform = "Windows"
+look = "Raw access to the physical drive or volume by processes, stacked by image across hosts."
+suspicious = "An unsigned, rare or user-launched process opening the boot disk raw, outside backup, encryption and disk tools."
+carry = "Process, hash, device path, account."
+basis = "analytic:AN0428"
+
+[[steps]]
+platform = "Windows"
+look = "The EFI system partition being mounted (mountvol with /s, or partition tools giving it a letter) and files then written there, including bootmgfw.efi and new .efi files."
+suspicious = "A user or script mounts it and writes or replaces loaders; files with a name or signer unlike the vendor's."
+carry = "Writer process, file path, hash, signer."
+basis = "ref:hearth:H421"
+
+[[steps]]
+platform = "Windows"
+look = "Boot configuration changes: bcdedit setting testsigning, nointegritychecks, safe boot or a new loader path; secure boot state changes."
+suspicious = "Integrity checks weakened or a loader entry added before a reboot."
+carry = "Command, parent, reboot time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Offline or trusted-media comparison of MBR, VBR and ESP files with known good copies from the same build."
+suspicious = "Changed boot code with an unchanged partition table, or extra code in unused sectors."
+carry = "Sector and file hashes."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "dd or other writers aimed at disk devices; grub-install, efibootmgr, update-initramfs or dracut run by hand."
+suspicious = "Writes to the first sectors, a new boot entry or order, or an initrd rebuilt with no kernel package change."
+carry = "Command, audit user id, target device, parent."
+basis = "analytic:AN0429"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to /boot and the EFI mount (loaders, grub configuration, kernel, initrd) that no package transaction explains; verify against package checksums."
+suspicious = "Modified or removed .efi files, changed kernel command line, initrd differing from a rebuild."
+carry = "File, hashes, writer, time."
+basis = "analytic:AN0429"
+
+[disposition]
+confirm = "Boot sectors or boot files differ from known good copies, written by something that is not an updater or installer."
+refute = "Hashes and signatures match vendor files and the write ties to an update, encryption or imaging task."
+open = "A raw write or ESP mount is seen but content cannot be verified. Image the disk offline and compare."

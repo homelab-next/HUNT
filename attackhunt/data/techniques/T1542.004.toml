@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A network device's ROM monitor was replaced with an unauthorised image so that attacker code loads at every boot."
+benign = "ROM monitor upgrades are rare but real: vendor advisories and hardware refreshes call for them. They use the vendor's published file and hash, follow a change record, and are applied to every device of the model."
+blind = "A malicious ROM monitor can falsify version and verification output. Console or physical installation leaves nothing in remote logs. Without off-device syslog and configuration history the upload is invisible."
+next = ["T1542.005", "T1601", "T1078", "T1495"]
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Syslog and command accounting for upgrade rom-monitor and boot variable commands; the user, line and source address."
+suspicious = "Issued outside a window, by an unusual account or from a non-management host."
+carry = "Device, user, source, command, file name."
+basis = "analytic:AN0497"
+
+[[steps]]
+platform = "Network Devices"
+look = "File copies to the device before it: TFTP, FTP or SCP flows and files left in flash."
+suspicious = "A ROM image fetched from an address that is not the image server."
+carry = "Source address, file, hash, time."
+basis = "analytic:AN0497"
+
+[[steps]]
+platform = "Network Devices"
+look = "Reloads, crash files and boot messages not tied to maintenance."
+suspicious = "A reload shortly after an image transfer, or boot text that differs from peers."
+carry = "Reload reason, time, uptime."
+basis = "analytic:AN0497"
+
+[[steps]]
+platform = "Network Devices"
+look = "Compare the ROM monitor version on each device (show rom-monitor, show version) with the fleet and vendor releases, and verify the image file hash."
+suspicious = "One device differs, or reports a version never deployed."
+carry = "Version, hash, device serial."
+basis = "writer"
+
+[disposition]
+confirm = "A ROM monitor image or upgrade that the vendor and change records cannot account for."
+refute = "Version and file hash match the vendor release applied under an approved change."
+open = "The version looks right but the history is missing. Collect a memory or ROM image with the vendor's help."

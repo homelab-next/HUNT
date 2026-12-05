@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "The firmware of a hardware component (disk, network card, controller or other device) was replaced or altered to keep code below the operating system."
+benign = "Firmware update services, storage and server management agents and technicians flash drives, cards and controllers. Updates are vendor signed, hit every unit of a model, match release notes and a window. Linux logs ordinary firmware load failures for missing driver files, and inventory tools query device identity without writing."
+blind = "Most component firmware cannot be read back or verified from the host, and a malicious one can report any version. Updates may leave no operating system record. Devices moved between hosts carry it with them. This hunt usually sees only the delivery."
+next = ["T1542.001", "T1542.003", "T1495", "T1014", "T1553.006"]
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+why = "flashing tools are run as commands"
+
+[[evidence]]
+id = "firmware-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+why = "the flashing tool is a process"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "New or rare driver loads that give hardware access or belong to a storage or network device, with signer and the process that installed them."
+suspicious = "A signed but little-used or known-vulnerable driver loaded from a writable folder, followed by no matching software install."
+carry = "Driver hash, signer, service name, installer."
+basis = "analytic:AN0916"
+
+[[steps]]
+platform = "Windows"
+look = "Vendor flash utilities and update packages executed, with parent, account and target device."
+suspicious = "Run outside the update agent, on one host, with a firmware file of unknown origin."
+carry = "Command line, firmware file hash, device."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Commands that write device firmware: nvme fw-download and fw-commit, hdparm with a firmware download option, ethtool flashing, vendor flashers, fwupdmgr installing local files."
+suspicious = "Run by hand or script on production hosts with no maintenance record, firmware file in a temporary directory."
+carry = "Command, audit user id, device node, file hash."
+basis = "analytic:AN0917"
+
+[[steps]]
+platform = "Linux"
+look = "Raw pass-through ioctl or sysfs access to storage or PCI devices by processes other than management tools; kernel messages about device resets or firmware after it."
+suspicious = "An unknown binary issuing raw device commands, then a device reset or changed revision."
+carry = "Process, device, kernel messages."
+basis = "analytic:AN0917"
+
+[[steps]]
+platform = "macOS"
+look = "Firmware tool execution and third-party kernel or driver extension loads."
+suspicious = "An unsigned or unexpected extension for a hardware device, or a flasher run outside system updates."
+carry = "Extension, signer, process, device."
+basis = "analytic:AN0918"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory device model and firmware revision over time and across identical hosts."
+suspicious = "One unit on a revision the vendor never published, or a revision that changed without an update."
+carry = "Serial, revision history, host."
+basis = "analytic:AN0916"
+
+[disposition]
+confirm = "An unapproved firmware write to a device, or a device whose firmware fails vendor verification."
+refute = "The write is the vendor's signed update under change control, and versions match the release."
+open = "A flashing tool ran but the device cannot be verified. Isolate the hardware and consider replacing it and sending it to the vendor."
