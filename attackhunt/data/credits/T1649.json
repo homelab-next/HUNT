@@ -1,0 +1,68 @@
+{
+ "technique": "T1649",
+ "references": [
+  {
+   "id": "hearth:H154",
+   "source": "THORCollective/HEARTH",
+   "name": "Threat actors with local-admin access to an Enterprise CA host are modifying `HKLM\\SYSTEM\\CurrentControlSet\\Services\\CertSvc\\Configuration\\<CAName>\\Au [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H154.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H155",
+   "source": "THORCollective/HEARTH",
+   "name": "Threat actors are submitting stolen or forged user certificates (from ESC1 abuse, shadow credentials, or extracted PFX) to a Domain Controller via PKI [cut]",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H155.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:58c0bff0-40a0-46e8-b5e8-b734b84d2017",
+   "source": "SigmaHQ/sigma",
+   "name": "Certificate Exported From Local Certificate Store",
+   "author": "Zach Mathis",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/certificate_services_client_lifecycle_system/win_certificateservicesclient_lifecycle_system_cert_exported.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:905d5692-6d7c-432f-bc7e-a6b4f464d40e",
+   "source": "splunk/security_content",
+   "name": "Windows Steal Authentication Certificates CryptoAPI",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_steal_authentication_certificates_cryptoapi.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:9b1a5385-0c31-4c39-9753-dc26b8ce64c2",
+   "source": "splunk/security_content",
+   "name": "Windows Steal Authentication Certificates Certificate Issued",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_steal_authentication_certificates_certificate_issued.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:a2f4cc7f-6503-4078-b206-f83a29f408a7",
+   "source": "splunk/security_content",
+   "name": "Windows Steal Authentication Certificates CS Backup",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_steal_authentication_certificates_cs_backup.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:f0306acf-a6ab-437a-bbc6-8628f8d5c97e",
+   "source": "splunk/security_content",
+   "name": "Windows Steal Authentication Certificates - ESC1 Authentication",
+   "author": "Steven Dick",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_steal_authentication_certificates___esc1_authentication.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

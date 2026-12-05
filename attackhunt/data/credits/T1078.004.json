@@ -1,0 +1,59 @@
+{
+ "technique": "T1078.004",
+ "references": [
+  {
+   "id": "hearth:B072",
+   "source": "THORCollective/HEARTH",
+   "name": "Baseline of EC2 instance-role credential use - which source addresses, networks, API actions and regions each instance profile legitimately appears from, so a session used off its instance is visible",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Embers/B072.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H428",
+   "source": "THORCollective/HEARTH",
+   "name": "Third-party app service principal signing in from outside its vendor's egress, then reading mail and files across many users with an app-only token",
+   "author": "Joshua Strickland",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H428.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H475",
+   "source": "THORCollective/HEARTH",
+   "name": "A revoked identity keeps working: successful API calls and resource access by a cloud principal after the moment it was disabled, deleted or had its sessions revoked",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H475.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H536",
+   "source": "THORCollective/HEARTH",
+   "name": "One stolen AWS access key spread across residential, ISP, or Tor exits per request, moving from cross-service discovery to Secrets Manager or SSM secret reads or a new access key",
+   "author": "Joshua Strickland",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H536.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:53bb4f7f-48a8-4475-ac30-5a82ddfdf6fc",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential MFA Bypass Using Legacy Client Authentication",
+   "author": "Harjot Singh, '@cyb3rjy0t'",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/azure/signin_logs/azure_ad_suspicious_signin_bypassing_mfa.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:77caf516-34e5-4df9-b4db-20744fea0a60",
+   "source": "SigmaHQ/sigma",
+   "name": "AWS Successful Console Login Without MFA",
+   "author": "Thuya@Hacktilizer, Ivan Saakov",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/cloud/aws/cloudtrail/aws_cloudtrail_console_login_success_without_mfa.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

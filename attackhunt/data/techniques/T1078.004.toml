@@ -1,0 +1,124 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone holds working credentials, keys or tokens for a cloud, identity provider or SaaS account and is using it as its owner would, from somewhere or for something the owner does not."
+benign = "Travel, mobile carriers, VPN and proxy egress changes move users' addresses. Automation, backup and posture tools call many APIs from vendor networks. Federated console logins can show no MFA at the cloud side because the identity provider did it. New staff, role changes and migrations create first-time actions. Check the device, session and ticket, the vendor's published egress, and whether the same action recurs on schedule."
+blind = "A token or session replayed through the owner's own device or egress looks normal. Data-plane reads are often not logged unless switched on. Sign-in logs may be sampled by licence or kept only weeks. Activity by the provider's support staff or in tenants you do not log is not seen. This does not show how the credential was obtained."
+next = ["T1098.001", "T1098.003", "T1110.003", "T1110.004", "T1528", "T1550.001", "T1530", "T1136.003"]
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Successful sign-ins per account against its own 30 days or more: address network and country, device, client application, user agent, MFA result. Include non-interactive and service principal sign-in logs, not only interactive ones."
+suspicious = "New network and new device together; single factor where MFA is normal; legacy protocol clients (e.g. user agent BAV2ROPC); device code flow from a user who never used it; success after a run of failures or denied MFA prompts."
+carry = "Account, address, device, application, session and token identifiers, time."
+basis = "analytic:AN1503"
+
+[[steps]]
+platform = "Identity Provider"
+look = "What the session did next in the directory: MFA method or device registration, credential added to an application, consent grant, role assignment, policy change."
+suspicious = "A new authentication method, device or secret minutes to hours after an unfamiliar sign-in, or activity by an account after it was disabled or had sessions revoked (allow for token lifetime)."
+carry = "Change record, actor session, object changed, new credential identifiers."
+basis = "ref:hearth:H475"
+
+[[steps]]
+platform = "IaaS"
+look = "Console and API use per principal and access key: ConsoleLogin, AssumeRole, source network, region, user agent, API names. Long-term keys (AKIA in AWS) and temporary role keys (ASIA) behave differently; baseline each."
+suspicious = "A key used from a network it never used; root account use; console login without MFA by a non-federated user; one key from many networks in minutes; a workload role's credentials used from outside the workload's addresses."
+carry = "Principal, access key ID, role session name, source address, region, first and last call."
+basis = "analytic:AN1504"
+
+[[steps]]
+platform = "IaaS"
+look = "First-seen API actions and services per principal: identity discovery (GetCallerIdentity, ListAccessKeys), secret reads, CreateUser, CreateAccessKey, role or policy edits, logging changes, with denied calls."
+suspicious = "Bursts of enumeration with many access-denied errors, then secret reads or new credentials, by a principal whose history is a narrow set of calls."
+carry = "Actions, resources, errors, new users or keys created."
+basis = "ref:hearth:H536"
+
+[[steps]]
+platform = "SaaS"
+look = "Application audit logs for the signed-in user or integration: downloads, reads, exports, sharing changes. Compare volume and breadth with that account's history and with peers."
+suspicious = "Many files or mailboxes read far above the local norm; external or anonymous sharing set; an app-only identity signing in outside its vendor's usual networks and then reading across many users."
+carry = "Account or app ID, objects touched, bytes or counts, recipients, source."
+basis = "ref:hearth:H428"
+
+[[steps]]
+platform = "SaaS"
+look = "Service and shared accounts in each SaaS product: sign-in method, source and client over time."
+suspicious = "A non-human account that starts signing in interactively, from a user-type network, or with a legacy or password-only method after months of token use, or a dormant account waking."
+carry = "Account, owner on record, source, client, time of change."
+basis = "analytic:AN1505"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail and office suite sign-ins and the actions after them: mailbox access, inbox rules, forwarding, bulk file access, sharing links."
+suspicious = "Unfamiliar sign-in followed by new forwarding or hiding rules, mailbox sync from an unknown client, searches or downloads unlike the user, or phishing sent from the account."
+carry = "User, session ID, address, client, rule contents, files and recipients."
+basis = "analytic:AN1506"
+
+[disposition]
+confirm = "The owner or application team denies the session or key use, or it comes from infrastructure with no explanation and goes on to add credentials, raise privilege or take data."
+refute = "The owner confirms device, place and task, or the source and calls match a registered integration or deployment pipeline and its change record."
+open = "Source is a shared VPN or cloud range and the owner cannot be reached, or action logs were not enabled. Revoke sessions if risk is high, and keep watching the account and key."

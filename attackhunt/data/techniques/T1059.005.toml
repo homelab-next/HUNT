@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran Visual Basic code of theirs: a VBScript file or stub, a VBA macro in a document or mail client, or compiled-on-host VB, to start further activity."
+benign = "Logon scripts, inventory and printer-mapping VBS, finance macros and old line-of-business tools are normal: stable paths on shares or program folders, same content on many hosts, parent is logon or a scheduled job. Developers compile VB with vbc.exe under a build tool. Management consoles and add-ins load script libraries. Read the script and check where it came from."
+blind = "Macro and VBScript content is not recorded by process logging; a macro acting only inside the application starts no child. COM objects can make work appear under another parent such as WmiPrvSE or an already running process. Deleted scripts may be unrecoverable. JScript and PowerShell are sibling techniques."
+next = ["T1204.002", "T1566.001", "T1059.001", "T1059.007", "T1218.005", "T1047", "T1137.006"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Linux"
+
+[[steps]]
+platform = "Windows"
+look = "wscript.exe and cscript.exe launches: script path, //E: engine switch, parent. Stack by script name and path."
+suspicious = "Scripts under Temp, Downloads, AppData, ProgramData or an extracted archive; double or non-script extensions run with //E:; .vbe encoded files; parent is mail, browser, archive tool or remote-support client."
+carry = "Command line, script file and hash, how it arrived, user."
+basis = "ref:sigma:99b7460d-c9f1-40d7-a316-1f36f61d52ee"
+
+[[steps]]
+platform = "Windows"
+look = "Children and connections of script hosts, office programs and mshta.exe."
+suspicious = "cmd, PowerShell, rundll32, regsvr32, schtasks or certutil as a child; outbound connections or executables written. Rare for that parent in your own history."
+carry = "Child commands, destinations, dropped files, document opened."
+basis = "analytic:AN0209"
+
+[[steps]]
+platform = "Windows"
+look = "VBA or script engine libraries (vbe7.dll, vbscript.dll) loaded into processes that rarely use them; office documents with macros arriving from mail or internet."
+suspicious = "mmc.exe or an unfamiliar program loading vbscript.dll; macro runtime loading when a freshly downloaded document opens, followed by activity."
+carry = "Process, module, document path and origin."
+basis = "ref:sigma:a9c73e8b-3b2d-4c45-8ef2-5f9a9c9998ad"
+
+[[steps]]
+platform = "Windows"
+look = "Registry writes that weaken macro safety: AccessVBOM and VBAWarnings under the Office Security keys; Outlook VBA project file (VbaProject.OTM) writes."
+suspicious = "A change by a script or office process just before further activity, hidden office instances, or a VBA project written by something other than the mail client."
+carry = "Value, old and new data, writer, user."
+basis = "ref:hearth:H531"
+
+[[steps]]
+platform = "Windows"
+look = "VB compiled on the host: vbc.exe runs with their parent, source and output paths."
+suspicious = "vbc.exe started by a script host, office program or other non-build parent, compiling from a temporary folder and running the output."
+carry = "Source and output files, response file, hashes."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Office for Mac child processes and file writes after a document opens; script and shell commands launched from macros; any Wine-run script host."
+suspicious = "Word or Excel starting osascript, sh, python or curl, or writing a LaunchAgent or executable."
+carry = "Document, child commands, files, destinations."
+basis = "analytic:AN0210"
+
+[[steps]]
+platform = "Linux"
+look = "Mono, dotnet or Wine processes that compile or run VB source or VBScript."
+suspicious = "Such runtimes on hosts with no development or Office emulation role, run from /tmp or by a service account, with network or shell children."
+carry = "Command line, source file, user, parent."
+basis = "analytic:AN0211"
+
+[disposition]
+confirm = "VB code from a delivery path or unknown author starts interpreters, downloads, persists or contacts outside hosts, with no business owner."
+refute = "The script or macro is a known business or admin tool: same hash across hosts, expected location and parent, and its content matches its purpose."
+open = "Script is obfuscated or deleted, or a macro ran with no children. Recover the document or script, extract the code and examine it before closing."

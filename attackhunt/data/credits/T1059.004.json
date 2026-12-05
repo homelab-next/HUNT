@@ -1,0 +1,50 @@
+{
+ "technique": "T1059.004",
+ "references": [
+  {
+   "id": "hearth:M077",
+   "source": "THORCollective/HEARTH",
+   "name": "Who is at the keyboard: scoring shell sessions on inter-command spacing, so a median gap of 1.4 seconds separates an agent from the human operator who handed it the session",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M077.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:738d9bcf-6999-4fdb-b4ac-3033037db8ab",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Reverse Shell Command Line",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/builtin/lnx_shell_susp_rev_shells.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:36b10ca8-5493-4e78-adc0-9866bf43287c",
+   "source": "splunk/security_content",
+   "name": "Linux Auditd Shell from Web or Application Directory",
+   "author": "Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_auditd_shell_from_web_or_application_directory.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:543a973e-83cf-4d37-9562-9e16c99d3969",
+   "source": "splunk/security_content",
+   "name": "Linux Auditd Shell Execution by Non-User Account",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_auditd_shell_execution_by_non_user_account.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:637b603e-1799-40fd-bf87-47ecbd551b66",
+   "source": "splunk/security_content",
+   "name": "Linux Decode Base64 to Shell",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_decode_base64_to_shell.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

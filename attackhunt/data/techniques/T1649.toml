@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone exported, stole, wrongly enrolled or forged a certificate and private key so they can authenticate as a user, computer or application."
+benign = "Autoenrollment, device management, VPN and Wi-Fi onboarding, web server renewal and key backup request and export certificates routinely. Smart card, Windows Hello and workload sign-ins use certificate authentication. Developers add application certificates through pipelines. Compare requester, subject, template, source host and timing with what each has done before."
+blind = "A key file already copied elsewhere can be used with no further host trace. Certificates forged with a stolen CA key leave no issuance record. CA and certificate API logs are often off. Offline export from disk or backup is invisible. Adding key credentials to directory objects or tampering with templates is only partly covered."
+next = ["T1550", "T1558", "T1078.002", "T1552.004", "T1098.001", "T1003.006"]
+
+[[evidence]]
+id = "active-directory-credential-request"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "certificate-registration"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Windows"
+look = "CA issuance: Security 4886 (request) and 4887 (issued) on certification authorities, needing CA auditing. Compare requester with subject and alternative name, template, requesting host."
+suspicious = "Requester and subject alternative name differ; a low-privilege account obtaining a certificate for an administrator or domain controller; a template that account never used; enrollment-agent requests."
+carry = "Request ID, requester, subject, SAN, template, serial, source."
+basis = "ref:splunk:f0306acf-a6ab-437a-bbc6-8628f8d5c97e"
+
+[[steps]]
+platform = "Windows"
+look = "Certificate logon: 4768 on domain controllers with certificate issuer, serial or thumbprint fields filled. Match each to an issuance record; baseline source addresses per account."
+suspicious = "An account's first certificate logon, a source that is not its device, a serial or issuer the CA never issued, or logon soon after an odd request."
+carry = "Account, source, certificate serial and issuer, time."
+basis = "ref:hearth:H155"
+
+[[steps]]
+platform = "Windows"
+look = "Export on hosts: certutil -exportPFX, Export-PfxCertificate, Mimikatz crypto:: commands, Certify or Certipy; .pfx or .p12 files written; certificate client log 1007 (exported), CAPI2 70 (private key acquired, if enabled)."
+suspicious = "Export by a user or process with no certificate duty, from a remote session, into a temporary folder or share."
+carry = "Command, store, thumbprint, output file, account."
+basis = "ref:sigma:58c0bff0-40a0-46e8-b5e8-b734b84d2017"
+
+[[steps]]
+platform = "Windows"
+look = "On CA servers: backups (4876, certutil -backup or -backupKey), reads of the CA key, audit filter changes (4885), unusual logons."
+suspicious = "A CA backup outside the backup schedule or account, or auditing reduced shortly before certificate activity."
+carry = "Account, logon ID, files produced and where they went."
+basis = "ref:splunk:a2f4cc7f-6503-4078-b206-f83a29f408a7"
+
+[[steps]]
+platform = "Linux"
+look = "openssl pkcs12 or keytool commands and reads of private key and keystore files (/etc/ssl/private, /etc/pki, ~/.pki/nssdb)."
+suspicious = "Reads by an interactive user or process that is not the owning service; keys bundled, archived or copied off the host."
+carry = "Key file, process, user, destination."
+basis = "analytic:AN0672"
+
+[[steps]]
+platform = "macOS"
+look = "security find-certificate, export or dump commands; processes reading keychain files in user and system Library folders."
+suspicious = "Exports by scripts, remote sessions or unsigned apps, or keychain files copied or archived."
+carry = "Command, keychain, process signer, output."
+basis = "analytic:AN0673"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Audit entries adding or updating certificate credentials on applications and service principals; token-signing certificate and federation changes."
+suspicious = "A certificate added by an account that does not own the app, especially a privileged app, then sign-ins with it from a new source; an unplanned signing certificate or trust change."
+carry = "Actor, application, key ID, thumbprint, validity, later sign-ins."
+basis = "analytic:AN0674"
+
+[disposition]
+confirm = "A certificate or key was obtained or exported by someone with no right to that identity, or is used to sign in from a place the owner does not use, or has no issuance record."
+refute = "Issuance, export or credential change matches autoenrollment, renewal, backup or a change record, and later logons come from the expected device or workload."
+open = "An odd request or export with no observed use. Treat the certificate as exposed: record its serial, consider revocation, and watch for logons until it expires."

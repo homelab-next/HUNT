@@ -1,0 +1,79 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or redirected a Run key value or a Startup folder item so that their program starts every time a user logs on to a Windows host."
+benign = "Chat, sync, VPN, update and driver software registers itself here, often from the user profile: signed, installed by an installer, same value name and path on many hosts. RunOnce is used by setups and removed after a restart. Administrators set values through policy. StartupApproved changes when a user toggles startup items. Judge by the target file, its signer, who wrote the value and how many hosts have it."
+blind = "Without registry auditing only the current state is visible. Offline hive edits log nothing. A legitimate target with a replaced file or side-loaded library looks unchanged. Other users' hives are unread until loaded. Winlogon values, Active Setup, services and scheduled tasks are other techniques."
+next = ["T1547.004", "T1053.005", "T1543.003", "T1546.015", "T1112", "T1204.002"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Values set under CurrentVersion\\Run, RunOnce, RunOnceEx and Policies\\Explorer\\Run, in HKLM, each user hive and WOW6432Node. Stack value name and data across hosts."
+suspicious = "Rare data pointing into AppData, Temp, ProgramData, Users\\Public or PerfLogs; script hosts, rundll32, mshta or PowerShell with encoded or remote content; a name imitating Windows; RunOnce names starting with * (also runs in safe mode)."
+carry = "Hive and user, value, data, writing process, time, host."
+basis = "analytic:AN1032"
+
+[[steps]]
+platform = "Windows"
+look = "Who wrote the value: reg.exe add, PowerShell Set-ItemProperty or New-ItemProperty, regedit /s imports, or a program writing directly."
+suspicious = "A writer started by an office program, browser, script host or archive tool, or a binary in a writable folder registering its own path. No installer in the ancestry."
+carry = "Writer command line, parent chain, signer, logon ID."
+basis = "ref:splunk:d45cc449-f293-4b09-9f7c-611a01e159f4"
+
+[[steps]]
+platform = "Windows"
+look = "Files created in the per-user Startup folder (AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup) and the all-users one under ProgramData. Resolve .lnk and .url targets."
+suspicious = "Executables, scripts or shortcuts written by a script host, document application, archive tool or network logon; a shortcut whose target runs a download or encoded command."
+carry = "File path, hash, creator process, shortcut target and arguments."
+basis = "analytic:AN1032"
+
+[[steps]]
+platform = "Windows"
+look = "Startup folder redirection: the Startup and Common Startup values under Explorer\\User Shell Folders and Shell Folders."
+suspicious = "Either value pointing anywhere other than the standard Startup path, except where folder redirection policy explains it on many hosts."
+carry = "Old and new path, writer, files now in the new folder."
+basis = "ref:sigma:9c226817-8dc9-46c2-a58d-66655aafd7dc"
+
+[[steps]]
+platform = "Windows"
+look = "Indirect entries: values whose data is a signed launcher plus a URI, environment variable or registry read. Follow Software\\Classes handlers, CLSID entries and referenced values to the real command."
+suspicious = "explorer.exe opening an unfamiliar custom protocol, or a command that only reads and runs content kept in another variable or registry value."
+carry = "Full resolution chain, every key and file in it."
+basis = "ref:hearth:H345"
+
+[[steps]]
+platform = "Windows"
+look = "Execution at logon: processes launched by explorer.exe shortly after logon that match an autorun entry; Shell-Core operational 9707 and 9708 record Run key commands starting and finishing."
+suspicious = "The entry's program starts shells or interpreters, makes outbound connections, or drops files; it first appeared after a suspect download or remote session."
+carry = "Child commands, destinations, hashes, accounts affected."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Current state across hosts: collect all autorun entries and compare with a known-good baseline and earlier collections, including StartupApproved\\Run."
+suspicious = "Entries on one or few hosts with no creation event, pointing at unsigned or missing files, or StartupApproved data changed by a process other than Explorer or Task Manager."
+carry = "Entry, hosts affected, file times, signer."
+basis = "ref:car:CAR-2013-01-002"
+
+[disposition]
+confirm = "An autorun entry that no software owner or deployment explains runs an unknown file, script or indirect command, especially if written by a delivery or remote execution process."
+refute = "The target is a signed, unmodified program that the user or IT installed, the writer is its installer or updater, and other hosts carry the same entry."
+open = "The target is gone, the writer was not logged, or the file is unsigned but internally built. Recover the file or a copy elsewhere and ask the user and software owner."

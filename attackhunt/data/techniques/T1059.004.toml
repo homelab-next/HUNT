@@ -1,0 +1,117 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is running commands through a Unix shell on a server, workstation, hypervisor or network device: interactively over a foothold, from a script, or spawned by a service that should not spawn shells."
+benign = "Cron jobs, package scripts, configuration management, build agents, health checks and administrators run shells constantly, including under service accounts. They repeat the same command lines, from known parents, at known times. Deployment tools can look like fast hands-on activity: match their run history. Judge parent, account, working directory and sequence, not the shell itself."
+blind = "Shell built-ins create no process record. History files can be disabled, edited or never written. Commands typed into an already running shell or interpreter may leave only network traces. Appliances and ESXi often log little and keep it briefly. Kernel-level hiding defeats host records."
+next = ["T1105", "T1053.003", "T1222.002", "T1070.003", "T1021.004", "T1505.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Linux"
+look = "Shells (sh, bash, dash, zsh, busybox) whose parent is a web, database, application or other network service, or that run with -c from a web directory. Compare parent and command with 30 days or more."
+suspicious = "A first-seen service-to-shell pairing; a service or system account holding a terminal; commands such as id, whoami, uname -a or reading passwd right after."
+carry = "Parent chain, user and effective user, working directory, full command, host."
+basis = "ref:splunk:36b10ca8-5493-4e78-adc0-9866bf43287c"
+
+[[steps]]
+platform = "Linux"
+look = "Command lines that fetch and run, decode into a shell, or wire a shell to a socket: curl or wget piped to sh, base64 -d into a shell, /dev/tcp redirection, nc -e, mkfifo pipes."
+suspicious = "Any of these outside known installer or deployment scripts, especially from /tmp, /dev/shm or /var/tmp, followed by chmod +x or an outbound connection."
+carry = "Command, URL or address, files written, hashes."
+basis = "ref:sigma:738d9bcf-6999-4fdb-b4ac-3033037db8ab"
+
+[[steps]]
+platform = "Linux"
+look = "Sessions: tie shell activity to the SSH or other logon that opened it; look at command variety and spacing within the session."
+suspicious = "New source or account; bursts of discovery, persistence or log removal; machine-fast varied commands with no known automation run."
+carry = "Source address, account, session ID, ordered commands."
+basis = "analytic:AN1081"
+
+[[steps]]
+platform = "macOS"
+look = "sh, bash or zsh whose parent is a document viewer, office program, browser, installer, osascript or a launchd job from a user-writable plist."
+suspicious = "Shells from a GUI app that has no reason to start one, curl or base64 chains, quarantine attributes removed, security find-* commands."
+carry = "App bundle and signer, plist path, command, user."
+basis = "analytic:AN1082"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and SSH enablement and use: logons in /var/log/auth.log, commands in /var/log/shell.log, source of the session (SSH or direct console)."
+suspicious = "Shell enabled or used outside maintenance, from a non-management host; esxcli or vim-cmd used to list or stop VMs; files fetched or made executable."
+carry = "Account, source, commands, times, affected VMs."
+basis = "analytic:AN1083"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command audit and authentication logs for entry into an underlying Unix shell or diagnostic mode, and connections the device itself starts."
+suspicious = "Shell mode entered with no support case; shell metacharacters in management or API parameters; the device opening connections to new destinations or downloading files."
+carry = "Admin account, source, command, destination, firmware version."
+basis = "analytic:AN1084"
+
+[disposition]
+confirm = "Commands show activity no owner explains, such as a service spawning a shell, remote fetch and run, a socket shell, or discovery followed by persistence or cleanup."
+refute = "Parent, account, command and timing match a scheduled job, deployment run or ticketed administration, and any fetched files come from an expected source."
+open = "The shell is explained by no job but the commands are bland, or records are partial. Preserve history, scripts and process memory where possible and keep watching the parent."

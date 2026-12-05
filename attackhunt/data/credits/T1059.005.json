@@ -1,0 +1,50 @@
+{
+ "technique": "T1059.005",
+ "references": [
+  {
+   "id": "atomic:T1059.005",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Command and Scripting Interpreter: Visual Basic",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1059.005/T1059.005.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "hearth:H531",
+   "source": "THORCollective/HEARTH",
+   "name": "Word did not crash: AccessVBOM flipped to 1, a second stage rebuilt into a hidden Word instance, and every other WINWORD.EXE terminated",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H531.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:3a6586ad-127a-4d3b-a677-1e6eacdf8fde",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Shell/Scripting Processes Spawning Suspicious Programs",
+   "author": "Florian Roth (Nextron Systems), Tim Shelton",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_shell_spawn_susp_program.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:99b7460d-c9f1-40d7-a316-1f36f61d52ee",
+   "source": "SigmaHQ/sigma",
+   "name": "Cscript/Wscript Uncommon Script Extension Execution",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_wscript_cscript_uncommon_extension_exec.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a9c73e8b-3b2d-4c45-8ef2-5f9a9c9998ad",
+   "source": "SigmaHQ/sigma",
+   "name": "MMC Loading Script Engines DLLs",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_win_mmc_loads_script_engine_dll.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}
