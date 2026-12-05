@@ -1,0 +1,85 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program on a host is checking whether it can reach the internet, or what its public address is, before connecting out."
+benign = "Operating systems and browsers run their own connectivity checks; VPN, update and monitoring agents ping fixed targets; users and support test with ping. These come from known binaries with stable targets across hosts. A script or unknown process testing a public site or IP-echo service is different."
+blind = "Checks done by the malware's own first connection look like any request. DNS or ICMP made inside a process may not be tied to it. Encrypted requests hide the path. One ping from an administrator cannot be judged alone."
+next = ["T1071.001", "T1105", "T1090", "T1016", "T1008", "T1614"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "ping, tracert, pathping, Test-NetConnection or Invoke-WebRequest aimed at public addresses or names. Group by parent."
+suspicious = "Parent is a script host, office program, scheduled task or unknown binary; followed within minutes by a download or beacon."
+carry = "Command, target, parent, next connections."
+basis = "analytic:AN1015"
+
+[[steps]]
+platform = "Windows"
+look = "Processes requesting external IP-echo or geolocation services. Baseline which programs normally do."
+suspicious = "A first-seen or non-browser process doing it, especially unsigned or from a temp path."
+carry = "Process, hash, service name, time."
+basis = "ref:hearth:B045"
+
+[[steps]]
+platform = "Linux"
+look = "ping, traceroute, curl or wget to public targets used only to test success (output discarded, exit code checked)."
+suspicious = "Run by a service account, cron or a shell from a web server; loops across several targets."
+carry = "Command, script, user, parent."
+basis = "analytic:AN1016"
+
+[[steps]]
+platform = "macOS"
+look = "ping, traceroute, scutil reachability checks or system_profiler from non-interactive parents."
+suspicious = "A launch agent or downloaded app testing outside addresses before any user action."
+carry = "Command, parent app, plist."
+basis = "analytic:AN1017"
+
+[[steps]]
+platform = "ESXi"
+look = "ping, vmkping or curl from the shell or from host scripts to outside addresses."
+suspicious = "Any internet test from a hypervisor that should have no egress, especially after an unusual SSH login."
+carry = "Host, account, source address, targets."
+basis = "analytic:AN1018"
+
+[disposition]
+confirm = "An unaccountable process tested reachability or asked for the public address and then contacted an unfamiliar destination or ran other discovery."
+refute = "The tester is the system's own check, a known agent or a user's troubleshooting."
+open = "The check is real but its process cannot be identified. Watch the host for the next outbound connection."

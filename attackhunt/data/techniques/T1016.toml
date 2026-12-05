@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is reading a system's or device's network settings (addresses, interfaces, routes, firewall, Wi-Fi, internet reach) to plan next moves."
+benign = "Helpdesk, monitoring, inventory, VPN clients and login scripts run these commands routinely, and engineers check devices when troubleshooting. Repetition on many hosts under one parent marks them. Baseline per host role and account, and weigh bursts with other discovery from an unusual parent. Address, route, ARP and interface listing that fits neither sub-technique is judged here."
+blind = "API calls and file reads may create no process record. A single command is weak evidence. Network devices need command accounting. Which results mattered to the actor is not known."
+next = ["T1049", "T1018", "T1082", "T1135", "T1046", "T1090"]
+
+[[triage]]
+if = "the activity tests whether the internet or a given outside address can be reached: ping, tracert, Test-NetConnection, curl or wget to a public service, external IP lookups, speed tests"
+then = "T1016.001"
+
+[[triage]]
+if = "the activity reads Wi-Fi profiles, nearby networks or stored Wi-Fi passwords: netsh wlan, NetworkManager connection files, nmcli, the macOS security command for a network's password"
+then = "T1016.002"
+
+[disposition]
+confirm = "An unexplained session or process gathered network configuration, with other discovery or followed by scanning, tunnelling or movement."
+refute = "The commands, parent and schedule match monitoring, support or engineering work."
+open = "A lone command by an admin or shared account. Check the session's source and later actions."

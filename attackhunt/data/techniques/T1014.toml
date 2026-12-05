@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Something on a host is hiding files, processes, connections or drivers by hooking or modifying what the operating system reports, at kernel, library or lower level."
+benign = "Hardware drivers, virtualisation, backup, anti-cheat and security products load kernel components and hook calls; out-of-tree modules are normal where hardware needs them. They are signed or packaged, installed by a known process and present on similar hosts. A one-host unsigned module from a temporary folder is not."
+blind = "A working rootkit can falsify the host's own records and listings; absence of findings proves little. Firmware and hypervisor level code needs offline or external inspection. Modules loaded before logging starts leave no event."
+next = ["T1547.006", "T1574.006", "T1543.003", "T1068", "T1542.001"]
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Driver loads and kernel driver service installs (7045, 4697). Stack by hash, signer and path across hosts."
+suspicious = "Rare, unsigned, revoked or old vulnerable signed driver; loaded from a user, temp or unusual path; random service name."
+carry = "Driver hash, path, signer, installer process, time."
+basis = "analytic:AN1061"
+
+[[steps]]
+platform = "Windows"
+look = "Boot and integrity settings: bcdedit turning test signing on or integrity checks off; changes to boot files."
+suspicious = "Any of these without a driver development reason, followed by a restart."
+carry = "Command, account, old and new state."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Cross-view: compare drivers, services, processes, files and connections from the live system with memory, offline disk or network sensors."
+suspicious = "Traffic from a port no process owns; a file or service visible offline only."
+carry = "Hidden object, host, how it was seen."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "insmod, modprobe, module load records, kernel taint messages and new files under /etc/modules-load.d or module directories."
+suspicious = "A module belonging to no package, loaded from /tmp or a home directory, named like a stock one, or loaded by a web or service account's shell."
+carry = "Module file, hash, loader command, persistence file."
+basis = "analytic:AN1062"
+
+[[steps]]
+platform = "Linux"
+look = "Library hooking: writes to /etc/ld.so.preload, LD_PRELOAD in service or profile files, new shared objects it names."
+suspicious = "Any new preload entry; ps or ls results differing from /proc or a static tool."
+carry = "Library, file changed, writer."
+basis = "ref:atomic:T1014"
+
+[[steps]]
+platform = "Linux"
+look = "Names that mimic kernel threads or components: bracketed process names with a userspace parent or an on-disk executable."
+suspicious = "A process posing as a kernel thread, or a module posing as stock with a different hash."
+carry = "PID, executable path, parent."
+basis = "ref:hearth:H319"
+
+[[steps]]
+platform = "macOS"
+look = "Kernel or system extension loads, changes to LaunchDaemons, and System Integrity Protection state."
+suspicious = "Unsigned or unknown extension, protection disabled, or a daemon pointing to a hidden or writable path."
+carry = "Extension identifier, signer, plist, installer."
+basis = "analytic:AN1063"
+
+[disposition]
+confirm = "A hidden object is shown by comparing two views, or an unaccountable driver, module, preload or extension is found with concealment behaviour."
+refute = "The component is a verified vendor or distribution package with a recorded install, and independent views of the host agree."
+open = "An unknown module or driver with no proof of hiding. Capture memory and disk and examine from outside the running system."

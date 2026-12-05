@@ -1,0 +1,41 @@
+{
+ "technique": "T1012",
+ "references": [
+  {
+   "id": "atomic:T1012",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Query Registry",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1012/T1012.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:68fcba0d-73a5-475e-a915-e8b4c576827e",
+   "source": "SigmaHQ/sigma",
+   "name": "Remote Registry Management Using Reg Utility",
+   "author": "Teymur Kheirkhabarov, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-placeholder/windows/builtin/security/win_security_remote_registry_management_via_reg.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:a0e417e2-2fa1-40da-b6d2-e094cd5e1191",
+   "source": "SigmaHQ/sigma",
+   "name": "Registry Enumeration via WMI Stdregprov",
+   "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_wmic_stdregprov_reg_enumeration.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f8748f2c-89dc-4d95-afb0-5a2dfdbad332",
+   "source": "SigmaHQ/sigma",
+   "name": "SAM Registry Hive Handle Request",
+   "author": "Roberto Rodriguez @Cyb3rWard0g",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_sam_registry_hive_handle_request.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is reading the Windows registry to learn about the system, its software, security settings or stored secrets before acting."
+benign = "Almost every program reads the registry. Installers, inventory, management and security agents run reg query and export keys all day. Judge command-line and scripted queries by parent, account, which keys and how many, against what that host normally does."
+blind = "Direct API reads by a process leave nothing unless a key has an audit rule. Remote registry reads may show only as network and pipe access. What the actor learned is not visible."
+next = ["T1082", "T1518.001", "T1552.002", "T1003.002", "T1057"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-access"
+need = "required"
+platform = "Windows"
+why = "reads of audited keys are not in process records"
+
+[[steps]]
+platform = "Windows"
+look = "reg query, reg export, regedit /e and PowerShell Get-ItemProperty or Get-ChildItem on HKLM and HKCU. Group by parent, user and key."
+suspicious = "Parent is a shell from an office program, web server or remote execution; recursive queries; output redirected."
+carry = "Command, parent chain, user, output file."
+basis = "analytic:AN0589"
+
+[[steps]]
+platform = "Windows"
+look = "Which keys: security product and policy settings, Uninstall, Run keys, Winlogon, Lsa, Terminal Server Client, AlwaysInstallElevated, stored password values."
+suspicious = "Several unrelated sensitive areas in one sweep, or searches for the word password (reg query /f)."
+carry = "Keys read, matched text."
+basis = "ref:atomic:T1012"
+
+[[steps]]
+platform = "Windows"
+look = "Queries through WMI StdRegProv or script (wmic, Invoke-CimMethod)."
+suspicious = "Enumeration through WMI where management tooling does not do so, particularly against remote hosts."
+carry = "Command, target, account."
+basis = "ref:sigma:a0e417e2-2fa1-40da-b6d2-e094cd5e1191"
+
+[[steps]]
+platform = "Windows"
+look = "Remote registry: RemoteRegistry service starting, 5145 for the winreg pipe, network logon just before."
+suspicious = "A workstation or non-management account reading other hosts' registry."
+carry = "Source address, account, targets."
+basis = "ref:sigma:68fcba0d-73a5-475e-a915-e8b4c576827e"
+
+[[steps]]
+platform = "Windows"
+look = "4656 or 4663 on audited sensitive keys (SAM, LSA secrets)."
+suspicious = "A process other than the system or an approved tool requesting them; treat as possible credential theft."
+carry = "Process, key, account."
+basis = "ref:sigma:f8748f2c-89dc-4d95-afb0-5a2dfdbad332"
+
+[disposition]
+confirm = "An unexplained process or session queried security, credential or persistence keys, with other discovery or follow-on abuse."
+refute = "A known installer, agent or administrator task explains the keys, account and timing."
+open = "A single query of a general key. Look at the parent session and what followed."

@@ -1,0 +1,63 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is listing Wi-Fi networks and reading stored Wi-Fi passwords on a host."
+benign = "Support staff export or inspect profiles to fix wireless problems, device management deploys and reads them, and operating system services open their own files. Showing a clear-text key for every saved profile, or reading them from a script or remote session, is not ordinary support."
+blind = "Native API reads and the graphical password view leave no command. Reading the files offline is unseen. Linux and macOS keys need elevation or consent, which may not be logged. Later use of a Wi-Fi key happens over radio."
+next = ["T1555.001", "T1552.001", "T1016", "T1087", "T1018"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "netsh wlan show profiles, show profile with key=clear, and netsh wlan export profile."
+suspicious = "key=clear, loops over all profile names, export to a folder, parent that is a script or implant-like process."
+carry = "Command, parent, user, exported files."
+basis = "analytic:AN1280"
+
+[[steps]]
+platform = "Windows"
+look = "Unusual processes loading wlanapi.dll or reading profile XML under C:\\ProgramData\\Microsoft\\Wlansvc\\Profiles."
+suspicious = "A non-system, non-management binary doing either."
+carry = "Process, hash, files read."
+basis = "analytic:AN1280"
+
+[[steps]]
+platform = "Linux"
+look = "Reads of /etc/NetworkManager/system-connections/, nmcli asked to show secrets, and reads of wpa_supplicant configuration."
+suspicious = "cat or grep for psk under sudo, or copies of these files."
+carry = "User, command, files, destination."
+basis = "analytic:AN1281"
+
+[[steps]]
+platform = "macOS"
+look = "security find-generic-password with a network name and the option that prints the password; listing preferred wireless networks first."
+suspicious = "Run by a script or in a loop across network names."
+carry = "Command, parent, networks queried."
+basis = "analytic:AN1282"
+
+[disposition]
+confirm = "A script or unexplained session read saved profiles or keys, particularly all of them, or sent the output away."
+refute = "A ticketed support or management action on one network by a known account."
+open = "Only a profile listing without keys. Check the parent and look for later key reads."
