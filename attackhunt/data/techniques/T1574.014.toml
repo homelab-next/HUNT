@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone made a .NET program load their assembly as its AppDomainManager, through a config file or environment variables, so it runs inside a trusted process."
+benign = "A few hosting frameworks, test runners and enterprise products declare their own AppDomainManager; vendor config files ship with the install, signed assembly alongside, on all hosts with the product. Ordinary .exe.config files only set runtime versions and bindings. The elements naming a manager are the thing to look for."
+blind = "Config changes are seen only if file writes are collected, and contents only if the file is retrieved. A manager that is validly signed passes signer checks. Variables set for a single process may leave no record. Applies to .NET Framework style loading."
+next = ["T1574.012", "T1574.001", "T1036.005", "T1218", "T1127"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "New or changed <program>.exe.config files; look inside for appDomainManagerAssembly and appDomainManagerType."
+suspicious = "Either element in a config no product ships; with etwEnable disabled or bypassTrustedAppStrongNames set."
+carry = "Config content, writer, assembly named."
+basis = "ref:hearth:H165"
+
+[[steps]]
+platform = "Windows"
+look = "An .exe, matching .exe.config and a DLL appearing together in temporary, public, media or other unusual folders."
+suspicious = "A signed .NET program copied out of its home next to a new config and library."
+carry = "Folder, files, hashes, writer, delivery source."
+basis = "ref:splunk:be19b369-fd0c-42be-ae97-c10b6c01638f"
+
+[[steps]]
+platform = "Windows"
+look = "APPDOMAIN_MANAGER_ASM and APPDOMAIN_MANAGER_TYPE in environment registry keys, script text and process environments."
+suspicious = "Set by a script or user process before starting a .NET program."
+carry = "Values, writer, programs started after."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Assemblies loaded by .NET processes from the program's folder, compared with the same program elsewhere."
+suspicious = "An unknown or unsigned DLL loaded early by a signed program; or a signed library the program never uses, with data files beside it."
+carry = "Process, DLL, signer, hash."
+basis = "analytic:AN1433"
+
+[[steps]]
+platform = "Windows"
+look = "What the host process then did."
+suspicious = "Network connections, child processes or injection from a program that normally does none."
+carry = "Destinations, children, persistence that starts it."
+basis = "analytic:AN1433"
+
+[disposition]
+confirm = "A config or variable not belonging to the product names a manager assembly that the program loaded."
+refute = "The vendor ships that config and assembly, matching hashes across hosts."
+open = "The config exists but no load is recorded. Collect config and named assembly and find what would start the program."

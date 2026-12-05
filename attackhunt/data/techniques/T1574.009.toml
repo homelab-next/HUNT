@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed an executable at a shortened prefix of an unquoted path with spaces, so a service or shortcut starts their file instead."
+benign = "Many products register unquoted service paths and are never abused: the weakness alone is a fix item, not an intrusion. A file called Program.exe at a drive root is almost never legitimate, but some folder names do share a prefix with real programs. Check the file's signer and whether the service's intended binary is what ran."
+blind = "Interception needs write access that audits may not show. A service not restarted since the file arrived leaves no execution. Shortcut and Run key paths are rarely inventoried. A planted program that then starts the real one hides the effect."
+next = ["T1574.010", "T1574.011", "T1574.008", "T1543.003", "T1007"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory service ImagePath values (HKLM\\SYSTEM\\CurrentControlSet\\Services) with spaces and no quotes; derive each earlier candidate, such as C:\\Program.exe for C:\\Program Files\\...."
+suspicious = "An executable already exists at a candidate path."
+carry = "Service, account, candidate file, its writer."
+basis = "analytic:AN0176"
+
+[[steps]]
+platform = "Windows"
+look = "Creation of executables at drive roots and in parent folders of those paths."
+suspicious = "Program.exe or a first-word.exe written by a non-installer, particularly by a standard user."
+carry = "Path, writer, hash, time."
+basis = "ref:splunk:cbef820c-e1ff-407f-887f-0a9240a2d477"
+
+[[steps]]
+platform = "Windows"
+look = "Children of services.exe whose image is a shorter prefix of the registered command, with the rest of the path appearing as arguments."
+suspicious = "Image and command line disagree: the command line names a deeper program than the one that ran."
+carry = "Image, command line, service, user."
+basis = "ref:car:CAR-2014-07-001"
+
+[[steps]]
+platform = "Windows"
+look = "Unquoted paths in shortcuts, Run keys and scheduled task actions, and processes they started."
+suspicious = "A logon or task runs the prefix file."
+carry = "Item, executed path, user."
+basis = "analytic:AN0176"
+
+[[steps]]
+platform = "Windows"
+look = "Enumeration before it: commands listing service paths for missing quotes (wmic service get pathname, PowerShell service queries) and service restarts or reboots after the file."
+suspicious = "Enumeration by an ordinary user, then the write, then a restart."
+carry = "Commands, account, sequence."
+basis = "writer"
+
+[disposition]
+confirm = "An executable at a prefix path was run by a service or shortcut that intended another program."
+refute = "The intended binary runs, or the prefix file is a known product's own with no part in the path."
+open = "A prefix file exists but has not run. Quarantine it, quote the path and trace who wrote it."

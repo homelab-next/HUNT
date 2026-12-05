@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Code in one process rewrote the callback table of a GUI process so that a window message runs the attacker's payload there."
+benign = "Legitimate software seldom changes another process's callback table. Accessibility tools, overlays, input method software and security products open and write into other processes: known signed source, many targets, same on all hosts. Judge by the source's identity and the full sequence, not by one handle open."
+blind = "The change is in memory and no common log records the table write. Without API or process access telemetry only the aftermath shows. The original pointer can be restored at once. The same effect within the attacker's own process crosses no process boundary."
+next = ["T1055", "T1620", "T1106", "T1027.007", "T1003"]
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Process access with memory write and operation rights into GUI processes (those that load user32.dll, such as explorer.exe)."
+suspicious = "The source is unsigned, new, from a user folder, or a script host or office program."
+carry = "Source, target, rights, call trace if recorded."
+basis = "analytic:AN1593"
+
+[[steps]]
+platform = "Windows"
+look = "API sequence from one source into one target: NtQueryInformationProcess (to find the PEB), memory read, allocation, WriteProcessMemory or protection change."
+suspicious = "Writes near the PEB and to new executable memory in quick succession."
+carry = "Calls, addresses, times."
+basis = "analytic:AN1593"
+
+[[steps]]
+platform = "Windows"
+look = "A window message sent to the target right after (for example WM_COPYDATA, which reaches the fnCOPYDATA callback)."
+suspicious = "Message to a window of the just-written process from the same source."
+carry = "Source, target window, time."
+basis = "analytic:AN1593"
+
+[[steps]]
+platform = "Windows"
+look = "Memory of the target: does the PEB's KernelCallbackTable point outside user32.dll's image?"
+suspicious = "A table copied into private memory, or an entry pointing to unbacked executable code."
+carry = "Memory dump, pointer values, payload."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Behaviour of the target afterwards: children, connections, file and credential access it never performs."
+suspicious = "A shell or outbound session from explorer.exe or another GUI process soon after the access."
+carry = "Actions, destinations, source binary's origin."
+basis = "writer"
+
+[disposition]
+confirm = "Memory shows an altered callback table, or a write sequence and message are followed by foreign behaviour in the target."
+refute = "The source is a known product performing its documented injection, and the table is intact."
+open = "A suspicious process access with no memory evidence. Capture memory while the processes still run and analyse the source binary."

@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone overwrote or swapped a Windows service's binary, using weak file or folder permissions, so the service runs their code with its rights."
+benign = "Product updates and patching replace service binaries all the time: written by the vendor's installer or msiexec, signed by the same publisher, with a new version number, on many hosts in a window. In-house services may be unsigned and redeployed by pipelines. One host, one odd writer and a changed publisher are the signals."
+blind = "The service configuration does not change, so there is no service creation or registry event. Without file write records only the new file's signature and times remain, and times can be forged. An attacker may restore the original afterwards."
+next = ["T1574.011", "T1574.009", "T1574.005", "T1543.003", "T1569.002", "T1070.006"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes, renames and deletes on files that registered services point to (take the list from ImagePath), by anything but known installers and updaters."
+suspicious = "A standard user, script or interactive shell writes it; the original renamed aside and a new file put at the same name."
+carry = "Service, writer, old and new hash, time."
+basis = "ref:car:CAR-2014-02-001"
+
+[[steps]]
+platform = "Windows"
+look = "Signer, version and hash of service binaries against peers and earlier inventory."
+suspicious = "Publisher changed or signature gone; size and metadata unlike the product; creation time newer than neighbours with no update."
+carry = "File details, hosts affected."
+basis = "analytic:AN1211"
+
+[[steps]]
+platform = "Windows"
+look = "Starts of the changed binary: children of services.exe after the write, often after a service stop and start or a reboot."
+suspicious = "The new file runs as SYSTEM and spawns a shell, adds an account or connects out."
+carry = "Start time, account, children."
+basis = "analytic:AN1211"
+
+[[steps]]
+platform = "Windows"
+look = "How the restart was forced: sc stop and start, net stop, shutdown, or crash entries in the System log."
+suspicious = "The same user who wrote the file triggers a restart or reboot."
+carry = "Commands, session."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Permission checks and changes on service folders: icacls, takeown, ACL enumeration tools."
+suspicious = "Rights granted to Users or a single account shortly before the write."
+carry = "Command, ACL, account."
+basis = "writer"
+
+[disposition]
+confirm = "A service binary was replaced by a party outside the product's update path and the new file differs in publisher or behaviour."
+refute = "The change matches a vendor update or deployment, with a valid signature."
+open = "The file changed but the writer is unknown. Compare with a clean install and examine the binary before the service next starts."

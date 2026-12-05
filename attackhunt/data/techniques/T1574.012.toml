@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set .NET profiler variables so that .NET programs load their DLL when the runtime starts."
+benign = "Performance monitoring, test coverage and diagnostic products set these variables, machine-wide or per service, with a signed DLL under Program Files, installed on many hosts under change control. Developers set them in a build or debug session. Check the CLSID's registered DLL, its signer and which processes receive it."
+blind = "A variable passed only to one new process may show nowhere but in script or command text. COR_PROFILER_PATH avoids any COM registration. Without library load records the effect is unseen. Programs not using .NET are unaffected."
+next = ["T1574.014", "T1546.015", "T1548.002", "T1112", "T1055.001"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Registry writes of COR_ENABLE_PROFILING, COR_PROFILER, COR_PROFILER_PATH (and CORECLR_ forms) under HKCU\\Environment, the Session Manager\\Environment key and a service's Environment value."
+suspicious = "Enabled with a CLSID or path no product on the host owns, especially in a user hive."
+carry = "Values, writer, user, time."
+basis = "ref:sigma:ad89044a-8f49-4673-9a55-cbd88a1b374f"
+
+[[steps]]
+platform = "Windows"
+look = "The profiler's CLSID under Software\\Classes\\CLSID\\...\\InprocServer32, in HKCU as well as HKLM, and the DLL it names."
+suspicious = "A per-user registration pointing into AppData, Temp or ProgramData; an unsigned DLL."
+carry = "CLSID, DLL path, hash, writer."
+basis = "ref:atomic:T1574.012"
+
+[[steps]]
+platform = "Windows"
+look = "Script and command text setting $env:COR_... or set COR_... before starting a .NET program."
+suspicious = "A process-scope profiler followed by launching a program, with no registry trace."
+carry = "Script, DLL path, program started."
+basis = "ref:sigma:23590215-4702-4a70-8805-8dc9e58314a2"
+
+[[steps]]
+platform = "Windows"
+look = "Loads of the profiler DLL into .NET processes."
+suspicious = "The same unknown DLL in many unrelated programs, or in an auto-elevating one such as mmc.exe opening Event Viewer."
+carry = "Processes, integrity level, DLL."
+basis = "analytic:AN1319"
+
+[[steps]]
+platform = "Windows"
+look = "Activity of those processes after loading it."
+suspicious = "Shells or connections from a management console or other program that never has them."
+carry = "Children, destinations, privilege gained."
+basis = "analytic:AN1319"
+
+[disposition]
+confirm = "A profiler setting nobody can account for causes a .NET process to load an unknown DLL."
+refute = "The CLSID and DLL belong to an installed monitoring or development product with a matching signer."
+open = "Variables exist but the DLL is missing or never loaded. Preserve the values, find the writer and check script logs."

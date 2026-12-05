@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed an executable where Windows looks first when a program starts another by bare name, so theirs runs instead of the intended one."
+benign = "Applications ship private copies of tools such as python, java, git or openssl in their folders and call them. Build trees contain many such names. Installers run helpers from their own folder. The file's signer and age, matching the rest of that application, separate these from a lone newcomer with a Windows tool's name."
+blind = "The search happens inside the system call and is not logged; only the file and the resulting path show. The planted program may start the real one. DLL search order is a different technique. A current directory chosen by the user may not be recorded."
+next = ["T1574.007", "T1574.009", "T1574.001", "T1036.005", "T1053.005"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Process starts where the name is a Windows utility (net.exe, findstr.exe, regsvr32.exe, cmd.exe) but the folder is an application, installer or working folder instead of the system folder."
+suspicious = "The caller is an application or script using the bare name; the file is unsigned or its original file name differs."
+carry = "Image path, parent and command line, hash, signer."
+basis = "analytic:AN1560"
+
+[[steps]]
+platform = "Windows"
+look = "Files with those names, or .com files beside same-named .exe files, created in application folders, download folders and shares."
+suspicious = "Written by an ordinary user or unrelated process into a folder whose programs run elevated."
+carry = "Path, writer, time, folder permissions."
+basis = "analytic:AN1560"
+
+[[steps]]
+platform = "Windows"
+look = "Executables planted under a user's AppData\\Local\\Microsoft\\WindowsApps that shadow a command or cmdlet, such as Get-Variable.exe."
+suspicious = "Any such file not from a store package; PowerShell starting it as a child at launch."
+carry = "File, writer, tasks that start PowerShell."
+basis = "ref:atomic:T1574.008"
+
+[[steps]]
+platform = "Windows"
+look = "Elevated or service processes whose child's path is in a user-writable folder; compare with the same application on other hosts."
+suspicious = "On one host only the child comes from the application folder instead of System32."
+carry = "Parent, child, integrity level, host spread."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "What the intercepting program did next."
+suspicious = "It starts the genuine tool with the same arguments and also does something else: connections, writes, new accounts."
+carry = "Child chain, destinations, changes."
+basis = "writer"
+
+[disposition]
+confirm = "A planted program was run because a legitimate caller used a bare name, and it is not part of that application."
+refute = "The file is the application's own shipped tool, with matching signer, hash and install record."
+open = "A suspicious file is present but not yet called. Collect it, find which callers use the name and monitor."
