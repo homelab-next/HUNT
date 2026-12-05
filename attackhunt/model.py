@@ -1,0 +1,208 @@
+"""Technique and Hunt, how a section reads, and the errors a wrong question raises."""
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+HUNT_SECTIONS = ("hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind")
+SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS)
+DISPOSITIONS = ("confirm", "refute", "open")
+EXTERNAL_TACTICS = frozenset({"reconnaissance", "resource-development"})
+
+
+class UnknownTechnique(LookupError):
+    pass
+
+
+class UnknownSection(ValueError):
+    pass
+
+
+class UnknownPlatform(ValueError):
+    pass
+
+
+def load_attack(data_dir):
+    """The generated skeletons, keyed by technique ID."""
+    found = {}
+    for path in sorted(Path(data_dir, "attack").glob("*.json")):
+        if not path.name.startswith("_"):
+            found[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+    return found
+
+
+def is_external(tactics):
+    """Whether a technique happens outside the defender's own telemetry."""
+    return bool(tactics) and set(tactics) <= EXTERNAL_TACTICS
+
+
+def same(a, b):
+    return a.lower() == b.lower()
+
+
+@dataclass
+class Hunt:
+    """A written plan, as its file says it."""
+
+    author: str = ""
+    hypothesis: str = ""
+    evidence: list = field(default_factory=list)
+    steps: list = field(default_factory=list)
+    benign: str = ""
+    disposition: dict = field(default_factory=dict)
+    next: list = field(default_factory=list)
+    blind: str = ""
+    triage: list = field(default_factory=list)
+    external: str = ""
+    sha256: str = ""
+
+    @classmethod
+    def from_dict(cls, data, sha256):
+        known = {name: data[name] for name in cls.__dataclass_fields__ if name in data and name != "sha256"}
+        return cls(**known, sha256=sha256)
+
+
+@dataclass
+class Technique:
+    id: str
+    name: str
+    description: str
+    tactics: list
+    platforms: list
+    parent: str | None
+    subtechniques: list
+    detection: dict
+    mitigations: list
+    hunt: Hunt | None = None
+    # the library the technique came from: evidence modules and the other techniques
+    library: object = field(default=None, repr=False)
+
+    @property
+    def external(self):
+        return is_external(self.tactics)
+
+    def analytics(self, platform=None):
+        return [a for a in self.detection["analytics"]
+                if platform is None or any(same(platform, p) for p in a["platforms"])]
+
+    def resolve_platform(self, platform):
+        """The asked platform in lower case; None for none. A name no technique has is refused."""
+        if platform is None:
+            return None
+        known = self.library.platforms
+        if platform.lower() not in known:
+            raise UnknownPlatform(f"unknown platform {platform!r}; valid: {', '.join(sorted(known.values()))}")
+        return platform.lower()
+
+    def lists(self, platform):
+        names = [*self.platforms, *(p for a in self.detection["analytics"] for p in a["platforms"])]
+        return any(same(platform, p) for p in names)
+
+    def evidence_for(self, platform=None):
+        if self.hunt is None:
+            return []
+        return [e for e in self.hunt.evidence if platform is None or same(e["platform"], platform)]
+
+    def steps_for(self, platform=None):
+        if self.hunt is None:
+            return []
+        return [s for s in self.hunt.steps if platform is None or same(s["platform"], platform)]
+
+    def triage_for(self, platform=None):
+        if self.hunt is None:
+            return []
+        if platform is None:
+            return self.hunt.triage
+        if not any(same(platform, p) for p in self.platforms):
+            return []
+        return [t for t in self.hunt.triage if any(same(platform, p) for p in self.library.platforms_of(t["then"]))]
+
+    def section(self, name, platform=None):
+        if name not in SECTIONS:
+            raise UnknownSection(f"unknown section {name!r}; valid: {', '.join(SECTIONS)}")
+        platform = self.resolve_platform(platform)
+        if name == "summary":
+            return self._summary()
+        if name == "mitigations":
+            return "\n".join(f"{m['id']} {m['name']}: {m['description']}" for m in self.mitigations) \
+                or "MITRE lists no mitigation"
+        if platform and not self.lists(platform):
+            return f"not covered: {self.id} does not list {platform}"
+        if name == "detection":
+            return self._detection(platform)
+        return self._hunt_section(name, platform)
+
+    def _summary(self):
+        lines = [f"{self.id} {self.name}", f"tactics: {', '.join(self.tactics)}",
+                 f"platforms: {', '.join(self.platforms)}"]
+        if self.parent:
+            lines.append(f"parent: {self.parent}")
+        if self.subtechniques:
+            lines.append(f"sub-techniques: {', '.join(self.subtechniques)}")
+        return "\n".join([*lines, self.description.split("\n\n")[0]])
+
+    def _detection(self, platform):
+        analytics = self.analytics(platform)
+        if not analytics:
+            return f"not covered: MITRE has no analytic{f' for {platform}' if platform else ''}"
+        lines = [f"{self.detection['strategy_id']} {self.detection['name']}"]
+        for a in analytics:
+            lines.append(f"{a['id']} [{', '.join(a['platforms'])}] {a['description']}")
+            lines += [f"  evidence {e['component_id']}: {e['source_name']} {e['channel']}" for e in a["evidence"]]
+        return "\n".join(lines)
+
+    def _hunt_section(self, name, platform):
+        written = self.steps_for(platform) or self.evidence_for(platform) or self.triage_for(platform) \
+            or (self.hunt is not None and self.hunt.external)
+        if platform and not written:
+            if not self.analytics(platform):
+                return f"not covered: MITRE has no analytic for {platform}"
+            if self.hunt is not None:
+                return f"not covered: no written hunt for {platform}"
+        if self.hunt is None:
+            return f"not written: no hunt plan for {self.id}"
+        if self.hunt.external:
+            return self.hunt.external if name == "steps" else "external: see the steps section"
+        text = getattr(self, f"_{name}")(platform)
+        return text or f"not written: the plan of {self.id} has no {name}"
+
+    def _hypothesis(self, platform):
+        return self.hunt.hypothesis
+
+    def _benign(self, platform):
+        return self.hunt.benign
+
+    def _blind(self, platform):
+        return self.hunt.blind
+
+    def _disposition(self, platform):
+        return "\n".join(f"{k}: {self.hunt.disposition[k]}" for k in DISPOSITIONS if k in self.hunt.disposition)
+
+    def _next(self, platform):
+        return "\n".join(f"{number} {self.library.name_of(number)}" for number in self.hunt.next)
+
+    def _evidence(self, platform):
+        lines = []
+        for entry in self.evidence_for(platform):
+            module = self.library.modules.get(entry["id"], {})
+            lines.append(f"- {entry['id']} ({entry['need']}, {entry['platform']}): {module.get('title', '')}")
+            if module.get("attributes"):
+                lines.append(f"  attributes: {', '.join(module['attributes'])}")
+            if entry.get("why"):
+                lines.append(f"  why: {entry['why']}")
+        return "\n".join(lines)
+
+    def _steps(self, platform):
+        if self.hunt.triage:
+            return "\n".join(f"- if {t['if']}: hunt {t['then']} {self.library.name_of(t['then'])}"
+                             for t in self.triage_for(platform))
+        blocks = []
+        for number, step in enumerate(self.steps_for(platform), 1):
+            blocks.append("\n".join(self.step_lines(number, step)))
+        return "\n".join(blocks)
+
+    def step_lines(self, number, step):
+        return [f"{number}. [{step['platform']}] look: {step['look']}",
+                f"   suspicious: {step['suspicious']}",
+                f"   carry: {step['carry']}",
+                f"   basis: {step['basis']}"]

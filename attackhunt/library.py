@@ -1,0 +1,116 @@
+"""Pull a technique's plan, one section at a time.
+
+The files are the real copy. The index is built from them in memory when it is first asked for.
+"""
+
+import difflib
+import hashlib
+import re
+import sqlite3
+import tomllib
+from pathlib import Path
+
+from .model import Hunt, Technique, UnknownTechnique, load_attack
+
+DATA = Path(__file__).parent / "data"
+
+
+def read_toml(path):
+    """A written file as (its content, the SHA-256 of its bytes)."""
+    data = Path(path).read_bytes()
+    return tomllib.loads(data.decode("utf-8")), hashlib.sha256(data).hexdigest()
+
+
+class Library:
+    def __init__(self, data_dir=None):
+        self.data_dir = Path(data_dir) if data_dir is not None else DATA
+        self.skeletons = load_attack(self.data_dir)
+        # lower case -> MITRE's spelling
+        self.platforms = {p.lower(): p for s in self.skeletons.values()
+                          for p in [*s["platforms"], *(p for a in s["detection"]["analytics"] for p in a["platforms"])]}
+        self.modules = {p.stem: read_toml(p)[0] for p in sorted(self.data_dir.glob("evidence/*.toml"))}
+        self._index = None
+
+    def name_of(self, number):
+        return self.skeletons.get(number, {}).get("name", "")
+
+    def platforms_of(self, number):
+        return self.skeletons.get(number, {}).get("platforms", [])
+
+    def _nearest(self, asked):
+        guess = asked.strip().upper()
+        match = re.fullmatch(r"(T\d{4})\.(\d{1,3})", guess)
+        if match:
+            guess = f"{match[1]}.{match[2].zfill(3)}"
+        if guess in self.skeletons:
+            return guess
+        close = difflib.get_close_matches(guess, list(self.skeletons), n=1, cutoff=0.5)
+        return close[0] if close else None
+
+    def technique(self, number):
+        """The technique of exactly this ID: another spelling is refused, never matched."""
+        skeleton = self.skeletons.get(number)
+        if skeleton is None:
+            near = self._nearest(number)
+            raise UnknownTechnique(f"unknown technique {number!r}" + (f"; nearest valid ID: {near}" if near else ""))
+        technique = Technique(**skeleton, library=self)
+        path = self.data_dir / "techniques" / f"{number}.toml"
+        if path.is_file():
+            technique.hunt = Hunt.from_dict(*read_toml(path))
+        return technique
+
+    def _build_index(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("""
+            create table technique (id text primary key, name text);
+            create table tactic (id text, tactic text);
+            create table platform (id text, platform text);
+            create table evidence (id text, component_id text, platform text);
+        """)
+        for number, s in self.skeletons.items():
+            db.execute("insert into technique values (?, ?)", (number, s["name"]))
+            db.executemany("insert into tactic values (?, ?)", [(number, t) for t in s["tactics"]])
+            db.executemany("insert into platform values (?, ?)", [(number, p.lower()) for p in s["platforms"]])
+            db.executemany("insert into evidence values (?, ?, ?)",
+                           [(number, e["component_id"], p.lower())
+                            for a in s["detection"]["analytics"] for e in a["evidence"] for p in a["platforms"]])
+            if (self.data_dir / "techniques" / f"{number}.toml").is_file():
+                technique = self.technique(number)
+                db.executemany("insert into evidence values (?, ?, ?)",
+                               [(number, e["id"], e["platform"].lower()) for e in technique.evidence_for()])
+        return db
+
+    @property
+    def index(self):
+        if self._index is None:
+            self._index = self._build_index()
+        return self._index
+
+    def _values(self, query):
+        return {row[0] for row in self.index.execute(query)}
+
+    def _check_filter(self, kind, value, valid):
+        if value not in valid:
+            raise ValueError(f"unknown {kind} {value!r}; valid: {', '.join(sorted(valid))}")
+
+    def list(self, tactic=None, evidence=None, platform=None, status=None):
+        """The IDs that match every filter given, sorted."""
+        query, values = ["select id from technique t where 1"], []
+        if tactic is not None:
+            self._check_filter("tactic", tactic, self._values("select tactic from tactic"))
+            query.append("and exists (select 1 from tactic x where x.id = t.id and x.tactic = ?)")
+            values.append(tactic)
+        if platform is not None:
+            platform = platform.lower()
+            self._check_filter("platform", platform, set(self.platforms))
+        if evidence is not None:
+            self._check_filter("evidence", evidence,
+                               self._values("select component_id from evidence") | set(self.modules))
+            query.append("and exists (select 1 from evidence x where x.id = t.id and x.component_id = ?"
+                         + (" and x.platform = ?)" if platform else ")"))
+            values += [evidence, platform] if platform else [evidence]
+        if platform is not None:
+            query.append("and exists (select 1 from platform x where x.id = t.id and x.platform = ?)")
+            values.append(platform)
+        query.append("order by id")
+        return [row[0] for row in self.index.execute(" ".join(query), values)]
