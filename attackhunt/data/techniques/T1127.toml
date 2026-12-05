@@ -1,0 +1,37 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A signed developer utility was used to run code that application control would otherwise block."
+benign = "Developers and build servers run these utilities constantly, from development tools or CI agents, against project trees. Installers and web application servers compile code too. What matters is the host role, parent, input file location and what the utility does next."
+blind = "Code run inside the utility's own process may leave only its command line. Renamed or copied utilities need original file name or hash to identify. Developer hosts hide abuse in normal volume."
+next = ["T1127.001", "T1127.002", "T1127.003", "T1218", "T1059", "T1553"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[triage]]
+if = "MSBuild.exe runs a project or XML file (or a response file or logger library), often with csc.exe as a child while compiling an inline task. Carry: project file, command line, parent, children"
+then = "T1127.001"
+
+[[triage]]
+if = "a ClickOnce deployment runs: dfsvc.exe as parent of the app, .application or .appref-ms files, or rundll32.exe calling dfshim.dll. Carry: deployment URL, install folder, children"
+then = "T1127.002"
+
+[[triage]]
+if = "jam.exe or JamPlus.exe reads a .jam file and its actions start programs. Carry: the .jam file, command line, children"
+then = "T1127.003"
+
+[disposition]
+confirm = "A developer utility ran attacker-chosen code outside any development or deployment activity."
+refute = "Project files, parent and behaviour match known development, build or application deployment."
+open = "No sub-technique fits (for example cdb.exe or csi.exe), or the input file is gone. Hunt that tool's command line, parent and children against developer use of it."

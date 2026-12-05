@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran MSBuild to compile and execute their own code, outside any real build, to get past application control."
+benign = "Visual Studio, build agents and some installers or products run MSBuild all day, from standard install paths, on project trees under source or work folders, with compiler children. Inline tasks occur in genuine builds. Separate by host role, parent, project location, and whether the output is a build or something else."
+blind = "Code in an inline task runs inside MSBuild with no further process. A project in a developer tree on a build server looks normal. Obfuscated project content needs the file itself, which may be deleted."
+next = ["T1027.004", "T1059.001", "T1055", "T1553", "T1127"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "MSBuild starts by parent: stack parent, user and host role."
+suspicious = "Parent is an office program, browser, script host, shell from a remote session or WMI, or the host has no development role."
+carry = "Command line, parent chain, user, project path."
+basis = "ref:splunk:213b3148-24ea-11ec-93a2-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Where the binary runs from, matched on original file name so renamed copies are included."
+suspicious = "MSBuild outside the .NET Framework or build tool folders, or under a different name."
+carry = "Path, hash, who copied it."
+basis = "ref:splunk:f5198224-551c-11eb-ae93-0242ac130002"
+
+[[steps]]
+platform = "Windows"
+look = "The input: project or XML file given, or picked up from the current folder; response files and -logger libraries. Read it for UsingTask and inline code."
+suspicious = "File in Temp, Downloads, AppData or a share, odd extension, inline task that decodes or allocates memory."
+carry = "File content and hash, writer, arrival method."
+basis = "ref:atomic:T1127.001"
+
+[[steps]]
+platform = "Windows"
+look = "Children of MSBuild. csc.exe or vbc.exe is expected when compiling; look for others."
+suspicious = "Shells, script hosts, rundll32, regsvr32 or a freshly written executable."
+carry = "Child command lines and hashes."
+basis = "ref:splunk:a115fba6-5514-11eb-ae93-0242ac130002"
+
+[[steps]]
+platform = "Windows"
+look = "What MSBuild itself does: connections, remote process access or thread injection, unusual module loads."
+suspicious = "Outbound connections to hosts that are not package or source servers, or opening other processes."
+carry = "Destinations, target processes."
+basis = "analytic:AN1535"
+
+[disposition]
+confirm = "MSBuild executed code from a file that belongs to no project, with effects a build would not have."
+refute = "The project is part of known source or a product, run by its usual parent, with only build output."
+open = "MSBuild ran in an odd place but the project file is gone. Look for compile artefacts, module loads and its connections."

@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone got a ClickOnce application of theirs installed or launched so that Windows deployment components run their code."
+benign = "Line-of-business tools and some vendors deploy with ClickOnce: the same publisher and internal or vendor URL across many users, updating itself. rundll32 with dfshim.dll runs when users open such applications. Compare deployment URL, signer, spread and the date first seen."
+blind = "The application's own actions look like any user program. Deployment URLs may not be recorded without web logs. Cached installs can run again with little trace. A signed but trojanised vendor application passes signer checks."
+next = ["T1204", "T1566.002", "T1547.001", "T1553", "T1574"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "rundll32.exe invoking dfshim.dll with ShOpenVerbApplication, with the URL or path given."
+suspicious = "A URL on an unfamiliar or newly seen host, an address instead of a name, or launch from a script or document."
+carry = "URL, parent chain, user."
+basis = "analytic:AN0550"
+
+[[steps]]
+platform = "Windows"
+look = "Children of dfsvc.exe, stacked across hosts by path and publisher."
+suspicious = "A rare application, unsigned or with an unrelated publisher, or one that starts shells and script hosts."
+carry = "Image path, hash, signer, children."
+basis = "analytic:AN0550"
+
+[[steps]]
+platform = "Windows"
+look = "Unsigned or odd modules loaded by dfsvc.exe or by the deployed application."
+suspicious = "A library unsigned among signed vendor files, or side-loaded beside a legitimate executable."
+carry = "Module path, hash, signer."
+basis = "analytic:AN0550"
+
+[[steps]]
+platform = "Windows"
+look = "New .application, .appref-ms and application folders under AppData\\Local\\Apps\\2.0, and downloads of such files."
+suspicious = "Arrived by mail or web download shortly before first run."
+carry = "File, origin, time."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Persistence and follow-up: .appref-ms copied to a Startup folder, connections and discovery from the app."
+suspicious = "A ClickOnce reference placed in Startup by a script or on another user's profile."
+carry = "Path, writer, destinations."
+basis = "writer"
+
+[disposition]
+confirm = "An unknown ClickOnce application from an untrusted source ran and behaved unlike business software."
+refute = "The deployment URL and publisher belong to an approved application and its behaviour matches it."
+open = "The app is unfamiliar but quiet. Collect its files and manifest, and check the URL and publisher with its owner."

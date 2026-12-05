@@ -1,0 +1,107 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An attacker ran their code by having a process load their own shared module at run time (LoadLibrary or dlopen), from a path of their choosing."
+benign = "Applications load plugins and libraries from their own folders, including per-user installs under AppData or home; developers load freshly built ones; Python, Node and Java unpack native modules into temporary folders. Judge by signer, writer of the file, prevalence and age. Search-order hijacking and injection are separate techniques."
+blind = "Module load logging is high volume and often partial. Reflectively loaded code never appears as a file load. A malicious module signed or placed inside a trusted program folder blends in."
+next = ["T1574.001", "T1574.006", "T1055", "T1620", "T1218.011", "T1105"]
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Modules loaded from AppData, Temp, Public or ProgramData that are unsigned or rare across hosts."
+suspicious = "A script host or system binary loading one; a name unrelated to the process; a non-DLL extension."
+carry = "Process, module path, hash, signer."
+basis = "analytic:AN0052"
+
+[[steps]]
+platform = "Windows"
+look = "Module paths beginning with a UNC share."
+suspicious = "Load from a host that is not a known software share, especially an outside address."
+carry = "Path, process, remote host."
+basis = "ref:splunk:041aaae4-03de-465c-b9cb-9ed0d1e10454"
+
+[[steps]]
+platform = "Windows"
+look = "Chain: module written, then loaded within a short window, then connections or child processes."
+suspicious = "The writer is a browser, office program, script or network service."
+carry = "Writer, load time, destinations."
+basis = "analytic:AN0052"
+
+[[steps]]
+platform = "Linux"
+look = "Shared objects mapped from /tmp, /dev/shm, hidden or home folders, and paths no package owns."
+suspicious = "A daemon or long-running service mapping one; the file deleted after load."
+carry = "PID, path, hash, writer."
+basis = "analytic:AN0053"
+
+[[steps]]
+platform = "Linux"
+look = "Runtime loading by resident daemons or appliances compared with a baseline of expected mapped libraries."
+suspicious = "A new library in a process that normally never changes."
+carry = "Process, library, first seen."
+basis = "ref:hearth:H368"
+
+[[steps]]
+platform = "macOS"
+look = "dylib or so loads from ~/Library, /tmp or other writable places by non-developer processes."
+suspicious = "Recently downloaded or created, unsigned or ad hoc signed, followed by network or persistence activity."
+carry = "Process, library, signature, quarantine origin."
+basis = "analytic:AN0054"
+
+[disposition]
+confirm = "A process loaded a rare module from a writable or remote path, dropped by a suspicious source, and behaviour followed from it."
+refute = "The module belongs to an installed or developed application, with matching signer, writer and spread."
+open = "The load is odd but the file is gone or shows no behaviour. Recover it and search other hosts for its hash."

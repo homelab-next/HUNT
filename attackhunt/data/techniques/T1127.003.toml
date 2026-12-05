@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used the JamPlus build tool to run commands written into a .jam file."
+benign = "Game and native code developers use Jam and JamPlus builds: the tool sits in a known SDK or source folder, runs from a developer shell or CI agent and starts compilers and linkers. On a host with no such developers any run deserves a look."
+blind = "A copied or renamed tool may not be recognised by name. Rules inside included files can hide the command. Actions that call compilers with attacker code look like a build."
+next = ["T1127", "T1059.003", "T1059.001", "T1553", "T1105"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Executions of jam.exe or JamPlus.exe (and matching original name or hash), by host and parent."
+suspicious = "First seen on the host, tool in Downloads, Temp or ProgramData, parent a script, document or archive tool."
+carry = "Path, hash, parent, working folder, user."
+basis = "analytic:AN1610"
+
+[[steps]]
+platform = "Windows"
+look = "The .jam files it read, including Jamfile.jam in the working folder: look at actions blocks."
+suspicious = "Actions that call powershell, cmd or other programs unrelated to building, or recently written files."
+carry = "File content, writer, arrival time."
+basis = "ref:atomic:T1127.003"
+
+[[steps]]
+platform = "Windows"
+look = "Children and grandchildren of the jam process."
+suspicious = "Shells, script hosts, or executables that are not compilers or linkers."
+carry = "Command lines, hashes."
+basis = "analytic:AN1610"
+
+[[steps]]
+platform = "Windows"
+look = "Files written and connections made by the tree."
+suspicious = "Executables dropped to user-writable paths, persistence entries, outbound connections."
+carry = "Files, destinations."
+basis = "analytic:AN1610"
+
+[disposition]
+confirm = "A jam run started non-build programs from a .jam file nobody on the team wrote."
+refute = "The .jam file is in a known repository and the children are the usual compiler tools."
+open = "The tool ran but the .jam file is missing. Recover it and check how the tool arrived."
