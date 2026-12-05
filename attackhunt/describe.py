@@ -46,6 +46,9 @@ COMMANDS = (
      "example": ["outcome", "check", "tests/fixtures/outcome-example.toml", "--json"]},
 )
 
+# the MCP server's tools, each with the command it answers as
+TOOLS = ("describe", "find", "gaps", "get", "list", "outcome")
+
 
 def build():
     return {
@@ -53,7 +56,7 @@ def build():
         "version": __version__, "title": "Hunt plans for MITRE ATT&CK techniques",
         "schemas": {name: dict(rule) for name, rule in SCHEMAS.items()},
         "commands": [dict(command) for command in COMMANDS],
-        "tools": [],
+        "tools": [{"name": f"{contract.TOKEN}_{command}", "command": command} for command in TOOLS],
         "vocab": {
             "status": [{"word": word, "tier": tier, "means": means} for word, tier, means in STATUS],
             "status_scope": "platform",

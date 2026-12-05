@@ -9,6 +9,9 @@ everything else goes to stderr. No input makes it exit; it exits when stdin clos
 The private rules overlay and table names come from HUNT_RULES_DIR and HUNT_TABLES, set by whoever starts the server,
 and never from a tool's arguments. Results hold text of the data files as facts about a plan; every one starts with
 how far the plan can be trusted.
+
+Beside that text each result has structuredContent: the library-answer/1 that the command line's --json prints, or for
+hunt_describe the library-describe/1 document.
 """
 
 import argparse
@@ -21,15 +24,15 @@ import time
 import traceback
 from collections import Counter, deque
 
-from . import gaps as gap_types, outcome, status
-from .cli import gap_head, status_line
+from . import __version__, contract, describe, gaps as gap_types, outcome, status
+from .cli import gap_head, gaps_answer, get_answer, list_answer, status_line, words_of
 from .library import DATA, Library
-from .model import SECTIONS, PlanRejected, UnknownBinding
+from .model import SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection
 
 MODERN = "2026-07-28"
 # the handshake revisions, the newest first
 LEGACY = ("2025-11-25", "2025-06-18")
-SERVER = {"name": "hunt", "version": "0.1.0"}
+SERVER = {"name": "hunt", "version": __version__}
 VERSION_KEY = "io.modelcontextprotocol/protocolVersion"
 CAPABILITIES_KEY = "io.modelcontextprotocol/clientCapabilities"
 
@@ -72,7 +75,11 @@ def words(text):
 
 
 class ToolError(Exception):
-    """What a tool answers instead of a result; the message says what would be right."""
+    """What a tool answers instead of a result; the message says what would be right. code: the contract's."""
+
+    def __init__(self, said, head=None, code="bad-input", nearest=()):
+        super().__init__(said)
+        self.head, self.code, self.nearest = head, code, list(nearest)
 
 
 class ProtocolError(Exception):
@@ -100,8 +107,9 @@ def limit_argument(arguments, default, most):
 
 
 class Tools:
-    def __init__(self, data_dir, rules_dir=None, tables=None):
-        self.tables, self.rules_missing = tables, False
+    def __init__(self, data_dir, rules_dir=None, tables=None, private=False):
+        """private: whether the answers may hold more than the package's own data."""
+        self.tables, self.rules_missing, self.private = tables, False, private
         try:
             self.library = Library(data_dir, rules_dir)
         except ValueError:
@@ -139,55 +147,72 @@ class Tools:
         said = ", ".join(f"{p}={s}" for p, s in per.items()) or "no such platform"
         return f"{number} {self.library.name_of(number)} | {said}"
 
-    # the tools
+    # the tools: each gives (the text, the structured content)
+
+    def hunt_describe(self, arguments):
+        said = describe.build()
+        return (f"status: none (no plan is in this answer)\nhunt {said['version']}, contract {said['contract']}: "
+                f"{len(said['commands'])} commands, {len(said['tools'])} tools; the structured content lists its "
+                "schemas and words", said)
 
     def hunt_get(self, arguments):
         number = text_argument(arguments, "id", 40, required=True)
         if not ID_FORM.fullmatch(number) or number not in self.library.skeletons:
             near = self.library._nearest(number)
             raise ToolError(f"unknown technique {number!r}: an ATT&CK ID is like T1059 or T1059.001"
-                            + (f"; nearest valid ID: {near}" if near else ""))
+                            + (f"; nearest valid ID: {near}" if near else ""), code="unknown-id",
+                            nearest=[near] if near else [])
         section = text_argument(arguments, "section") or "summary"
         if section not in SECTIONS:
-            raise ToolError(f"unknown section {section!r}; valid: {', '.join(SECTIONS)}")
+            raise ToolError(f"unknown section {section!r}; valid: {', '.join(SECTIONS)}", code="unknown-section")
         technique = self.library.technique(number)
         platform = technique.resolve_platform(text_argument(arguments, "platform"))
         if technique.rejected:
             head = "status: rejected (the plan of this technique fails its checks)"
             if section not in ("summary", "detection", "mitigations", "lol", "rules"):
-                raise ToolError("the plan is not served", head)
+                raise ToolError("the plan is not served", head, code="rejected")
         else:
             head = status_line(technique, platform)
         if section == "rules" and self.rules_missing:
             raise ToolError("the private rules folder named by HUNT_RULES_DIR is not there", head)
         lines = [head]
         name = text_argument(arguments, "binding", 64)
-        binding = None
+        binding, missing = None, []
         if name is not None:
             binding = self.binding(name, head)
             missing = [] if technique.rejected else technique.missing(binding, platform)
             if missing:
                 lines.append(f"missing evidence here: {', '.join(missing)}")
         try:
-            lines.append(technique.section(section, platform, binding))
+            body = technique.section(section, platform, binding)
         except PlanRejected:
-            raise ToolError(f"the {section} files of {number} fail their checks and are not served", head) from None
-        return "\n".join(lines)
+            raise ToolError(f"the {section} files of {number} fail their checks and are not served", head,
+                            code="rejected") from None
+        lines.append(body)
+        cut = len(body) > TEXT_CAP
+        return "\n".join(lines), get_answer(technique, section, platform, clean(body, TEXT_CAP) if cut else body,
+                                            missing, head, self.private, cut)
 
     def hunt_outcome(self, arguments):
         number = text_argument(arguments, "id", 40, required=True)
         platform = text_argument(arguments, "platform", required=True)
         if not ID_FORM.fullmatch(number) or number not in self.library.skeletons:
-            raise ToolError(f"unknown technique {number!r}: an ATT&CK ID is like T1059 or T1059.001")
+            near = self.library._nearest(number)
+            raise ToolError(f"unknown technique {number!r}: an ATT&CK ID is like T1059 or T1059.001",
+                            code="unknown-id", nearest=[near] if near else [])
         technique = self.library.technique(number)
         wanted = technique.resolve_platform(platform)
         if technique.rejected:
-            raise ToolError("the plan is not served", "status: rejected (the plan of this technique fails its checks)")
+            raise ToolError("the plan is not served", "status: rejected (the plan of this technique fails its checks)",
+                            code="rejected")
         head = status_line(technique, wanted)
         try:
-            return f"{head}\n{outcome.template(self.library, number, platform)}"
+            blank = outcome.template(self.library, number, platform)
         except ValueError as error:
             raise ToolError(str(error), head) from None
+        return f"{head}\n{blank}", contract.answer(
+            "outcome", {"id": number, "platform": wanted, "text": blank}, private=self.private,
+            trust=contract.trust(words_of(technique, wanted), "platform", head))
 
     def binding(self, name, head):
         valid = sorted(p.stem for p in self.library.data_dir.glob("bindings/*.toml"))
@@ -196,7 +221,8 @@ class Tools:
         try:
             return self.library.binding(name, self.tables)
         except PlanRejected:
-            raise ToolError(f"the binding {name} fails its checks and is not served", head) from None
+            raise ToolError(f"the binding {name} fails its checks and is not served", head,
+                            code="rejected") from None
         except (UnknownBinding, ValueError, OSError) as error:
             log(f"the binding {name} with HUNT_TABLES: {error}")
             raise ToolError("the table names file named by HUNT_TABLES cannot be used with this binding",
@@ -207,15 +233,14 @@ class Tools:
                                               for name in ("tactic", "platform", "evidence", "status"))
         limit = limit_argument(arguments, 50, 200)
         found = self.library.list(tactic, evidence, platform, wanted)
-        shown = []
-        for number in found[:limit]:
-            technique = self.technique(number)
-            shown.append((number, self.statuses(technique, platform) if technique else {}))
+        loaded = {number: self.technique(number) for number in found[:limit]}
+        shown = [(number, self.statuses(technique, platform) if technique else {})
+                 for number, technique in loaded.items()]
         lines = [self.summary(per for _, per in shown), f"{len(found)} techniques match"]
         lines += [self.line(number, per) for number, per in shown]
         if len(found) > limit:
             lines.append(f"and {len(found) - limit} more, not shown at limit {limit}")
-        return "\n".join(lines)
+        return "\n".join(lines), list_answer(self.library, found, loaded.get, platform, limit, self.private)
 
     def index(self):
         """{ID: (words of its name, of its hypothesis, of its description)}, made once."""
@@ -247,12 +272,22 @@ class Tools:
                 matched.setdefault(number, []).append(term)
         ranked = sorted(scores, key=lambda n: (-scores[n], n))[:limit]
         if not ranked:
-            return "status: none (no technique matched)\nkeyword match over names, hypotheses and descriptions"
+            return ("status: none (no technique matched)\nkeyword match over names, hypotheses and descriptions",
+                    self.found([], 0, matched))
         shown = [(number, self.statuses(technique)) for number in ranked if (technique := self.technique(number))]
         lines = [self.summary(per for _, per in shown),
                  f"{len(scores)} techniques have a word of the query; the best {len(shown)}, by keyword score:"]
         lines += [f"{self.line(number, per)} | matched: {', '.join(matched[number])}" for number, per in shown]
-        return "\n".join(lines)
+        return "\n".join(lines), self.found(shown, len(scores), matched)
+
+    def found(self, shown, total, matched):
+        """The structured content of hunt_find."""
+        items = [{"id": number, "title": self.library.name_of(number),
+                  "status": {p.lower(): word for p, word in per.items()}, "matched": matched[number]}
+                 for number, per in shown]
+        more = total - len(items)
+        return contract.answer("find", {"total": total, "items": items, "more": more}, cut=more > 0,
+                               private=self.private)
 
     def hunt_gaps(self, arguments):
         kind = text_argument(arguments, "type", 40)
@@ -284,7 +319,7 @@ class Tools:
             lines.append("no gap is recorded" + (" of this type" if kind else ""))
         if rejected:
             lines.append(f"{len(rejected)} rejected plans are not counted")
-        return "\n".join(lines)
+        return "\n".join(lines), gaps_answer(types, found, rejected, kind, limit, self.private)
 
 
 def _tool(name, description, properties, required=()):
@@ -305,6 +340,8 @@ def _limit(default, most):
 
 # in a fixed order, so that a client can cache the list
 TOOL_LIST = [
+    _tool("hunt_describe", "What this library emits: its schemas, tools, status words and sections, as "
+                           "library-describe/1 in the structured content.", {}),
     _tool("hunt_find", "Technique IDs ranked by plain keyword match of free text against technique names, plan "
                        "hypotheses and MITRE descriptions. No model; synonyms are not matched.",
           {"query": _string("words to look for", maxLength=500), "limit": _limit(10, 50)}, ["query"]),
@@ -418,30 +455,42 @@ class Server:
             raise ProtocolError(INVALID_PARAMS, clean(f"Unknown tool: {str(name)[:100]}", ERROR_CAP))
         if not isinstance(arguments, dict):
             raise ProtocolError(INVALID_PARAMS, "arguments must be an object")
+        command = name.removeprefix("hunt_")
         try:
             unknown = sorted(set(arguments) - ARGUMENTS[name])
             if unknown:
                 raise ToolError(f"unknown argument {unknown[0][:60]!r}; {name} takes: "
-                                f"{', '.join(sorted(ARGUMENTS[name]))}")
+                                f"{', '.join(sorted(ARGUMENTS[name])) or 'none'}", code="unknown-argument")
             self.rate_limit()
-            text, failed = clean(getattr(self.tools, name)(arguments), TEXT_CAP), False
+            text, structured = getattr(self.tools, name)(arguments)
+            text, failed = clean(text, TEXT_CAP), False
         except ToolError as error:
-            said, head = error.args if len(error.args) == 2 else (error.args[0], None)
-            text, failed = _refusal(said, head), True
+            return self.refused(command, str(error), error.head, error.code, error.nearest)
         except (ValueError, LookupError) as error:
             # the library's own words for a wrong filter or platform
-            text, failed = _refusal(str(error).replace(", run hunt check", ""), None), True
+            code = "unknown-platform" if isinstance(error, UnknownPlatform) \
+                else "unknown-section" if isinstance(error, UnknownSection) \
+                else "rejected" if isinstance(error, PlanRejected) else "bad-input"
+            return self.refused(command, str(error).replace(", run hunt check", ""), None, code)
         except Exception:
             log(traceback.format_exc())
-            text, failed = _refusal("the files could not be read; the server's stderr has the detail", None), True
-        return {"content": [{"type": "text", "text": text}], "isError": failed}
+            return self.refused(command, "the files could not be read; the server's stderr has the detail", None,
+                                "internal")
+        return {"content": [{"type": "text", "text": text}], "structuredContent": structured, "isError": failed}
+
+    def refused(self, command, said, head, code, nearest=()):
+        structured = contract.failure(command, code, clean(said, ERROR_CAP), nearest=nearest,
+                                      private=self.tools.private)
+        return {"content": [{"type": "text", "text": _refusal(said, head)}], "structuredContent": structured,
+                "isError": True}
 
     def rate_limit(self):
         now = time.monotonic()
         while self.calls and now - self.calls[0] > 60:
             self.calls.popleft()
         if len(self.calls) >= CALLS_PER_MINUTE:
-            raise ToolError(f"more than {CALLS_PER_MINUTE} calls in a minute; this one was not run")
+            raise ToolError(f"more than {CALLS_PER_MINUTE} calls in a minute; this one was not run",
+                            code="rate-limited")
         self.calls.append(now)
 
 
@@ -487,7 +536,9 @@ def main(argv=None):
     sink = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     sys.stdout = sys.stderr
-    tools = Tools(args.data or DATA, os.environ.get("HUNT_RULES_DIR") or None, os.environ.get("HUNT_TABLES") or None)
+    rules_dir, tables = os.environ.get("HUNT_RULES_DIR") or None, os.environ.get("HUNT_TABLES") or None
+    private = args.data is not None or rules_dir is not None or tables is not None
+    tools = Tools(args.data or DATA, rules_dir, tables, private)
     log(f"serving {len(tools.library.skeletons)} techniques, read-only")
     try:
         serve(Server(tools), sys.stdin.buffer, sink)

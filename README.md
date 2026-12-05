@@ -212,8 +212,12 @@ Add it to a client that takes the usual JSON form. Give the folder you cloned as
 Every answer starts with `status:`, the trust status per platform: of the one plan asked for, or counted over the plans
 in the answer, where each entry also carries its own.
 
+Each result also has `structuredContent`, the same answer as JSON (`library-answer/1`, what `--json` prints on the
+command line).
+
 | tool | arguments | what it returns |
 |---|---|---|
+| `hunt_describe` | none | what HUNT emits: schemas, tools, status words and sections (`library-describe/1`) |
 | `hunt_get` | `id`; `section` (default `summary`), `platform`, `binding` | one section of one plan, as `hunt get` prints it |
 | `hunt_list` | `tactic`, `platform`, `evidence`, `status`, `limit` (50, at most 200) | matching IDs, names and statuses |
 | `hunt_find` | `query`; `limit` (10, at most 50) | IDs ranked by keyword score over names, hypotheses and descriptions; no model |

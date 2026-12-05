@@ -11,7 +11,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from attackhunt import gaps
+from attackhunt import __version__, describe, gaps
 from attackhunt.library import DATA
 from support import MODULE, PLAN, make_data
 
@@ -30,7 +30,7 @@ source = "lake"
 table = "processes"
 fields = { "command line" = "cmd" }
 '''
-TOOLS = ["hunt_find", "hunt_gaps", "hunt_get", "hunt_list", "hunt_outcome"]
+TOOLS = ["hunt_describe", "hunt_find", "hunt_gaps", "hunt_get", "hunt_list", "hunt_outcome"]
 
 
 def meta(version=MODERN):
@@ -310,6 +310,129 @@ class ManyTest(Server):
         error, text = self.tool("hunt_gaps", {"type": "../x"})
         self.assertTrue(error)
         self.assertIn("process-memory", text)
+
+
+class StructuredTest(Server):
+    def result(self, name, arguments=None, **env):
+        return self.talk(*HELLO, call(name, arguments), **env)[-1]["result"]
+
+    def structured(self, name, arguments=None, command=None, **env):
+        found = self.result(name, arguments, **env).get("structuredContent", {})
+        self.assertEqual((found.get("schema"), found.get("library"), found.get("version"), found.get("command")),
+                         ("library-answer/1", "hunt", __version__, command or name.removeprefix("hunt_")), found)
+        return found
+
+    def test_the_server_s_version_is_the_package_s(self):
+        first = self.talk(*HELLO)[0]["result"]
+        self.assertEqual(first["serverInfo"], {"name": "hunt", "version": __version__})
+        self.assertIn("__version__", (REPO / "attackhunt" / "mcp.py").read_text(encoding="utf-8"))
+
+    def test_describe_is_the_document(self):
+        result = self.result("hunt_describe")
+        self.assertIs(result["isError"], False)
+        self.assertEqual(result.get("structuredContent"), describe.build())
+        lines = result["content"][0]["text"].splitlines()
+        self.assertEqual(lines[0], "status: none (no plan is in this answer)")
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(sorted(t["name"] for t in describe.build()["tools"]), TOOLS)
+        self.assertTrue(self.result("hunt_describe", {"id": "T1059"})["isError"])
+
+    def test_every_tool_answers_in_the_one_shape(self):
+        got = self.structured("hunt_get", {"id": "T1059.001"})
+        self.assertEqual((got["data"]["section"], got["data"]["platform"], got["data"]["missing"]),
+                         ("summary", None, []))
+        self.assertEqual(got["trust"]["status"]["windows"], "drafted")
+        self.assertTrue(got["private"])   # the server reads a data folder of its own
+        found = self.structured("hunt_find", {"query": "PowerShell fetch and run code", "limit": 1})
+        item = found["data"]["items"][0]
+        self.assertEqual((item["id"], item["title"], item["status"]["windows"]),
+                         ("T1059.001", "PowerShell", "drafted"))
+        self.assertIn("powershell", item["matched"])
+        self.assertEqual((found["cut"], found["data"]["more"]), (True, found["data"]["total"] - 1))
+        self.assertEqual(self.structured("hunt_find", {"query": "zzzqqq"})["data"],
+                         {"total": 0, "items": [], "more": 0})
+        listed = self.structured("hunt_list", {"tactic": "execution", "limit": 1})
+        self.assertEqual((len(listed["data"]["items"]), listed["data"]["more"], listed["cut"]),
+                         (1, listed["data"]["total"] - 1, True))
+        self.assertEqual(self.structured("hunt_gaps")["data"]["items"][0]["type"], "process-memory")
+        self.assertEqual(self.structured("hunt_gaps", {"type": "process-memory"})["data"]["items"][0]["id"],
+                         "T1059.001")
+        blank = self.structured("hunt_outcome", {"id": "T1059.001", "platform": "Windows"})
+        self.assertEqual((blank["data"]["id"], blank["data"]["platform"]), ("T1059.001", "windows"))
+        self.assertIn('schema = "hunt-outcome/1"', blank["data"]["text"])
+        self.assertEqual(blank["trust"]["status"], {"windows": "drafted"})
+
+    def test_a_refusal_is_a_failure_answer(self):
+        for name, arguments, code in (
+            ("hunt_get", {"id": "T9999"}, "unknown-id"),
+            ("hunt_get", {"id": "T1059.001", "section": "all"}, "unknown-section"),
+            ("hunt_get", {"id": "T1059.001", "platform": "amiga"}, "unknown-platform"),
+            ("hunt_get", {"id": "T1059.001", "tables": "x"}, "unknown-argument"),
+            ("hunt_get", {"id": 7}, "bad-input"),
+            ("hunt_list", {"tactic": "x"}, "bad-input"),
+            ("hunt_gaps", {"type": "x"}, "bad-input"),
+            ("hunt_find", {}, "bad-input"),
+            ("hunt_outcome", {"id": "T9999", "platform": "Windows"}, "unknown-id"),
+        ):
+            with self.subTest(name=name, arguments=arguments):
+                self.assertTrue(self.result(name, arguments)["isError"])
+                found = self.structured(name, arguments)
+                self.assertEqual((found["ok"], found["error"]["code"]), (False, code))
+                self.assertNotIn("data", found)
+        near = self.structured("hunt_get", {"id": "t1059.1"})["error"]
+        self.assertEqual(near["nearest"], ["T1059.001"])
+        (self.data / "techniques" / "T1059.001.toml").write_text('author = "x"\nhypothesis = "SECRET"\n')
+        found = self.structured("hunt_get", {"id": "T1059.001", "section": "steps"})
+        self.assertEqual(found["error"]["code"], "rejected")
+        self.assertNotIn("SECRET", json.dumps(found))
+        summary = self.structured("hunt_get", {"id": "T1059.001"})
+        self.assertEqual(set(summary["trust"]["status"].values()), {"rejected"})
+
+    def test_a_long_text_is_cut_inside_the_answer_too(self):
+        path = self.data / "attack" / "T1059.001.json"
+        skeleton = json.loads(path.read_text())
+        skeleton["description"] = "long " * 100_000 + "\x1b[2J"
+        path.write_text(json.dumps(skeleton))
+        found = self.structured("hunt_get", {"id": "T1059.001"})
+        self.assertIs(found["cut"], True)
+        self.assertLess(len(found["data"]["text"]), 61_000)
+
+
+class ShippedTest(unittest.TestCase):
+    """The server and the command over the package's own data."""
+
+    ENV = {**{k: v for k, v in os.environ.items() if k not in ("HUNT_RULES_DIR", "HUNT_TABLES")},
+           "PYTHONPATH": str(REPO), "PYTHONDONTWRITEBYTECODE": "1"}
+
+    def serve(self, *messages, **env):
+        done = subprocess.run([sys.executable, "-m", "attackhunt.mcp"], cwd=REPO, capture_output=True, timeout=120,
+                              input="".join(json.dumps(m) + "\n" for m in messages).encode(), env={**self.ENV, **env})
+        return [json.loads(line) for line in done.stdout.splitlines()]
+
+    def test_the_structured_answer_is_the_command_s(self):
+        arguments = {"id": "T1003.001", "section": "disposition", "platform": "Windows"}
+        result = self.serve(*HELLO, call("hunt_get", arguments))[-1]["result"]
+        command = [sys.executable, "-m", "attackhunt", "get", "T1003.001", "--section", "disposition", "--platform",
+                   "Windows"]
+        text = subprocess.run(command, cwd=REPO, capture_output=True, env=self.ENV, timeout=120).stdout.decode()
+        said = json.loads(subprocess.run([*command, "--json"], cwd=REPO, capture_output=True, env=self.ENV,
+                                         timeout=120).stdout)
+        self.assertEqual(result["content"][0]["text"] + "\n", text)
+        self.assertEqual(result.get("structuredContent"), said)
+        self.assertIs(said["private"], False)
+
+    def test_an_unknown_technique(self):
+        result = self.serve(*HELLO, call("hunt_get", {"id": "T9999"}))[-1]["result"]
+        self.assertIs(result["isError"], True)
+        found = result.get("structuredContent", {})
+        self.assertEqual((found.get("ok"), found.get("error", {}).get("code")), (False, "unknown-id"))
+        self.assertIs(found["private"], False)
+
+    def test_private_when_the_server_s_environment_names_private_things(self):
+        for name in ("HUNT_RULES_DIR", "HUNT_TABLES"):
+            result = self.serve(*HELLO, call("hunt_list", {"limit": 1}), **{name: "/no/such/zzprivate"})[-1]["result"]
+            self.assertIs(result.get("structuredContent", {}).get("private"), True, name)
+            self.assertNotIn("zzprivate", json.dumps(result))
 
 
 class PackageTest(unittest.TestCase):
