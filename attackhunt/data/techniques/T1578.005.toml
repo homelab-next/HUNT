@@ -58,3 +58,21 @@ basis = "analytic:AN1356"
 confirm = "An unrequested quota, region, policy or membership change by an unusual identity, especially followed by new compute."
 refute = "The platform team owns the change, a request exists and the capacity is used by known workloads."
 open = "The change is approved by nobody known but nothing has been built yet. Revert it and watch the region and identity."
+
+[[evasion]]
+defeats = 1
+how = "A higher limit is asked for through a support case rather than the quota interface."
+gap = true
+needs = "Provider support case records and quota values polled and kept over time."
+
+[[evasion]]
+defeats = 5
+how = "Compute is placed in regions and families that already have headroom, so no quota, region or policy change is needed."
+still_seen = "The instance start events themselves, compared with where this identity and account normally run compute."
+module = "instance-start"
+
+[[evasion]]
+defeats = 2
+how = "A guardrail is loosened, used and then put back."
+still_seen = "Both policy change events with their caller, where organisation or tenant audit records are collected."
+module = "cloud-service-modification"

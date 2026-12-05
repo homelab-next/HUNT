@@ -64,3 +64,27 @@ basis = "analytic:AN0481"
 confirm = "An identity or address with no inventory role enumerates several resource types or regions, and its owner does not recognise it."
 refute = "The calls match a known tool, deployment or the owner's task, from the usual source and role."
 open = "A shared role from an unexplained address. Trace who assumed it and watch for copy, create or share calls."
+
+[[evasion]]
+defeats = 1
+how = "The listing is spread over days, a few calls at a time."
+still_seen = "First-ever listing actions or regions for that identity, compared over a long baseline."
+module = "instance-enumeration"
+
+[[evasion]]
+defeats = 1
+how = "An identity that already inventories everything is used, so the breadth is normal."
+still_seen = "That identity's calls from a new source address or user agent, where control events record them."
+module = "instance-enumeration"
+
+[[evasion]]
+defeats = 1
+how = "Resources are read through the provider's inventory, tagging or configuration search services instead of each service's listing calls."
+still_seen = "Calls to those inventory services by an identity that has not used them, where read events are retained."
+module = "cloud-service-enumeration"
+
+[[evasion]]
+defeats = 3
+how = "The caller reads its own permissions first and then asks only for what is allowed, avoiding denials."
+still_seen = "The successful policy reads and listing calls by an identity that does not normally make them."
+module = "cloud-service-enumeration"

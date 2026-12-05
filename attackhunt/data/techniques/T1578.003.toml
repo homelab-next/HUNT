@@ -69,3 +69,21 @@ basis = "ref:sigma:48739819-8230-4ee3-a8ea-e0289d1fb0ff"
 confirm = "An instance deleted by an identity or source with no reason, soon after unusual creation or use, or while it was under investigation."
 refute = "Scaling activity, a pipeline run, a ticket or the owner explains the deletion and the instance's life was ordinary."
 open = "The machine is gone and its creator or use is unknown. Recover kept volumes and snapshots, flow records and the role's calls."
+
+[[evasion]]
+defeats = 1
+how = "A scaling group or deployment is reduced or changed so that the platform's own identity removes the instance."
+still_seen = "The scaling or deployment change that caused the removal, with its caller, where those control events are retained."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 1
+how = "The instance is set to terminate on shutdown and then shut down from inside, so no delete call by the attacker appears."
+still_seen = "The instance leaving the inventory without a delete call, and any earlier change to its shutdown behaviour attribute."
+module = "instance-metadata"
+
+[[evasion]]
+defeats = 2
+how = "The instance is kept long enough that its lifetime does not look short."
+still_seen = "The creation record linked to the same unusual identity or address, if control events are retained that long."
+module = "instance-creation"

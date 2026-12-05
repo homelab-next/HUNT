@@ -65,3 +65,21 @@ basis = "writer"
 confirm = "A translation rule or behaviour with no approved purpose exposes or links hosts the design keeps apart."
 refute = "Every rule maps to a documented service and change, and observed flows agree with it."
 open = "Flows suggest translation that no rule explains. Check the standby unit, other devices on the path and image integrity."
+
+[[evasion]]
+defeats = 1
+how = "The rule is added to the running configuration only and removed after use."
+still_seen = "The commands that added and removed it, where command accounting is sent off the device."
+module = "command-execution"
+
+[[evasion]]
+defeats = 1
+how = "A modified image or direct memory change translates traffic while the configuration shows no rule and logs nothing."
+gap = true
+needs = "Flow or packet records from both sides of the device, collected independently of it, to pair the two address sets."
+
+[[evasion]]
+defeats = 3
+how = "The mapping uses a common service port so that it resembles an ordinary published service."
+still_seen = "Outside sessions reaching an internal host that has no documented published service, where flows are collected on both sides."
+module = "network-traffic-flow"

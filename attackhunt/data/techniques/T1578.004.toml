@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "A restore or reset nobody requested, by an unusual identity, that discards the period in which suspicious activity happened."
 refute = "A change or incident record and the owner explain the restore, and the restore point fits the stated fault."
 open = "The restore is recorded but the reason or lost state is unknown. Image the replaced volume if it still exists and use central logs."
+
+[[evasion]]
+defeats = 1
+how = "No restore action is used: a replacement volume built from a snapshot is swapped in by separate calls, spaced out or from different identities."
+still_seen = "A volume built from an older snapshot and attached at the same device on that instance, matched by IDs over a long window."
+module = "volume-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The rollback is done inside the guest or by a storage tool, leaving no control event."
+gap = true
+needs = "In-guest or storage product audit records shipped off the machine, or central logs to compare against the disk."
+
+[[evasion]]
+defeats = 5
+how = "The restore point is chosen close to the activity, so only a short, quiet period is lost."
+still_seen = "Central logs or flows showing events in the discarded period that the disk no longer has, where they were shipped before the restore."
+module = "network-traffic-flow"
