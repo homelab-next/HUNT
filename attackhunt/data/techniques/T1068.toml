@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Code running with limited rights exploited a flaw in a kernel, driver, privileged service or set-uid program, or escaped a container, to gain higher rights."
-benign = "Installers, updaters, management agents and services legitimately start SYSTEM or root processes from user requests, and hardware tools load signed drivers. Crashes of services are often ordinary bugs. Compare the elevated parent's usual children fleet-wide, check signer, package ownership and install records, and confirm testing windows with the security team."
+benign = "Installers, updaters, management agents and services legitimately start SYSTEM or root processes from user requests, and hardware tools load signed drivers, some of them on vulnerable lists: these sit in the vendor's folder, come with an installed product and repeat across the same hardware models. Crashes of services are often ordinary bugs. Compare the elevated parent's usual children fleet-wide, check signer, package ownership and install records, and confirm testing windows with the security team."
 blind = "A successful kernel exploit may leave no record before rights change, and records afterwards can be tampered with. Token theft in memory shows only by its effects. Unknown flaws cannot be matched by name. Misconfiguration abuse (sudo, set-uid by design, UAC bypass) and remote service exploitation are separate hunts."
 next = ["T1003.001", "T1543.003", "T1685", "T1611", "T1134.001", "T1547.006", "T1210"]
 
@@ -64,8 +64,8 @@ basis = "analytic:AN1419"
 
 [[steps]]
 platform = "Windows"
-look = "Driver loads and kernel service creation: stack signer, hash and path; compare with published vulnerable driver lists."
-suspicious = "A rare or known-vulnerable signed driver, loaded from a user or temporary path, shortly followed by security tools stopping."
+look = "Driver loads and kernel service creation (7045, 4697, including sc.exe with a kernel type): stack signer, hash, path and original file name; compare hashes with published vulnerable driver lists, since a file name alone can be changed or can match a good driver."
+suspicious = "A rare or known-vulnerable signed driver, loaded from a user, temporary or otherwise writable path or under a changed name, installed by a shell or script with no matching product, shortly followed by security tools stopping or a new SYSTEM process."
 carry = "Driver hash, loader process, service name."
 basis = "ref:sigma:7aaaf4b8-e47c-4295-92ee-6ed40a6f60c8"
 

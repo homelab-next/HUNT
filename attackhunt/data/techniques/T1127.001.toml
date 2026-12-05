@@ -50,7 +50,7 @@ basis = "ref:splunk:f5198224-551c-11eb-ae93-0242ac130002"
 
 [[steps]]
 platform = "Windows"
-look = "The input: project or XML file given, or picked up from the current folder; response files and -logger libraries. Read it for UsingTask and inline code."
+look = "The input: project or XML file given, or picked up from the current folder; response files and -logger libraries. Read it for UsingTask, inline code and XslTransformation tasks that carry script."
 suspicious = "File in Temp, Downloads, AppData or a share, odd extension, inline task that decodes or allocates memory."
 carry = "File content and hash, writer, arrival method."
 basis = "ref:atomic:T1127.001"

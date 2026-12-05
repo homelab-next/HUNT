@@ -64,7 +64,7 @@ basis = "ref:sigma:4b60e6f2-bf39-47b4-b4ea-398e33cfe253"
 
 [[steps]]
 platform = "Windows"
-look = "Registry changes under App Paths\\cmmgr32.exe and profile registration."
+look = "Registry changes under App Paths\\cmmgr32.exe and profile registration, especially the CmstpExtensionDll value, whose DLL cmstp.exe loads."
 suspicious = "A path pointing somewhere other than the system or a deployed profile."
 carry = "Key, data, writer."
 basis = "ref:sigma:b6d235fc-1d38-4b12-adbe-325f06728f37"

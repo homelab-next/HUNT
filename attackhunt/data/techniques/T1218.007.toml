@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone used msiexec.exe to run their code, by installing a remote or unwanted package, calling a DLL, or abusing elevated installation."
-benign = "Software deployment, self-updaters and users install packages all day, often quietly. These come from the management agent or a vendor host, run signed packages cached under the Windows Installer folder, appear on many hosts and register a product. Uninstalls and repairs call msiexec with product codes. Installers legitimately run scripts as custom actions. Check package signer, source, requester and spread."
+benign = "Software deployment, self-updaters and users install packages all day, often quietly. These come from the management agent or a vendor host, run signed packages cached under the Windows Installer folder, appear on many hosts and register a product. Uninstalls and repairs call msiexec with product codes. Developers and build hosts use appcert.exe to certify their own packages and devinit.exe to set up tools: known project paths and sources, development role. Installers legitimately run scripts as custom actions. Check package signer, source, requester and spread."
 blind = "What a package's custom actions do is visible only through their child processes and files. Code run inside msiexec starts nothing. A package from a local path with a plausible name looks ordinary. Installs driven through programming interfaces may show only the service's activity. The package is often deleted afterwards."
 next = ["T1218.011", "T1548.002", "T1105", "T1546.016", "T1543.003", "T1204.002"]
 
@@ -36,8 +36,8 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "msiexec command lines (4688) with /i or /package and an http, https or UNC source, often with /q or /qn."
-suspicious = "Quiet install from an IP address, file-sharing or first-seen host; a package named with another extension; started by an office program, browser, shell or script."
+look = "msiexec command lines (4688) with /i or /package and an http, https or UNC source, often with /q or /qn; also a TRANSFORMS= file from a remote or user-writable place."
+suspicious = "Quiet install from an IP address, file-sharing or first-seen host; a package named with another extension; a remote transform applied to an otherwise trusted signed package; started by an office program, browser, shell or script."
 carry = "Source URL or share, package hash, parent, user."
 basis = "ref:sigma:8150732a-0c9d-4a99-82b9-9efb9b90c40c"
 
@@ -61,6 +61,13 @@ look = "Children of msiexec, including its -Embedding custom action processes: s
 suspicious = "An install that runs encoded commands, whoami, net or a binary from Temp."
 carry = "Command lines, files dropped, persistence made."
 basis = "ref:sigma:4a2a2c3e-209f-4d01-b513-4155a540b469"
+
+[[steps]]
+platform = "Windows"
+look = "Other signed tools that run installers for you, such as appcert.exe with a setup path, or devinit.exe with its msi-install tool, and the msiexec processes and downloads that follow."
+suspicious = "Use on a host that does not develop or certify software; a package from a remote address or a user-writable folder."
+carry = "Command line, package path or URL, hash, parent, user."
+basis = "writer"
 
 [[steps]]
 platform = "Windows"

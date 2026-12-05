@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone caused a user or computer to authenticate automatically to a system they control or relay through, using a lure file, a remote link or a remote call, to capture or relay its NTLM response."
-benign = "Mapped drives, roaming profiles, DFS, intranet WebDAV libraries and printer servers authenticate all day to known internal names. Shortcuts pointing at file servers are normal. Vulnerability scanners and some management tools call the same RPC interfaces: check the source against the approved list. A user opening a partner's document may touch an outside host once: find out who owns it."
+benign = "Mapped drives, roaming profiles, DFS, intranet WebDAV libraries and printer servers authenticate all day to known internal names. Shortcuts pointing at file servers are normal. Administrators occasionally test RPC connectivity with rpcping.exe, by hand, against their own servers under a ticket. Vulnerability scanners and some management tools call the same RPC interfaces: check the source against the approved list. A user opening a partner's document may touch an outside host once: find out who owns it."
 blind = "If the capture host is reached through an allowed web path and request content is not seen, only a connection shows. Cracking and offline use of the response are invisible. Relays to other services show at the target, not here. Lure files on removable media or unmonitored shares are missed. Responses to name poisoning are a related technique."
 next = ["T1557.001", "T1221", "T1566.001", "T1110.002", "T1080", "T1649"]
 
@@ -66,6 +66,13 @@ look = "Coercion over RPC: 5145 access to IPC$ pipes such as lsarpc, efsrpc or s
 suspicious = "Such a call followed within seconds by the target computer account connecting to the caller."
 carry = "Caller address, pipe, account, target."
 basis = "ref:splunk:95b8061a-0a67-11ec-85ec-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in tools told to authenticate to a named server, such as rpcping.exe asking for NTLM over RPC, often on a chosen port. Match renamed copies on original file name."
+suspicious = "Any run on a host or by a user with no RPC troubleshooting role; a target that is outside, a workstation or never seen; an unusual port."
+carry = "Command line, target and port, user, parent, later connections."
+basis = "writer"
 
 [[steps]]
 platform = "Windows"
