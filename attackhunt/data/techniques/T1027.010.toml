@@ -80,3 +80,21 @@ basis = "analytic:AN1396"
 confirm = "The decoded command does something harmful or hides activity nobody can account for."
 refute = "The decoded content belongs to a known tool or administrator task with a matching parent."
 open = "The command cannot be fully decoded or is partial. Collect the script, memory or interpreter history and examine what followed."
+
+[[evasion]]
+defeats = 1
+how = "The disguised content is passed by standard input, environment variable or file, leaving a plain command line."
+still_seen = "On Windows where script block logging is on, the PowerShell content that ran is in 4104; elsewhere the child processes the interpreter starts."
+module = "script-execution"
+
+[[evasion]]
+defeats = 2
+how = "Only light changes are made, so length and symbol measures stay within normal values."
+still_seen = "Where process creation is recorded, the parent chain and what the process did next, such as downloads or children, are unchanged by the disguise."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "Decoding is done inside one interpreter, with no decoder piped to a shell."
+still_seen = "Where process creation is recorded, children and connections of an interpreter run by a web server, cron or remote session."
+module = "process-creation"

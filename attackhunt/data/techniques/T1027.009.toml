@@ -93,3 +93,21 @@ basis = "analytic:AN0601"
 confirm = "A hidden inner payload was extracted from the carrier and it is malicious or has no legitimate reason to be there."
 refute = "The embedded content is a documented part of a signed product."
 open = "The carrier holds opaque data that nothing has read yet. Decode in isolation and watch for processes that open it."
+
+[[evasion]]
+defeats = 1
+how = "The inner payload is loaded straight into memory and no second file is written."
+gap = true
+needs = "Memory images or API records showing the load, or the carrier file for analysis."
+
+[[evasion]]
+defeats = 2
+how = "The embedded data is encrypted, so no inner program or archive header can be seen."
+still_seen = "Where the carrier can be collected, a large high-entropy resource or overlay that the program's purpose does not explain."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 4
+how = "A compiled program, not a shell script, reads and extracts the appended data."
+still_seen = "Where file creation and process records exist, the new inner file and its execution soon after the carrier ran."
+module = "file-creation"

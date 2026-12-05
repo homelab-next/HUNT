@@ -58,3 +58,27 @@ basis = "writer"
 confirm = "Analysis shows concealed resolution of functions used for malicious actions in a file that has no legitimate owner."
 refute = "The file is a known signed product or runtime and its resolved functions fit its job."
 open = "Only the thin import table is known. Do the dynamic analysis, and watch the process's actions meanwhile."
+
+[[evasion]]
+defeats = 1
+how = "Harmless imports are added so that the import table looks ordinary."
+still_seen = "Where module loads are recorded, libraries loaded later that the import table does not account for, from a rare unsigned program."
+module = "module-load"
+
+[[evasion]]
+defeats = 3
+how = "Needed libraries are loaded at start or already present in the host process, so there is no telling late load."
+gap = true
+needs = "API call records or a memory image of the process."
+
+[[evasion]]
+defeats = 4
+how = "System calls are routed through ntdll or the call stack is made to look backed by a file."
+gap = true
+needs = "Kernel-side call records or memory analysis that does not trust the user-mode stack."
+
+[[evasion]]
+defeats = 2
+how = "The resolving code and constants are themselves packed or encrypted on disk."
+gap = true
+needs = "The unpacked code from memory or from tracing in an isolated analysis system."

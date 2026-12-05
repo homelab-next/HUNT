@@ -100,3 +100,21 @@ basis = "analytic:AN0058"
 confirm = "A stripped file of unknown origin behaves maliciously or was dropped by an intrusion chain."
 refute = "The file matches a vendor or distribution package by hash or signature."
 open = "Origin unknown and no behaviour seen. Keep the file, check prevalence and watch for execution."
+
+[[evasion]]
+defeats = 1
+how = "Version information and ordinary-looking strings are added to a stripped file so it does not look bare."
+still_seen = "Where process creation and file records exist, a rare unsigned file in a user-writable path, and which process wrote it."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The file is placed in a folder that looks like a package or vendor path under a familiar name."
+still_seen = "Where file creation or modification is recorded, a writer that is not the package manager or vendor installer."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The file is stripped before delivery, so no strip command runs on the host."
+still_seen = "Where file metadata is collected, the new file's missing symbols and unknown hash, with its arrival."
+module = "file-metadata"

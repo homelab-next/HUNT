@@ -85,3 +85,21 @@ basis = "ref:sigma:5cd16c8f-44a6-4654-81e7-a84d6db507d4"
 confirm = "The stored data decodes to code or stolen data, or a loader reads and runs it."
 refute = "The writer is a known application and the content is its own configuration or buffer."
 open = "Opaque data with no reader seen. Preserve it before reboot or cleanup, and look for the loader in startup places."
+
+[[evasion]]
+defeats = 1
+how = "The data is split into small or ordinary-looking values under an application's own keys, so no single value is large."
+still_seen = "Where script or process content is logged, a launcher that reads several values, joins and decodes them."
+module = "script-execution"
+
+[[evasion]]
+defeats = 3
+how = "A WMI class holds the data and no record of class creation or change is kept."
+gap = true
+needs = "A collection of the WMI repository or its classes from the host."
+
+[[evasion]]
+defeats = 5
+how = "The memory-backed file is deleted as soon as it has been read or started."
+still_seen = "Where process creation or file events are recorded, the image or script path under a shared memory folder remains in the record."
+module = "process-creation"
