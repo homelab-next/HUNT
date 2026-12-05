@@ -1,0 +1,78 @@
+"""The hunt command: get one plan or one part of it, list techniques, check the written files.
+
+Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
+"""
+
+import argparse
+import sys
+
+from . import checks, status
+from .library import DATA, Library
+from .model import HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownPlatform, UnknownSection, UnknownTechnique
+
+
+def status_line(technique, platform=None):
+    if technique.external:
+        return "status: external"
+    if platform:
+        return f"status: {status.of(technique, platform)} ({platform.lower()})"
+    return "status: " + ", ".join(f"{p}={status.of(technique, p)}" for p in technique.platforms)
+
+
+def whole_plan(technique, platform=None):
+    """The summary and the hunt. MITRE's detection and mitigations are shown only when asked for."""
+    blocks = [technique.section("summary", platform)]
+    texts = [(name, technique.section(name, platform)) for name in HUNT_SECTIONS]
+    if technique.hunt is not None and technique.hunt.external:
+        blocks.append(f"## external\n{technique.hunt.external}")
+    elif len({text for _, text in texts}) == 1:
+        # no plan, or nothing for the platform: say it once
+        blocks.append(texts[0][1])
+    else:
+        blocks += [f"## {name}\n{text}" for name, text in texts]
+    return "\n\n".join(blocks)
+
+
+def get(library, args):
+    technique = library.technique(args.id)
+    platform = technique.resolve_platform(args.platform)
+    body = technique.section(args.section, platform) if args.section else whole_plan(technique, platform)
+    print(status_line(technique, platform))
+    print(body)
+    return 0
+
+
+def parser():
+    top = argparse.ArgumentParser(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
+    top.add_argument("--data", help="a data folder other than the package's")
+    commands = top.add_subparsers(dest="command", required=True)
+    one = commands.add_parser("get", help="one technique's plan")
+    one.add_argument("id")
+    one.add_argument("--section", help=", ".join(SECTIONS))
+    one.add_argument("--platform")
+    many = commands.add_parser("list", help="the techniques that match")
+    for name in ("tactic", "evidence", "platform", "status"):
+        many.add_argument(f"--{name}")
+    commands.add_parser("check", help="check the written files")
+    return top
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        if args.command == "check":
+            problems = checks.check(args.data or DATA)
+            print("\n".join(problems) or "clean")
+            return 1 if problems else 0
+        library = Library(args.data)
+        if args.command == "get":
+            return get(library, args)
+        for number in library.list(args.tactic, args.evidence, args.platform, args.status):
+            print(f"{number} {library.name_of(number)}")
+        return 0
+    except PlanRejected as error:
+        print(f"hunt: {error}", file=sys.stderr)
+        return 1
+    except (UnknownTechnique, UnknownSection, UnknownPlatform, ValueError) as error:
+        print(f"hunt: {error}", file=sys.stderr)
+        return 2

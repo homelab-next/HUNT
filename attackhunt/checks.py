@@ -3,6 +3,7 @@
 check(data_dir) -> list of "<file>: <problem>"; an empty list is clean.
 """
 
+import datetime
 import re
 import tomllib
 from pathlib import Path
@@ -212,6 +213,36 @@ def module_problems(data):
     return out + _denied(data)
 
 
+REVIEW_KEYS = ("plan_sha256", "reviewer", "date", "verdict", "notes")
+TEST_KEYS = ("plan_sha256", "platform", "binding", "data_build", "runner", "date", "found_positive",
+             "flagged_lookalike")
+
+
+def record_problems(data):
+    out = []
+    _unknown(data, ("review", "test"), "", out)
+    for kind, keys in (("review", REVIEW_KEYS), ("test", TEST_KEYS)):
+        for position, entry in enumerate(_tables(data, kind, out), 1):
+            where = f"{kind} {position}"
+            _unknown(entry, keys, f" in {where}", out)
+            for key in keys:
+                label = f"{where} {key}"
+                if key == "date":
+                    # TOML has dates of its own; written as text it must still sort as a date
+                    if not isinstance(entry.get(key), datetime.date):
+                        value = _text(entry, key, out, label)
+                        if value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                            out.append(f"{label}: date must be YYYY-MM-DD")
+                elif key in ("found_positive", "flagged_lookalike"):
+                    if not isinstance(entry.get(key), bool):
+                        out.append(f"{label} must be true or false")
+                else:
+                    _text(entry, key, out, label, required=key != "notes")
+            if kind == "review" and entry.get("verdict") not in ("pass", "fail"):
+                out.append(f"{where}: verdict must be \"pass\" or \"fail\"")
+    return out
+
+
 def load(path):
     """(the file's content, None) or (None, the problem)."""
     try:
@@ -244,4 +275,5 @@ def check(data_dir):
                  lambda _, data: module_problems(data)),
         *_folder(data_dir, "techniques", skeletons, "not a live technique ID",
                  lambda number, data: plan_problems(number, data, skeletons, modules)),
+        *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
     ]

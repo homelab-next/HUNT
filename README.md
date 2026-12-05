@@ -17,6 +17,40 @@ python3 -m attackhunt.build --source FILE --out attackhunt/data/attack    # uses
 The source URL and the file's SHA-256 are recorded in `attackhunt/data/attack/_meta.json`. Example addresses outside
 the documentation ranges are written broken up (`a.b.c[.]d`), and so are home paths (`/Users[/]Shared/`).
 
+## Using it
+
+```sh
+python3 -m attackhunt get T1059.001                                       # the status first, then the plan
+python3 -m attackhunt get T1059.001 --section steps --platform windows
+python3 -m attackhunt list --tactic execution --evidence process-creation  # also --platform, --status
+python3 -m attackhunt check                                               # the written files
+```
+
+`hunt` is the same command once the package is installed; `--data DIR` reads another data folder. An ID is taken
+only as MITRE spells it. A plan that fails `check` is not served. From Python:
+`Library().technique("T1059.001").section("steps", "windows")`.
+
+## Written files
+
+All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules and the size caps.
+
+- `evidence/<component_id>.toml`: `title`, `what`, `attributes` (a list of plain names), `retention`, `blind_spots`,
+  `benign_noise`.
+- `techniques/<ID>.toml`: `author`, `hypothesis`, `benign`, `blind`, `next`, `[disposition]` (`confirm`, `refute`,
+  `open`), `[[evidence]]` (`id`, `need`, `platform`, `why`) and `[[steps]]` (`platform`, `look`, `suspicious`,
+  `carry`, `basis`). A technique with sub-techniques has `[[triage]]` (`if`, `then`) and no steps. A reconnaissance
+  or resource-development technique has `author` and `external` only.
+- `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`) and `[[test]]`
+  (`plan_sha256`, `platform`, `binding`, `data_build`, `runner`, `date`, `found_positive`, `flagged_lookalike`).
+  `plan_sha256` is `sha256sum` of the plan file, so an edit leaves earlier records behind.
+
+## Status
+
+One per technique and platform, computed from the files: `external`; `skeleton` (nothing written for the platform);
+`drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes);
+`tested` (reviewed, and the latest test run of this version on the platform found the technique and did not flag the
+look-alike). `list --status` without `--platform` matches a technique that has the status on any of its platforms.
+
 ## Tests
 
 ```sh

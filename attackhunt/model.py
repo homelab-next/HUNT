@@ -80,6 +80,8 @@ class Technique:
     hunt: Hunt | None = None
     # why a written plan is not served; empty when there is none or it is sound
     rejected: list = field(default_factory=list)
+    # its reviews and test runs: {"review": [...], "test": [...]}
+    records: dict = field(default_factory=dict)
     # the library the technique came from: evidence modules and the other techniques
     library: object = field(default=None, repr=False)
 

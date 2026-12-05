@@ -10,7 +10,7 @@ import sqlite3
 import weakref
 from pathlib import Path
 
-from . import checks
+from . import checks, status as statuses
 from .model import Hunt, Technique, UnknownTechnique, load_attack
 
 DATA = Path(__file__).parent / "data"
@@ -47,13 +47,21 @@ class Library:
         close = difflib.get_close_matches(guess, list(self.skeletons), n=1, cutoff=0.5)
         return close[0] if close else None
 
+    def _records(self, number):
+        """A record file with any fault in it counts for nothing."""
+        path = self.data_dir / "records" / f"{number}.toml"
+        if not path.is_file():
+            return {}
+        data, broken = checks.load(path)
+        return {} if broken or checks.record_problems(data) else data
+
     def technique(self, number):
         """The technique of exactly this ID: another spelling is refused, never matched."""
         skeleton = self.skeletons.get(number)
         if skeleton is None:
             near = self._nearest(number)
             raise UnknownTechnique(f"unknown technique {number!r}" + (f"; nearest valid ID: {near}" if near else ""))
-        technique = Technique(**skeleton, library=self)
+        technique = Technique(**skeleton, library=self, records=self._records(number))
         path = self.data_dir / "techniques" / f"{number}.toml"
         if path.is_file():
             data, broken = checks.load(path)
@@ -99,12 +107,17 @@ class Library:
             raise ValueError(f"unknown {kind} {value!r}; valid: {', '.join(sorted(valid))}")
 
     def list(self, tactic=None, evidence=None, platform=None, status=None):
-        """The IDs that match every filter given, sorted."""
+        """The IDs that match every filter given, sorted.
+
+        A status is of a technique and a platform: without a platform, any of the technique's platforms may have it.
+        """
         query, values = ["select id from technique t where 1"], []
         if tactic is not None:
             self._check_filter("tactic", tactic, self._values("select tactic from tactic"))
             query.append("and exists (select 1 from tactic x where x.id = t.id and x.tactic = ?)")
             values.append(tactic)
+        if status is not None:
+            self._check_filter("status", status, set(statuses.STATUSES))
         if platform is not None:
             platform = platform.lower()
             self._check_filter("platform", platform, set(self.platforms))
@@ -118,4 +131,12 @@ class Library:
             query.append("and exists (select 1 from platform x where x.id = t.id and x.platform = ?)")
             values.append(platform)
         query.append("order by id")
-        return [row[0] for row in self.index.execute(" ".join(query), values)]
+        found = [row[0] for row in self.index.execute(" ".join(query), values)]
+        if status is None:
+            return found
+        matching = []
+        for number in found:
+            technique = self.technique(number)
+            if any(statuses.of(technique, p) == status for p in ([platform] if platform else technique.platforms)):
+                matching.append(number)
+        return matching
