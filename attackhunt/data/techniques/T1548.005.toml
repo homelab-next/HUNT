@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A cloud or identity principal obtained short-lived higher rights (role activation or assumption, impersonation, delegation, passing a role) that it had no business using."
+benign = "Engineers activate roles for tickets, pipelines assume deploy roles, and workloads impersonate the same service accounts every day. Such use has a stable source, target, session name and time pattern, often with approval. Look for new pairs of principal and target and compare the actions taken with the stated reason."
+blind = "Token issuance may be logged only when data-access auditing is on. Once issued, a token can be used from elsewhere. Actions taken by a passed role appear as the resource, not the person who passed it. Grants made earlier may predate retention. Third-party tenants' side of delegation is not visible."
+next = ["T1098.003", "T1078.004", "T1550.001", "T1114.002", "T1098.001"]
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[steps]]
+platform = "IaaS"
+look = "Role assumption events: source principal, target role, session name, source address."
+suspicious = "First-seen pair; chains of several roles; a workload identity assuming an administrator role; address outside usual ranges."
+carry = "Principal, role, session, address, later calls under the session."
+basis = "ref:hearth:H488"
+
+[[steps]]
+platform = "IaaS"
+look = "Creation or update of compute, functions or pipelines that attach a role more privileged than the caller."
+suspicious = "Caller with limited rights passes an administrator role to a new resource, which then acts at once."
+carry = "Caller, resource, role passed, resource actions."
+basis = "analytic:AN1105"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Service account token generation or signing for another account (for example GenerateAccessToken, SignJwt)."
+suspicious = "A principal impersonating a target it never has, particularly a more privileged one."
+carry = "Source, target, lifetime, address."
+basis = "ref:hearth:H139"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Grants that enable impersonation: token creator roles, domain-wide delegation entries, trust policy edits."
+suspicious = "New grant by an unusual actor, followed soon by use."
+carry = "Actor, grantee, scopes, time of first use."
+basis = "analytic:AN1106"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Just-in-time role activations with justification and approver."
+suspicious = "Self-approval, empty or copied reasons, odd hours, first activation of that role, sign-in risk just before."
+carry = "Account, role, duration, reason, sign-in address."
+basis = "writer"
+
+[[steps]]
+platform = "Office Suite"
+look = "Assignment of mailbox impersonation or delegated access roles, and use by apps or rarely used accounts."
+suspicious = "One principal reading many mailboxes soon after the assignment."
+carry = "Assigner, principal, mailboxes accessed, client."
+basis = "analytic:AN1107"
+
+[disposition]
+confirm = "A principal gained temporary rights without approval or normal pattern and used them for something outside its role."
+refute = "The activation or impersonation matches an approved request or established automation, and actions fit it."
+open = "Issuance is visible but use of the credential is not, or the owner cannot be reached. Hold the grant and review."

@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set or used a setuid or setgid bit so that a program runs with its owner's rights, to raise privilege now or keep a way back to root."
+benign = "Operating systems ship setuid programs such as sudo, su, passwd and mount, and some products add helpers: package-owned, unchanged and the same across hosts. Package installs and updates set the bit. Build systems may set setgid on shared directories, which grants no execution. Verify ownership by the package database and the writer."
+blind = "Bits set before collection show only by scanning the filesystem. Archives, images and mounted media can bring them in without a chmod. Calls made directly by a program leave no command line. Abuse of a legitimate setuid program through its arguments looks like normal use. File capabilities are not shown by a mode scan."
+next = ["T1548.003", "T1068", "T1222.002", "T1059.004", "T1036.005"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Linux"
+
+[[steps]]
+platform = "Linux"
+look = "chmod with u+s, g+s or a leading 2, 4 or 6 in a four-digit mode, often with chown root; also chmod syscalls setting those bits."
+suspicious = "Target in /tmp, /dev/shm, a home or web folder; a copy of a shell or interpreter; run by a service account or after a download."
+carry = "Target path and hash, user, parent, session."
+basis = "analytic:AN0307"
+
+[[steps]]
+platform = "Linux"
+look = "Scan for setuid and setgid files; compare with the package database and peer hosts; rank by how many hosts have each."
+suspicious = "Unowned, modified or rare file; a shell under a daemon-like name; the bit on interpreters, editors, find or env."
+carry = "Path, owner, mode, hash, change time, hosts."
+basis = "ref:hearth:M041"
+
+[[steps]]
+platform = "Linux"
+look = "Executions where effective UID is 0 and real UID is not, by executable path."
+suspicious = "A path never seen elevating before, in a writable folder, or a helper called with almost no arguments by an interpreter, then a root shell."
+carry = "Real and effective UID, command line, parent, children."
+basis = "ref:hearth:H299"
+
+[[steps]]
+platform = "Linux"
+look = "setcap runs and capability changes, a related way to grant privilege to a file."
+suspicious = "cap_setuid or similar granted to an interpreter or a file in a writable folder."
+carry = "File, capabilities, user, time."
+basis = "ref:splunk:9d96022e-6250-11ec-9a19-acde48001122"
+
+[[steps]]
+platform = "macOS"
+look = "chmod and chown commands setting the bits, including those from installer scripts."
+suspicious = "Bit set on a file in a user, temporary or application folder by something other than a signed installer."
+carry = "Target, writer, signer, parent chain."
+basis = "analytic:AN0308"
+
+[[steps]]
+platform = "macOS"
+look = "Processes running as root that an unprivileged user launched from a non-system path."
+suspicious = "Unsigned or newly written binary gaining root without a prompt or sudo."
+carry = "Path, real and effective user, hash, later actions."
+basis = "analytic:AN0308"
+
+[disposition]
+confirm = "An unowned or altered file carries the bit, or an unprivileged user obtained a privileged shell or action through one."
+refute = "The file is package-owned, unmodified and used as intended, or the bit was set by a known install or change."
+open = "A bit was set and removed, or the file is gone, with no record of its runs. Recover it and review the account's activity."

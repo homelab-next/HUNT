@@ -1,0 +1,91 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a stolen or forged credential artefact (token, hash, ticket or session cookie) instead of a password to act as another identity."
+benign = "Services reuse tokens and tickets constantly: cached Kerberos tickets, refresh tokens, mobile and VPN address changes, cloud workloads with attached identities, scheduled jobs using NTLM. Judge by whether the material is used from the place and client that obtained it and fits the identity's habits."
+blind = "Replay often looks like a normal authentication, and the theft happened elsewhere. Missing sign-in or ticket logs on some hosts or services break the chain. Linux SSH keys and agents are not covered by these sub-techniques: see T1021.004, T1552.004 and T1563.001."
+next = ["T1003", "T1528", "T1539", "T1558", "T1078", "T1021.002"]
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "web-credential-usage"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Containers"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Containers"
+
+[[triage]]
+if = "an API or OAuth token, service account token or application credential is presented to a cloud, SaaS, office or container API without a matching interactive sign-in"
+then = "T1550.001"
+
+[[triage]]
+if = "Windows NTLM network authentication by an account from a source where it never logged on, often after credential access there; logon type 9 with seclogo can accompany tooling"
+then = "T1550.002"
+
+[[triage]]
+if = "Kerberos use without a matching ticket request: a service ticket request (4769) from an address with no prior 4768 for that account, injected or forged tickets, unusual encryption types"
+then = "T1550.003"
+
+[[triage]]
+if = "a web session cookie is reused: the same session continues from a new address, device or user agent with no new password or MFA step"
+then = "T1550.004"
+
+[disposition]
+confirm = "Authentication material was used from a source or client that never legitimately obtained it, followed by access the owner did not make."
+refute = "The use traces to the owner's own sign-in or an expected workload from a known source."
+open = "The use is unusual but its issuance is not logged. Revoke the material and watch for further use."

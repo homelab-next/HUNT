@@ -1,0 +1,72 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered macOS privacy consent records, or drove an application that already holds permission, to reach protected data or controls without the user's consent."
+benign = "The user granting access in settings, management profiles pre-approving agents, and operating system upgrades all change TCC state. Backup, security and remote support tools hold Full Disk Access or screen recording by design. Check that each client is a known signed application and how its grant arrived."
+blind = "TCC.db is protected, so a direct write usually needs protection disabled or an existing privilege, and may go unrecorded. Injection into a permitted app leaves its identity intact. Grants made before collection show only by reading the database. Unified log entries expire quickly."
+next = ["T1059.002", "T1055", "T1553", "T1113", "T1005", "T1547.015"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "host-status"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Writes to TCC.db under /Library/Application Support/com.apple.TCC and each user's Library equivalent, and sqlite3 or copy commands naming it."
+suspicious = "Writer is not the system consent service; shell or script inserting rows; database replaced."
+carry = "Writer, command, user, time."
+basis = "analytic:AN1474"
+
+[[steps]]
+platform = "macOS"
+look = "Read the databases and list clients with Full Disk Access, accessibility, screen capture, camera or microphone."
+suspicious = "Clients that are unsigned, in writable paths, or script interpreters and shells."
+carry = "Service, client, grant time, signature."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl setenv of HOME or similar environment changes before a protected app or tccd restarts."
+suspicious = "tccd pointed at a user-controlled folder holding another TCC.db."
+carry = "Commands, folder, following accesses."
+basis = "analytic:AN1474"
+
+[[steps]]
+platform = "macOS"
+look = "osascript or Apple events directing Finder or another permitted application to copy or read protected files."
+suspicious = "Script from a downloaded or unknown program using Finder to reach the TCC folder, mail or browser data."
+carry = "Script, parent chain, files touched."
+basis = "analytic:AN1474"
+
+[[steps]]
+platform = "macOS"
+look = "System Integrity Protection state, and csrutil use."
+suspicious = "Protection disabled on a managed Mac where policy keeps it on."
+carry = "Host, state, when first seen."
+basis = "analytic:AN1474"
+
+[[steps]]
+platform = "macOS"
+look = "tccutil reset runs, which clear decisions and make prompts reappear."
+suspicious = "A reset followed by prompts from an unfamiliar or look-alike application."
+carry = "Service reset, parent, later grants."
+basis = "writer"
+
+[disposition]
+confirm = "A client gained or borrowed a protected permission with no user or management action to explain it, and used it."
+refute = "Each grant maps to an installed application with a user decision or a profile, and no tampering is seen."
+open = "An unexplained entry exists but its history is not available. Check the app, remove the grant and monitor."

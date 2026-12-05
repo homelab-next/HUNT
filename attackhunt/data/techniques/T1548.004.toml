@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program used AuthorizationExecuteWithPrivileges to make a macOS user enter an administrator password and so run attacker code as root."
+benign = "Older installers and updaters still call this deprecated API. They are signed by a known developer, run from Applications or a downloaded installer the user chose, and run their own helper. Check the caller's signature, location and what actually ran as root."
+blind = "The prompt's wording and the user's answer may not be recorded. Without API or process telemetry only the root process remains. A legitimate signed installer that loads a world-writable script can be subverted while its own identity stays clean."
+next = ["T1059.002", "T1056.002", "T1546.016", "T1543.004", "T1036.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Executions of /usr/libexec/security_authtrampoline and the program it is told to run."
+suspicious = "Target is a script, a shell or a file in /tmp, Downloads, a mounted image or a hidden folder."
+carry = "Target path and arguments, caller, user, time."
+basis = "analytic:AN1111"
+
+[[steps]]
+platform = "macOS"
+look = "The parent that requested elevation: signature, origin and location."
+suspicious = "Unsigned, ad hoc signed, quarantined or recently downloaded program, or one posing as a known updater."
+carry = "Caller hash, signer, download source."
+basis = "analytic:AN1111"
+
+[[steps]]
+platform = "macOS"
+look = "Files run with elevation: ownership and permissions."
+suspicious = "World-writable or user-writable script or binary, especially changed shortly before the prompt."
+carry = "Mode, writer, change time, content."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Root processes and files created straight after the trampoline."
+suspicious = "New LaunchDaemons, changes to sudoers, new accounts or network connections unrelated to installing the named product."
+carry = "Children, files, destinations."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Authentication records around the prompt, where collected."
+suspicious = "Repeated password failures then success, or a prompt when the user was not installing anything."
+carry = "User, times, requesting process."
+basis = "analytic:AN1111"
+
+[disposition]
+confirm = "An untrusted or tampered program obtained root through the prompt, or ran a file others could modify."
+refute = "The caller is a signed, expected installer or updater and the elevated actions fit it."
+open = "A trampoline run is seen but the caller or the target cannot be identified or has been deleted."

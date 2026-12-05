@@ -1,0 +1,41 @@
+{
+ "technique": "T1548.001",
+ "references": [
+  {
+   "id": "hearth:H299",
+   "source": "THORCollective/HEARTH",
+   "name": "Linux SUID helper invoked with almost no arguments by an interpreter or a binary in a writable path, crossing into root in one step",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H299.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:M041",
+   "source": "THORCollective/HEARTH",
+   "name": "Ranking every setuid and setgid binary in the Linux estate by fleet prevalence, so a first-ever privileged execution scores as rare rather than passing as unrecognised",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M041.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "splunk:9d96022e-6250-11ec-9a19-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Linux Setuid Using Setcap Utility",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_setuid_using_setcap_utility.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:bf0304b6-6250-11ec-9d7c-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Linux Setuid Using Chmod Utility",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_setuid_using_chmod_utility.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
