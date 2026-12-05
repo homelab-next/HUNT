@@ -48,3 +48,41 @@ def write(folder, number, entries):
     found = {e["id"]: e for e in entries}
     value = {"technique": number, "references": [found[i] for i in sorted(found)]}
     path.write_bytes((json.dumps(value, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+
+
+def main(argv=None):
+    """Credit the references a hand-written plan used: `python3 -m attackhunt.credits ID [--plan FILE] [--used a,b]`."""
+    import argparse
+    import sys
+    import tomllib
+
+    from .draft import load_references
+    from .harvest import CACHE
+    from .library import DATA
+
+    parser = argparse.ArgumentParser(prog="python -m attackhunt.credits", description="Write data/credits/<ID>.json for a plan.")
+    parser.add_argument("id")
+    parser.add_argument("--plan", help="a plan file; every ref: basis in it is credited")
+    parser.add_argument("--used", default="", help="more reference ids that were read and drawn on, comma separated")
+    parser.add_argument("--cache", default=str(CACHE))
+    parser.add_argument("--data", default=str(DATA))
+    args = parser.parse_args(argv)
+    wanted = {i.strip() for i in args.used.split(",") if i.strip()}
+    if args.plan:
+        plan = tomllib.loads(Path(args.plan).read_text("utf-8"))
+        wanted |= {s["basis"][4:] for s in plan.get("steps", []) if str(s.get("basis", "")).startswith("ref:")}
+    # a parent's plan may draw on its sub-techniques' references
+    numbers = [args.id, *sorted(p.stem for p in (Path(args.cache) / "refs").glob(args.id + ".*.json"))]
+    found = {r["id"]: r for n in numbers for r in load_references(args.cache, n)}
+    unknown = sorted(wanted - set(found))
+    if unknown:
+        print(f"not in the cache for {args.id}: {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    at = commits(args.cache)
+    write(args.data, args.id, [entry(found[i], at) for i in sorted(wanted)])
+    print(f"{args.id}: credited {len(wanted)} reference(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
