@@ -56,3 +56,27 @@ basis = "writer"
 confirm = "An identity or address with no mandate widened access, or the opened port then received outside connections or the instance talked to new destinations."
 refute = "A reviewed deployment or an owner explains the rule, its scope and duration."
 open = "The change is unexplained but unused. Revert it, keep the identity under watch and check flow logs since it was made."
+
+[[evasion]]
+defeats = 1
+how = "Widens access indirectly, by editing an address list or group that existing rules refer to."
+still_seen = "Where management events are retained, the edit to the list or group is recorded with its identity, if hunted as well as rule calls."
+module = "firewall-rule-modification"
+
+[[evasion]]
+defeats = 1
+how = "Attaches an existing permissive group to the target, adding and editing no rule."
+still_seen = "The attachment change to the instance or interface is recorded by the platform where management events are retained."
+module = "instance-modification"
+
+[[evasion]]
+defeats = 1
+how = "Opens access briefly and removes it, so a review of current rules shows nothing."
+still_seen = "Both the add and the revoke calls remain in retained management events."
+module = "firewall-rule-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Puts the change into the infrastructure code or pipeline so the expected identity applies it."
+gap = true
+needs = "source repository history and pipeline run records tying each rule to its author and approval"

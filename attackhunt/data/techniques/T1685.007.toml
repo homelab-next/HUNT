@@ -42,3 +42,27 @@ basis = "writer"
 confirm = "An analysis ended or changed its verdict, or an agent changed a control, right after reading content that instructs it to, and a clean rerun or analyst reaches a different result."
 refute = "The cause is a service fault or limit that also hits ordinary inputs, or an authorised person requested the change."
 open = "No trace of the run survives. Have an analyst handle the artefact by hand and quarantine it from automation."
+
+[[evasion]]
+defeats = 2
+how = "Hides the instructions in encodings, images or metadata so a text search finds nothing."
+still_seen = "Where run traces are kept, the abort, changed verdict or tool call after reading the item still shows."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Lets the run finish normally but steers it to a milder verdict or a thinner summary, with no error."
+still_seen = "Where verdicts and independent static or behavioural results are both kept, a contradiction between them remains (step 3)."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Plants text in notes or memory the agent keeps, so a later run on unrelated input is the one that misbehaves."
+still_seen = "If the agent records writes to its memory or state, the write and the input read before it can be traced (step 4)."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Shapes the item so the pipeline skips or never opens it, producing no run record."
+gap = true
+needs = "a record of every item submitted to the pipeline, to match against runs"

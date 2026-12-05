@@ -56,3 +56,27 @@ basis = "analytic:AN0855"
 confirm = "A rule, zone, ACL or NAT change has no approval, comes from an unusual address or account, and widens access."
 refute = "The change matches an approved request by its usual owner or automation."
 open = "The configuration differs with no log of who. Compare with the last backup, check management logons and treat the path as open."
+
+[[evasion]]
+defeats = 1
+how = "Edits the members of an existing address or service object so no policy or rule appears to change."
+still_seen = "Where the device records object changes, the edit and administrator remain; step 1 must include objects, not only rules."
+module = "firewall-rule-modification"
+
+[[evasion]]
+defeats = 3
+how = "Opens a path temporarily and restores the configuration before any comparison."
+still_seen = "Where command accounting is sent off the device and retained, both changes remain."
+module = "command-execution"
+
+[[evasion]]
+defeats = 2
+how = "Uses the automation account from the usual management host, so the logon looks routine."
+still_seen = "If command accounting is retained, commands or objects unlike the automation's usual jobs, or with no matching job, remain."
+module = "command-execution"
+
+[[evasion]]
+defeats = 1
+how = "With device root, alters files or suppresses logging so no configuration audit record is written."
+still_seen = "If flows are collected by other equipment, newly passed traffic across the device can still show (step 4)."
+module = "network-traffic-flow"

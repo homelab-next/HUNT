@@ -41,10 +41,10 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "Firewall turned off: netsh advfirewall set ... state off, Set-NetFirewallProfile -Enabled False, EnableFirewall set to 0 under SharedAccess\\Parameters\\FirewallPolicy."
+look = "Firewall turned off: netsh advfirewall set ... state off, Set-NetFirewallProfile -Enabled False, EnableFirewall set to 0 under SharedAccess\\Parameters\\FirewallPolicy or SOFTWARE\\Policies\\Microsoft\\WindowsFirewall."
 suspicious = "Any profile disabled outside an approved tool, especially on servers, or a policy value written by a script."
 carry = "Profile, writer, account, whether re-enabled."
-basis = "ref:sigma:974515da-6cc5-4c95-ae65-f97f9150ec7f"
+basis = "writer"
 
 [[steps]]
 platform = "Windows"
@@ -92,3 +92,27 @@ basis = "analytic:AN2043"
 confirm = "A firewall change nobody owns that exposes a service or silences defences, followed by connections or activity that depend on it."
 refute = "The change matches policy, an installer for the named program or a ticket, and traffic after it is expected."
 open = "A rule exists with no creation record. Examine the allowed program and port, check for listeners and connections, and ask the host owner before removing it."
+
+[[evasion]]
+defeats = 1
+how = "Turns filtering off through the policy registry location or domain policy instead of local commands."
+still_seen = "Where registry changes are recorded, the EnableFirewall value and its writer remain; policy processing as writer needs the policy object's change history."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 2
+how = "Adds filters directly through the filtering platform, creating no firewall rule."
+still_seen = "Only where filtering platform policy change auditing is enabled, filter changes such as 5447 may be recorded."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Uses a program or port that an existing rule already allows, so nothing changes."
+still_seen = "Where connections are recorded, the unusual process or source using the allowed port remains."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Stops or filters the firewall's own logging before changing rules."
+gap = true
+needs = "forwarded registry and rule state collected independently of the firewall log"

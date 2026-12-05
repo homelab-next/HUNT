@@ -95,3 +95,27 @@ basis = "analytic:AN2042"
 confirm = "A defence failed or lost effect right after activity that targeted it (a vulnerable driver, crafted input, access to its process), with a known or demonstrated flaw."
 refute = "The failure matches a vendor bug or update seen across the fleet, with nothing targeting the component."
 open = "A crash with an unknown cause. Preserve the dump and the binaries, check versions against advisories and watch what ran in the gap."
+
+[[evasion]]
+defeats = 1
+how = "Uses a flaw that leaves the component running and reporting while it no longer inspects or blocks."
+gap = true
+needs = "a health measure independent of the tool, such as a test detection result or the data it actually delivers"
+
+[[evasion]]
+defeats = 2
+how = "Abuses a vulnerable driver already installed on the host, so nothing new is installed."
+still_seen = "Where process records are retained, the program that ran just before protection changed still shows; the driver use itself may not."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Times the failure with an update or restart so it looks like an ordinary fault on one host."
+still_seen = "Where service events are retained, the stop time and whether peers at the same version failed can still be compared."
+module = "service-metadata"
+
+[[evasion]]
+defeats = 6
+how = "Exploits a flaw on the provider's side, so the tenant's settings and audit show no change."
+gap = true
+needs = "provider-side records or disclosure; tenant logs do not cover it"
