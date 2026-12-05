@@ -1,0 +1,18 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone altered what our users or the public see, such as web pages, banners or wallpapers, to deliver their own message."
+benign = "Content publishing, branding updates, deployment pipelines, A/B tests and policy-set wallpapers and logon banners change visible content daily. They have an owner, a release or ticket and the usual writing identity."
+blind = "Changes in a database or third-party content service do not appear as file writes. Content shown only to some visitors may pass checks. Without integrity monitoring or storage access logs, the first report comes from a person."
+next = ["T1190", "T1505.003", "T1078", "T1486", "T1485"]
+
+[[triage]]
+if = "the changed content faces our own users: desktop wallpaper, logon banner or message, intranet pages, host login messages (/etc/motd, /etc/issue). Carry: what was changed, where, writing process and account, number of hosts, message text"
+then = "T1491.001"
+
+[[triage]]
+if = "the changed content is public: internet web site, hosted static pages or storage bucket serving a site. Carry: URL, files or objects changed, writing identity or process, upload or exploit request, source address, time first visible"
+then = "T1491.002"
+
+[disposition]
+confirm = "Visible content carries a message nobody published, written by an unexpected process, account or request."
+refute = "The change matches a release, policy or approved campaign by its usual publisher."
+open = "Content is wrong but the writer unknown. Preserve a copy, restore from a known version and find how write access was gained."

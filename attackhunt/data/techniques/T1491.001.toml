@@ -1,0 +1,93 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed wallpapers, logon messages, banners or internal pages on our systems to show their message to our own staff."
+benign = "Group policy and device management set wallpapers and legal banners; users choose their own pictures; intranet editors publish pages; packages rewrite /etc/issue and motd on upgrade. The change is a policy or product writer, consistent text and an owner."
+blind = "A wallpaper set through an interface call may show only a registry change or none. Changes on unmonitored hosts or in application databases are not seen. By the time a defacement is noticed, encryption or theft may already be done."
+next = ["T1486", "T1485", "T1490", "T1078.002", "T1484.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+why = "Wallpaper and logon banner settings are registry values."
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Values under Control Panel\\Desktop (Wallpaper) and the NoChangingWallpaper policy written by a script, reg.exe or unknown process rather than the shell or policy."
+suspicious = "The same new image path on many hosts, from a temporary or public folder."
+carry = "Value, image file and hash, writing process, account."
+basis = "ref:sigma:85b88e05-dadc-430b-8a9e-53ff1cd30aae"
+
+[[steps]]
+platform = "Windows"
+look = "LegalNoticeCaption and LegalNoticeText under Policies\\System: read new text and who set it."
+suspicious = "Text about encryption, payment or contact addresses, or set outside policy."
+carry = "Text, writer, hosts."
+basis = "ref:sigma:8b9606c9-28be-4a38-b146-0e313cc232c1"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to intranet web content and to image or note files followed by the settings above."
+suspicious = "A web worker process or remote session rewriting index pages."
+carry = "Files, process, source address."
+basis = "analytic:AN0229"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /etc/issue, /etc/motd, login screen settings and internal web roots, and the process and sudo or su session behind them."
+suspicious = "Edited by an interactive or web-spawned shell outside package or configuration management."
+carry = "Content, user, session origin, cron or script."
+basis = "analytic:AN0230"
+
+[[steps]]
+platform = "macOS"
+look = "Changes to desktop picture or login window message settings, and osascript or defaults used to set them."
+suspicious = "A script changing them for all users after gaining admin rights."
+carry = "Script, setting, user, file."
+basis = "analytic:AN0231"
+
+[[steps]]
+platform = "ESXi"
+look = "Changes to /etc/motd and /etc/vmware/welcome, from shell history or host logs."
+suspicious = "Ransom or taunt text written during a root SSH session."
+carry = "Text, source address, session commands."
+basis = "analytic:AN0232"
+
+[disposition]
+confirm = "Unapproved message content set by an unexpected process or account; treat as a late sign of intrusion and scope for encryption and theft."
+refute = "Text and image match policy, branding or the user's own choice."
+open = "Content is odd but harmless in tone and the writer unknown. Check other hosts for the same file or string."

@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is encrypting our files, virtual disks or cloud objects to deny us access to them, typically to extort."
+benign = "Backup, archive, disk encryption rollout, file sync, media conversion and bulk migration rewrite or rename many files; developers and administrators use gpg and openssl. These come from known signed software or jobs, keep keys with us, leave no ransom note and match a schedule or ticket."
+blind = "Encryption over a share from an unmonitored machine, or done by the hypervisor or storage layer, shows only as changed files. Partial and in-place encryption keeps names unchanged. Without file auditing the first sign may be the note. Object-level cloud events are often not logged."
+next = ["T1490", "T1489", "T1685", "T1021.002", "T1078", "T1567"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "cloud-storage-modification"
+need = "required"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "One process modifying or renaming files far above its own baseline across many folders or shares; new appended extensions; the same note file (.txt, .hta, .html) created in many directories."
+suspicious = "An unknown or masqueraded binary doing it; remote writes from one source to many shares."
+carry = "Process, hash, account, extension, note text, source host, first file time."
+basis = "ref:splunk:eff7919a-8330-11eb-83f8-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in encryption turned against the host: manage-bde disabling or deleting protectors, forcing recovery or locking; new BitLocker policy registry values; cipher or DiskCryptor use."
+suspicious = "Run by a script or remote session outside the encryption rollout, with keys not escrowed."
+carry = "Command, account, volumes, protector changes."
+basis = "ref:splunk:d0e6ec70-6e40-41a2-8b93-8d9ff077a746"
+
+[[steps]]
+platform = "Windows"
+look = "Preparation just before: shadow copy deletion, recovery disabled, database and backup services stopped, security tools turned off, mass remote execution or a new policy pushing a binary."
+suspicious = "Several of these together, or on many hosts within hours."
+carry = "Commands, deployment method, host list."
+basis = "analytic:AN0602"
+
+[[steps]]
+platform = "Linux"
+look = "openssl, gpg or unfamiliar ELF files walking data directories; bursts of writes, renames and unlinks; notes dropped in each folder."
+suspicious = "Run as root from /tmp or a home folder, following new SSH access, touching databases or share exports."
+carry = "Binary, arguments, account, paths, session origin."
+basis = "analytic:AN0603"
+
+[[steps]]
+platform = "macOS"
+look = "Bulk rewrites in Documents, Desktop and mounted volumes by unsigned processes or gpg and openssl loops; originals removed; notes created."
+suspicious = "A newly downloaded program prompting for broad file access then rewriting files."
+carry = "Process, signer, files, note."
+basis = "analytic:AN0604"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and SSH activity: VMs powered off in bulk, execInstalledOnly disabled, an unknown binary run against datastore paths, .vmdk and .vmx renamed or rewritten."
+suspicious = "A root SSH session doing these in sequence, with logs cleared."
+carry = "Source address, commands, datastores, VMs affected."
+basis = "ref:hearth:H458"
+
+[[steps]]
+platform = "IaaS"
+look = "Object writes or self-copies using customer-supplied keys (SSE-C headers) or an unfamiliar KMS key; bulk CopyObject, PutObject and new note objects."
+suspicious = "An identity rewriting a bucket with a key we do not hold or from another account."
+carry = "Identity, key reference, bucket, object count, source address."
+basis = "analytic:AN0606"
+
+[disposition]
+confirm = "Files or objects are unreadable under keys we do not control, or a process is mass rewriting them with a ransom note or recovery destruction. Isolate at once."
+refute = "Contents are readable or recoverable with our own keys and the activity belongs to an identified backup, encryption or migration job."
+open = "A burst of changes with unclear content. Open sample files, check entropy and the process; do not wait if more files are changing."

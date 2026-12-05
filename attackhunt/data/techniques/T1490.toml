@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone removed or disabled backups, snapshots or recovery features so that we could not restore after what they do next."
+benign = "Backup products prune and resize shadow copies and snapshots by schedule, storage teams delete old snapshots, and imaging scripts change boot settings. These come from the backup product's identity on its usual hosts and leave current recovery points in place."
+blind = "API and graphical deletions may leave no command. Backup appliances and consoles keep their own audit that may not be collected. Retention quietly shortened shows only in configuration. A recovery set already unusable is not seen until a restore test."
+next = ["T1486", "T1485", "T1489", "T1685", "T1485.001", "T1078"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "snapshot-deletion"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "snapshot-deletion"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-storage-deletion"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "Windows"
+look = "vssadmin delete shadows or resize shadowstorage, wmic shadowcopy delete, PowerShell Win32_ShadowCopy removal, diskshadow, wbadmin delete catalog or backups."
+suspicious = "Any of these outside the backup product, especially remote, scripted or on several hosts."
+carry = "Command, parent, account, logon ID, hosts."
+basis = "ref:sigma:c947b146-0abc-4c87-9c64-b17e9d7274a2"
+
+[[steps]]
+platform = "Windows"
+look = "bcdedit setting recoveryenabled no or bootstatuspolicy ignoreallfailures, reagentc /disable, and registry values that disable System Restore."
+suspicious = "Run beside shadow deletion or service stops, with no imaging task."
+carry = "Settings changed, actor."
+basis = "ref:sigma:1444443e-6757-43e4-9ea4-c8fc705f79a2"
+
+[[steps]]
+platform = "Linux"
+look = "rm, shred or dd against backup directories, snapshots, rescue and boot paths; snapshot tools run with delete; chattr on recovery files."
+suspicious = "Backup repositories wiped by an interactive session."
+carry = "Paths, user, session origin."
+basis = "analytic:AN0934"
+
+[[steps]]
+platform = "ESXi"
+look = "vim-cmd vmsvc/snapshot.removeall or removal of snapshot files, across many VMs."
+suspicious = "A shell loop over all VMs outside backup consolidation."
+carry = "Account, source address, VMs."
+basis = "analytic:AN0935"
+
+[[steps]]
+platform = "Network Devices"
+look = "AAA command records for erase, format, reload or removal of stored images and configurations."
+suspicious = "These in close sequence from an unexpected user or address."
+carry = "User, source, devices, commands."
+basis = "analytic:AN0936"
+
+[[steps]]
+platform = "IaaS"
+look = "Calls deleting snapshots, backups or vaults, suspending versioning, disabling backup schedules, or removing resource locks and immutability."
+suspicious = "One identity removing several protections across resources or accounts in a short time."
+carry = "Identity, address, resources, order of calls."
+basis = "ref:hearth:H273"
+
+[disposition]
+confirm = "Recovery data or features were removed by an actor with no backup duty, or together with other attack activity. Protect remaining copies."
+refute = "Pruning by the backup product or a ticketed cleanup, with current restore points intact."
+open = "Deletion by a legitimate administrative identity without a record. Confirm out of band and verify what can still be restored."

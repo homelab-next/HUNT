@@ -1,0 +1,80 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone stopped, disabled or deleted services, processes or virtual machines we depend on, to interrupt operations or unlock data for destruction or encryption."
+benign = "Patching, deployment, backup quiescing, failover and troubleshooting stop services routinely, from management tooling in change windows, with a restart soon after. Crashes and shutdowns stop many services at once. Look for no restart, disabled start type, odd actor and the choice of targets."
+blind = "Stops through APIs or kernel drivers may leave no command, and some systems do not log service state changes. A process suspended rather than killed looks alive. Service health monitoring may notice before logs do, but it will not say who."
+next = ["T1486", "T1485", "T1490", "T1685", "T1529", "T1078"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-termination"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "sc stop, delete or config start= disabled; net stop; Stop-Service; Set-Service; taskkill /f; WMI service calls. Count targets per session and host."
+suspicious = "Many stops in a short burst, aimed at backup, database, mail or security services, from a script or remote session."
+carry = "Commands, service names, parent, account, logon ID."
+basis = "ref:splunk:8f3a614f-6b98-4f7d-82dd-d0df38452a8b"
+
+[[steps]]
+platform = "Windows"
+look = "System log 7040 (start type changed) and 7036 where recorded, plus service registry keys: Start values set to disabled or keys removed with no command seen."
+suspicious = "Services disabled or deleted outside maintenance, same set across hosts."
+carry = "Service, old and new state, time, writer."
+basis = "analytic:AN0061"
+
+[[steps]]
+platform = "Linux"
+look = "systemctl stop, disable or mask; service stop; kill, pkill; hypervisor or container stop loops; SysRq triggers."
+suspicious = "Database, backup, logging or audit units stopped by an interactive or web-spawned shell, followed by file removal or encryption."
+carry = "Command, unit, user, sudo and login origin."
+basis = "analytic:AN0062"
+
+[[steps]]
+platform = "macOS"
+look = "launchctl bootout, disable or unload, and pkill or killall against protective or business daemons."
+suspicious = "Targets that are backup or security agents, from a script or remote shell."
+carry = "Command, label, user, parent."
+basis = "analytic:AN0063"
+
+[[steps]]
+platform = "ESXi"
+look = "esxcli vm process kill, vim-cmd vmsvc/power.off and service stops, particularly loops over every VM."
+suspicious = "Many VMs powered off from a shell session rather than central management, then datastore writes."
+carry = "Account, source address, VM list, next commands."
+basis = "analytic:AN0064"
+
+[disposition]
+confirm = "Services or machines were stopped or disabled by an actor with no task, especially in bulk and followed by encryption, deletion or recovery tampering."
+refute = "The stops match a change, patch or backup job and the services returned as planned."
+open = "A stop with no known actor. Restore the service, check crash records and the host's sessions around that time."

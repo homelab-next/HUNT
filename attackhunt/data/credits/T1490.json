@@ -1,0 +1,32 @@
+{
+ "technique": "T1490",
+ "references": [
+  {
+   "id": "hearth:H273",
+   "source": "THORCollective/HEARTH",
+   "name": "Privileged Entra identity dismantles Azure recovery controls before destructive changes",
+   "author": "Joshua Strickland",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H273.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:1444443e-6757-43e4-9ea4-c8fc705f79a2",
+   "source": "SigmaHQ/sigma",
+   "name": "Boot Configuration Tampering Via Bcdedit.EXE",
+   "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c947b146-0abc-4c87-9c64-b17e9d7274a2",
+   "source": "SigmaHQ/sigma",
+   "name": "Shadow Copies Deletion Using Operating Systems Utilities",
+   "author": "Florian Roth (Nextron Systems), Michael Haag, Teymur Kheirkhabarov, Daniil Yugoslavskiy, oscd.community, Andreas Hunkeler (@Karneades)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_shadow_copies_deletion.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}
