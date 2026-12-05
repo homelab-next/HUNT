@@ -75,3 +75,21 @@ basis = "writer"
 confirm = "The ServiceDll value or termsrv.dll differs from the vendor's, with no update or approved change."
 refute = "Hash and signature match a vendor release and the value is the default."
 open = "Value or file changed back, or only ownership changes are seen. Hash the file against the same build and review remote logons."
+
+[[evasion]]
+defeats = 1
+how = "The registry value stays at its default and the DLL file itself is patched or replaced."
+still_seen = "A write to termsrv.dll outside servicing, and a hash or signature unlike the same build elsewhere."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The file is overwritten with rights that need no ownership or permission change, such as those of the servicing account or an offline system."
+still_seen = "The file on disk still differs from the vendor's for that build; where file writes are recorded and the system was running, the write itself."
+module = "file-modification"
+
+[[evasion]]
+defeats = "all"
+how = "The service is patched in memory only; file and registry stay original and the change is redone when needed."
+gap = true
+needs = "Memory capture of the service host process for TermService, compared with the file on disk."

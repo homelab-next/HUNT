@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone installed or replaced a module, ISAPI filter or extension in IIS so that their code runs inside the web server and sees or answers its requests."
 benign = "Products such as mail, URL rewriting, authentication, compression, monitoring and application frameworks register modules during installation or patching: signed, under Program Files or the Windows folder, present on every server of the same role, matching an installer and change record. Administrators remove or add modules when hardening. Application releases add managed modules in web.config."
-blind = "A module that only watches or answers special requests creates no child process and may write nothing to web logs, which it can also suppress. Replacing a legitimate DLL leaves registration unchanged. Managed modules loaded from an application folder may not appear in the server-wide list. Without file, load and configuration records only a current inventory shows them."
+blind = "A module that only watches or answers special requests creates no child process and may write nothing to web logs, which it can also suppress. Replacing a legitimate DLL leaves registration unchanged. Managed modules loaded from an application folder may not appear in the server-wide list. Without file, load and configuration records only a current inventory shows them. The IIS configuration operational log is off by default."
 next = ["T1505.003", "T1190", "T1056", "T1071.001", "T1685", "T1543.003"]
 
 [[evidence]]
@@ -87,3 +87,27 @@ basis = "writer"
 confirm = "A DLL that no product or application team owns is registered in or loaded by IIS, or a legitimate component's file was replaced, particularly with matching command, capture or traffic behaviour."
 refute = "The component is signed or matches a vendor or release package by hash, is deployed consistently, and its change has a record."
 open = "An unfamiliar unsigned module with no malicious behaviour seen. Obtain the DLL and its source from the application owner, analyse it and compare against a clean build."
+
+[[evasion]]
+defeats = 3
+how = "The module is registered by editing configuration files directly, so no registration command runs."
+still_seen = "Writes to applicationHost.config or web.config outside a deployment, and a new entry in the module inventory."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "No entry is added: the file of an already registered module is replaced under the same name and path."
+still_seen = "Where file writes are recorded, the overwrite outside patching; hash and signer differ from the same module on peer servers."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "A managed module is registered only for one application, from its own folder, so server-wide lists do not show it."
+still_seen = "A new library in the application's bin folder and a change to that application's web.config with no matching release."
+module = "file-creation"
+
+[[evasion]]
+defeats = 5
+how = "The module only reads or rewrites requests inside the worker process: no child process, no connection of its own, nothing written."
+gap = true
+needs = "Request and response captures at a proxy, and the module binary for analysis."

@@ -87,3 +87,21 @@ basis = "analytic:AN0512"
 confirm = "An unrequested object runs commands or loads code, or a startup procedure or enabled feature has no owner."
 refute = "The object is in the application's source or vendor package and the change has a record."
 open = "A feature was enabled or a child seen but the object is unknown. List procedures, assemblies and startup flags and compare with a clean copy."
+
+[[evasion]]
+defeats = 1
+how = "A route to code execution is used that changes no server option: the option is already on, or the code sits in an ordinary procedure or trigger that needs no option."
+still_seen = "Where database auditing records object changes and execution, the create or alter statement and its login; any shell child of the database process."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 5
+how = "An existing application or vendor object is altered instead of a new one being added, so names and creation dates look normal."
+still_seen = "Where database auditing is on, an alter statement outside a release; a changed definition and modification date against the release copy."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 4
+how = "Code runs inside the database process (an assembly or in-process language) and starts no child process."
+gap = true
+needs = "Database audit of object creation and execution, and the definitions or assembly bytes of every non-release object."

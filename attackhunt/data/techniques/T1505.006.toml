@@ -65,3 +65,21 @@ basis = "writer"
 confirm = "A bundle with no vendor or change record, forced or unsigned, especially adding startup scripts, firewall rules or binaries."
 refute = "The bundle verifies, comes from a known vendor and matches maintenance across the cluster."
 open = "Listing shows an odd bundle but install logs are gone. Verify signatures and compare files with a clean host."
+
+[[evasion]]
+defeats = 1
+how = "The bundle is installed without either flag, for example one built or relabelled to pass the host's acceptance check, or pushed by management tooling."
+still_seen = "Where update logs are forwarded, the install itself with its time; the bundle is absent from peer hosts and from change records."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "The acceptance level is lowered by a route that leaves no shell command, or put back after the install."
+still_seen = "Where host logs are forwarded and record the change, the level change; an installed bundle below the host's usual level."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Logging is stopped or not forwarded before the install, and the bundle imitates a vendor package."
+gap = true
+needs = "An off-host baseline of installed bundles and files per host, and signature verification run from a trusted state."

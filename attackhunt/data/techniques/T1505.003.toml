@@ -129,3 +129,27 @@ basis = "writer"
 confirm = "A web-reachable file or component that nobody deployed accepts input and runs it, or requests to it line up with commands run by the web server."
 refute = "The file matches the application's release or vendor package by hash, and the child processes are documented application behaviour with fixed arguments."
 open = "A strange file with no requests or child processes, or child processes with no file found. Read the file content, check loaded modules and handlers, and keep server process starts under watch."
+
+[[evasion]]
+defeats = 1
+how = "No new file appears: code is added to a script or handler the application already serves."
+still_seen = "Where modifications in web folders are recorded, a write to an existing script outside a deployment; its content differs from the release package."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Commands are carried out by the server's own interpreter or runtime, so the web server starts no child process."
+still_seen = "Where access logs are kept, repeated requests, mostly POSTs, from few sources to one rarely used path; files the server process writes."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 6
+how = "Commands travel in request bodies, headers or cookies, encoded or encrypted, so logged URLs look ordinary."
+still_seen = "Access logs still show who requested the path, how often and the response sizes, where retained and not altered."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "The shell is a component held only in the web server's memory and runs nothing outside that process."
+gap = true
+needs = "Memory capture of the web server process, its list of loaded modules, filters and handlers, and request bodies captured at the server or proxy."
