@@ -34,6 +34,7 @@ python3 -m attackhunt get T1059.001                                       # the 
 python3 -m attackhunt get T1059.001 --section steps --platform windows
 python3 -m attackhunt list --tactic execution --evidence process-creation  # also --platform, --status
 python3 -m attackhunt check                                               # the written files
+python3 -m attackhunt gaps                                                # evasion gaps, by the data needed
 python3 -m attackhunt hash T1059.001 --binding synthetic-stack            # what a record names
 ```
 
@@ -52,6 +53,12 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
   `carry`, `basis`). `basis` is what the step rests on: `analytic:<AN id>` (an analytic of this technique),
   `evidence:<module>`, `ref:<source>:<id>` (a harvested reference, below) or `writer`. A technique with sub-techniques has `[[triage]]` (`if`, `then`) and no steps. A reconnaissance
   or resource-development technique has `author` and `external` only.
+- A plan with steps may also have `[[evasion]]` (at most 12): `defeats` (a step's number in the file, from 1, or
+  `"all"`), `how` (what an adversary does differently, at the level a defender needs: no instructions, no commands),
+  and exactly one of `still_seen` with `module` (what would still show it, in which evidence module) or `gap = true`
+  with `needs` (the data it would take). `get ID --section evasion` shows it, a plan that has it shows it in `get`,
+  and `gaps` lists every gap across the plans grouped by `needs` (case and spacing ignored). The checks cannot tell a
+  description from an instruction; review does. The plan's hash covers it and the modules it names.
 - `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`) and `[[test]]`
   (`plan_sha256`, `platform`, `binding`, `binding_sha256`, `data_build`, `runner`, `date`, `found_positive`,
   `flagged_lookalike`). Take both hashes from `hunt hash`. `plan_sha256` covers the plan file, every evidence module

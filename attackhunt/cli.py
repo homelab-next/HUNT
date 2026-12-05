@@ -1,5 +1,5 @@
-"""The hunt command: get one plan or one part of it, list techniques, check the written files, print the hashes
-for a record.
+"""The hunt command: get one plan or one part of it, list techniques, list the evasion gaps, check the written files,
+print the hashes for a record.
 
 Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
 """
@@ -32,6 +32,9 @@ def whole_plan(technique, platform=None, binding=None):
         blocks.append(texts[0][1])
     else:
         blocks += [f"## {name}\n{text}" for name, text in texts]
+        # optional: only a plan that has it shows it
+        if technique.hunt is not None and technique.hunt.evasion:
+            blocks.append(f"## evasion\n{technique.section('evasion', platform)}")
     if technique.hunt is not None and technique.credits:
         blocks.append(f"## sources\n{technique.section('sources')}")
     return "\n\n".join(blocks)
@@ -66,6 +69,21 @@ def hashes(library, args):
     return 0
 
 
+def gaps(library):
+    """Every gap across the plans, grouped by the data that would be needed."""
+    found, rejected = library.gaps()
+    for needs, entries in found.items():
+        print(f"{needs} ({len(entries)})")
+        for number, which, how in entries:
+            print(f"  {number} {which}: {how}")
+    if not found:
+        print("no gap is recorded")
+    if rejected:
+        print(f"hunt: rejected plans not counted, run hunt check: {', '.join(rejected)}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def parser():
     top = argparse.ArgumentParser(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
     top.add_argument("--data", help="a data folder other than the package's")
@@ -79,6 +97,7 @@ def parser():
     for name in ("tactic", "evidence", "platform", "status"):
         many.add_argument(f"--{name}")
     commands.add_parser("check", help="check the written files")
+    commands.add_parser("gaps", help="every recorded evasion gap, grouped by the data needed")
     of = commands.add_parser("hash", help="the hashes a review or test record names")
     of.add_argument("id")
     of.add_argument("--binding", help="also the hash of the binding a test run went through")
@@ -97,6 +116,8 @@ def main(argv=None):
             return get(library, args)
         if args.command == "hash":
             return hashes(library, args)
+        if args.command == "gaps":
+            return gaps(library)
         for number in library.list(args.tactic, args.evidence, args.platform, args.status):
             print(f"{number} {library.name_of(number)}")
         return 0

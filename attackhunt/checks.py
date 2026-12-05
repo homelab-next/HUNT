@@ -13,8 +13,9 @@ from .model import DISPOSITIONS, is_external, load_attack, same
 
 # caps in characters; "step" is look, suspicious and carry together
 CAPS = {"hypothesis": 300, "step": 600, "benign": 600, "blind": 600, "disposition": 600,
-        "external": 600, "why": 600, "triage": 600, "module": 600}
+        "external": 600, "why": 600, "triage": 600, "module": 600, "evasion": 600, "needs": 200}
 STEPS_PER_PLATFORM = 8
+EVASIONS = 12
 
 # written text names evidence, never a security product, a SIEM or a vendor's field. Operating-system artefacts and
 # attacker tools are allowed. An entry ending in "." or "_" is a field prefix.
@@ -41,10 +42,13 @@ REFS = Path(__file__).parent.parent / ".cache" / "refs"
 CREDIT_KEYS = ("id", "source", "name", "author", "licence", "url", "commit")
 CREDIT_CAP = 400
 
-PLAN_KEYS = ("author", "hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind", "triage", "external")
+PLAN_KEYS = ("author", "hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind", "triage", "external",
+             "evasion")
 EVIDENCE_KEYS = ("id", "need", "platform", "why")
 STEP_KEYS = ("platform", "look", "suspicious", "carry", "basis")
 TRIAGE_KEYS = ("if", "then")
+# how a step is avoided; then what would still show it (still_seen, module) or that nothing here would (gap, needs)
+EVASION_KEYS = ("defeats", "how", "still_seen", "module", "gap", "needs")
 MODULE_KEYS = ("title", "what", "attributes", "retention", "blind_spots", "benign_noise")
 
 
@@ -262,6 +266,40 @@ def plan_problems(number, data, skeletons, modules, references=None, credited=()
             if then in pointed:
                 out.append(f"{where} repeats {then}")
         pointed.append(then)
+    return out + _evasion_problems(data, steps, bool(skeleton["subtechniques"]), modules)
+
+
+def _evasion_problems(data, steps, parent, modules):
+    out = []
+    if "evasion" not in data:
+        return out
+    entries = _tables(data, "evasion", out)
+    if parent:
+        return [*out, "evasion is only for a plan with steps"]
+    if len(entries) > EVASIONS:
+        out.append(f"{len(entries)} evasion entries, the cap is {EVASIONS}")
+    for position, entry in enumerate(entries, 1):
+        where = f"evasion {position}"
+        _unknown(entry, EVASION_KEYS, f" in {where}", out)
+        defeats = entry.get("defeats")
+        if type(defeats) is int:
+            if not 1 <= defeats <= len(steps):
+                out.append(f"{where}: the plan has no step {defeats}")
+        elif defeats != "all":
+            out.append(f"{where}: defeats must be a step number of this plan or \"all\"")
+        _text(entry, "how", out, f"{where} how", CAPS["evasion"])
+        seen, gap = "still_seen" in entry or "module" in entry, "gap" in entry or "needs" in entry
+        if seen == gap:
+            out.append(f"{where} takes exactly one of still_seen (with module) and gap = true (with needs)")
+        elif seen:
+            _text(entry, "still_seen", out, f"{where} still_seen", CAPS["evasion"])
+            module = _text(entry, "module", out, f"{where} module")
+            if module and module not in modules:
+                out.append(f"unknown evidence module {module!r}")
+        else:
+            if entry.get("gap") is not True:
+                out.append(f"{where}: gap must be true")
+            _text(entry, "needs", out, f"{where} needs", CAPS["needs"])
     return out
 
 

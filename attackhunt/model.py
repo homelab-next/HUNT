@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HUNT_SECTIONS = ("hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind")
-SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS, "lol", "sources")
+SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS, "evasion", "lol", "sources")
 DISPOSITIONS = ("confirm", "refute", "open")
 EXTERNAL_TACTICS = frozenset({"reconnaissance", "resource-development"})
 
@@ -70,6 +70,7 @@ class Hunt:
     blind: str = ""
     triage: list = field(default_factory=list)
     external: str = ""
+    evasion: list = field(default_factory=list)
     sha256: str = ""
 
     @classmethod
@@ -263,6 +264,30 @@ class Technique:
             return self.hunt.external if name == "steps" else "external: see the steps section"
         text = self._steps(platform, binding) if name == "steps" else getattr(self, f"_{name}")(platform)
         return text or f"not written: the plan of {self.id} has no {name}"
+
+    def defeated(self, entry, platform=None):
+        """Which step an evasion entry defeats, numbered as the steps section of this platform numbers it; None when
+        the step is of another platform."""
+        if entry["defeats"] == "all":
+            return "all steps"
+        step = self.hunt.steps[entry["defeats"] - 1]
+        if platform is None:
+            return f"step {entry['defeats']} [{step['platform']}]"
+        if not same(step["platform"], platform):
+            return None
+        number = 1 + sum(same(s["platform"], platform) for s in self.hunt.steps[:entry["defeats"] - 1])
+        return f"step {number} [{step['platform']}]"
+
+    def _evasion(self, platform):
+        lines = []
+        for entry in self.hunt.evasion:
+            which = self.defeated(entry, platform)
+            if which is None:
+                continue
+            lines.append(f"- {which}: {entry['how']}")
+            lines.append(f"   gap, needs: {entry['needs']}" if entry.get("gap")
+                         else f"   still seen ({entry['module']}): {entry['still_seen']}")
+        return "\n".join(lines)
 
     def _hypothesis(self, platform):
         return self.hunt.hypothesis

@@ -72,6 +72,7 @@ class Library:
         """
         named = {e["id"] for e in data.get("evidence", [])}
         named |= {s["basis"].partition(":")[2] for s in data.get("steps", []) if s["basis"].startswith("evidence:")}
+        named |= {e["module"] for e in data.get("evasion", []) if "module" in e}
         parts = {"plan": file_sha256(path), "modules": {m: self.module_hashes[m] for m in sorted(named)},
                  "detection": skeleton["detection"]}
         credits = self.data_dir / "credits" / f"{skeleton['id']}.json"
@@ -113,6 +114,27 @@ class Library:
             if not technique.rejected:
                 technique.hunt = Hunt.from_dict(data, self._plan_hash(skeleton, path, data))
         return technique
+
+    def gaps(self):
+        """({needed data: [(ID, which step, how)]}, the rejected plans' IDs): every gap the evasion sections record.
+
+        The most wanted data first; case and spacing do not split a group.
+        """
+        found, rejected = {}, []
+        for path in sorted(self.data_dir.glob("techniques/*.toml")):
+            if path.stem not in self.skeletons:
+                continue
+            technique = self.technique(path.stem)
+            if technique.hunt is None:
+                rejected.append(path.stem)
+                continue
+            for entry in technique.hunt.evasion:
+                if entry.get("gap"):
+                    needs = " ".join(entry["needs"].split())
+                    found.setdefault(needs.lower(), (needs, []))[1].append(
+                        (path.stem, technique.defeated(entry), entry["how"]))
+        ordered = sorted(found.items(), key=lambda item: (-len(item[1][1]), item[0]))
+        return dict(group for _, group in ordered), rejected
 
     def _build_index(self):
         db = sqlite3.connect(":memory:")
