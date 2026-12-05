@@ -58,3 +58,21 @@ basis = "analytic:AN0448"
 confirm = "A device that provides remote input or display is found attached with no asset record or approval, or its user cannot account for it."
 refute = "The identifiers match issued docks, switches or approved data centre equipment, and its owner shows it."
 open = "Identifiers are generic and the machine is remote. Ask for the device to be shown or the laptop returned, inspect ports physically and watch the account."
+
+[[evasion]]
+defeats = 1
+how = "The device presents the identifiers of ordinary keyboards, mice and monitors."
+still_seen = "Where device installation records are kept, an extra input or display device appearing on a machine that had no hardware change."
+module = "drive-creation"
+
+[[evasion]]
+defeats = 3
+how = "Use is kept within the assigned person's working hours and place."
+gap = true
+needs = "Physical inspection of the machine's ports and the user's confirmation"
+
+[[evasion]]
+defeats = "all"
+how = "The device carries its own network link, so no remote control traffic crosses our network."
+gap = true
+needs = "Physical inspection or radio survey"

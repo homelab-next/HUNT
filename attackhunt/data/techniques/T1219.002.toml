@@ -108,3 +108,21 @@ basis = "analytic:AN0716"
 confirm = "A remote control product is present or in session that IT did not provide and the user did not knowingly request from a verified party, or an approved one was driven by an operator with no ticket."
 refute = "The tool, tenant and session match approved support with a ticket or a user's verified request."
 open = "Tool installed but no session or operator identified. Remove or block it, interview the user about calls and prompts, and check the host and relay for earlier use."
+
+[[evasion]]
+defeats = 1
+how = "A renamed or portable client, or one built into software already approved, avoids the name list."
+still_seen = "Where collected, signer and original file name metadata, and connections to remote control services by that process."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The client is run once without installing, so there are no silent switches, service or autostart."
+still_seen = "The execution of a newly downloaded signed remote control binary and what it starts."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The approved product and tenant are driven from a stolen technician account."
+gap = true
+needs = "The remote tool console's own session and sign-in audit, matched to tickets"

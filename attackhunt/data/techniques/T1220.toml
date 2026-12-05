@@ -72,3 +72,21 @@ basis = "writer"
 confirm = "wmic or msxsl processed a stylesheet that contains script with no administrative purpose, or fetched one from an unrecognised location."
 refute = "The format is built in, or the stylesheet is a known, unmodified internal file used by a scheduled script with an owner."
 open = "The stylesheet cannot be recovered. Judge by parent, children and connections, and search other hosts for the same address or file name."
+
+[[evasion]]
+defeats = 1
+how = "The stylesheet is saved locally with an ordinary name first, so no URL or odd extension shows."
+still_seen = "A /format value that is not a built-in name, and where module loads are recorded, a script engine library in wmic.exe."
+module = "module-load"
+
+[[evasion]]
+defeats = 2
+how = "msxsl.exe is renamed, or a different XSL-capable program does the transform."
+still_seen = "Original file name or hash where collected, and a script engine library loaded by a process that reads XML."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "The script works in-process or starts programs through a management service, leaving no direct child."
+still_seen = "Process records with the management service as parent, and connections and file writes by the transforming process."
+module = "process-creation"

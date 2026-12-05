@@ -59,3 +59,21 @@ basis = "writer"
 confirm = "A document of outside or unknown origin carries an external reference to an unrecognised server and the viewer fetched it, particularly with child processes or dropped files after."
 refute = "The reference points to an organisation-owned template location, the document's author is known and nothing unusual ran."
 open = "The server no longer answers and the content is unknown. Check Office security settings and the cached files, block the address and watch the host."
+
+[[evasion]]
+defeats = 1
+how = "The template is hosted on a large legitimate service, or on a server that answers only the chosen target."
+still_seen = "Where connections are recorded by process, the viewer's request shortly after opening; the external reference in the retained document."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "The reference is held in a different relationship or document format, or the file is encrypted, so static checks miss it."
+still_seen = "The viewer's outbound request when the document is opened, where recorded."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "The fetched content acts inside the viewer or through another service, so no interpreter is its child."
+still_seen = "Where recorded, files written by the viewer and unusual libraries loaded after the fetch."
+module = "file-creation"

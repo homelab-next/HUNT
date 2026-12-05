@@ -75,3 +75,21 @@ basis = "ref:splunk:9777e7e3-2499-4a16-a519-ebe33630c1e8"
 confirm = "Permissions or ownership on protected or sensitive paths were changed without a task or installer, followed by tampering, access or encryption."
 refute = "The change is part of an installer, deployment or support ticket, limited to its own files, with no abuse afterwards."
 open = "A change with no visible follow-on. Compare the current ACL with a clean host, ask the account owner and watch the path."
+
+[[evasion]]
+defeats = 1
+how = "Permissions are changed through programming interfaces, so no icacls or takeown command exists."
+still_seen = "Where object auditing is set on the path, 4670 or write-DAC access by the changing process."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Only the few files needed are changed, one at a time, with no recursive switches."
+still_seen = "Later replacement, rename or deletion of a protected file, where file auditing or integrity records exist."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "The targets are paths with no audit entries set, so permission changes there leave no event."
+gap = true
+needs = "Object access auditing on the path, or periodic ACL baselines"
