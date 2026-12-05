@@ -50,7 +50,7 @@ basis = "ref:splunk:ab1e0d52-624a-11ec-8e0b-acde48001122"
 
 [[steps]]
 platform = "Linux"
-look = "Writes or time changes in the ticket directory (/var/run/sudo or /var/db/sudo) by anything but sudo."
+look = "Writes or time changes in the ticket directory (commonly /run/sudo, also seen as /var/run/sudo; /var/lib/sudo or /var/db/sudo on some systems) by anything but sudo."
 suspicious = "A user or script creating or touching ticket files."
 carry = "File, actor, time."
 basis = "analytic:AN0142"

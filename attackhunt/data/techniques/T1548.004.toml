@@ -28,7 +28,7 @@ basis = "analytic:AN1111"
 
 [[steps]]
 platform = "macOS"
-look = "The parent that requested elevation: signature, origin and location."
+look = "The parent that requested elevation, which can be osascript or a shell when a script asks for administrator rights: signature, origin and location of the program or script behind it."
 suspicious = "Unsigned, ad hoc signed, quarantined or recently downloaded program, or one posing as a known updater."
 carry = "Caller hash, signer, download source."
 basis = "analytic:AN1111"
@@ -61,9 +61,9 @@ open = "A trampoline run is seen but the caller or the target cannot be identifi
 
 [[evasion]]
 defeats = 1
-how = "Elevation is asked for another way, such as a script's administrator prompt, so the trampoline never runs."
-still_seen = "An unfamiliar program or script starting osascript, followed by root processes."
-module = "process-creation"
+how = "Root is obtained another way, such as by installing a privileged helper tool, so the trampoline never runs."
+still_seen = "A new helper under /Library/PrivilegedHelperTools or a new LaunchDaemon with no matching install, where those folders are monitored."
+module = "file-creation"
 
 [[evasion]]
 defeats = 2

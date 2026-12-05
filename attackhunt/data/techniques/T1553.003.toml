@@ -54,7 +54,7 @@ basis = "ref:atomic:T1553.003"
 
 [[steps]]
 platform = "Windows"
-look = "CAPI2 operational events (81 reports a signature that did not verify) and re-checking of suspect files from a clean machine."
+look = "CAPI2 operational events, a log that is off by default (81 reports a signature that did not verify), and re-checking of suspect files from a clean machine."
 suspicious = "A file that verifies on the suspect host but fails elsewhere, or claims a signer it cannot have."
 carry = "Files wrongly trusted and where they ran."
 basis = "ref:splunk:6ffc7f88-415b-4278-a80d-b957d6539e1a"

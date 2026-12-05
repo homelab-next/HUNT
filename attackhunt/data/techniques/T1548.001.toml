@@ -41,7 +41,7 @@ platform = "Linux"
 
 [[steps]]
 platform = "Linux"
-look = "chmod with u+s, g+s or a leading 2, 4 or 6 in a four-digit mode, often with chown root; also chmod syscalls setting those bits."
+look = "chmod with u+s, g+s or a leading digit from 2 to 7 in a four-digit mode, often with chown root; also chmod syscalls setting those bits."
 suspicious = "Target in /tmp, /dev/shm, a home or web folder; a copy of a shell or interpreter; run by a service account or after a download."
 carry = "Target path and hash, user, parent, session."
 basis = "analytic:AN0307"

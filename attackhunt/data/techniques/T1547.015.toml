@@ -32,7 +32,7 @@ why = "Helpers are new files inside application bundles."
 
 [[steps]]
 platform = "macOS"
-look = "Changes to backgrounditems.btm under Application Support/com.apple.backgroundtaskmanagementagent, or the background task management store on newer releases."
+look = "Changes to backgrounditems.btm under Application Support/com.apple.backgroundtaskmanagementagent, or on newer releases the background task management store under /var/db/com.apple.backgroundtaskmanagement."
 suspicious = "A change with no app install or user action, soon after a script or download ran."
 carry = "Time, user, processes active then."
 basis = "analytic:AN0340"
@@ -80,7 +80,7 @@ open = "The item's target is missing or the store cannot be parsed. Collect the 
 [[evasion]]
 defeats = 3
 how = "The item is added through system interfaces directly, with no AppleScript."
-still_seen = "Where user Library folders are monitored, a change to the background item store with no install or user action."
+still_seen = "Where the store's folder is monitored (in the user's Library on older releases, under /var/db on newer ones), a change to it with no install or user action."
 module = "file-modification"
 
 [[evasion]]
