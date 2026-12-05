@@ -62,7 +62,7 @@ basis = "analytic:AN1532"
 
 [[steps]]
 platform = "macOS"
-look = "blueutil or networksetup toggling Bluetooth or connecting devices, and non-GUI processes reading many files first."
+look = "blueutil toggling Bluetooth or connecting devices, and non-GUI processes reading many files first."
 suspicious = "Bluetooth switched on by a script, or a transfer to a device that is not the user's."
 carry = "Command, parent, device, files."
 basis = "analytic:AN1533"
@@ -71,3 +71,21 @@ basis = "analytic:AN1533"
 confirm = "Files were read or staged and then a Bluetooth link or transfer to an unapproved device was made by an unexplained user or process."
 refute = "The pairing and transfer are a user's known device and ordinary content, or no data channel was used."
 open = "A new pairing without transfer records. Identify the device owner and examine staged files."
+
+[[evasion]]
+defeats = 1
+how = "Send through the Bluetooth programming interfaces, never starting the transfer wizard."
+gap = true
+needs = "Bluetooth stack or radio records of connections, the owning process and bytes sent"
+
+[[evasion]]
+defeats = 2
+how = "Send to a device that is already paired, so no new pairing record appears."
+gap = true
+needs = "Bluetooth stack records of each connection and transfer volume, including to known devices"
+
+[[evasion]]
+defeats = 3
+how = "Drive the Bluetooth stack from own code instead of the named utilities."
+gap = true
+needs = "Bluetooth stack or system bus records showing which program opened a link to which device"

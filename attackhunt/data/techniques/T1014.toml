@@ -102,3 +102,21 @@ basis = "analytic:AN1063"
 confirm = "A hidden object is shown by comparing two views, or an unaccountable driver, module, preload or extension is found with concealment behaviour."
 refute = "The component is a verified vendor or distribution package with a recorded install, and independent views of the host agree."
 open = "An unknown module or driver with no proof of hiding. Capture memory and disk and examine from outside the running system."
+
+[[evasion]]
+defeats = 1
+how = "Use a loader driver to place further code in the kernel, which then has no load record of its own."
+still_seen = "Where driver loads are collected, the load of the loader driver itself, if it happened after collection began."
+module = "driver-load"
+
+[[evasion]]
+defeats = 4
+how = "Hook through eBPF programs instead of a kernel module, so there is no module load."
+gap = true
+needs = "Auditing of the bpf system call, or listings of loaded eBPF programs compared with a baseline"
+
+[[evasion]]
+defeats = 5
+how = "Once active, hide the preload entry and library from listings taken on the host."
+still_seen = "Where file changes are recorded as they happen and shipped off the host, the earlier write to the preload or service file."
+module = "file-modification"

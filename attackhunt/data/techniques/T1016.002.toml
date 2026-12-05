@@ -61,3 +61,21 @@ basis = "analytic:AN1282"
 confirm = "A script or unexplained session read saved profiles or keys, particularly all of them, or sent the output away."
 refute = "A ticketed support or management action on one network by a known account."
 open = "Only a profile listing without keys. Check the parent and look for later key reads."
+
+[[evasion]]
+defeats = 1
+how = "Query profiles and keys through the wireless programming interface, with no netsh command."
+still_seen = "Where library loads are collected, wlanapi.dll loaded by a program that is not a system or management component."
+module = "module-load"
+
+[[evasion]]
+defeats = 3
+how = "Ask the network service for stored secrets over the system bus, with no file read or nmcli command."
+gap = true
+needs = "System bus auditing or network service logs that record which process requested secrets"
+
+[[evasion]]
+defeats = 4
+how = "Read the stored password through the keychain interfaces, without the security command."
+gap = true
+needs = "Keychain access records naming the requesting program and the item"

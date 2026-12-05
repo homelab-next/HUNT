@@ -59,3 +59,15 @@ basis = "ref:sigma:f8748f2c-89dc-4d95-afb0-5a2dfdbad332"
 confirm = "An unexplained process or session queried security, credential or persistence keys, with other discovery or follow-on abuse."
 refute = "A known installer, agent or administrator task explains the keys, account and timing."
 open = "A single query of a general key. Look at the parent session and what followed."
+
+[[evasion]]
+defeats = 1
+how = "Read keys through programming interfaces inside a process, with no query command or script."
+still_seen = "Where an audit rule covers the key, the access and the process; keys without a rule leave nothing."
+module = "windows-registry-key-access"
+
+[[evasion]]
+defeats = 2
+how = "Export a broad branch and search it elsewhere, so sensitive key names never appear in a command."
+still_seen = "Where command lines are collected, the export command itself, the branch and the output file."
+module = "process-creation"

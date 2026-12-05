@@ -83,3 +83,21 @@ basis = "analytic:AN1018"
 confirm = "An unaccountable process tested reachability or asked for the public address and then contacted an unfamiliar destination or ran other discovery."
 refute = "The tester is the system's own check, a known agent or a user's troubleshooting."
 open = "The check is real but its process cannot be identified. Watch the host for the next outbound connection."
+
+[[evasion]]
+defeats = 1
+how = "Test reachability from inside own process, with no ping or similar utility."
+still_seen = "Where per-process connections are collected, an unfamiliar process making the outbound request."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Test against a popular general site, or let the first controller connection serve as the test."
+gap = true
+needs = "Per-process DNS and web request records with a baseline of each program's destinations"
+
+[[evasion]]
+defeats = 3
+how = "Test with a shell or interpreter network function, not ping, curl or wget."
+still_seen = "Where outbound connections are recorded per process, a service account's shell or interpreter reaching a public address."
+module = "network-connection-creation"
