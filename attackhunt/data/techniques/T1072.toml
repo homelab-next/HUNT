@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used a software deployment, configuration management or remote management system to run their code on many machines or move to hosts they could not otherwise reach."
+benign = "This is how these systems normally work: agents run scripts and installers as SYSTEM or root all day. Legitimate changes come from the known console, by the team's accounts, from a reviewed repository or approved package, in change windows and in staged rings. Look for departures in actor, source, content, target scope and timing, not for agent child processes as such."
+blind = "If the console or repository itself is controlled by the attacker, endpoint activity looks identical to a normal job. Many consoles keep short or thin audit logs and do not store script bodies. An agent enrolled to a tenant you do not own reports nothing to you. Cloud provider run-command features overlap T1651, and installing new remote access software is T1219."
+next = ["T1651", "T1078.004", "T1219", "T1485", "T1059.001", "T1105", "T1195.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "SaaS"
+look = "Console and tenant audit: new or edited scripts, packages, policies and assignments, manual device actions, cloud run-command requests, and the administrator sign-in behind each."
+suspicious = "An actor, address or time that has not made such changes; a new item assigned to all devices; create, run and delete in a short span."
+carry = "Actor, address, item content, targets, results."
+basis = "ref:splunk:6fe42e07-15b1-4caa-b547-7885666cb1bd"
+
+[[steps]]
+platform = "Windows"
+look = "Children of deployment and management agent services. Group by command and file hash across hosts and compare with 30 days or more."
+suspicious = "A command or binary never seen from that agent, discovery or credential tools, shadow copy deletion, protection disabled, or the same new payload on many hosts at once."
+carry = "Command, script file and hash, job identifier, hosts, times."
+basis = "analytic:AN0623"
+
+[[steps]]
+platform = "Windows"
+look = "Agent logs and the deployment server: which job or package produced each odd child, who created it and from where."
+suspicious = "No matching job in the console, a package source outside the approved repository, or a console login from a host that is not an admin workstation."
+carry = "Job, creator, source host, package path."
+basis = "analytic:AN0623"
+
+[[steps]]
+platform = "Windows"
+look = "Management agents newly installed or re-pointed: a new remote management service, or a second instance bound to an unknown server or tenant."
+suspicious = "An agent your IT does not own, or installed from mail or a download, then running scripts."
+carry = "Installer, server or tenant address, parent, first commands."
+basis = "ref:hearth:H307"
+
+[[steps]]
+platform = "Linux"
+look = "Processes under configuration management agents and SSH-based orchestration from control nodes."
+suspicious = "Runs outside the usual schedule or from a new control host, on unmanaged nodes, or modules and scripts absent from the reviewed repository."
+carry = "Control host, account, commands, repository revision."
+basis = "analytic:AN0624"
+
+[[steps]]
+platform = "macOS"
+look = "Processes started by device management agents, with their server logs of remote commands and policies."
+suspicious = "Terminal or osascript launched from a payload, new policies running scripts from outside the usual package source."
+carry = "Policy, author, script text, devices."
+basis = "analytic:AN0625"
+
+[[steps]]
+platform = "Network Devices"
+look = "Central configuration pushes and reboots, and flows from management servers to devices."
+suspicious = "Pushes by an unusual account or address, many devices at once outside a window, or a device acting as a distributor to others."
+carry = "Source, account, devices, configuration difference."
+basis = "analytic:AN0627"
+
+[disposition]
+confirm = "A job, package or policy that no owner created or approved, or approved tooling driven from an unexplained account or host, with harmful or unfamiliar actions on endpoints."
+refute = "The job maps to a change, its author confirms it, the content matches the reviewed version and the targets are as planned."
+open = "Endpoints show odd agent children but no console record. Treat the console and its administrators as suspect and preserve server logs and package stores before they rotate."

@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone registered a permanent WMI event subscription (filter, consumer and binding) so that their command or script runs as SYSTEM when a chosen event happens."
+benign = "A stock Windows host carries a service control manager event log filter and consumer. Enterprise management, monitoring and some hardware vendors' utilities register their own, including script consumers. These are identical across hosts with the same build or product and arrive with an installer. Judge by consumer class, the command or script text, the query, and how many hosts hold the same triple."
+blind = "Subscriptions made before logging began show only by listing the repository on each host. Namespaces other than root\\subscription may be missed by a listing that checks only it. Temporary subscriptions that live in a running process are not permanent persistence. Offline edits of the repository leave no event. One-off WMI execution is T1047."
+next = ["T1047", "T1059.001", "T1059.005", "T1027", "T1543.003", "T1053.005", "T1021.003"]
+
+[[evidence]]
+id = "wmi-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "WMI-Activity operational log 5861 (permanent binding) and 5859. Read the filter query and consumer in each; stack by names and content across hosts."
+suspicious = "Any CommandLine or ActiveScript consumer on few hosts; queries on uptime, time of day, logon or process start; encoded text or paths to writable folders."
+carry = "Filter query, consumer class and text, creator, host, time."
+basis = "ref:hearth:B032"
+
+[[steps]]
+platform = "Windows"
+look = "List __EventFilter, __EventConsumer subclasses and __FilterToConsumerBinding from root\\subscription (and root\\default) on all hosts and compare."
+suspicious = "A triple that no build or installed product explains, or a familiar name with different content. Names imitating Windows or vendors are common."
+carry = "Full objects, creator SID if present, hosts sharing them."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Creation commands: mofcomp.exe, and PowerShell or wmic text naming __EventFilter, CommandLineEventConsumer or ActiveScriptEventConsumer."
+suspicious = "mofcomp compiling a file from AppData, Public or Temp, or run by a shell; creation by a script or remote session with no change record."
+carry = "Command line, MOF file and hash, user, parent."
+basis = "ref:splunk:e59b5a73-32bf-4467-a585-452c36ae10c1"
+
+[[steps]]
+platform = "Windows"
+look = "Firing of script consumers: scrcons.exe starting, loading script engine libraries, writing files or connecting out."
+suspicious = "scrcons.exe active on a host with no known script subscription, and anything it spawns or writes."
+carry = "Children, files, destinations, times of firing."
+basis = "ref:sigma:b439f47d-ef52-4b29-9a2f-57d8a96cb6b8"
+
+[[steps]]
+platform = "Windows"
+look = "Firing of command consumers: WmiPrvSE.exe loading wbemcons.dll, and its children matching the consumer's command template."
+suspicious = "A shell, script host or unknown binary as SYSTEM recurring on the filter's schedule or after each boot or logon."
+carry = "Command, binary hash, schedule, network activity."
+basis = "ref:sigma:05936ce2-ee05-4dae-9d03-9a391cf2d2c6"
+
+[[steps]]
+platform = "Windows"
+look = "Remote installation: network logons (4624 type 3) handled by scrcons.exe or immediately before a new binding, from another host."
+suspicious = "A workstation or non-management source creating subscriptions, or the same one appearing on several hosts."
+carry = "Source, account, all targets."
+basis = "ref:sigma:9599c180-e3a8-4743-8f92-7fb96d3be648"
+
+[disposition]
+confirm = "A subscription no product or administrator owns runs a command or script, particularly with obfuscation, remote creation or matching executions."
+refute = "The triple matches an installed product's or management tool's registration, is uniform across its hosts and its action is unchanged."
+open = "Executions or a binding event exist but the objects are now gone, or content cannot be read. Preserve the repository files and search for the creating session."

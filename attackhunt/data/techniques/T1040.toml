@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone captured network traffic, on a host, a network device or through cloud traffic mirroring, to collect credentials or learn the network."
+benign = "Network and application engineers capture during troubleshooting, performance and vulnerability tools install capture drivers, network monitoring and intrusion detection sensors sniff permanently, hypervisors and bridges set promiscuous mode. These are known hosts and accounts, usually with a ticket and a short duration. Judge by host role, who ran it, filter used, where the capture file went and whether mirroring points at a known collector."
+blind = "Passive capture sends nothing, so network sensors see nothing. Custom tools using raw sockets may set no promiscuous flag. Taps, mirrored ports configured physically and captures on attacker devices are invisible to host logs. Redirecting traffic first (adversary in the middle, T1557) is a separate hunt."
+next = ["T1557", "T1552.001", "T1560.001", "T1048", "T1046", "T1537", "T1602.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in and known capture tools: netsh trace start, pktmon, New-NetEventSession, tshark, dumpcap, windump."
+suspicious = "On a server or user host with no network role; persistent or reboot-surviving traces; output to Temp or a share; run from a remote session."
+carry = "Command line, filters, output file, user, parent."
+basis = "ref:sigma:d3c3861d-c504-4c77-ba55-224ba82d0118"
+
+[[steps]]
+platform = "Windows"
+look = "Installation of capture drivers or services (4697, 7045) with names such as npcap, npf or windivert."
+suspicious = "A new capture driver outside software deployment, especially soon before a capture process."
+carry = "Service name, file path, installer, account."
+basis = "ref:sigma:7b687634-ab20-11ea-bb37-0242ac130002"
+
+[[steps]]
+platform = "Linux"
+look = "tcpdump, tshark or other libpcap programs; kernel messages that an interface entered promiscuous mode; setcap granting raw network capability."
+suspicious = "Capture by a service account or from /tmp; a renamed binary; writes with -w; promiscuous mode on a host that is not a bridge, sensor or container host."
+carry = "Interface, command, user, capture file, start and stop."
+basis = "analytic:AN0876"
+
+[[steps]]
+platform = "macOS"
+look = "tcpdump or tshark executions, scripts that launch them with raised privileges, opens of /dev/bpf devices and promiscuous messages."
+suspicious = "A capture started by a script, launch agent or new application, or on a general user's Mac."
+carry = "Process chain, user, output file."
+basis = "analytic:AN0877"
+
+[[steps]]
+platform = "IaaS"
+look = "Control plane events creating or changing traffic mirror or packet mirroring sessions, targets, filters and virtual taps."
+suspicious = "A new mirror of sensitive instances, a target in another account or unknown instance, or an actor who does not manage networking."
+carry = "Actor, source address, mirrored interfaces, target, filter."
+basis = "analytic:AN0878"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command accounting for monitor capture, packet debugging and monitor session (SPAN or remote SPAN) configuration."
+suspicious = "A capture or mirror session set up from an unusual source or account, destined for an unknown port or address, or logging changed around it."
+carry = "Device, user, session source, destination, duration."
+basis = "ref:sigma:b9e1f193-d236-4451-aaae-2f3d2102120d"
+
+[[steps]]
+platform = "Linux"
+look = "After any capture: the capture file's later handling, and logons with credentials that crossed the captured link in clear text."
+suspicious = "Compression, transfer off host, or new use of an account from the capturing host."
+carry = "File path and size, destinations, accounts."
+basis = "writer"
+
+[disposition]
+confirm = "Capture or mirroring nobody authorised, particularly with files moved away or credentials from the segment used afterwards."
+refute = "The operator, host and window match a troubleshooting ticket or a deployed sensor, and the output stayed where expected."
+open = "A tool or driver is present but whether it captured, or what, is unknown. Look for output files and interface messages and ask the host owner."

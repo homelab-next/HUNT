@@ -1,0 +1,99 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used the at scheduler to run their command later, repeatedly or as another account, on this or another host."
+benign = "Administrators and old maintenance scripts queue one-off jobs with at on Linux and Unix; some backup and reporting tools do too. On Windows the command is deprecated, so any use is worth reading, though legacy hosts may still carry old jobs. Tell apart by submitting user, command content, how often that host uses at, and whether a change record or script explains it."
+blind = "A one-time job is deleted after it runs, leaving only logs. Without process or file auditing the job text is lost. Jobs queued through remote protocols or WMI classes show no at command. Recurring schedulers (cron, T1053.003; Windows tasks via schtasks, T1053.005; systemd timers, T1053.006) are separate techniques and are not covered here."
+next = ["T1053.003", "T1053.005", "T1053.006", "T1047", "T1059.004", "T1021.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "at.exe executions and uses of the WMI Win32_ScheduledJob class; command lines naming a remote host or the /interactive and /every options."
+suspicious = "Any new use on a current system; a remote target; the interactive option, which sought a SYSTEM session on old versions."
+carry = "Command line, user, parent, target host, scheduled command."
+basis = "ref:splunk:4be54858-432f-11ec-8209-3e22fbd008af"
+
+[[steps]]
+platform = "Windows"
+look = "Task creation (4698) for names of the form At followed by a number, and .job files with those names."
+suspicious = "A job whose command is a script, shell or file in a writable folder, created by an account with no scheduling history."
+carry = "Task content, run time, creating account and logon ID."
+basis = "analytic:AN0943"
+
+[[steps]]
+platform = "Windows"
+look = "Remote creation: writes to the atsvc pipe over IPC$ (5145), matched to the network logon on the target."
+suspicious = "A source that is not a management server, followed by a new task and its execution. The same pipe serves other remote task tools, so read the task created."
+carry = "Source address, account, target, task name."
+basis = "ref:sigma:f6de6525-4509-495a-8a82-1f8b0ed73a00"
+
+[[steps]]
+platform = "Linux"
+look = "at, batch executions with parent and user; new or changed files in the at spool (/var/spool/cron/atjobs or /var/spool/at)."
+suspicious = "Submitted by a web or service account, piped input from a downloader, or a job body that fetches, decodes or opens a connection."
+carry = "Spool file content, owner, run time, submitting process."
+basis = "analytic:AN0944"
+
+[[steps]]
+platform = "Linux"
+look = "Job runs: children of atd, and what they do afterwards, including jobs that queue themselves again."
+suspicious = "A shell from atd making outbound connections or changing accounts or keys; a chain of jobs each scheduling the next, which turns one-shot at into persistence."
+carry = "Children, destinations, files changed, next queued job."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Permission changes: writes to /etc/at.allow or /etc/at.deny, and atd newly enabled or started."
+suspicious = "A user appended to at.allow, at.deny emptied or removed, or the daemon switched on where it was off."
+carry = "Old and new content, who changed it."
+basis = "ref:splunk:7bc20606-5f40-11ec-a586-acde48001122"
+
+[[steps]]
+platform = "macOS"
+look = "at invocations, files under /var/at/jobs, and loading of the atrun launch daemon, which is disabled by default."
+suspicious = "atrun being enabled at all outside a documented need, followed by queued jobs from a script or new application."
+carry = "Enabling command, job text, user, runs."
+basis = "analytic:AN0945"
+
+[disposition]
+confirm = "A job queued by an unexplained account or process runs commands nobody owns, or remote scheduling matches no administrative task."
+refute = "The submitter, command and timing match a known script or change, and the job did only what it states."
+open = "The job ran and vanished and its text is lost. Reconstruct from the children of the scheduler at run time and the session that submitted it."

@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on a cloud instance, or through a flaw in an application on it, asked the instance metadata service for the attached role's credentials or for secrets in user data."
+benign = "Cloud SDKs, command line tools, bootstrap scripts, monitoring and backup agents and container platform components query metadata continuously, including credential paths and the token request. Their processes and rates are stable per image. Tell apart by which process and user asks, which path, whether the caller is new for that workload, and where the returned credentials are later used from."
+blind = "The service keeps no per-request log you can read, so detection depends on host or network telemetry. A server-side request forgery makes the legitimate application the requester. Packet content may be unavailable. Credentials used from the same instance look normal. Reading token files is T1528 or T1552.001; using stolen credentials is T1078.004."
+next = ["T1078.004", "T1190", "T1528", "T1552.001", "T1580", "T1530", "T1098.001"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Connections from instances and containers to the link-local metadata address: process, user, container. Build a per-image baseline of which processes call it."
+suspicious = "A first-seen caller: shell, curl, wget, an interpreter one-liner, a package install script, or a pod that has no need for node credentials."
+carry = "Instance, process chain, user, container, time."
+basis = "ref:splunk:7f2e1a9a-1e8e-4d2e-8b7c-5f2c3d6a9b21"
+
+[[steps]]
+platform = "IaaS"
+look = "Request paths where command lines or content show them: security-credentials under iam, user-data, service account token or managed identity token endpoints."
+suspicious = "Interactive requests for these, or listing the role name and then fetching it. User data reads can expose bootstrap secrets."
+carry = "Path, requester, response size if known."
+basis = "analytic:AN0001"
+
+[[steps]]
+platform = "IaaS"
+look = "Public application logs: request parameters containing the metadata address or its encoded forms, redirects to it, followed by outbound metadata connections from the application process."
+suspicious = "Inbound request and metadata call closely paired, especially from one outside address trying several forms."
+carry = "Source address, URL, parameter, response status and size."
+basis = "ref:hearth:H137"
+
+[[steps]]
+platform = "IaaS"
+look = "Token-protected metadata: failed unauthenticated requests followed by the session token request from the same process."
+suspicious = "A web or application process that adapts after refusal. SDKs request the token first and do not fail first."
+carry = "Order of requests, process, outcome."
+basis = "ref:hearth:H535"
+
+[[steps]]
+platform = "IaaS"
+look = "Provider audit log: calls made with the instance role's temporary credentials; the source address and user agent against the instance's own addresses."
+suspicious = "The credentials used outside the instance's network, one temporary key from two unrelated addresses, or early identity and permission enumeration."
+carry = "Role, session, access key ID, addresses, calls."
+basis = "ref:hearth:B072"
+
+[[steps]]
+platform = "IaaS"
+look = "For a confirmed caller: how it got there (logon, deployment, exploit) and which other instances share that image or role."
+suspicious = "The same caller on several instances, or a role with far more rights than the workload needs having been read."
+carry = "Entry path, affected roles, sessions to revoke."
+basis = "writer"
+
+[disposition]
+confirm = "An unexpected process or a forged request obtained metadata credentials or secrets, or the role's credentials appear in use away from the instance."
+refute = "The caller is a known SDK, agent or bootstrap step for that image and all use of the role comes from the instance doing its usual operations."
+open = "Metadata access is unusual but no use is seen. Revoke the role's sessions if the caller cannot be explained, and watch the provider log for the old keys."

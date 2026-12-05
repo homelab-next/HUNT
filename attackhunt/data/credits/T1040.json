@@ -1,0 +1,68 @@
+{
+ "technique": "T1040",
+ "references": [
+  {
+   "id": "atomic:T1040",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Network Sniffing",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1040/T1040.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:7b687634-ab20-11ea-bb37-0242ac130002",
+   "source": "SigmaHQ/sigma",
+   "name": "Windows Pcap Drivers",
+   "author": "Cian Heasley",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_pcap_drivers.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:b9e1f193-d236-4451-aaae-2f3d2102120d",
+   "source": "SigmaHQ/sigma",
+   "name": "Cisco Sniffing",
+   "author": "Austin Clark",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/network/cisco/aaa/cisco_cli_net_sniff.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ba1f7802-adc7-48b4-9ecb-81e227fddfd5",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Network Sniffing Activity Using Network Tools",
+   "author": "Timur Zinniatullin, oscd.community, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_network_sniffing.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d3c3861d-c504-4c77-ba55-224ba82d0118",
+   "source": "SigmaHQ/sigma",
+   "name": "New Network Trace Capture Started Via Netsh.EXE",
+   "author": "Kutepov Anton, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_netsh_packet_capture.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:da34e323-1e65-42db-83be-a6725ac2caa3",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Packet Capture Activity Via Start-NetEventSession - ScriptBlock",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_packet_capture.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f956c7c1-0f60-4bc5-b7d7-b39ab3c08908",
+   "source": "SigmaHQ/sigma",
+   "name": "PktMon.EXE Execution",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_pktmon_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

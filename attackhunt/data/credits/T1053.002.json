@@ -1,0 +1,59 @@
+{
+ "technique": "T1053.002",
+ "references": [
+  {
+   "id": "atomic:T1053.002",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Scheduled Task/Job: At",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1053.002/T1053.002.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:60fc936d-2eb0-4543-8a13-911c750a1dfc",
+   "source": "SigmaHQ/sigma",
+   "name": "Interactive AT Job",
+   "author": "E.M. Anhaus (originally from Atomic Blue Detections, Endgame), oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_at_interactive_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d2d642d7-b393-43fe-bae4-e81ed5915c4b",
+   "source": "SigmaHQ/sigma",
+   "name": "Scheduled Task/Job At",
+   "author": "Ömer Günal, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/process_creation/proc_creation_lnx_at_command.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f6de6525-4509-495a-8a82-1f8b0ed73a00",
+   "source": "SigmaHQ/sigma",
+   "name": "Remote Task Creation via ATSVC Named Pipe",
+   "author": "Samir Bousseaden",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/builtin/security/win_security_atsvc_task.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:4be54858-432f-11ec-8209-3e22fbd008af",
+   "source": "splunk/security_content",
+   "name": "Scheduled Task Creation on Remote Endpoint using At",
+   "author": "Mauricio Velazco, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/scheduled_task_creation_on_remote_endpoint_using_at.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  },
+  {
+   "id": "splunk:7bc20606-5f40-11ec-a586-acde48001122",
+   "source": "splunk/security_content",
+   "name": "Linux Possible Append Command To At Allow Config File",
+   "author": "Teoderick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/linux_possible_append_command_to_at_allow_config_file.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
