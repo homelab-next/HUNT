@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone made a file, command or transferred content hard to read or recognise, to get it past inspection and hide what it does."
 benign = "Compression, encoding, packing, minifying and stripping are everyday in software delivery, backups, mail and management scripts. Judge by who produced the content, whether the publisher is known, and what ran after it was decoded, not by the obscured form alone."
-blind = "Content that is never collected cannot be judged, and encrypted transfers hide it in transit. Decoding in memory may leave nothing. Obfuscation done before delivery has no local event. No sub-technique lists ESXi, so ESXi is not hunted here: check shell history and datastore upload records for encoded scripts or payloads and unexpected installed packages."
+blind = "Content that is never collected cannot be judged, and encrypted transfers hide it in transit. Decoding in memory may leave nothing. Obfuscation done before delivery has no local event."
 next = ["T1140", "T1059", "T1204.002", "T1105", "T1620"]
 
 [[evidence]]
@@ -28,6 +28,30 @@ platform = "macOS"
 id = "network-traffic-content"
 need = "helpful"
 platform = "Network Devices"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "os-api-execution"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "ESXi"
+look = "Datastore upload and file change records, and management API calls that upload files; note name, type, size and uploader."
+suspicious = "Files that are not virtual machine content (scripts, archives, text holding long encoded blocks, binaries named as disk or log files) from an account or address that does not normally upload."
+carry = "Datastore path, uploader, source address, hash, time."
+basis = "analytic:AN1068"
+
+[[steps]]
+platform = "ESXi"
+look = "ESXi shell and remote command records for decoding steps (base64 -d, openssl, python decoding) and for installation of packages (VIBs)."
+suspicious = "Decoded output that is then made executable and run; a package install outside the patch window or with a lowered acceptance level."
+carry = "Command lines, session, decoded file, package name."
+basis = "analytic:AN1068"
 
 [[triage]]
 if = "A binary is mostly filler appended or inserted, far larger than its function needs."

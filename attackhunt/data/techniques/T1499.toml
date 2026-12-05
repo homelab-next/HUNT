@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is making a service or host unavailable by using up its own resources or crashing it, without filling the network link."
 benign = "Traffic peaks, batch jobs, backups, memory leaks, bad deployments and failing hardware cause the same symptoms. Check change records and versions, and whether the load comes from the usual users doing usual things."
-blind = "A host too loaded to log leaves gaps. Requests inside encrypted or unlogged applications cannot be inspected. A defect triggered by ordinary use looks like an attack and the reverse. Link saturation is T1498. No sub-technique lists Containers, so Containers are not hunted here: check orchestrator records for crash loops, repeated resource exhaustion and the process using it."
+blind = "A host too loaded to log leaves gaps. Requests inside encrypted or unlogged applications cannot be inspected. A defect triggered by ordinary use looks like an attack and the reverse. Link saturation is T1498."
 next = ["T1498", "T1190", "T1489", "T1496", "T1657"]
 
 [[evidence]]
@@ -63,6 +63,20 @@ platform = "Containers"
 id = "application-log-content"
 need = "required"
 platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "Orchestrator and runtime status: restart counts, CrashLoopBackOff, OOMKilled and non-zero exits, per pod and node, against the workload's history."
+suspicious = "Restarts or exhaustion well above that workload's normal, spreading across pods or nodes, with no deployment or configuration change to explain it."
+carry = "Namespace, pod, image, node, exit reasons, first time."
+basis = "analytic:AN0588"
+
+[[steps]]
+platform = "Containers"
+look = "Container application logs and per-container CPU, memory and process counts around each failure; the process list inside the container."
+suspicious = "A process not part of the image consuming resources or looping, missing or ignored limits, or one kind of request arriving just before every crash."
+carry = "Process, binary hash, resource figures, request source, who changed the image or limits."
+basis = "analytic:AN0588"
 
 [[triage]]
 if = "the operating system's own limits are exhausted: half-open or stray TCP packets filling the connection table or kernel, before any application sees a request. Carry: connection states, sources, kernel messages"

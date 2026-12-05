@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone stopped, reconfigured, blinded or imitated a security or logging tool so that later activity would not be seen or blocked."
 benign = "Upgrades, uninstalls, tuning and troubleshooting stop services, add exclusions and reload logging. Rebuilt hosts and expired cloud resources go silent. Match each change to a ticket, the product's own updater, the same change across the fleet and the account that normally makes it."
-blind = "Plain tampering has no sub-technique: killing or unloading a protection tool, deleting its service key, adding exclusions, blocking its updates or patching tracing in memory. Hunt it here: process and service stops, tool settings, drivers loaded just before, and hosts gone quiet. A silent agent cannot report its own end. No sub-technique lists Containers, ESXi or Network Devices: check runtime security settings, esxcli changes to logging or lockdown, and device configuration changes to authentication or logging."
+blind = "Plain tampering has no sub-technique: killing or unloading a protection tool, deleting its service key, adding exclusions, blocking its updates or patching tracing in memory. Hunt it here: process and service stops, tool settings, drivers loaded just before, and hosts gone quiet. A silent agent cannot report its own end."
 next = ["T1686", "T1687", "T1688", "T1689", "T1690", "T1112"]
 
 [[evidence]]
@@ -34,6 +34,68 @@ platform = "IaaS"
 id = "host-status"
 need = "helpful"
 platform = "Network Devices"
+
+[[evidence]]
+id = "service-metadata"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "service-modification"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Containers"
+look = "Orchestrator audit records of delete or patch on security agents, sidecars and admission controllers, and changes to seccomp or AppArmor profiles."
+suspicious = "By an identity outside the deployment pipeline; a protection removed or set to unconfined; the change limited to one namespace or node."
+carry = "Identity, source, object, old and new spec."
+basis = "analytic:AN1373"
+
+[[steps]]
+platform = "Containers"
+look = "New or changed workloads that mount host /proc, /sys or log paths, and process kills of monitoring agents inside containers."
+suspicious = "A mount or privilege the image's earlier versions did not have, or an agent that stops while its workload keeps running."
+carry = "Pod spec, creator, process, time the agent went quiet."
+basis = "analytic:AN1373"
+
+[[steps]]
+platform = "ESXi"
+look = "Command records of syslog changes (esxcli system syslog config set or reload) and settings events for the log host or log directory."
+suspicious = "Remote logging removed or pointed elsewhere, followed by a drop in records from that host against its usual rate."
+carry = "Host, user, old and new value, gap start."
+basis = "ref:splunk:64bc2fa3-c493-44b4-8e94-3e5dbf71377e"
+
+[[steps]]
+platform = "ESXi"
+look = "Lockdown mode disabled, package acceptance level lowered (esxcli software acceptance set), and stops or restarts of management services such as hostd or vpxa."
+suspicious = "Outside patching or a change window, from a direct SSH session, or on several hosts close together."
+carry = "Host, session source, commands, packages or VMs touched after."
+basis = "ref:splunk:d051d94f-c792-445e-b5d2-0b904f93ac09"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command and configuration records for no logging, no logging host, no aaa new-model, no snmp-server and similar removals, and startup configuration writes."
+suspicious = "Logging, accounting, traps or access list logging removed outside a change window or by an unusual account or source."
+carry = "Device, account, source, exact lines, whether saved."
+basis = "ref:sigma:9e8f6035-88bf-4a63-96b6-b17c0508257e"
+
+[[steps]]
+platform = "Network Devices"
+look = "Privileged logins followed by a configuration commit; compare the configuration with the last approved copy, and watch message volume per device."
+suspicious = "A commit after an unusual login that reduces what the device reports, or message volume far below its baseline with no outage."
+carry = "Login record, config difference, gap window."
+basis = "analytic:AN1374"
 
 [[triage]]
 if = "Windows event logging itself is changed on a host: EventLog or channel disabled, audit policy reduced (4719, auditpol), log size or file path altered, autologger or tracing session settings removed. Carry: host, channel, old and new setting, account"

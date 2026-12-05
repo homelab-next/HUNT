@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Data left over a protocol or destination other than the intruder's command channel: with extra shared-key encryption, over a standard encrypted protocol, or in the clear."
 benign = "Backups, replication, partner file transfers and sync clients move large volumes: known destination, same process, regular schedule, documented owner. Antivirus reputation and content networks make long DNS names, under their own well-known domains. Administrators copy device configurations to an internal server. Judge by who owns the destination and whether it was used before, then by what was read just before sending."
-blind = "Transfers small and rare enough to sit inside normal history are missed. Without TLS inspection only names, size and timing remain. Unmonitored segments and personal links are unseen. Transfers over the command channel, to web services or between cloud accounts are other techniques. MITRE's IaaS analytic (AN0370) has no sub-technique to point to and a parent carries no steps: IaaS and SaaS downloads are not hunted here."
+blind = "Transfers small and rare enough to sit inside normal history are missed. Without TLS inspection only names, size and timing remain. Unmonitored segments and personal links are unseen. Transfers over the command channel, to web services or between cloud accounts are other techniques. SaaS downloads are not hunted here."
 next = ["T1560.001", "T1074.001", "T1041", "T1567", "T1537", "T1071.004"]
 
 [[evidence]]
@@ -83,6 +83,30 @@ platform = "ESXi"
 id = "command-execution"
 need = "required"
 platform = "ESXi"
+
+[[evidence]]
+id = "cloud-storage-access"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Storage access logs for reads and copies of objects (such as GetObject, CopyObject) in sensitive buckets: count objects and bytes per identity and source."
+suspicious = "Volume or object count far above that identity's baseline, an identity or client that never read the bucket, or a source outside your networks and usual services."
+carry = "Identity, keys used, bucket, object list, source address, bytes."
+basis = "analytic:AN0370"
+
+[[steps]]
+platform = "IaaS"
+look = "Copy and sync calls or command-line sessions whose destination is a bucket or account you do not own; then outbound flow records from the instance that ran them."
+suspicious = "Cross-account copy or replication to an unknown owner; outbound bytes to an external endpoint well above the instance's usual, shortly after the reads."
+carry = "Destination account or endpoint, time window, role and how it was obtained."
+basis = "analytic:AN0370"
 
 [[triage]]
 if = "the sender encrypted with its own shared key and the channel adds no key exchange. Enter from change, at any size: a destination, port or protocol new for the host or process, or outbound totals above its own history over days or weeks (small regular sends count). Look for openssl enc, gpg --symmetric, 7z or rar with -p, or script AES/RC4 before sending; random-looking content with no TLS or SSH handshake. Carry: process, command line, key if shown, staged file, destination, bytes, known command-channel addresses (should differ)"

@@ -1,8 +1,107 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone destroyed or overwrote data or cloud resources so that it could not be recovered, to disrupt us."
 benign = "Cleanup jobs, retention policies, decommissioning, test environment teardown and storage reclamation delete large amounts of data. They have an owner, a schedule or ticket and a bounded scope, and backups are left alone."
-blind = "Direct destruction has no sub-technique: hunt it here from deletion and overwrite records (rm -rf, shred, dd, sdelete, cipher /w, bulk delete or terminate API calls, VM disk removal). Without file or object-level logging only the loss is seen. Disk structure wiping and encryption are separate hunts. No sub-technique lists Windows, Linux, macOS, ESXi or Containers, so this plan has no steps for them."
+blind = "Direct destruction has no sub-technique: hunt it here from deletion and overwrite records (rm -rf, shred, dd, sdelete, cipher /w, bulk delete or terminate API calls, VM disk removal). Without file or object-level logging only the loss is seen. Disk structure wiping and encryption are separate hunts."
 next = ["T1490", "T1489", "T1486", "T1561", "T1078", "T1070.004"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-termination"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "volume-deletion"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Containers"
+
+[[steps]]
+platform = "Windows"
+look = "Process records for recursive del or rmdir, cipher /w, SDelete (also renamed) and scripts that delete or overwrite in loops."
+suspicious = "Targets are user data, shares or system folders; run by an unusual account or parent, on several hosts, outside maintenance."
+carry = "Command line, parent chain, account, targets, hosts."
+basis = "analytic:AN0411"
+
+[[steps]]
+platform = "Windows"
+look = "File deletion and creation records: count files deleted, overwritten or renamed per process against that host's baseline."
+suspicious = "One process removing or rewriting far more files, across more folders, than usual, including system or application directories."
+carry = "Process, file list sample, first and last time, what survived."
+basis = "analytic:AN0411"
+
+[[steps]]
+platform = "Linux"
+look = "Execution records for rm -rf, shred, dd writing from /dev/zero or /dev/null onto files or devices, and unknown binaries with bursts of unlink calls."
+suspicious = "Aimed at data, configuration, home, boot or backup paths or block devices; from a service account, web process or fresh login."
+carry = "Command, user, session, paths, deletion count against baseline."
+basis = "ref:sigma:2953194b-e33c-4859-b9e8-05948c167447"
+
+[[steps]]
+platform = "macOS"
+look = "Execution and file records for rm -rf, dd, srm and mass unlinks, especially from scripts in /tmp or /private/tmp; also bulk overwrites of images."
+suspicious = "A script from a temporary folder removing user or system data, or many files replaced by one identical file; deleting process exits right after."
+carry = "Script, hash, parent, user, paths, exit status."
+basis = "analytic:AN0413"
+
+[[steps]]
+platform = "ESXi"
+look = "Host and management records of virtual disk, VM or datastore file deletion and snapshot removal (vim-cmd, vmkfstools -U, rm on /vmfs/volumes)."
+suspicious = "Many VMs or all snapshots removed in a short span, VMs powered off just before, an unusual account or source."
+carry = "Host, account, source, VMs and disks lost, backup state."
+basis = "analytic:AN0415"
+
+[[steps]]
+platform = "Containers"
+look = "Runtime and orchestrator records of exec sessions and forced stops, with the commands run inside the container."
+suspicious = "An interactive or unexpected exec that runs rm -rf on mounted volumes or host paths, or forced stops of many containers."
+carry = "Identity, pod, image, command, mounts."
+basis = "analytic:AN0416"
+
+[[steps]]
+platform = "Containers"
+look = "File deletion records (unlink, rmdir) by container processes on mounted volumes and host paths."
+suspicious = "Deletion volume far above the workload's baseline, or any deletion on host paths the container should not touch."
+carry = "Container, host, paths, process, whether the container escaped its mounts."
+basis = "analytic:AN0416"
 
 [[triage]]
 if = "cloud storage objects disappear, or are set to, through a lifecycle or retention rule added or shortened on a bucket or container (for example PutBucketLifecycle). Carry: bucket, rule, expiry age, actor, access key, source address, time. Otherwise (files, disks, virtual machines, snapshots or databases removed or overwritten directly) stay on this technique: scope what, how many and by which process or identity"

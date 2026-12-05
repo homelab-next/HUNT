@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone used an inter-process communication channel to make another process run their code or commands."
 benign = "Almost every system uses pipes, sockets, COM, Mach messages and XPC constantly, and automation drives applications through them. Judge by who initiates, what runs as a result and whether that pairing is seen elsewhere."
-blind = "Most messages are not logged; usually only the resulting process or module shows. Named pipes used for command and control or between injected processes may belong to other techniques. No sub-technique lists Linux, so Linux is not hunted here: check process, socket and pipe records for unexpected binaries creating or using sockets, pipes or queues."
+blind = "Most messages are not logged; usually only the resulting process or module shows. Named pipes used for command and control or between injected processes may belong to other techniques."
 next = ["T1055", "T1021.003", "T1071", "T1546.015", "T1059"]
 
 [[evidence]]
@@ -38,6 +38,20 @@ platform = "macOS"
 id = "script-execution"
 need = "helpful"
 platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Records of access to named pipes and FIFOs in /tmp and /dev/shm, with the opening processes."
+suspicious = "A pipe in a world-writable folder used by a shell, interpreter or unknown binary, or linking processes of different users that have not communicated before."
+carry = "Pipe path, owner, both processes, command lines."
+basis = "analytic:AN1358"
+
+[[steps]]
+platform = "Linux"
+look = "UNIX domain socket creation and shell pipelines by processes outside the usual daemons for that host role."
+suspicious = "A newly seen binary from a writable folder listening on a socket, a pipeline that joins a shell to a network tool through a FIFO, or a client followed by execution under a more privileged process."
+carry = "Binary hash, socket path, peers, resulting processes."
+basis = "analytic:AN1358"
 
 [[triage]]
 if = "a program or script activates a COM object (script ProgID, CLSID, dllhost.exe surrogate) and code runs in a server process"

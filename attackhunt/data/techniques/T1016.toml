@@ -1,8 +1,27 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is reading a system's or device's network settings (addresses, interfaces, routes, firewall, Wi-Fi, internet reach) to plan next moves."
 benign = "Helpdesk, monitoring, inventory, VPN clients and login scripts run these commands routinely, and engineers check devices when troubleshooting. Repetition on many hosts under one parent marks them. Baseline per host role and account, and weigh bursts with other discovery from an unusual parent. Address, route, ARP and interface listing that fits neither sub-technique is judged here."
-blind = "API calls and file reads may create no process record. A single command is weak evidence. Network devices need command accounting. Which results mattered to the actor is not known. No sub-technique lists Network Devices, so Network Devices is not hunted here: check command accounting for interface, address table and route listings by unusual accounts or sources."
+blind = "API calls and file reads may create no process record. A single command is weak evidence. Network devices need command accounting. Which results mattered to the actor is not known."
 next = ["T1049", "T1018", "T1082", "T1135", "T1046", "T1090"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Device command accounting for interface, address table and route listings (show ip interface, show arp, show ip route and the like) over SSH, Telnet or console."
+suspicious = "An account, source address, hour or access method that this device's history does not have, or Telnet where management is normally SSH."
+carry = "Device, account, source address, session times, commands."
+basis = "analytic:AN0563"
+
+[[steps]]
+platform = "Network Devices"
+look = "Count distinct listing and configuration commands per session and devices per account, against the baseline of engineers and automation."
+suspicious = "Far more distinct commands, or the same set on many more devices, than that account usually runs; neighbour, VPN and running configuration listings together."
+carry = "All devices touched, the command order, any configuration change or file copy after."
+basis = "ref:splunk:71ac5328-2364-40cf-8381-92b8dc531399"
 
 [[triage]]
 if = "the activity tests whether the internet or a given outside address can be reached: ping, tracert, Test-NetConnection, curl or wget to a public service, external IP lookups, speed tests"

@@ -1,8 +1,80 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A handler that runs on an event (a login, file open, process start, install, device or cloud event) was planted or altered to run attacker code repeatedly or with higher rights."
 benign = "Installers, management agents, developer tools, shell customisation and cloud automation register event handlers all the time. They come from a known product or pipeline, are signed or version controlled, and are alike on many hosts."
-blind = "Handlers set before monitoring began never show as changes, and some triggers fire rarely. A legitimate handler whose target file was replaced shows no registration change. No sub-technique lists IaaS, SaaS or Office Suite, so they are not hunted here: check audit records for new event-triggered functions or workflows, and documents for macros that run on open or close."
+blind = "Handlers set before monitoring began never show as changes, and some triggers fire rarely. A legitimate handler whose target file was replaced shows no registration change."
 next = ["T1547", "T1053", "T1543", "T1574"]
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "SaaS"
+
+[[evidence]]
+id = "script-execution"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[steps]]
+platform = "IaaS"
+look = "Audit records of function creation or change (such as CreateFunction) and of the event rules or triggers attached to them."
+suspicious = "Created by an identity that does not normally deploy, outside the pipeline, triggered by identity or storage events, running with a powerful role."
+carry = "Function, code version, trigger, role, creator, source address."
+basis = "analytic:AN0027"
+
+[[steps]]
+platform = "IaaS"
+look = "Invocations of the new function and the activity of its role afterwards: accounts or keys created, permissions changed, data read."
+suspicious = "A role or new account acting in ways it never did, right after the triggering event."
+carry = "Invocation times, calls made by the role, new identities and keys."
+basis = "analytic:AN0027"
+
+[[steps]]
+platform = "SaaS"
+look = "Audit records of new or changed automation flows triggered by file uploads or mail events, with owner and connected services."
+suspicious = "Created by a user who has not built flows, or soon after an unusual sign-in; sends to an external address or personal storage."
+carry = "Flow, owner, trigger, actions, destinations, sign-in."
+basis = "analytic:AN0028"
+
+[[steps]]
+platform = "SaaS"
+look = "Run history of those flows and the forwarding or synchronisation they perform."
+suspicious = "Forwarded mail or copied files well above the owner's baseline, or to a recipient or service not used before."
+carry = "Items sent, recipient, run times."
+basis = "analytic:AN0028"
+
+[[steps]]
+platform = "Office Suite"
+look = "Documents and templates with code that runs on open or close (auto_open, auto_close, document_open) and script execution records for it."
+suspicious = "A document from mail or the web, or a changed shared template, whose event code starts programs, downloads or writes files."
+carry = "Document, source, hash, macro text, users who opened it."
+basis = "analytic:AN0029"
+
+[[steps]]
+platform = "Office Suite"
+look = "Connections and DNS lookups by the office program shortly after a document opens or closes."
+suspicious = "A destination rare for the organisation contacted right after the macro event, or a child process from the office program."
+carry = "Destination, time, bytes, child processes."
+basis = "analytic:AN0029"
 
 [[triage]]
 if = "Windows file type or protocol handler commands changed: shell open command values, assoc, ftype or extension-to-program mappings. Carry: extension, handler command, writer, user"

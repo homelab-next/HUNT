@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone collected a password, key or token that was left readable on a host, in a service or in messages, and intends to use it."
 benign = "Owning applications read their own secrets constantly. Backup, indexing, vulnerability and secret-scanning jobs read very widely, from known identities on a schedule. Administrators and developers open their own keys, histories and configuration files. Compare reader, source and breadth with that identity's past before the content."
-blind = "Reading is often unrecorded unless auditing was set up beforehand. Copies, images and backups are searched off the monitored system. A user who simply opens one document with a password in it looks like normal work. Later use of the secret may be the first visible sign. No sub-technique lists Identity Provider, so Identity Provider is not hunted here: check its audit records for unusual credential resets or retrieval, key downloads and sign-on setting changes."
+blind = "Reading is often unrecorded unless auditing was set up beforehand. Copies, images and backups are searched off the monitored system. A user who simply opens one document with a password in it looks like normal work. Later use of the secret may be the first visible sign."
 next = ["T1078", "T1555", "T1021.004", "T1550.001", "T1087"]
 
 [[evidence]]
@@ -18,6 +18,30 @@ platform = "Windows"
 id = "application-log-content"
 need = "required"
 platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-metadata"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Identity Provider"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Audit records of secret, key and certificate retrieval or download through the API or console."
+suspicious = "An identity, application or source address that has not read secrets before, or many more secrets than its baseline in a short span."
+carry = "Identity, source, secrets named, client, time."
+basis = "analytic:AN1157"
+
+[[steps]]
+platform = "Identity Provider"
+look = "Password resets, new application secrets and changes to single sign-on settings, with the sign-in that preceded them."
+suspicious = "Done by an account outside the usual help desk or administrators, for privileged accounts, in bulk, or after a risky or first-time sign-in."
+carry = "Actor, targets, old and new settings, session."
+basis = "analytic:AN1157"
 
 [[triage]]
 if = "secrets are searched for in ordinary files: configuration, scripts, documents, shares, images (recursive content searches for password terms)."

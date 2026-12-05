@@ -1,8 +1,44 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is extracting password hashes, keys or cleartext credentials from an operating system's stores or memory."
 benign = "Backup, directory replication, security and forensic tools read the same stores, and administrators dump process memory for faults. Each has a known binary, account, host and schedule or ticket; judge the reader and the purpose, then use the sub-technique plan."
-blind = "Dumping offline from a copied disk or snapshot, kernel-level readers and tools that avoid process records may leave nothing. Credentials taken from password managers and keychains are other techniques. No sub-technique lists macOS, so macOS is not hunted here: check process records for readers of the keychain or process memory, including scripted and injected libraries."
+blind = "Dumping offline from a copied disk or snapshot, kernel-level readers and tools that avoid process records may leave nothing. Credentials taken from password managers and keychains are other techniques."
 next = ["T1078", "T1110.002", "T1550.002", "T1021", "T1555"]
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "File access records for keychain files: login keychains under a user's Library/Keychains and /Library/Keychains/System.keychain."
+suspicious = "A reader or copier that is not an Apple security component or an application that has opened that keychain before: unsigned, run from a temporary or download folder, a shell or interpreter."
+carry = "Process, signer, path, user, keychain file, time."
+basis = "analytic:AN0650"
+
+[[steps]]
+platform = "macOS"
+look = "Process records of the security command with dump-keychain or find-...-password options, and osascript that shows a dialog asking for a password."
+suspicious = "Run by a script, document or newly seen program rather than an administrator's shell; secrets printed or redirected to a file; a password dialog with a hidden answer."
+carry = "Command line, parent chain, user, output file, later connections."
+basis = "analytic:AN0650"
+
+[[steps]]
+platform = "macOS"
+look = "Process metadata and injection records: library injection through DYLD_INSERT_LIBRARIES, and processes holding debugging or keychain entitlements that read other processes."
+suspicious = "An unsigned or ad hoc signed binary, or one whose entitlements are new for that host, targeting a process that holds credentials."
+carry = "Binary hash, signer, entitlements, target process."
+basis = "analytic:AN0650"
 
 [[triage]]
 if = "Windows process reads or dumps the memory of lsass.exe (process access, dump files, comsvcs MiniDump, procdump)"

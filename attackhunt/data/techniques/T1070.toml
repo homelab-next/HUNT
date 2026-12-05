@@ -1,8 +1,32 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone removed or altered traces of their activity (history, files, timestamps, connection records, mail or persistence) to slow or mislead an investigation."
 benign = "Log rotation, disk cleanup, uninstallers, deployment tools, mail retention rules and users tidying up all delete traces. They follow schedules and policies and act on whole sets, not on the few items tied to one session. Selective removal of exactly what a suspect session created is what to look for."
-blind = "What was removed may be unrecoverable without an off-host copy. Selective edits leave no gap that is easy to see. No sub-technique lists Containers, so Containers are not hunted here: check runtime and host file records for changes to logs or mounted log volumes."
+blind = "What was removed may be unrecoverable without an off-host copy. Selective edits leave no gap that is easy to see."
 next = ["T1685.005", "T1685.006", "T1070.004", "T1685.001", "T1036.005"]
+
+[[evidence]]
+id = "file-deletion"
+need = "required"
+platform = "Containers"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Containers"
+
+[[steps]]
+platform = "Containers"
+look = "File deletion and truncation records inside containers and on their hosts for log paths such as /var/log and mounted log volumes."
+suspicious = "Removal or truncation by a shell or exec session rather than the application's own rotation, or of files the workload never deleted before."
+carry = "Container, image, pod, process, user, files, time."
+basis = "analytic:AN0523"
+
+[[steps]]
+platform = "Containers"
+look = "Volume unmount and mount changes in runtime records, with the file operations around them, and gaps in the log stream of a running container."
+suspicious = "An unexpected unmount of a log volume followed by deletions, or a container that keeps running while its log volume falls far below its usual rate."
+carry = "Volume, who requested the change, gap window, exec sessions in it."
+basis = "analytic:AN0523"
 
 [[triage]]
 if = "shell, interpreter or device command history was emptied, deleted, redirected or switched off"

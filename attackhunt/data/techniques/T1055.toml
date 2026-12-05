@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone ran their code inside another live process to hide it or borrow that process's rights."
 benign = "Security tools, accessibility and input software, debuggers, profilers, screen overlays, application compatibility layers and some installers write into or start threads in other processes. They are signed, long-standing, and act the same way on many hosts. Check the source image, its signer and its history with that target."
-blind = "Injection through direct system calls or kernel code may bypass user-level interface records. Without process access or memory telemetry only the aftermath shows: the target behaving unlike itself. Injected memory is lost when the process exits or the host reboots. No sub-technique lists macOS, so macOS is not hunted here: check process records for task port access, writes into another process's memory and libraries injected through DYLD_INSERT_LIBRARIES."
+blind = "Injection through direct system calls or kernel code may bypass user-level interface records. Without process access or memory telemetry only the aftermath shows: the target behaving unlike itself. Injected memory is lost when the process exits or the host reboots."
 next = ["T1003.001", "T1106", "T1620", "T1574.001", "T1134"]
 
 [[evidence]]
@@ -33,6 +33,37 @@ platform = "Linux"
 id = "process-access"
 need = "required"
 platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Process access records for task port requests (task_for_pid) and writes into another process's memory (mach_vm_write)."
+suspicious = "A source that is not a debugger or security tool known on that host, unsigned or from a user or temporary folder, targeting a browser, system or long-running process."
+carry = "Source and target, signers, entitlements, user, time."
+basis = "analytic:AN1401"
+
+[[steps]]
+platform = "macOS"
+look = "Execution records whose environment sets DYLD_INSERT_LIBRARIES, and library loads from unusual paths."
+suspicious = "A library from a temporary, hidden or user-writable path loaded into an application that does not normally load it, or the variable set by a launch item or shell profile."
+carry = "Library path and hash, target, what set the variable."
+basis = "analytic:AN1401"
+
+[[steps]]
+platform = "macOS"
+look = "After a suspect access or load, the target's own behaviour: child processes, file writes and connections, against what that application did before."
+suspicious = "A target that starts shells or connects to destinations it never used, right after the access."
+carry = "Children, destinations, files written."
+basis = "writer"
 
 [[triage]]
 if = "A DLL is loaded into another running process: path written into it, then a new thread at LoadLibrary, mavinject /INJECTRUNNING, or a mapped DLL with no file. Carry: source, target, DLL path and hash."

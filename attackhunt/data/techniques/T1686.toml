@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone disabled a firewall or changed its rules to open a path that should be closed or to cut a defence off from its server."
 benign = "Software installers add their own allow rules; policy pushes, VPN clients, container runtimes and host firewall managers rewrite rules constantly. Network teams change devices in windows with tickets. Match the writer, the rule's program and ports, and the fleet-wide pattern."
-blind = "Rules edited by API or direct writes may log nothing without firewall or registry auditing. A permitted path abused without any change is out of scope. Traffic blocking aimed at one agent can look like a network fault. No sub-technique lists Linux, macOS or ESXi, so they are not hunted here: check command records for iptables, nftables, firewalld, pfctl, socketfilterfw or esxcli network firewall changes."
+blind = "Rules edited by API or direct writes may log nothing without firewall or registry auditing. A permitted path abused without any change is out of scope. Traffic blocking aimed at one agent can look like a network fault."
 next = ["T1021.001", "T1090", "T1685", "T1046"]
 
 [[evidence]]
@@ -18,6 +18,61 @@ platform = "Windows"
 id = "command-execution"
 need = "helpful"
 platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Linux"
+look = "Command and execution records of iptables, nft, firewall-cmd and ufw that flush, delete, disable or add accept or redirect rules; stops of the firewall service."
+suspicious = "A flush or disable, or a new open port or redirect, by an interactive or unknown process rather than configuration management or a container runtime."
+carry = "Command, user, parent, rules before and after."
+basis = "ref:sigma:323ff3f5-0013-4847-bbd4-250b5edb62cc"
+
+[[steps]]
+platform = "Linux"
+look = "Compare the active rule set with its last known state, and look for new listeners and connections after a change."
+suspicious = "Active rules drop sharply, or traffic previously blocked appears soon after a suspect process."
+carry = "Rule difference, ports, peers."
+basis = "analytic:AN0407"
+
+[[steps]]
+platform = "macOS"
+look = "Command records of pfctl (disable or load other rules), socketfilterfw (global state off, add or unblock an application) and writes to com.apple.alf preferences."
+suspicious = "Firewall turned off, or an unsigned or newly seen program allowed, by a script or session with no management tool or ticket behind it."
+carry = "Command, user, parent, program allowed, state after."
+basis = "analytic:AN0408"
+
+[[steps]]
+platform = "ESXi"
+look = "Command records of esxcli network firewall changes: enabled set to false, default action set to pass, rule sets or allowed addresses widened."
+suspicious = "Disabled or opened outside a change window, from an unusual session, especially on management services."
+carry = "Host, user, source address, command, connections after."
+basis = "ref:splunk:e321804c-8eb5-42f2-a843-36b289a6c6b2"
+
+[[steps]]
+platform = "ESXi"
+look = "Firewall changes made through the management API, in management events."
+suspicious = "A caller or source that does not normally configure hosts, or the same loosening across several hosts in a short span."
+carry = "Caller, source, hosts, rule sets changed."
+basis = "analytic:AN0409"
 
 [[triage]]
 if = "the rules belong to a cloud provider: security groups, network ACLs, virtual network or VPC firewall rules changed through the control plane. Carry: identity, call, rule before and after, resources behind it"

@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone used a stolen or forged credential artefact (token, hash, ticket or session cookie) instead of a password to act as another identity."
 benign = "Services reuse tokens and tickets constantly: cached Kerberos tickets, refresh tokens, mobile and VPN address changes, cloud workloads with attached identities, scheduled jobs using NTLM. Judge by whether the material is used from the place and client that obtained it and fits the identity's habits."
-blind = "Replay often looks like a normal authentication, and the theft happened elsewhere. Missing sign-in or ticket logs on some hosts or services break the chain. Linux SSH keys and agents are not covered by these sub-techniques: see T1021.004, T1552.004 and T1563.001."
+blind = "Replay often looks like a normal authentication, and the theft happened elsewhere. Missing sign-in or ticket logs on some hosts or services break the chain. For theft of Linux SSH keys and hijack of agents see also T1021.004, T1552.004 and T1563.001."
 next = ["T1003", "T1528", "T1539", "T1558", "T1078", "T1021.002"]
 
 [[evidence]]
@@ -68,6 +68,20 @@ platform = "IaaS"
 id = "user-account-metadata"
 need = "helpful"
 platform = "Containers"
+
+[[steps]]
+platform = "Linux"
+look = "Authentication records of accepted public key logins: key fingerprint, user, source address; compare with that user's and key's history."
+suspicious = "A key used from a new source, by an account that normally does not log in remotely, or one fingerprint used from several places at once."
+carry = "User, fingerprint, source, destination hosts, times."
+basis = "analytic:AN0955"
+
+[[steps]]
+platform = "Linux"
+look = "Remote command and file transfer sessions (ssh, scp, sftp) without a terminal or a matching session record, and on the source host the process that ran the client."
+suspicious = "Key or token use with no corresponding login shell or PAM activity where one is expected; a client run by a web or service process, or pointing at a copied key file."
+carry = "Source process and user, key path, commands run."
+basis = "analytic:AN0955"
 
 [[triage]]
 if = "an API or OAuth token, service account token or application credential is presented to a cloud, SaaS, office or container API without a matching interactive sign-in"

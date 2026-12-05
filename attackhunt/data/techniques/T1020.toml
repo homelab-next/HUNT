@@ -1,8 +1,71 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A scheduled or background process is repeatedly sending collected files outward without a person driving each transfer."
 benign = "Backup, cloud sync, log shipping, telemetry, reporting jobs and integrations send data on schedule. They are installed products or documented jobs with owned destinations. Confirm the job's owner, what files it takes and where they go; a new job under a user or temp path is the exception to chase."
-blind = "Encrypted channels hide content. Slow, small or irregular transfers can sit inside baselines. Transfers to a sanctioned service look legitimate. Without per-process network records the sender is unknown. No sub-technique lists Windows, Linux or macOS, so they are not hunted here: check scheduled tasks, cron, daemons and launch items against per-process connections for repeated sends to an unusual destination."
+blind = "Encrypted channels hide content. Slow, small or irregular transfers can sit inside baselines. Transfers to a sanctioned service look legitimate. Without per-process network records the sender is unknown."
 next = ["T1041", "T1048", "T1567", "T1029", "T1053", "T1119", "T1560"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "scheduled-job-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Per-process connection records: group by process and destination over days and look for sends at regular intervals or following new files."
+suspicious = "A script host, command-line transfer tool or binary from a user or temporary folder, to a destination rare for the fleet, with bytes sent well above that host's usual."
+carry = "Process, command line, destination, interval, bytes sent."
+basis = "analytic:AN1113"
+
+[[steps]]
+platform = "Windows"
+look = "What starts it: scheduled tasks, services and long-running background processes, with the command lines and script text that upload files (web request with a file body and PUT or POST)."
+suspicious = "A recently created job that collects from user or share folders and uploads; no matching software installation or ticket."
+carry = "Job name, creator, creation time, source folders, URL."
+basis = "analytic:AN1113"
+
+[[steps]]
+platform = "Linux"
+look = "Cron entries, timers and daemons, joined to execution and outbound connection records for their child processes."
+suspicious = "A new or edited job running a transfer tool or script that repeatedly sends to an address or URL the host did not use before."
+carry = "Job file, owner, script, files read, destination, schedule."
+basis = "analytic:AN1114"
+
+[[steps]]
+platform = "macOS"
+look = "LaunchAgents and LaunchDaemons and scheduled jobs, joined to process execution and connection records for what they launch."
+suspicious = "A recently added item, unsigned program or script, connecting out at a steady interval to a destination rare for the fleet and sending more than it receives."
+carry = "Plist path, program, signer, destination, interval, bytes."
+basis = "analytic:AN1115"
 
 [[triage]]
 if = "data is copied by making network equipment or a cloud network mirror traffic to another destination (SPAN or ERSPAN sessions, traffic mirroring configuration). Otherwise stay here: find the scheduled task, cron entry or launch item, the script, the files it picks up, its destination and the byte counts per run"

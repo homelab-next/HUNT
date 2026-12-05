@@ -1,8 +1,44 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone changed file or directory ownership, permissions or attributes to get at, replace, run or lock files that access controls protected."
 benign = "Installers, package managers, deployment tools and support scripts change permissions constantly, identically across many hosts and mostly on their own folders. Judge the target path, the principal granted, the parent process and what happened to the file afterwards."
-blind = "Changes through APIs leave no command, and without object auditing or a baseline the earlier permission is unknown. ESXi datastore and VM permission changes have no sub-technique: check shell history and logs for chmod or chown on VMFS paths and role changes in central management. Directory service ACLs are a separate hunt."
+blind = "Changes through APIs leave no command, and without object auditing or a baseline the earlier permission is unknown. ESXi permission changes made only through central management may not show on the host. Directory service ACLs are a separate hunt."
 next = ["T1486", "T1485", "T1548.001", "T1685", "T1098"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell command records for chmod or chown on datastore paths under /vmfs/volumes and on system configuration files, and the SSH or shell session before them."
+suspicious = "A session from a new source or hour, recursive changes across virtual machine folders, execute permission added to a newly uploaded file."
+carry = "Host, user, source address, command, paths."
+basis = "analytic:AN0837"
+
+[[steps]]
+platform = "ESXi"
+look = "Changes to .vmx and virtual disk file permissions, correlated with host management daemon logs."
+suspicious = "Permission or configuration changes with no matching management task, or to many virtual machines in a short span compared with usual administration."
+carry = "Files, old and new mode or owner, related VMs, power events."
+basis = "analytic:AN0837"
+
+[[steps]]
+platform = "ESXi"
+look = "Central management events that add or change permissions and roles on hosts, datastores or virtual machines."
+suspicious = "A grant to a new or unexpected principal, a broad role at a high level, by an account that does not normally administer permissions."
+carry = "Actor, principal, role, object, time."
+basis = "analytic:AN0837"
 
 [[triage]]
 if = "the object is on Windows: icacls, cacls, takeown, attrib or subinacl, Set-Acl and related calls, or permission change events (4670) on NTFS files and folders. Carry: command or event, target path, principal granted or denied, parent process, account and logon ID"

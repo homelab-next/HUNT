@@ -1,8 +1,32 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Code on our systems checked for a particular condition before acting, so that it runs only on its intended target or only once, and stays quiet elsewhere."
 benign = "Licensed and node-locked software checks hardware and domain, inventory agents collect system facts, and almost every daemon takes a lock to avoid running twice. A check is only of interest when it sits in an unknown program or script that exits or changes behaviour on the result."
-blind = "Checks inside a program leave little telemetry, and a sample that declines to run may show only a short-lived process. Sandbox and virtual machine evasion and user-activity checks are separate techniques. Guardrails with no sub-technique (path, argument or password required) show only through sample analysis. No sub-technique lists ESXi, so ESXi is not hunted here: check shell records for host, VM, datastore and cluster listing just before a program runs or quietly exits."
+blind = "Checks inside a program leave little telemetry, and a sample that declines to run may show only a short-lived process. Sandbox and virtual machine evasion and user-activity checks are separate techniques. Guardrails with no sub-technique (path, argument or password required) show only through sample analysis."
 next = ["T1497", "T1027.013", "T1140", "T1082", "T1204.002"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell command records for inventory and configuration listing with vim-cmd, esxcli or vmware-cmd: virtual machines, hardware, network, datastores, cluster membership."
+suspicious = "Several kinds of listing in a short run, from a script or an unusual session, more than administrators or monitoring on that host usually do."
+carry = "Host, user, source address, commands in order."
+basis = "analytic:AN1554"
+
+[[steps]]
+platform = "ESXi"
+look = "What follows the listing: execution of a new or unfamiliar program, or a script that branches on host name, VM names or datastores."
+suspicious = "A recently uploaded file that runs after the checks, acts only on some hosts or VMs, or exits at once on others."
+carry = "File path and hash, hosts where it ran and where it quit, actions taken."
+basis = "analytic:AN1554"
 
 [[triage]]
 if = "the payload cannot be unpacked or run without a value from the target: hostname, domain, serial, SID, volume ID or network detail is collected, then used to derive a key or decrypt; it fails or exits on other machines. Carry: sample hash, values queried, command lines, encrypted blobs, the host it did run on"
