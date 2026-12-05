@@ -1,0 +1,79 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone with stolen credentials or API keys is spending a hosted service the organisation pays for (bulk mail or SMS, managed language models) for their own purposes."
+benign = "Marketing campaigns and product notification bursts raise mail and SMS volume: match the sending identity, template and campaign calendar. A new AI pilot or agent produces first-time model use: find its owner and budget. Health checks send tiny model requests on a timer from the platform's own addresses with one key."
+blind = "Without per-call or invocation logging, only quota and billing figures remain, often a day or more late, and prompt content is unknown. Keys used from inside a hijacked application look like that application. Keys of services outside the organisation's accounts show only on the provider's bill."
+next = ["T1078.004", "T1552.001", "T1098.001", "T1580", "T1685.002"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "cloud-service-enumeration"
+need = "helpful"
+platform = "SaaS"
+
+[[steps]]
+platform = "SaaS"
+look = "Spend, quota and volume per service and region against the account's own history (weeks): messages sent, bounces and complaints, model calls and tokens."
+suspicious = "A step change, use in a region never used, or a quota increase nobody requested. Low volume does not clear it: steady theft can stay under spend alerts."
+carry = "Service, region, start time, calling identities."
+basis = "analytic:AN0417"
+
+[[steps]]
+platform = "SaaS"
+look = "Enablement and configuration: a mail, messaging or model service turned on, model access requested, sender identities or domains verified, sending limits raised."
+suspicious = "First enablement by a service or workload identity, or in a project with no such use, then new API keys within minutes, or the same repeated across regions."
+carry = "Actor identity, source address, keys and senders created."
+basis = "ref:hearth:H446"
+
+[[steps]]
+platform = "SaaS"
+look = "Probing calls by identity and source: quota and sender listing for mail; model catalogue listing and invocations for AI services; denied calls."
+suspicious = "Listing, a scatter of authorisation failures, then sustained use by an identity that never called the service; automation clients from a new network."
+carry = "Key ID, client string, source network, order of calls."
+basis = "ref:hearth:M040"
+
+[[steps]]
+platform = "SaaS"
+look = "Model requests that ask for the smallest possible output, across several keys from one source; mixed success and authentication failures."
+suspicious = "One source testing many keys with trivial identical prompts, at a count that is not a configured health check."
+carry = "Every key that succeeded, source address."
+basis = "ref:hearth:H447"
+
+[[steps]]
+platform = "SaaS"
+look = "Identities and keys around the usage: service accounts or users created, keyed, used and deleted, and who read billing or quota data."
+suspicious = "Repeated short-lived identities from one parent, each running the same workload."
+carry = "Parent identity, child identities, lifetimes."
+basis = "ref:hearth:H448"
+
+[[steps]]
+platform = "SaaS"
+look = "Changes that hide or extend the use: invocation or delivery logging disabled or redirected; a self-hosted model gateway issuing or re-owning keys."
+suspicious = "Logging turned off shortly before the volume rises, or a gateway key now bound to a user other than the one who requested it."
+carry = "Who changed it, the previous setting."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "What the service produced: sent subjects, recipient domains, SMS destination countries, or recorded prompts and responses."
+suspicious = "Recipients unrelated to customers, premium or unusual countries, phishing text, or prompts unrelated to any product."
+carry = "Samples, recipient lists, for victim notification."
+basis = "writer"
+
+[disposition]
+confirm = "An identity or source with no business using the service sent messages or ran models at the organisation's cost."
+refute = "The owner shows the campaign or project that explains the identity, source, volume and any enablement."
+open = "Spend or quota rose but call records do not name the identity or source. Turn on invocation logging, rotate the keys and watch."

@@ -1,0 +1,41 @@
+{
+ "technique": "T1496.004",
+ "references": [
+  {
+   "id": "hearth:H446",
+   "source": "THORCollective/HEARTH",
+   "name": "A managed inference service is enabled in a cloud project that never used it, and new model API keys are minted minutes later by the identity that enabled it",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H446.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H447",
+   "source": "THORCollective/HEARTH",
+   "name": "Stolen model API keys are validated with single-token inference requests, a sweep deliberately shaped to stay under volume-anomaly thresholds",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H447.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:H448",
+   "source": "THORCollective/HEARTH",
+   "name": "Burn-and-rotate: cloud service accounts are created, keyed, used for inference and deleted inside hours, while the same identity reads the billing console",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H448.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "hearth:M040",
+   "source": "THORCollective/HEARTH",
+   "name": "Scoring managed LLM inference calls per principal on enumerate-then-invoke sequence, region novelty and burst shape to surface stolen-key model hijacking",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Alchemy/M040.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  }
+ ]
+}

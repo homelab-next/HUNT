@@ -1,0 +1,86 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program or script queries hardware, firmware, drivers or processes to decide whether it is in a virtual or analysis machine before going further."
+benign = "Asset inventory, configuration management, monitoring agents, installers and support scripts read the same properties: same signed parent, same command on many hosts, on a schedule, with no new file or connection after. Virtualisation guest tools query their own artefacts. Developers check for a hypervisor before starting emulators."
+blind = "Queries made by API, CPU instructions or timing inside a process are not logged. Script content needs script block logging. A check that failed the host simply ends the process, which looks like a harmless short run."
+next = ["T1082", "T1497.003", "T1057", "T1518.001", "T1105"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+why = "script blocks show queries made without a new process"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Script block and command lines querying Win32_ComputerSystem, Win32_BIOS or MSAcpi_ThermalZoneTemperature, or reading Manufacturer and Model."
+suspicious = "The result is compared with VMware, VirtualBox, virtual or similar strings, or the thermal query is used only to see if it errors."
+carry = "Script, host process, parent, user."
+basis = "ref:sigma:d93129cd-1ee0-479f-bc03-ca6f129882e3"
+
+[[steps]]
+platform = "Windows"
+look = "Several checks from one parent in quick succession: CPU count, memory and disk size, system registry hardware keys, guest-tool services and drivers, process list for analysis tools, domain or host name."
+suspicious = "A mix of virtualisation and analyst-tool checks from a binary or script in a user-writable folder, soon after it arrived."
+carry = "Process hash, list of checks, order and times."
+basis = "analytic:AN0478"
+
+[[steps]]
+platform = "Windows"
+look = "What the same process did after the checks: exit within seconds, or download, file write, injection or persistence."
+suspicious = "Different behaviour on different hosts for the same hash: exits on virtual machines, acts on physical ones."
+carry = "Hash, hosts of both kinds, follow-on artefacts."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "systemd-detect-virt, dmidecode, lscpu, lspci, dmesg filtered for hypervisor, reads of /sys/class/dmi/id/product_name, in one script or parent."
+suspicious = "Output piped to a match on VirtualBox, VMware, QEMU, KVM or container markers, run from a temporary folder or by a service account."
+carry = "Script, parent, user, what ran next."
+basis = "analytic:AN0479"
+
+[[steps]]
+platform = "macOS"
+look = "system_profiler, ioreg -l, sysctl (hw.model, hw.hv_vendor, kern.hv_vmm_present), kextstat."
+suspicious = "Output searched for hypervisor vendor strings by an unsigned application, a launch item or an installer script from a download."
+carry = "Parent application, its signature and origin, follow-on activity."
+basis = "ref:atomic:T1497.001"
+
+[disposition]
+confirm = "An unrecognised process looks for virtualisation or analysis traces and then exits at once or goes on to fetch, drop or persist."
+refute = "The queries belong to known inventory or install software seen alike across hosts."
+open = "Only the query is recorded, from an interpreter with no script. Recover the script and what the parent did next."

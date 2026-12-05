@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program delays itself or tests the clock and uptime so that short or accelerated sandbox runs see nothing."
+benign = "Batch files and installers use ping or timeout to wait for a service or file; retry loops sleep; update tasks add random delay; monitoring reads uptime. Tell by parent and what follows: a known installer or management agent, the same line on many hosts, followed by its own files only."
+blind = "Sleep calls inside a process leave no record, and neither do tick-count reads. A delay longer than the retention or search window separates cause from effect. Scheduled tasks used as a delay belong to their own technique."
+next = ["T1497.001", "T1053.005", "T1059.003", "T1105", "T1678"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+why = "script content shows sleeps and uptime reads"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+why = "shows what appears after the delay"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "ping.exe used only to wait: -n with a loopback, 0 or unreachable address, chained with & before another command or with output discarded."
+suspicious = "The command after the delay runs or deletes a file in a user-writable folder; ping 0 -n forms; a delay much longer than local scripts use."
+carry = "Full command chain, parent, files named."
+basis = "ref:splunk:ce058d6c-79f2-11ec-b476-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Other waits: choice /T with /N, timeout /t, waitfor, Start-Sleep in encoded or hidden shells."
+suspicious = "A hidden or encoded shell, or a script from a download, that waits and then fetches or executes."
+carry = "Script, delay value, follow-on action."
+basis = "ref:splunk:d5f54b38-10bf-4b3a-b6fc-85949862ed50"
+
+[[steps]]
+platform = "Windows"
+look = "Uptime reads: scripts or unexpected processes querying System log event 6013, LastBootUpTime or tick counts before acting."
+suspicious = "A non-administrative process that proceeds only after the host has been up for some time, for example an example floor of two hours."
+carry = "Process, how it read uptime, what it did after."
+basis = "ref:hearth:H372"
+
+[[steps]]
+platform = "Windows"
+look = "The gap between a new file's first execution and its first network connection, file drop or child process, compared with other software on the host."
+suspicious = "A new process idle for many minutes or hours, then suddenly active, with no window."
+carry = "Hash, start time, wake time, actions after."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "sleep, ping -c used as a wait, or while loops comparing date or /proc/uptime, in scripts from temporary folders, cron entries or web service accounts."
+suspicious = "The delay is followed by a new file, permission change or outbound connection by the same parent."
+carry = "Script content, parent chain, destinations."
+basis = "analytic:AN0397"
+
+[[steps]]
+platform = "macOS"
+look = "sleep or ping waits from shell, osascript or launch items, and idle intervals before first disk or network activity of a new application."
+suspicious = "A windowless unsigned program that waits and then downloads or writes persistence."
+carry = "Program, signature, wake-up actions."
+basis = "analytic:AN0398"
+
+[disposition]
+confirm = "An unrecognised process or script waits, then runs a payload, connects or deletes itself, or exits when uptime or elapsed time looks wrong."
+refute = "The delay is part of a known script or product and what follows is its normal work."
+open = "A gap is visible but not its cause. Analyse the binary and check for a loader that waits in memory."

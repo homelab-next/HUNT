@@ -1,0 +1,79 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program waits for or measures signs of a real user (input, recent files, browsing, a closed document) before running its payload."
+benign = "Screen lockers, presence and chat clients, power management, remote support and time trackers read idle time and cursor position all day. They are installed software that keeps running and does not start a new payload. Backup and indexing tools wait for idle time and read recent files by design."
+blind = "Most checks are in-process API calls (cursor, last input, window state) and are not logged at all. Interaction triggers inside documents show only when the file is analysed. Expect to find this by examining samples more than by telemetry."
+next = ["T1204.002", "T1497.003", "T1083", "T1217", "T1059.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+why = "script content shows input and recent file checks"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Scripts and command lines calling GetLastInputInfo or GetCursorPos, counting files on the Desktop or in recent items, or reading RecentDocs or browser history."
+suspicious = "A script from a download or mail attachment loops until the cursor moves or the count passes a floor, then continues."
+carry = "Script, source document, user."
+basis = "analytic:AN1182"
+
+[[steps]]
+platform = "Windows"
+look = "For a delivered document or installer: macros bound to close or click events, prompts to double-click or enable, and the time between opening and the first child process."
+suspicious = "The child process appears only when the document is closed or an embedded object is clicked."
+carry = "File hash, trigger, child command line."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "xdotool, xinput, xprintidle, who, w, last and reads of shell history, run by a script rather than a person."
+suspicious = "A script that checks input state or history size and only then starts another program or connection."
+carry = "Script path, parent, user, next action."
+basis = "analytic:AN1183"
+
+[[steps]]
+platform = "macOS"
+look = "Reads of browser bookmarks and history or recent items by processes other than the browser; ioreg queries for HIDIdleTime; calls for last event time."
+suspicious = "An unsigned or freshly downloaded program reading them seconds after launch, before any window or network use."
+carry = "Program, signature, files read, next action."
+basis = "analytic:AN1184"
+
+[disposition]
+confirm = "A suspect file or program reads user-activity signs or requires interaction, and only then drops, fetches or executes."
+refute = "The reader is installed software with an explainable use of idle time or recent files."
+open = "Telemetry shows delay or gap but no check. Detonate the sample with and without simulated user activity and compare."

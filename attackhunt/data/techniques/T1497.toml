@@ -1,0 +1,52 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Code on this host tests whether it is in a virtual machine or analysis sandbox and behaves differently depending on the answer."
+benign = "Inventory agents, installers, licensing checks and management scripts read hardware, uptime and idle time constantly. They come from signed software, run on many hosts alike, and do not go on to drop or contact something new."
+blind = "Checks done through API calls inside one process usually leave no record. The branch decision itself is never logged. A sample that stayed quiet because it saw a sandbox shows nothing further."
+next = ["T1082", "T1057", "T1518.001", "T1059", "T1105"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[triage]]
+if = "the process asks what machine it is on: hardware vendor and model, firmware strings, hypervisor guest tools, drivers, CPU, memory or disk size, domain or host name, analysis tool processes. Carry: process, queries made, what ran next"
+then = "T1497.001"
+
+[[triage]]
+if = "the process asks whether a person is there: cursor movement, idle time, recent documents, browser history, file counts, or waits for a click, scroll or document close. Carry: process, document or lure, trigger"
+then = "T1497.002"
+
+[[triage]]
+if = "the process asks about time or lets it pass: long sleeps, ping or timeout used as a delay, uptime or tick counts, comparing clocks before and after a sleep, a start date. Carry: process, delay length, what ran after it"
+then = "T1497.003"
+
+[disposition]
+confirm = "An unrecognised program makes environment checks and its later behaviour depends on them."
+refute = "The checking process is known software doing its usual inventory on many hosts."
+open = "Checks seen but the binary is unavailable. Collect it and analyse it on hardware or a sandbox configured to look used."
