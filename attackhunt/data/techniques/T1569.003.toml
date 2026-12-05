@@ -33,7 +33,7 @@ basis = "analytic:AN0200"
 
 [[steps]]
 platform = "Linux"
-look = "The unit activated: its file path and ExecStart, ExecStartPre, User, Restart. Check /etc/systemd/system, /run/systemd/system, /usr/lib/systemd/system and users' .config/systemd/user."
+look = "The unit activated: its file path and ExecStart, ExecStartPre, User, Restart. Check /etc/systemd/system, /run/systemd/system, /run/systemd/transient, /usr/lib/systemd/system and users' .config/systemd/user."
 suspicious = "A unit not owned by any package; ExecStart running a shell one-liner or a binary from a writable or hidden folder; names imitating system units."
 carry = "Unit content, file owner and times, program hash."
 basis = "analytic:AN0200"
@@ -70,3 +70,21 @@ basis = "evidence:service-creation"
 confirm = "An unpackaged or altered unit was started to run an unexplained command, especially by a non-administrative process."
 refute = "The unit and the invocation belong to a package, configuration run or change record."
 open = "The journal shows a unit that no longer exists. Recover from disk or backups, trace the session that ran systemctl."
+
+[[evasion]]
+defeats = 1
+how = "Drive systemd over its message bus, or use a transient or timer-activated unit, so no systemctl start appears."
+still_seen = "Where the journal is retained, systemd's start line for an unfamiliar unit and the processes in it."
+module = "service-creation"
+
+[[evasion]]
+defeats = 2
+how = "Add a drop-in override to a packaged unit, so the unit file itself stays owned and unchanged."
+still_seen = "Where file changes are recorded, a new file in the unit's drop-in folder; the effective unit shows the added command."
+module = "file-modification"
+
+[[evasion]]
+defeats = 6
+how = "Run briefly and remove the unit, with the journal kept only in memory or rotated away."
+still_seen = "Where command or process records are shipped off the host, the systemctl invocation and what it started."
+module = "process-creation"

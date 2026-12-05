@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "launchctl ran a program that nobody can account for, particularly from a user-writable path, from an unusual parent or followed by network activity."
 refute = "The job belongs to signed software or a management script and its program is unchanged."
 open = "A launchctl call with a label but no plist or program found. Check loaded job lists on the host and other Macs for the label."
+
+[[evasion]]
+defeats = 1
+how = "Only place a plist in a launch folder and wait for login or boot, so no launchctl command runs."
+still_seen = "Where file changes are recorded, a new or altered plist in a LaunchAgents or LaunchDaemons folder and its writer."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "Call the launchd interfaces from own code instead of running launchctl."
+still_seen = "Where process execution is recorded, an unfamiliar program started with launchd as its parent."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Remove or rewrite the plist once the job is loaded, so the folder shows nothing unusual later."
+still_seen = "Where file events are retained, the creation and later removal or change of the plist by the same chain."
+module = "file-modification"

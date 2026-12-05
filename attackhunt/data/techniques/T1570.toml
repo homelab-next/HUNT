@@ -102,3 +102,27 @@ basis = "ref:hearth:H301"
 confirm = "A tool or unexplained file moved between internal hosts under an account or path with no business reason, especially if then executed."
 refute = "The transfer is deployment, backup or a known user action: expected source, account, signed content and ticket or schedule."
 open = "A transfer is seen but the file is gone or content unknown. Recover it, search hosts for its name and size, and review the source host."
+
+[[evasion]]
+defeats = 1
+how = "Move the file through a remote management or remote desktop session rather than a file share."
+still_seen = "Where file creation is recorded on the target, a new tool written by the remote session's host or clipboard process."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "Have the target pull the file from an internal web or transfer service instead of pushing it."
+still_seen = "Where internal flows are recorded, a transfer-sized connection between two hosts that do not normally talk."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 3
+how = "Rename, split, encode or encrypt the file in transit and rebuild it on the target."
+still_seen = "If the rebuilt tool is run and process creation is recorded, an unfamiliar hash or path executing on the target."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Distribute through the organisation's own deployment or sync system."
+still_seen = "Where that system keeps an audit trail, a new package, job or script with its creator and targets."
+module = "application-log-content"

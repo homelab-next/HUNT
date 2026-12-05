@@ -100,3 +100,27 @@ basis = "analytic:AN0636"
 confirm = "An unexplained process communicates with an untrusted peer using a protocol on a port that does not fit it, or listens where it should not."
 refute = "The port is documented for that product or was set by an administrator, and the peer is expected."
 open = "The port is unusual but the protocol is unknown. Capture a sample, identify the peer's owner and follow the process."
+
+[[evasion]]
+defeats = 1
+how = "Make the connections from a process that already uses many ports and destinations, so the pair is not rare."
+still_seen = "Where flows or connections are retained, a destination new to the estate contacted repeatedly by one host."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "Use real TLS with a valid certificate on the odd port, so protocol identification raises no mismatch of its own."
+still_seen = "Where connections are recorded per process, an unusual process holding repeated sessions to that port and peer."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "Open the listener only briefly or on a trigger, so socket snapshots miss it."
+still_seen = "Where inbound flows to the host are recorded, sessions to a port that has no documented service."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 4
+how = "Keep the service on its normal port and redirect an unusual port to it with a packet filter rule."
+still_seen = "Where filter rule changes are recorded, a new redirect rule and who added it."
+module = "firewall-rule-modification"

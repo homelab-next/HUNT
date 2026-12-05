@@ -97,3 +97,27 @@ basis = "writer"
 confirm = "A service was used to run a command or file that no installer or administrator accounts for, particularly when it was created remotely, ran a shell as SYSTEM, or was removed or restored afterwards."
 refute = "The service belongs to signed software or a known management tool, installed from an expected source and account during a recorded change, and the same appears on its peers."
 open = "Service record without the binary or any process record. Recover the file or command, check the installing logon, and search other hosts for the same name and path."
+
+[[evasion]]
+defeats = 1
+how = "Repoint an existing service at the command, start it, then restore it, so no install event is raised."
+still_seen = "Where registry writes are recorded, the ImagePath or ServiceDll change and restore around an unusual start."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 1
+how = "Use an ordinary-looking name and a service binary placed in a program folder, so the install record resembles software."
+still_seen = "The install record still exists; the name, path and hash are new across hosts with no deployment to explain them."
+module = "service-creation"
+
+[[evasion]]
+defeats = 2
+how = "Have the service load the code as a DLL or inject it elsewhere, so services.exe has no unusual child."
+still_seen = "Where service installs and registry writes are recorded, a new service or ServiceDll value with an unfamiliar file."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Remove the service and its binary straight after use."
+still_seen = "Where System or Security events are forwarded, the install record with name, path and account remains."
+module = "service-creation"
