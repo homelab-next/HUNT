@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "A validly signed file behaves maliciously, or its certificate is reported stolen or fraudulent and the file did not come from that publisher."
 refute = "The publisher and file match known software obtained through normal channels."
 open = "The signer is rare and the behaviour unclear. Obtain the file, check with the named publisher and watch the hosts."
+
+[[evasion]]
+defeats = 1
+how = "Sign with a certificate of a publisher already common in the estate, so the signer does not stand out."
+still_seen = "A file hash, product name or path not seen before under that signer, where signer and hash are recorded at execution."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Leave the started program genuine and validly signed, and have it load the adversary's code from a library beside it."
+still_seen = "A library whose signer or prevalence does not fit the loading program, where module loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 4
+how = "Use the certificate while it is still unreported, so that revocation and public lookups return nothing."
+still_seen = "The signer's first appearance and low host count, where signer details are kept at execution."
+module = "process-creation"

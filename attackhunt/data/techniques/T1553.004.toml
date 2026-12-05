@@ -80,3 +80,27 @@ basis = "writer"
 confirm = "A root with no organisational owner was added, especially with redirection settings or certificates issued under it for sites the organisation does not own."
 refute = "The thumbprint matches a documented organisational, product or operating system root installed by the expected process."
 open = "The subject is plausible but unverified. Ask the claimed owner for its fingerprint and check which hosts hold it."
+
+[[evasion]]
+defeats = 1
+how = "Add the certificate only to an application's own trust store, not the operating system store."
+still_seen = "A write to that store file by something other than the application, where those files are monitored."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Write the certificate into the store through programming interfaces or direct registry writes, so no known command appears."
+still_seen = "The new certificate key under the system certificate paths, where key creation there is recorded."
+module = "windows-registry-key-creation"
+
+[[evasion]]
+defeats = 1
+how = "Name the certificate to resemble the organisation's own authority or a well-known one."
+still_seen = "A thumbprint that is not on the documented list, whatever the subject says, where the new key is recorded."
+module = "windows-registry-key-creation"
+
+[[evasion]]
+defeats = 6
+how = "Use the added authority only to intercept traffic away from the organisation's network, and sign nothing that lands on monitored hosts."
+gap = true
+needs = "TLS certificate chains observed by or reported from the endpoint wherever it connects."

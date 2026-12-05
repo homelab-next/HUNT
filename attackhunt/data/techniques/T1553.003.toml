@@ -63,3 +63,27 @@ basis = "ref:splunk:6ffc7f88-415b-4278-a80d-b957d6539e1a"
 confirm = "A provider entry differs from the known good with no installer behind it, and the target DLL is untrusted or makes bad signatures pass."
 refute = "The entry belongs to a signed, identified product present on comparable hosts, written during its installation."
 open = "The DLL is unfamiliar but signed. Compare with vendor documentation and a clean build, and test verification off-host."
+
+[[evasion]]
+defeats = 1
+how = "Replace or patch a library that an existing provider entry already names, leaving the registry unchanged."
+still_seen = "A write to that library and a hash unlike the known good, where file changes are monitored."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Point the entry at an existing signed library, so no new or unsigned file appears in the inventory."
+still_seen = "The entry's value differing from comparable hosts, and the write that changed it, where those keys are audited."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 2
+how = "Alter the entry only while the file is being checked, then restore the original value."
+still_seen = "Paired changes to and back from the original value, where registry changes are recorded as they happen."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "Write the values through programming interfaces from the adversary's own program, without the usual registration utilities."
+still_seen = "The provider key write and the process that made it, where those keys are monitored."
+module = "windows-registry-key-modification"

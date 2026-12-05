@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone delivered or altered a file so that it lacks the Mark-of-the-Web and ran or opened without the warnings applied to internet files."
-benign = "Users mount installation images and extract archives from known vendors. Administrators run Unblock-File on their own scripts. Internal file servers and software deployment deliver files with no mark. The question is the origin of the outer file and what ran from inside it."
+benign = "Users mount installation images and extract archives from known vendors. Administrators run Unblock-File on their own scripts. Internal file servers and software deployment deliver files with no mark. Some archive tools do not pass the mark to extracted files. The question is the origin of the outer file and what ran from inside it."
 blind = "A file that never had a mark leaves no removal event. Alternate stream telemetry is often not collected, and non-NTFS volumes cannot hold the stream. Flaws that make Windows ignore an existing mark look like a normal launch."
 next = ["T1566.001", "T1204.002", "T1036", "T1218", "T1105"]
 
@@ -71,3 +71,21 @@ basis = "writer"
 confirm = "An internet-origin file reached execution without the mark through stripping or a container, and the content is unexpected or malicious."
 refute = "The container or file is a known vendor or internal package the user meant to use, and what ran is that software."
 open = "The mark is absent and origin unknown. Trace the file's creation, hash it and examine what it did."
+
+[[evasion]]
+defeats = 1
+how = "Use a container or archive format outside the watched list, or nest one inside another."
+still_seen = "Programs started from a newly mounted volume or extraction folder, where process creation is recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Lure the user to copy or extract the content into an ordinary folder before opening it."
+still_seen = "An executable or script created shortly after the container arrived and carrying no mark, where file creation and streams are recorded."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "Have the content fetch the next stage with a tool that never applies the mark, so nothing needs removing."
+still_seen = "A download followed at once by execution of the new file, where process and file creation are recorded."
+module = "process-creation"

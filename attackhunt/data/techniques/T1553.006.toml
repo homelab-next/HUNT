@@ -75,3 +75,21 @@ basis = "writer"
 confirm = "Enforcement was weakened with no owner or purpose, particularly with unsigned code loaded afterwards."
 refute = "The host is a recorded development or test machine and the loaded code is the developer's."
 open = "The state is weakened but the change predates logs. Restore enforcement and examine every driver or extension that loads."
+
+[[evasion]]
+defeats = 1
+how = "Change the boot configuration without the usual command line, through other interfaces or its stored data."
+still_seen = "The boot configuration record at the next start showing test signing or integrity checks off."
+module = "host-status"
+
+[[evasion]]
+defeats = 2
+how = "Leave boot settings alone and patch enforcement in kernel memory through a vulnerable signed driver."
+still_seen = "The load of that driver, where driver loads are recorded."
+module = "driver-load"
+
+[[evasion]]
+defeats = 5
+how = "Change protection from recovery and restore it before the next fleet status check."
+gap = true
+needs = "Continuous boot and security-state history recorded off the Mac."
