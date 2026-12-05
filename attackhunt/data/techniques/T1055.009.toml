@@ -71,3 +71,27 @@ basis = "writer"
 confirm = "A process wrote into another's memory through /proc with no debugging purpose, or the target ran foreign code afterwards."
 refute = "A known tool operated by an owner for debugging or checkpointing, with matching records."
 open = "Only reads of maps and mem are seen. Check whether the reader is dumping credentials (a different technique) and watch for writes."
+
+[[evasion]]
+defeats = 1
+how = "Hand the memory file to dd by redirection or an inherited descriptor, so no of= argument names it."
+still_seen = "dd started from a shell with bs=1 and a very large seek= value, where full command lines are recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Do the write from a compiled program or interpreter instead of dd."
+still_seen = "The write open of another process's memory file, where syscall rules record such opens and paths."
+module = "file-access"
+
+[[evasion]]
+defeats = 4
+how = "Find the addresses from the target's memory map so that ASLR never needs disabling."
+still_seen = "The read of one chosen process's map followed by access to its memory, where those opens are audited."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "Use a compiled injector on a host that audits no proc file access, and let the target restart."
+gap = true
+needs = "Syscall auditing of opens on process memory files, forwarded off the host."

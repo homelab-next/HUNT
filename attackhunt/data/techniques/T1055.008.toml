@@ -27,14 +27,14 @@ why = "Changed memory maps show injection when syscall records are missing"
 
 [[steps]]
 platform = "Linux"
-look = "Syscall audit records for ptrace: requests attach (16) or seize (0x4206), and who the target PID was."
+look = "Syscall audit records for ptrace: requests attach (16) or seize (0x4206), and who the target PID was. Raw records show the request in hex (a0=10, 4206)."
 suspicious = "A tracer that is not a known debugger, targets that are not its children, or targets such as sshd, login, VPN or logging daemons."
 carry = "Tracer path, user, target PID and program, time."
 basis = "analytic:AN0579"
 
 [[steps]]
 platform = "Linux"
-look = "Write requests: POKETEXT (4), POKEDATA (5) and SETREGS (13), or register-set writes."
+look = "Write requests: POKETEXT (4), POKEDATA (5) and SETREGS (13, hex d in raw records), or register-set writes."
 suspicious = "Any memory poke or register change outside an interactive debugging session on a build or development host."
 carry = "Request types, count, target."
 basis = "analytic:AN0579"
@@ -71,3 +71,27 @@ basis = "writer"
 confirm = "An unexplained process attached to another and wrote to it, and foreign code or behaviour appears in the target."
 refute = "The tracer is a packaged debugging tool run by an owner on their own process, with a stated reason."
 open = "Attach is recorded without writes, or the target has restarted. Examine the tracer binary and watch the target."
+
+[[evasion]]
+defeats = 1
+how = "Write the target's memory by a route other than ptrace, such as cross-process write calls or its proc memory file."
+still_seen = "Those calls or opens, where syscall audit rules cover them."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 3
+how = "Use an installed, packaged debugger as the injector."
+still_seen = "Syscall records of a debugger attaching to a daemon outside any debugging session, where ptrace is audited."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 1
+how = "Start the target as the injector's own child, so the target is not an unrelated process."
+still_seen = "The unusual parent of that daemon or program, where process records are kept."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Act on a host or container with no syscall auditing, then let the target restart or clean up."
+gap = true
+needs = "Syscall auditing of ptrace and cross-process writes, forwarded off the host."

@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "A process was created from uncommitted or mismatched image content by an unexplained program."
 refute = "The transaction was committed by a known installer and no process was created from the uncommitted data."
 open = "Only a memory-to-disk mismatch is seen. Rule out hot patching and protectors, then compare with hollowing indicators."
+
+[[evasion]]
+defeats = 1
+how = "Reach the same file mismatch without a transaction, for instance by deleting or rewriting the file around process creation."
+still_seen = "A running process whose memory does not match its file, or whose file is gone, where this is inspected."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 3
+how = "Call the low-level interfaces directly so user-level records of them are missing."
+still_seen = "The process creation itself with an unexpected parent for that program, where process records are kept."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Run the payload briefly under a trusted path and exit, leaving the disk file unchanged."
+gap = true
+needs = "Kernel telemetry of image section creation and process start, or memory capture while it runs."

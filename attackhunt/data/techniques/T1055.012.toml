@@ -77,3 +77,27 @@ basis = "writer"
 confirm = "A trusted-named process runs code that is not its file, created and rewritten by an unexplained parent, or acts clearly unlike itself."
 refute = "Parent is a signed product that always prepares this child, and image differences are its documented protection."
 open = "Odd parentage or arguments only. Capture memory and compare with the file before deciding."
+
+[[evasion]]
+defeats = 2
+how = "Overwrite or redirect the image without unmapping it, or overwrite a loaded module instead."
+still_seen = "Memory that differs from the file on disk, where memory is compared while the process lives."
+module = "process-modification"
+
+[[evasion]]
+defeats = 4
+how = "Spoof the parent and give the child a normal-looking command line."
+still_seen = "Connections and children the named program never makes, where those are recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "Do the injection from a compiled program rather than a script host or office program."
+still_seen = "A rare or newly dropped parent creating a trusted program and opening it, where process and access records exist."
+module = "process-access"
+
+[[evasion]]
+defeats = 6
+how = "Finish the work quickly and exit before anyone captures the process."
+gap = true
+needs = "Image tamper or interface telemetry recorded at run time."

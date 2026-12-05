@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "A rare process redirected another's window pointer to memory it placed there, and the target then ran foreign code."
 refute = "The source is a signed shell or interface tool and the pointer targets its own loaded module."
 open = "The shell behaves oddly but no call records exist. Capture memory and find which recent process touched it."
+
+[[evasion]]
+defeats = 1
+how = "Choose a window of a program other than the shell."
+still_seen = "A handle open with memory rights from a rare source into that program, where access records are collected."
+module = "process-access"
+
+[[evasion]]
+defeats = 2
+how = "Call the section and window interfaces directly so hooked records of them are missing."
+still_seen = "Threads or connections in the target that do not belong to it, where memory or process records exist."
+module = "process-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Restore the window value right after the trigger and keep later activity inside the target's habits."
+gap = true
+needs = "Interface or kernel telemetry of cross-process window value changes, or memory capture during execution."
