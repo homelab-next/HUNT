@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone made the dynamic loader on Linux or macOS load their library into programs, through environment variables or preload configuration."
+benign = "Memory allocators, profilers, monitoring agents, sandboxes and some vendor launch scripts set LD_PRELOAD or LD_LIBRARY_PATH for their own program, from package-owned paths. Developers set them in their own shells. A system-wide preload entry is rare: confirm the library belongs to a package and the same line is on peer hosts."
+blind = "Variables set only in a process's environment may not appear in exec records. Statically linked and set-user-ID programs ignore most of these. macOS protections strip DYLD variables from protected programs. A rootkit loaded this way can hide its own file and entry from tools on the host."
+next = ["T1014", "T1546.004", "T1543.002", "T1574.004", "T1556.003"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "Writes to /etc/ld.so.preload, and to /etc/ld.so.conf and /etc/ld.so.conf.d followed by ldconfig."
+suspicious = "Any new preload entry; a library path in /tmp, /dev/shm, home or a hidden folder added to the search configuration."
+carry = "Line, writer, library hash, time."
+basis = "ref:sigma:4b3cb710-5e83-4715-8c45-8b2b5b3e5751"
+
+[[steps]]
+platform = "Linux"
+look = "LD_PRELOAD, LD_AUDIT or LD_LIBRARY_PATH in commands, shell start files, /etc/environment and service units."
+suspicious = "Set for sshd, sudo, a shell or a daemon; pointing to a library not owned by any package; added to a profile or unit recently."
+carry = "Variable, value, target program, file changed."
+basis = "ref:splunk:cbe2ca30-631e-11ec-8670-acde48001122"
+
+[[steps]]
+platform = "Linux"
+look = "Running processes' environment and mapped libraries (/proc/<pid>/environ and maps) against package ownership; read from outside the host if a rootkit is possible."
+suspicious = "Many unrelated processes mapping one unknown library; a mapped library deleted from disk."
+carry = "Library, processes, start times, copy of the file."
+basis = "analytic:AN1209"
+
+[[steps]]
+platform = "Linux"
+look = "Shared objects newly created or compiled (compiler with -shared) before any of the above."
+suspicious = "Built or dropped by a web server or service account, or just before the setting changed."
+carry = "Source file, writer, command."
+basis = "analytic:AN1209"
+
+[[steps]]
+platform = "macOS"
+look = "DYLD_INSERT_LIBRARIES or DYLD_LIBRARY_PATH in launchd plists (EnvironmentVariables), an app's Info.plist (LSEnvironment) and shell files."
+suspicious = "A user-writable dylib injected into an app or job, particularly one holding privacy permissions."
+carry = "Plist, value, dylib hash, writer."
+basis = "analytic:AN1210"
+
+[[steps]]
+platform = "macOS"
+look = "Executions and library loads showing those variables or an unexpected dylib."
+suspicious = "A signed app loading a dylib from a temporary or user folder."
+carry = "Process, library, environment, parent."
+basis = "analytic:AN1210"
+
+[disposition]
+confirm = "An unexplained library is being forced into programs, or a preload setting appeared with no package or change to own it."
+refute = "The library and setting belong to a known product, verified by package or signature, consistent across hosts."
+open = "The setting names a file that is absent or the variable appeared once. Check for hidden files from trusted media and trace the writer."

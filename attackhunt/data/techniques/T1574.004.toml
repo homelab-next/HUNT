@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone placed or replaced a dylib where a legitimate macOS application searches for it, so the application loads their code."
+benign = "Application updates replace bundled dylibs, with the vendor's signature and many files at once. Developers and package managers build unsigned libraries in their own folders. Plug-ins load from application support folders by design. Compare the library's signer and team with the host program's, and the file's arrival with an update."
+blind = "Without library load records only the file write shows. Hardened runtime with library validation blocks many cases, so unprotected apps matter most. A library that re-exports the real one keeps the app working. Files planted before monitoring look like part of the app."
+next = ["T1574.006", "T1553.002", "T1546.006", "T1543.001", "T1036.005"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Dylibs created or changed inside .app bundles, Frameworks folders and other places signed programs search, by a process that is not that vendor's installer or updater."
+suspicious = "A write by a shell, script or downloaded program; a single new dylib in an otherwise old bundle; file time unlike its neighbours."
+carry = "Path, writer, hash, time, account."
+basis = "analytic:AN0435"
+
+[[steps]]
+platform = "macOS"
+look = "Library loads per application compared with its own history across Macs."
+suspicious = "A dylib never loaded before, from a user-writable or unusual path, or signed differently from the application (or not at all)."
+carry = "Process, library path, signer, hash, hosts."
+basis = "analytic:AN0435"
+
+[[steps]]
+platform = "macOS"
+look = "For exposed programs, inspect load commands (otool -l): LC_RPATH order and LC_LOAD_WEAK_DYLIB entries, then check which of those paths exist."
+suspicious = "A file present at an earlier @rpath location than the intended one, or at a weak dependency's path that is normally empty."
+carry = "Program, search order, planted path."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "LC_REEXPORT_DYLIB and signature checks (codesign) on the suspect library and the altered bundle."
+suspicious = "A new library that re-exports the original under a changed name; an application whose signature no longer verifies."
+carry = "Original library location, signature result."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "What the host application did after loading it: children, connections, files, persistence."
+suspicious = "A document viewer or utility spawning a shell or connecting out; behaviour starting with the library's arrival."
+carry = "Child commands, destinations, new launch items."
+basis = "analytic:AN0435"
+
+[disposition]
+confirm = "A dylib not shipped by the vendor is loaded from a search path of a legitimate program, or the program behaves abnormally after loading it."
+refute = "The library comes from the vendor's update or a developer's own build and verifies accordingly."
+open = "The file is in place but no load is recorded. Preserve it, check the program's search order and watch the next launch."

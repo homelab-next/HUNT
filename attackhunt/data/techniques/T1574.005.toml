@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone replaced a file that an installer runs from a weakly protected folder, so the elevated installer executes their program."
+benign = "Installers routinely unpack helpers into temporary folders and run them elevated; updaters write and execute within seconds. The legitimate case has one writer: the installer's own process, or its service, writes the file and then runs it. Software deployment agents repeat this across many hosts with the same hashes."
+blind = "The swap happens in a short window and the folder is often deleted afterwards. Without file write records the writer is unknown. A replaced file that then runs the original leaves the install successful. Weak permissions with no exploitation show only by audit."
+next = ["T1574.010", "T1574.001", "T1548.002", "T1036.005", "T1068"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Executables, scripts and DLLs written into an installer's extraction or program folder, then run elevated. Join file writes to process starts."
+suspicious = "The writer is a different process or a lower-privileged user than the one that unpacked the installer; the same name written twice before execution."
+carry = "Path, both writers, users, hashes, times."
+basis = "analytic:AN0108"
+
+[[steps]]
+platform = "Windows"
+look = "Elevated children of installers and updaters (msiexec, setup and self-extracting programs): signer and hash of each."
+suspicious = "A child unsigned or signed by another publisher than the installer; a shell or script host; a hash that differs from the same package on other hosts."
+carry = "Parent package, child path, hash, integrity level."
+basis = "analytic:AN0108"
+
+[[steps]]
+platform = "Windows"
+look = "Watchers in the user's context: a process or script running long beside an install, polling temporary folders and copying over new files."
+suspicious = "A low-privileged process writing to a folder created for an elevated install moments earlier."
+carry = "Watcher command, persistence, its writer."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Permissions of folders used by software that installs or repairs itself elevated; tools that search for them (for example SharpUp)."
+suspicious = "Users or Everyone able to write; an enumeration tool run before the suspicious write."
+carry = "ACL, folder, tool command line, account."
+basis = "ref:sigma:c484e533-ee16-4a93-b6ac-f0ea4868b2f1"
+
+[[steps]]
+platform = "Windows"
+look = "What the replaced program did: new accounts, services, tasks, group changes, connections."
+suspicious = "Privileged changes unrelated to the product being installed."
+carry = "Changes, accounts, times."
+basis = "writer"
+
+[disposition]
+confirm = "A file run by an elevated installer was written by another party and differs from the package's own."
+refute = "Writer, signer and hash match the vendor's package and deployment."
+open = "The write and run are seen but the file is gone. Retrieve the package, compare its contents and check the user who could write there."

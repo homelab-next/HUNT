@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed PATH, or put a program in an earlier PATH folder, so that a command called by name runs their file."
+benign = "Language version managers, package managers and developer tools prepend user folders to PATH and place wrappers named like system commands. Installers append their folders to the system PATH. Environment modules rewrite PATH per session. Check which tool wrote the line, whether the wrapper is its known file, and who calls the name."
+blind = "PATH set inside a process or one session may leave no record. A planted file with the right name waits until called. Logs without the full image path cannot show which file ran. Wrappers that call the real command leave results looking normal."
+next = ["T1574.008", "T1574.001", "T1546.004", "T1036.005", "T1548.003"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to Path in HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment and in HKCU\\Environment; setx or PowerShell setting it."
+suspicious = "A writable or unusual folder added at the front, ahead of System32; PATHEXT altered; the change made by a script or unknown program."
+carry = "Old and new value, writer, user."
+basis = "analytic:AN0009"
+
+[[steps]]
+platform = "Windows"
+look = "Executions where a system tool's name (net.exe, whoami.exe, python.exe) runs from a folder other than its usual one, and writes of such files into folders listed in PATH."
+suspicious = "The file in a user-writable PATH folder, unsigned, called by a privileged process or script."
+carry = "Image path, caller, file writer, hash."
+basis = "analytic:AN0009"
+
+[[steps]]
+platform = "Linux"
+look = "Edits to .bashrc, .profile, /etc/profile, /etc/profile.d, /etc/environment, cron files and units that set PATH."
+suspicious = "/tmp, . or a hidden folder put first; an edit to root's or another user's files."
+carry = "File, line, writer, time."
+basis = "analytic:AN0010"
+
+[[steps]]
+platform = "Linux"
+look = "Processes whose path is outside the system folders but whose name is a common command (ls, ps, sudo, ssh)."
+suspicious = "A fake sudo or ssh in a user's bin folder; a root job running a name that resolved to a writable folder."
+carry = "Path, caller, uid, hash."
+basis = "analytic:AN0010"
+
+[[steps]]
+platform = "macOS"
+look = "Changes to /etc/paths, /etc/paths.d, shell start files, and launchctl setenv or launchctl config setting PATH."
+suspicious = "A new paths.d entry pointing at a user-writable folder, or PATH or HOME changed for launch jobs."
+carry = "Entry, writer, folder contents."
+basis = "analytic:AN0011"
+
+[[steps]]
+platform = "macOS"
+look = "Executions of system-named binaries from user or shared folders."
+suspicious = "Unsigned file shadowing a system command, run by a script or job."
+carry = "Path, parent, signer."
+basis = "analytic:AN0011"
+
+[disposition]
+confirm = "A command resolved to a planted file through an altered or writable PATH, and that file does something the real command would not."
+refute = "The folder and file belong to a developer tool or product installed by its owner."
+open = "PATH or a lookalike file is present but never executed. Preserve the file, trace its writer and watch for a call."

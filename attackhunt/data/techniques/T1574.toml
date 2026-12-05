@@ -1,0 +1,103 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed what a legitimate program or the operating system will load or run, so that normal activity executes their code."
+benign = "Installers, updaters, profilers, debuggers and security or monitoring tools change library paths, services, environment settings and program folders routinely, from signed packages, identically across many hosts."
+blind = "Changes made before logging began look like installed software. Without library load records only the preparing write or setting shows. In-memory patching leaves no file or setting."
+next = ["T1543", "T1546", "T1055", "T1036.005", "T1553"]
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[triage]]
+if = "a Windows DLL is planted, replaced, side-loaded or redirected into a program"
+then = "T1574.001"
+
+[[triage]]
+if = "a macOS Mach-O program loads a dylib from an earlier @rpath entry, a missing weak dylib or a replaced dylib"
+then = "T1574.004"
+
+[[triage]]
+if = "an installer or self-extractor runs a file from a folder a lower-privileged user can write, and that file was swapped"
+then = "T1574.005"
+
+[[triage]]
+if = "Linux or macOS loader variables or preload configuration (LD_PRELOAD, ld.so.preload, DYLD_INSERT_LIBRARIES) force a library in"
+then = "T1574.006"
+
+[[triage]]
+if = "the PATH variable was changed, or a program was placed in an earlier PATH folder, so a bare command name resolves to it"
+then = "T1574.007"
+
+[[triage]]
+if = "a Windows program calls another by bare name and a planted executable in its own or the current folder wins the search"
+then = "T1574.008"
+
+[[triage]]
+if = "an unquoted service or shortcut path with spaces runs an executable placed at a shorter prefix"
+then = "T1574.009"
+
+[[triage]]
+if = "a registered service's own binary was overwritten or replaced because the file or folder permissions allowed it"
+then = "T1574.010"
+
+[[triage]]
+if = "the service's registry key (ImagePath, ServiceDll, FailureCommand and the like) was altered because the key permissions allowed it"
+then = "T1574.011"
+
+[[triage]]
+if = "COR_PROFILER or CORECLR_PROFILER settings make .NET processes load a chosen profiler DLL"
+then = "T1574.012"
+
+[[triage]]
+if = "a GUI process's callback table in its PEB was rewritten from another process to run code"
+then = "T1574.013"
+
+[[triage]]
+if = "a .NET config file or APPDOMAIN_MANAGER variable names a manager assembly that loads at start of a .NET program"
+then = "T1574.014"
+
+[disposition]
+confirm = "A legitimate program or service ran code that someone introduced through its loading, search or configuration path, with no install to explain it."
+refute = "The file or setting matches a signed product or change record and the same state exists on clean hosts."
+open = "A weakness or odd setting exists but nothing has run from it. Record it, fix the permissions and watch for execution."
