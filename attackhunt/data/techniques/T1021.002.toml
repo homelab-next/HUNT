@@ -85,3 +85,27 @@ basis = "ref:sigma:3abd6094-7027-475f-9630-8ab9be7b9725"
 confirm = "Admin share access from an unexplained source or account, followed by a file write or remote execution that no tool or administrator accounts for."
 refute = "Source is a documented deployment, backup or admin host, account and files match that product or a change record, and nothing unexplained ran afterwards."
 open = "Logon and share access are seen but not what was written or run, or the source is unmanaged. Examine the target's file system for new files around the session and watch the account."
+
+[[evasion]]
+defeats = 1
+how = "Work from a deployment or admin host with its service account, so the source triple is familiar."
+still_seen = "Where file creations are collected on targets, a file name or hash that the tool or change record does not account for."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "Run commands that need no new file on the target."
+still_seen = "Where process starts are collected on the target, commands running under the network session or from a newly created service or task."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Repoint an existing service or task instead of creating one, so no install event appears."
+still_seen = "Where changes under the Services key are recorded, a changed image path or service library; scheduled task changes need their own records."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 6
+how = "Start from an unmanaged host, with no source-side records."
+still_seen = "The target's network logon with account and source address."
+module = "logon-session-creation"

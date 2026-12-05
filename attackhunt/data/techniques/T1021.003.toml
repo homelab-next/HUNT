@@ -87,3 +87,21 @@ basis = "writer"
 confirm = "A remote logon by an account or source with no management role led to a COM server starting commands or loading unexpected code."
 refute = "Source, account and target belong to a known management or application integration and the child processes are its documented ones."
 open = "A network logon and a COM server start coincide but nothing runs. Capture the server's modules and the source's process records."
+
+[[evasion]]
+defeats = 1
+how = "Pick an object that acts inside its server or loads a library, so no child process starts."
+still_seen = "The network logon on the target from the source and account; it shows access, not which object was called."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 4
+how = "Activate from compiled code or an unmanaged host, so no script text is collected."
+still_seen = "Where process starts are collected on the target, a COM server process and its children following the network logon."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "Return output by another route or not at all, with no redirect to ADMIN$."
+still_seen = "Where process starts are collected, the shell or program still has a COM server as parent."
+module = "process-creation"

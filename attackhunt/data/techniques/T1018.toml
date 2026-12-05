@@ -97,3 +97,21 @@ basis = "analytic:AN1587"
 confirm = "An unexplained process or account enumerated many systems, particularly followed by logons or connections to them."
 refute = "The source is a management or scanning system, or an administrator working on a known task."
 open = "A few discovery commands with no movement yet. Watch that host and account for remote logons."
+
+[[evasion]]
+defeats = 3
+how = "Probe only a few targets at a time, spread over a long period."
+still_seen = "Where connection history is kept, the same process or host adding internal peers it never contacted before, counted over weeks."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "Learn hosts from local caches and files through own code, contacting nothing."
+gap = true
+needs = "File read auditing and API telemetry for the neighbour cache, hosts file and known_hosts"
+
+[[evasion]]
+defeats = 2
+how = "Query the directory with own code from a host with no process collection."
+still_seen = "Where controller logons are retained, the querying account authenticating from that source; the query itself is not shown."
+module = "logon-session-creation"

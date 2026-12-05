@@ -36,7 +36,7 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "On targets: 4624 type 10 (with network level authentication a type 3 comes first). TerminalServices logs: RemoteConnectionManager 1149, LocalSessionManager 21. Type 7 is an unlock, not an RDP logon or reconnect. Stack source, account and target over 30 days or more."
+look = "On targets: 4624 type 10 (with network level authentication a type 3 comes first). TerminalServices logs: RemoteConnectionManager 1149, LocalSessionManager 21. Type 7 is usually an unlock, but a reconnect can log it too: keep type 7 with a remote source address. Stack source, account and target over 30 days or more."
 suspicious = "A first-seen source, account and target combination; workstation to workstation; a service account; hours the account never works."
 carry = "Source address, account, target, logon ID, session ID, start time."
 basis = "analytic:AN0931"
@@ -87,3 +87,27 @@ basis = "analytic:AN0931"
 confirm = "A session by an account that its owner denies, or from a source or tunnel with no administrative purpose, especially followed by discovery, credential access or further movement."
 refute = "Account owner confirms the session, source is their usual or an approved jump host, and the commands run match the stated task."
 open = "The source is a gateway, loopback or unmonitored host, or the owner cannot be reached. Trace the gateway's own records and keep the account under watch."
+
+[[evasion]]
+defeats = 1
+how = "Connect with the account from its usual source and within its usual hours."
+still_seen = "Where process starts are collected on the target, session activity unlike the owner's, such as discovery or credential access."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Connect from an unmanaged or non-Windows client, which keeps no records you collect."
+still_seen = "The target's logon record with account, source address and time."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 4
+how = "Relay through another internal host, so the source is neither loopback nor outside."
+still_seen = "Where per-process connections are collected on that host, an unexpected process connecting to the target's RDP port."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 6
+how = "Work through graphical tools, leaving few process or file records."
+gap = true
+needs = "Session recording, or application and object access auditing for what the user opened and changed"

@@ -107,3 +107,27 @@ basis = "analytic:AN1640"
 confirm = "A session the account owner or automation owner cannot explain, from a new source or key, especially when followed by privilege escalation, tool transfer or further SSH."
 refute = "The source, account and key belong to a documented administrator or job, and the commands run match it."
 open = "Logon is new but nothing is recorded inside the session, or the source is a shared jump host or NAT address. Trace the source's own records and verify the key's owner."
+
+[[evasion]]
+defeats = 1
+how = "Use a stolen key from its owner's usual host, so source, account and key all match."
+still_seen = "Where command auditing is configured on the target, session commands that do not fit the owner or job."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Ride an already open shared connection, so no new accepted logon is written."
+still_seen = "Where process auditing is configured on the target, new session processes under the existing sshd connection."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "Use the session only for forwarding, so it starts few or no commands."
+still_seen = "Where flows are recorded, onward connections from the target while the session is open."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 6
+how = "Stop or clear the hypervisor's local logs after logging on."
+still_seen = "Where logs are forwarded off the host as written, the earlier SSH enable and accepted logon entries."
+module = "logon-session-metadata"
