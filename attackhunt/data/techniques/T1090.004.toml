@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A system hides its real HTTPS destination behind a shared delivery network: the TLS server name shows a harmless domain, or nothing, while the inner HTTP Host asks for another."
+benign = "Some products and delivery setups send a Host that differs from the server name on purpose: connection reuse in HTTP/2 covering several names of one certificate, privacy and censorship-resistant apps, misconfigured clients. Check both names have the same owner, the client is a known signed product, and the pairing is seen across many hosts for a long time."
+blind = "Without TLS inspection or a proxy that logs both names, the mismatch cannot be seen at all: only a process talking to a delivery network. Encrypted client hello hides the server name. Many large providers now block fronting between customers, but not all."
+next = ["T1090.002", "T1071.001", "T1573", "T1572", "T1102"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Compare TLS server name with HTTP Host for each outbound session in inspection or proxy records."
+suspicious = "Different registrable domains, or no server name while Host is present, to a delivery network."
+carry = "Server name, Host, certificate names, source, times."
+basis = "analytic:AN0564"
+
+[[steps]]
+platform = "Windows"
+look = "Without inspection: non-browser processes connecting to delivery or edge domains such as azurefd.net, with repeated sessions."
+suspicious = "A script host or user-path binary doing so on one or few hosts, at regular intervals."
+carry = "Process, hash, domain, interval, bytes."
+basis = "ref:sigma:8cb4d14e-776e-43c2-8fb9-91e7fcea32b4"
+
+[[steps]]
+platform = "Linux"
+look = "curl or wget with a Host header or --connect-to or --resolve overrides; other clients whose server name and Host differ."
+suspicious = "A header naming a domain unrelated to the URL, from cron, a service or a temporary-folder script."
+carry = "Command line, both names, user."
+basis = "analytic:AN0565"
+
+[[steps]]
+platform = "macOS"
+look = "Unsigned or newly installed apps whose TLS server name does not match the requested Host."
+suspicious = "Persistent sessions from such an app, especially with a launch item."
+carry = "App, signer, both names, plist."
+basis = "analytic:AN0566"
+
+[[steps]]
+platform = "ESXi"
+look = "Any HTTPS from hypervisor management addresses to delivery networks, with server name and Host where inspected."
+suspicious = "Hypervisors rarely need such traffic: any unexplained session, and more so a mismatch."
+carry = "Host, process if known, both names."
+basis = "analytic:AN0567"
+
+[disposition]
+confirm = "Server name and Host point to unrelated owners, or the server name is empty, from a process with no reason to do so, with beacon-like or command-driven traffic."
+refute = "Both names belong to one organisation or a documented product behaviour, from the expected signed client."
+open = "Only the delivery network connection is visible. Inspect that process's traffic if permitted, or collect its binary and configuration."

@@ -1,0 +1,112 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A compromised system is communicating for command and control directly over a protocol below the application layer, such as ICMP, raw TCP or UDP, SOCKS or a hypervisor channel, not a normal application protocol."
+benign = "Monitoring pings, path discovery, VPNs, voice and video, games, time and routing protocols, vendor agents with private TCP or UDP protocols, and management controllers all send such traffic. Known process, peers and volume that match the role. Suspect large or constant ICMP payloads, raw sockets in a user process, or an unnamed protocol to an outside address."
+blind = "Flow records show protocol and volume but not content, and often drop ICMP. Raw sockets and packet filters in the kernel can hide the process or port. Traffic that never leaves one hypervisor does not cross network sensors. Rare, tiny exchanges vanish in noise."
+next = ["T1071", "T1571", "T1572", "T1573", "T1048.003", "T1205", "T1040"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "ICMP flows and echo payload size and content per host pair; processes sending UDP or raw TCP to outside addresses (5156 gives protocol numbers if enabled)."
+suspicious = "Payloads that vary, are large or encrypted; echo traffic far above monitoring norms; a script host or user-path binary as the sender."
+carry = "Process, peer, protocol, sizes, interval."
+basis = "analytic:AN1254"
+
+[[steps]]
+platform = "Windows"
+look = "Netcat-like tools and PowerShell socket code (TcpClient, UdpClient, raw sockets), including SOCKS clients and listeners."
+suspicious = "A shell attached to a socket, or listeners opened by script, with no administrator reason."
+carry = "Command or script block, port, peer, user."
+basis = "ref:sigma:e31033fc-33f0-4020-9a16-faf9b31cbf08"
+
+[[steps]]
+platform = "Linux"
+look = "Raw and packet sockets (ss -w, ss -0), processes with packet filters, ping with unusual size or pattern options, nc, hping3, scapy."
+suspicious = "A shell, interpreter or unknown daemon holding a raw socket or waiting on ICMP."
+carry = "Process, binary path, capabilities, peer."
+basis = "analytic:AN1255"
+
+[[steps]]
+platform = "macOS"
+look = "Unsigned binaries or scripts sending ICMP, UDP or SOCKS to peers outside the baseline."
+suspicious = "Regular small datagrams to a fixed outside endpoint from a newly installed item."
+carry = "Process, signer, peer, timing."
+basis = "ref:hearth:M017"
+
+[[steps]]
+platform = "ESXi"
+look = "VMCI or other guest to host channel use, and which guest and host processes take part."
+suspicious = "A channel from an unknown binary on the hypervisor, or a guest talking to it outside the standard guest tools."
+carry = "VM, host process, port, added files or packages."
+basis = "analytic:AN1257"
+
+[[steps]]
+platform = "Network Devices"
+look = "ICMP and unusual protocol flows from or to devices; port and protocol mismatches."
+suspicious = "Fixed-size or delayed-pattern pings, tunnel-like volume in ICMP or UDP, or an unexplained protocol to a device's own address."
+carry = "Device, peers, sizes, timing."
+basis = "analytic:AN1258"
+
+[disposition]
+confirm = "A process or device with no reason to do so exchanges a patterned or content-bearing flow over such a protocol with an unapproved peer, matched by command execution or file movement."
+refute = "The traffic belongs to a known tool or protocol with expected peers, and payloads match what it should send."
+open = "Protocol and peer are odd but no process or content is available. Capture packets and list sockets live."

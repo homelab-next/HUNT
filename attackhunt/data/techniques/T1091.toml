@@ -1,0 +1,70 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Code is moving between Windows systems on removable media: written onto a drive on one host and run from it, or copied off it, on another."
+benign = "People carry installers, portable tools, drivers and documents on USB drives; imaging and field engineers do it routinely, and encrypted corporate drives run their own unlock program. Known signed files, a known owner and device serial, and no new autostart or rewrite of existing files fit normal use. Windows ignores autorun.inf commands on ordinary USB storage, so its presence is a clue, not proof of execution."
+blind = "Device, file and process auditing is often off. Firmware-level devices that pose as keyboards, phones copying files, and infection done before the drive arrived leave nothing on your hosts. Off-network and air-gapped machines may send no records at all."
+next = ["T1092", "T1200", "T1204.002", "T1052.001", "T1025", "T1036.005"]
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Drive arrivals: 6416 (needs PnP auditing) and USBSTOR and MountedDevices registry entries. Record serial, drive letter and user."
+suspicious = "A first-seen device on a sensitive or isolated host, or one serial appearing on many hosts shortly before odd activity."
+carry = "Serial, vendor and product, letter, host, user, time."
+basis = "ref:sigma:f69a87ea-955e-4fb4-adb2-bb9fd6685632"
+
+[[steps]]
+platform = "Windows"
+look = "Processes whose image, script argument or current directory is on a removable drive letter."
+suspicious = "Unsigned programs, script hosts or shortcuts starting cmd or rundll32 from the drive; names like folders or documents."
+carry = "Command line, hash, parent, drive serial."
+basis = "ref:splunk:b483804a-4cc0-49a4-9f00-ac29ba844d08"
+
+[[steps]]
+platform = "Windows"
+look = "Files written to removable drives: executables, scripts, shortcuts, DLLs and autorun.inf, and the writing process."
+suspicious = "A background process writes them without user action; hidden files or folders replaced by shortcuts; existing programs rewritten."
+carry = "Writer process, file names, hashes, drive."
+basis = "ref:splunk:60df805d-4605-41c8-bbba-57baa6a4eb97"
+
+[[steps]]
+platform = "Windows"
+look = "After execution: files copied to local folders, Run keys, tasks or services created, and further drives written."
+suspicious = "Anything started from the drive that installs persistence or copies itself to the next drive inserted."
+carry = "Dropped files, persistence entry, next devices."
+basis = "analytic:AN0841"
+
+[[steps]]
+platform = "Windows"
+look = "Search all hosts for the same file hashes, names and device serial."
+suspicious = "Appearances on hosts with no network path between them, in the order the drive travelled."
+carry = "Host sequence, first appearance, likely origin."
+basis = "writer"
+
+[disposition]
+confirm = "A file on removable media ran or was copied and ran, and it is unsigned, disguised or writes itself to drives, with no owner explanation; stronger when the same hash appears on more hosts."
+refute = "Device and files are known, the files are signed or expected, and nothing was written back to drives or made persistent."
+open = "The drive is gone or events are missing. Get the device, and watch for its serial and the file hashes elsewhere."

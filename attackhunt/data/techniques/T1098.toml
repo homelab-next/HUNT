@@ -1,0 +1,78 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed an existing account or its permissions, credentials or sign-in settings to keep or widen their access."
+benign = "Joiner, mover and leaver processes, password resets, access requests and automation change accounts all day, by known identities with tickets. Judge the actor, source, target and what the change grants."
+blind = "Platforms without change auditing, direct database or file edits, and changes older than retention show only by comparing current state with an owner list. A change made by a legitimate administrator identity from its usual host is hard to tell apart."
+next = ["T1136", "T1078", "T1556", "T1484", "T1531"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "active-directory-object-modification"
+need = "helpful"
+platform = "ESXi"
+
+[[triage]]
+if = "a key, secret, certificate or access token was added to a cloud user, application or service principal. Carry: actor, target identity, credential ID, source"
+then = "T1098.001"
+
+[[triage]]
+if = "rights over a mailbox or folder were granted: mailbox, send-as or folder permissions, mail delegation, application mail access. Carry: mailbox, grantee, rights, actor"
+then = "T1098.002"
+
+[[triage]]
+if = "a cloud, identity provider, office or SaaS role or policy was granted to an identity. Carry: role, scope, grantee, actor, source"
+then = "T1098.003"
+
+[[triage]]
+if = "an SSH public key was added or key sign-in was enabled: authorized_keys, sshd settings, cloud key push, device pubkey-chain. Carry: key fingerprint, account, writer"
+then = "T1098.004"
+
+[[triage]]
+if = "a device or multi-factor method was registered to an account. Carry: account, device or method, source address, sign-in that preceded it"
+then = "T1098.005"
+
+[[triage]]
+if = "a Kubernetes role binding, cluster role or access policy gave an identity more rights. Carry: binding, subject, role, actor, source"
+then = "T1098.006"
+
+[[triage]]
+if = "an account was added to a local or directory group (Administrators, Domain Admins, sudo, admin, remote access groups). Events 4728, 4732, 4756; usermod, gpasswd, dseditgroup. Anything else, such as password, attribute or delegation changes on a host or directory account (4723, 4724, 4738, 5136), stays here: hunt actor, source and later use"
+then = "T1098.007"
+
+[disposition]
+confirm = "The change has no request or owner, was made by a compromised or unexpected actor, or grants access that is then used."
+refute = "A ticket, workflow or administrator confirms the change and its scope."
+open = "The change is seen but its actor is shared or automated. Trace that identity's own sign-ins and watch the target account."

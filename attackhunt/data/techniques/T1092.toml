@@ -1,0 +1,73 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Compromised hosts, possibly cut off from the network, are passing commands and results to each other through files on removable media."
+benign = "Users shuttle documents, exports, logs and update packages between isolated and connected systems on approved drives, often on a schedule. Those transfers have an owner, readable file types and a person opening them. Suspect hidden or opaque files read and written by a background program on both sides, with no one using them."
+blind = "Needs file records on both hosts; isolated systems often log nothing centrally. Data written as raw sectors, in unused space or inside normal documents will not stand out. Without device serials the same drive cannot be followed."
+next = ["T1091", "T1052.001", "T1025", "T1074.001", "T1564.001"]
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "For each removable device serial, list hosts it visited and files created, changed and deleted on it per visit."
+suspicious = "Small files in hidden or system-looking folders that change at every visit; one drive alternating between connected and isolated hosts."
+carry = "Serial, host order, paths, sizes, times."
+basis = "analytic:AN0247"
+
+[[steps]]
+platform = "Windows"
+look = "Processes touching the drive within seconds of arrival, and what they run next."
+suspicious = "A background or autostarted program, not the user's applications, that reads files, runs commands and writes output back."
+carry = "Process, hash, persistence, input and output files."
+basis = "analytic:AN0247"
+
+[[steps]]
+platform = "Linux"
+look = "udisks or mount records, then writes under /media or /run/media and which process made them."
+suspicious = "A daemon or cron script waiting for mounts, copying hidden files to and from the volume."
+carry = "Unit or script, volume ID, files."
+basis = "analytic:AN0248"
+
+[[steps]]
+platform = "macOS"
+look = "Volume mounts under /Volumes and file activity on them; launch items triggered by mounting."
+suspicious = "An unsigned item that reads and writes hidden files on every inserted volume."
+carry = "Plist, binary, volume ID, files."
+basis = "analytic:AN0249"
+
+[disposition]
+confirm = "The same hidden or encoded files are written on one host and consumed by a program on another, with execution or collection tied to them, and no owner."
+refute = "The files are a documented transfer, opened by the people or tools meant to, with expected content."
+open = "Only one side is visible. Image the drive and the other hosts it has been in."
