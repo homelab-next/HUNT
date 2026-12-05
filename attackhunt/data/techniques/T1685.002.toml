@@ -102,3 +102,27 @@ basis = "writer"
 confirm = "Logging was reduced by an identity or from a place with no mandate, or the gap covers other unexplained actions."
 refute = "The change matches reviewed infrastructure code or a ticket, the actor is the expected one, and equivalent coverage is confirmed receiving events."
 open = "The change is authorised on paper but coverage was not restored, or the actor cannot be confirmed. Restore logging, treat the gap as unobserved and review resource state."
+
+[[evasion]]
+defeats = 1
+how = "Leaves logging on and narrows what it collects with selectors, filters or exclusions."
+still_seen = "Where the management stream is retained, the update call records the actor; compare old and new settings (step 2)."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Breaks delivery at the destination (its access policy, key or retention) and leaves the logging configuration unchanged."
+still_seen = "If auditing covers the destination account, policy or lifecycle changes on the store are recorded there; delivered volume also drops (step 7)."
+module = "cloud-storage-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Makes the change with the infrastructure pipeline's own identity so it resembles a routine deployment."
+still_seen = "Where sign-in or key use records exist for that identity, a source address or client unlike the pipeline's can still show."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = "all"
+how = "Acts only through services or actions that the audit stream never records, leaving settings untouched."
+gap = true
+needs = "data access or service-side records for the services the tenant audit does not cover"

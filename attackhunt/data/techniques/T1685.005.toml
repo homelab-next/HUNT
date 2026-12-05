@@ -56,3 +56,27 @@ basis = "writer"
 confirm = "Logs were cleared or log files removed by an account or process with no maintenance reason, particularly after remote logon or beside other attack activity."
 refute = "Provisioning or a documented maintenance task did it, confirmed by its owner."
 open = "A gap exists with no clear event. Compare forwarded copies and record numbers, and examine the host for the service being stopped."
+
+[[evasion]]
+defeats = 2
+how = "Clears through programming interfaces or the graphical viewer, with no clearing command or script text."
+still_seen = "The clear event (1102 or 104) is still written; step 1 finds it where it is retained or forwarded."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Tampers with the logging service or edits log files so records disappear without a clear event."
+gap = true
+needs = "forwarded copies made before the tampering, plus integrity evidence for the event service and log files"
+
+[[evasion]]
+defeats = 1
+how = "Clears only a less watched channel and leaves the Security log alone."
+still_seen = "The System log records 104 with the channel name, provided that event is collected for every channel."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 4
+how = "Clears from a session that began long before or through a service, so no nearby logon explains it."
+still_seen = "Where process records are forwarded off the host, the clearing process chain and its start before the clear remain."
+module = "process-creation"

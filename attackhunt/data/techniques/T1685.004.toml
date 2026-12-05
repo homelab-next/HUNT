@@ -56,3 +56,27 @@ basis = "writer"
 confirm = "Auditing was stopped, disabled or weakened outside change control, by an interactive or unexplained session, especially if other actions follow in the unaudited time."
 refute = "A reboot, upgrade or managed rule deployment explains it and the expected rules are loaded again."
 open = "The daemon or rules are gone with no record of who. Compare with peers, read the login history and treat the period as unaudited."
+
+[[evasion]]
+defeats = 1
+how = "Changes rules through the audit interface from its own program, not the rule command."
+still_seen = "If configuration change records are forwarded before auditing is lost, the kernel still records the rule or enable change."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 2
+how = "Suspends the audit daemon so no stop or start records appear."
+still_seen = "Where audit records are forwarded, they stop while other logs from the host continue (step 4)."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "Changes the rule files and waits for an ordinary reboot or reload to apply them."
+still_seen = "Where file auditing or integrity monitoring covers the audit configuration, the write and its writer are recorded when made."
+module = "file-modification"
+
+[[evasion]]
+defeats = 4
+how = "Drops only selected records through hooked libraries or the kernel, so the stream and rules look normal."
+gap = true
+needs = "kernel and library integrity evidence, or an independent record of the same process activity"

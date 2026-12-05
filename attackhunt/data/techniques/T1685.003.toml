@@ -78,3 +78,27 @@ basis = "analytic:AN0870"
 confirm = "The tool shows or reports healthy while an independent check shows it stopped, disabled or replaced, or warnings were suppressed by a process with no mandate."
 refute = "A policy, installer or approved product made the change and the protection is verified running."
 open = "Settings changed but the tool's real state was not checked. Query it on the host and compare with an outside measure."
+
+[[evasion]]
+defeats = 1
+how = "Alters the genuine interface or the process behind it so it shows healthy, with no look-alike program."
+gap = true
+needs = "memory and binary integrity evidence for the security tool's own processes"
+
+[[evasion]]
+defeats = "all"
+how = "Fakes the health report or heartbeat sent to the management console while local protection is off."
+gap = true
+needs = "a health measure independent of the tool, such as a test detection result or the volume and type of data it actually delivers"
+
+[[evasion]]
+defeats = 2
+how = "Leaves notifications on and instead weakens what the product checks, so it truthfully reports running."
+still_seen = "Where changes to the product's settings keys are recorded, new exclusions or disabled features and their writer remain."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "Replaces the real status command or library in place instead of adding a wrapper or alias."
+still_seen = "Where file auditing or integrity monitoring covers system paths, a write by something other than the package manager remains."
+module = "file-modification"

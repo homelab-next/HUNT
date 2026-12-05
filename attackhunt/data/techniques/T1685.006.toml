@@ -52,10 +52,10 @@ basis = "writer"
 
 [[steps]]
 platform = "macOS"
-look = "log erase (for example with --all), and rm, truncate or redirects on /var/log, /private/var/log, /var/audit and users' Library/Logs."
+look = "log erase (for example with --all), and rm, truncate or redirects on /var/log, /private/var/log, /var/audit users' Library/Logs and the unified log store under /private/var/db/diagnostics."
 suspicious = "The unified log or audit trail erased by a non-administrative flow, a script from a temporary folder or an unknown app's child."
 carry = "Command line, user, parent, remaining log span."
-basis = "ref:atomic:T1685.006"
+basis = "writer"
 
 [[steps]]
 platform = "macOS"
@@ -68,3 +68,27 @@ basis = "writer"
 confirm = "Log content is missing or altered, with no rotation or maintenance cause, by a session that also did other suspicious things, or forwarded copies show entries now absent."
 refute = "Rotation, cleanup or imaging explains it, with archives or a record to match."
 open = "A gap exists but the cause is unknown. Compare with the central copy and the peer hosts, and keep the disk for recovery."
+
+[[evasion]]
+defeats = 1
+how = "Empties a log with a shell redirect or its own code, so no removal program starts."
+still_seen = "Where file auditing covers log folders, the truncating write and its process are recorded; copies already forwarded keep the entries."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Removes chosen lines in place, keeping the file, inode and a plausible size."
+still_seen = "Where file auditing is on, a write by a process other than the logging daemon or rotation remains."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "Filters unwanted entries before the logging service stores or forwards them, so no gap forms."
+gap = true
+needs = "an independent record of the same activity, such as process audit or network records, to compare with the logs"
+
+[[evasion]]
+defeats = 4
+how = "Deletes the log store's files directly instead of using the erase command."
+still_seen = "Where file events are recorded for the log store, the deletion names the process and user."
+module = "file-deletion"
