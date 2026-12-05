@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone started a command so that logoff, a dropped connection or errors would not stop it, to keep malicious work running unseen."
+benign = "nohup, disown and setsid are everyday tools for long jobs, backups and builds, and administration scripts often silence errors. Look at what is run, from where, by which account, and whether the person does this normally."
+blind = "Programs that ignore signals in their own code show no command. A suppressed error is common and weak alone. Terminating signals that cannot be ignored are outside this. Persistence after reboot is a different technique."
+next = ["T1059.004", "T1546.005", "T1059.001", "T1496"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Linux"
+look = "nohup, setsid and disown in shell commands, with the program and output redirection that follow."
+suspicious = "Run by a web or database account, or on a binary in /tmp or /dev/shm, output sent to /dev/null."
+carry = "Command, user, parent, binary hash."
+basis = "analytic:AN0181"
+
+[[steps]]
+platform = "Linux"
+look = "Processes still alive after the starting session ended, reparented to init or a subreaper."
+suspicious = "An unpackaged program surviving a short remote session, using much CPU or holding outside connections."
+carry = "PID, start session, executable, connections."
+basis = "analytic:AN0181"
+
+[[steps]]
+platform = "Linux"
+look = "trap commands that set HUP or INT to be ignored in scripts."
+suspicious = "Signal ignoring at the top of a downloaded or temporary script."
+carry = "Script content and origin."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell or script commands with -ErrorAction SilentlyContinue or the preference variable set globally, together with download or execution calls."
+suspicious = "Suppression on whole scripts that are encoded, remote-fetched or run by a service or office parent."
+carry = "Script text, parent, user."
+basis = "analytic:AN0182"
+
+[[steps]]
+platform = "macOS"
+look = "nohup, disown and osascript background constructs in commands."
+suspicious = "Started by an installer, browser or document child, leaving an unsigned process after the shell exits."
+carry = "Command chain, binary, signer."
+basis = "analytic:AN0183"
+
+[[steps]]
+platform = "macOS"
+look = "Processes surviving user logout that no launch configuration accounts for."
+suspicious = "A user-folder program still running with network activity."
+carry = "Process, start time, destinations."
+basis = "analytic:AN0183"
+
+[disposition]
+confirm = "A process kept alive this way runs unrecognised code or does unapproved work."
+refute = "It is a known job started by its owner."
+open = "The surviving process is unclear. Inspect its binary, open files and connections before stopping it."

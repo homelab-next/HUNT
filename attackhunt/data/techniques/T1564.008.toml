@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added or changed a mail rule so that a mailbox owner does not see certain messages."
+benign = "Users file newsletters and alerts into folders and mark them read; shared mailboxes and ticket systems use many rules. A normal rule is named for its purpose, matches a specific sender or list, and was made from the user's usual device."
+blind = "Rules created before audit retention show only by exporting current rules. Client-only rules may never reach server logs, and some audit records omit conditions. Mail already deleted by a rule may be unrecoverable. External forwarding is also covered by T1114.003."
+next = ["T1114.003", "T1534", "T1078.004", "T1098.002"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail audit operations New-InboxRule, Set-InboxRule and UpdateInboxRules with MoveToFolder, DeleteMessage, SoftDeleteMessage or MarkAsRead."
+suspicious = "Rule name of one or a few characters, move to RSS Feeds, Conversation History or Archive, keywords such as invoice, payroll, phish or security."
+carry = "Mailbox, rule parameters, client address, session, time."
+basis = "ref:splunk:603ebac2-f157-4df7-a6ac-34e8d0350f86"
+
+[[steps]]
+platform = "Office Suite"
+look = "Sign-ins to the mailbox around the rule change, and the same rule text across mailboxes."
+suspicious = "Rule made soon after a first-seen address or device, or identical rules in several mailboxes."
+carry = "Address, application, other mailboxes, mail sent by the account."
+basis = "analytic:AN0554"
+
+[[steps]]
+platform = "Office Suite"
+look = "Organisation-wide transport rules created or changed (New-TransportRule, Set-TransportRule)."
+suspicious = "An admin rule that drops or redirects security notices or replies for chosen people."
+carry = "Rule, administrator, source address."
+basis = "ref:splunk:11ebb7c2-46bd-41c9-81e1-d0b4b34583a2"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell running New-InboxRule or Set-InboxRule with hide or delete parameters, and Outlook rules exported per mailbox."
+suspicious = "Run by a host or user with no mail administration role."
+carry = "Script text, account, target mailbox."
+basis = "ref:sigma:04580eed-e1d6-426b-a570-f6e64a4577f7"
+
+[[steps]]
+platform = "macOS"
+look = "Changes to Mail rule plists: MessageRules, SyncedRules, UnsyncedRules, RulesActiveState."
+suspicious = "Written by something other than Mail, or a new rule that deletes or moves security mail."
+carry = "File, writing process, rule content."
+basis = "analytic:AN0552"
+
+[[steps]]
+platform = "Linux"
+look = "Client filter files (for example Thunderbird msgFilterRules.dat) and server-side Sieve or procmail recipes, with their edits."
+suspicious = "New discard or move conditions keyed on warning words or particular colleagues."
+carry = "Rule text, editor account, time."
+basis = "analytic:AN0553"
+
+[disposition]
+confirm = "The owner did not make the rule and it hides mail that matters, often with a foreign sign-in."
+refute = "The owner or administrator explains the rule and its creation fits their usual access."
+open = "The rule is odd but its creation record is missing. Ask the owner, then review sent and deleted mail."

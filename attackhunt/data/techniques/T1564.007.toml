@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A delivered Office document runs compiled VBA code (p-code) that differs from, or lacks, the readable macro source."
+benign = "Some document generators and conversion tools leave macro projects with unusual or stale compiled data, and files saved by another Office version recompile. A harmless mismatch has p-code that does the same things as the source and comes from a known internal producer."
+blind = "Process records cannot show the mismatch: the file itself is needed. Stomped p-code runs only on a matching Office version, so a sandbox on another version may see only the decoy source. Documents deleted before collection are lost."
+next = ["T1566.001", "T1204.002", "T1059.005", "T1027"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Collect macro-bearing documents arriving by mail, download or share (vbaProject.bin inside, or legacy OLE formats), and parse them offline, extracting both source and p-code."
+suspicious = "Source empty, trivial or only comments while p-code names Shell, CreateObject, download or file-writing calls."
+carry = "File hash, origin, recipient, both extracts."
+basis = "analytic:AN0034"
+
+[[steps]]
+platform = "Windows"
+look = "In the same files, project structure: module streams with compiled cache but zeroed or random source, and a _VBA_PROJECT version tied to one Office build."
+suspicious = "Strings or identifiers in p-code that appear nowhere in the source; a version matching the target fleet."
+carry = "Stream sizes, version value, authoring metadata."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Office processes that open such a document and then start script hosts or shells, write executables or connect out."
+suspicious = "Behaviour that the visible macro source cannot explain."
+carry = "Document path, child command lines, files, destinations."
+basis = "analytic:AN0034"
+
+[[steps]]
+platform = "Linux"
+look = "Office-format files processed by LibreOffice or Wine on Linux, and mail or file gateway stores holding them: compare source and p-code offline."
+suspicious = "p-code with calls absent from the source; an office process starting a shell."
+carry = "Hash, path, source of file, child processes."
+basis = "analytic:AN0035"
+
+[[steps]]
+platform = "macOS"
+look = "Macro documents in downloads and mail attachments on macOS, parsed the same way, with Office child processes (shell, osascript, curl)."
+suspicious = "Benign or empty source beside active p-code, followed by script or network activity from Office."
+carry = "Hash, quarantine origin, child commands."
+basis = "analytic:AN0036"
+
+[disposition]
+confirm = "p-code performs actions the source hides, especially downloading or executing."
+refute = "Both views agree, or the difference is inert and traced to a known producer."
+open = "The p-code cannot be decompiled reliably or the file is gone. Detonate on a matching Office version and search for the same hash elsewhere."

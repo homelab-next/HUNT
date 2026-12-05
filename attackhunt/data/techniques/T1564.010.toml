@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A Windows process ran with different arguments from those recorded when it was created, so that command-line records mislead."
+benign = "Some programs rewrite their own command line to remove a password, and security tools and debuggers write into other processes. These are known signed programs with a consistent pattern; they do not start a child suspended with a decoy line."
+blind = "Creation records keep only the decoy. Without memory write or access telemetry the patch is invisible, and only behaviour shows it. Arguments restored after use leave memory looking clean."
+next = ["T1055.012", "T1134.004", "T1059.001", "T1620"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "os-api-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Behaviour that the recorded command line cannot produce: connections, files or module loads from a process whose arguments ask for something else or nothing relevant."
+suspicious = "A shell or system tool with a bland argument that then downloads, injects or reads credentials."
+carry = "Process GUID or ID, recorded line, observed actions."
+basis = "ref:hearth:H297"
+
+[[steps]]
+platform = "Windows"
+look = "Compare the creation-time line with later evidence: script block records, child lines, or a live read of the process's parameters."
+suspicious = "PowerShell whose script block text shares nothing with its recorded arguments."
+carry = "Both versions, host, user."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Parent opening a newly created child with write and thread-resume rights, process created suspended."
+suspicious = "An unsigned or unusual parent writing into a legitimate child before the child runs."
+carry = "Parent image, access mask, child, hashes."
+basis = "analytic:AN0126"
+
+[[steps]]
+platform = "Windows"
+look = "Memory write and process information calls against the child's parameter block, where API telemetry exists."
+suspicious = "Remote read of the PEB then a write to the command line buffer or its length."
+carry = "Calling process, target, calls."
+basis = "analytic:AN0126"
+
+[[steps]]
+platform = "Windows"
+look = "Recorded lines padded with long runs of spaces or filler, or lines that would make the program exit or fail, yet it keeps running."
+suspicious = "Padding used to leave room for a longer real argument string."
+carry = "Full line with length, parent."
+basis = "writer"
+
+[disposition]
+confirm = "Behaviour or memory shows arguments other than those logged, with a parent that patched them."
+refute = "A known program sanitises its own arguments or the behaviour fits the logged line."
+open = "Behaviour disagrees but no memory evidence exists. Capture memory and the parent binary."

@@ -1,0 +1,53 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone on macOS stored code or payload data in a file's resource fork so that the file's visible content looks harmless."
+benign = "Old fonts, legacy creative applications, files copied from old volumes and some custom icons still carry resource forks, usually small, unchanging, and never read by a shell or interpreter."
+blind = "Forks created before monitoring show only by scanning extended attributes. Copying to file systems or archives may drop or move the fork. A native program reading the fork shows no command line."
+next = ["T1027", "T1564.014", "T1553.001", "T1059.002"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "macOS"
+look = "Scan user-writable folders and app bundles for the com.apple.ResourceFork attribute (ls -l@, xattr -l) and note its size."
+suspicious = "A large fork on a script, small stub, image or newly downloaded app; content that is encoded, encrypted or a Mach-O."
+carry = "Path, fork size, hash, quarantine origin."
+basis = "analytic:AN1609"
+
+[[steps]]
+platform = "macOS"
+look = "Commands naming ..namedfork/rsrc or reading the attribute, with tools such as cat, tail, dd, cp or xattr."
+suspicious = "Fork bytes read at an offset, decoded or redirected to a new file by a script."
+carry = "Command, source file, output path, parent."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "Execution of files written just after a fork was read, especially from temporary folders, with chmod before it."
+suspicious = "Extract, make executable and run in quick succession."
+carry = "Process chain, hashes, destinations."
+basis = "analytic:AN1609"
+
+[[steps]]
+platform = "macOS"
+look = "Persistence entries and app launchers whose script extracts data from its own or a neighbouring file's fork."
+suspicious = "A launch item or bundle script that only unpacks a fork."
+carry = "Plist or script, carrier file, payload."
+basis = "writer"
+
+[disposition]
+confirm = "A fork holds executable or encoded content that is extracted or run."
+refute = "The fork is legacy application data that nothing executes."
+open = "Unreadable fork data with no reader seen. Preserve the file with attributes and watch for access."
