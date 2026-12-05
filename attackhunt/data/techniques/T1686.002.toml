@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed or disabled filtering on a network firewall or other network device to open a path through the network."
+benign = "Network engineers add and remove rules under change control from management hosts. Controller or automation platforms push the same change to many devices. High availability sync copies configuration between pairs. Vendor upgrades can rewrite default policies. Match the ticket, the pushing account and the intended scope."
+blind = "Devices that log no commands or are not forwarding leave only the running configuration. An attacker with device root can edit files or suppress the log. Traffic that bypasses the device or is already allowed leaves no change to find."
+next = ["T1190", "T1078", "T1685", "T1599", "T1556.004", "T1040"]
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Network Devices"
+look = "Configuration audit records of policy, ACL, address object, zone or NAT add, edit, disable or delete, from CLI, web console or API."
+suspicious = "Any-to-any permits, broad internal subnet access, bulk deletions, disabled rule logging, changes outside a window."
+carry = "Device, admin, interface used, object changed, time."
+basis = "analytic:AN0855"
+
+[[steps]]
+platform = "Network Devices"
+look = "Management logons before the change, and new or altered administrator accounts and API keys."
+suspicious = "A logon from an internet or user-network address, a new admin made and used the same day, success after many failures."
+carry = "Source address, account, session, authentication method."
+basis = "analytic:AN0855"
+
+[[steps]]
+platform = "Network Devices"
+look = "Difference between running, startup and last approved configuration, including changes with no matching log entry."
+suspicious = "Rules present on the device that no request or backup contains, or a policy silently turned off."
+carry = "Differences, estimated time, device version."
+basis = "writer"
+
+[[steps]]
+platform = "Network Devices"
+look = "Traffic after the change through the newly permitted ports and subnets."
+suspicious = "Outbound volume on a formerly blocked port, or outside sources reaching internal hosts."
+carry = "Endpoints, bytes, start time."
+basis = "analytic:AN0855"
+
+[disposition]
+confirm = "A rule, zone, ACL or NAT change has no approval, comes from an unusual address or account, and widens access."
+refute = "The change matches an approved request by its usual owner or automation."
+open = "The configuration differs with no log of who. Compare with the last backup, check management logons and treat the path as open."

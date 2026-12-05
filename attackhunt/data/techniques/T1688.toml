@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone set a Windows host to boot into safe mode, or arranged for their code to run there, so that defences would not start."
+benign = "Technicians use safe mode to remove faulty drivers or stuck software; msconfig or bcdedit run by support staff on one host with a ticket, followed by a return to normal. Some security, backup and remote support products register their own service under SafeBoot at install, signed and the same fleet-wide."
+blind = "While in safe mode most agents, and often forwarding, are not running, so activity there goes unrecorded. Changes to the boot store made offline are not seen. Boot into safe mode chosen at the console leaves no configuration command."
+next = ["T1486", "T1685", "T1112", "T1529", "T1543.003", "T1547.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "host-status"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "bcdedit /set with safeboot minimal or network, safebootalternateshell, bootcfg and /deletevalue safeboot afterwards."
+suspicious = "Run by a script or remote execution parent, on several hosts, or paired with shutdown /r and forced restart."
+carry = "Command, account, parent chain, host list."
+basis = "ref:atomic:T1688"
+
+[[steps]]
+platform = "Windows"
+look = "New keys under HKLM\\SYSTEM\\CurrentControlSet\\Control\\SafeBoot\\Minimal or Network naming a service or driver."
+suspicious = "An entry added outside an installer, naming an unknown or remote access service."
+carry = "Key, service image path, writer, time."
+basis = "analytic:AN0323"
+
+[[steps]]
+platform = "Windows"
+look = "Persistence made to fire in safe mode: RunOnce values beginning with an asterisk, shell or log-on values changed, new autologon settings, written near the boot change."
+suspicious = "A payload set to start in safe mode alongside stored credentials for automatic log-on."
+carry = "Value, command, account, file hash."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Around the reboot: restart records, the gap in security tool telemetry, and files changed during it."
+suspicious = "An unplanned reboot after those changes, then tools missing, mass file changes or a ransom note."
+carry = "Boot times, gap, affected files."
+basis = "writer"
+
+[disposition]
+confirm = "A safe boot setting or SafeBoot entry was made by an unexpected process or account, followed by a reboot, silence from defences, or encryption."
+refute = "A support action explains it, the setting was removed and the host returned to normal."
+open = "The setting exists but no reboot yet. Remove it after capturing it, and find the writer."

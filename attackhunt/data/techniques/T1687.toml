@@ -1,0 +1,97 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone exploited a flaw in a security product, driver or defensive service to crash, disable or get past it."
+benign = "Security agents and drivers crash on their own, especially after updates or with conflicting software; that usually repeats across many hosts at the same version. Authorised vulnerability testing sends crafted input. Check the vendor's known faults, the patch level and what ran just before the failure."
+blind = "A successful exploit may leave no crash and keep the tool looking alive. Cloud and SaaS provider flaws are not visible in your tenant's logs. Without crash data, driver load records or an outside heartbeat the cause cannot be told from a fault."
+next = ["T1685", "T1068", "T1190", "T1518.001", "T1211"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "service-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "driver-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "cloud-service-disable"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "Windows"
+look = "Failures of protection components: service terminated unexpectedly (7031, 7034), application crash records (1000), unplanned restarts, driver unloads. Compare across hosts."
+suspicious = "One host's agent dying while peers at the same version run, shortly after an unfamiliar process started."
+carry = "Component, version, crash details, time, preceding processes."
+basis = "analytic:AN2038"
+
+[[steps]]
+platform = "Windows"
+look = "Driver installs and loads (7045 kernel service) and new low-level tools before the failure; compare hashes with known vulnerable drivers."
+suspicious = "An old signed driver from a temporary folder, loaded by a user-launched program, followed by protection stopping."
+carry = "Driver hash, signer, loader, service name."
+basis = "analytic:AN2038"
+
+[[steps]]
+platform = "Linux"
+look = "Daemon segfaults and kernel oops lines for security processes or modules, audit stopping, and ptrace, insmod or odd local socket use aimed at them just before."
+suspicious = "An unprivileged user's program run followed by a crash of the agent or a security module being gone."
+carry = "Process, user, core or log lines, binary hash."
+basis = "analytic:AN2039"
+
+[[steps]]
+platform = "macOS"
+look = "Crash reports and state changes for security system extensions, network filters and agent daemons."
+suspicious = "Repeated crashes or an extension failing to start after a particular file, connection or process."
+carry = "Crash report, version, preceding activity."
+basis = "analytic:AN2040"
+
+[[steps]]
+platform = "IaaS"
+look = "Logging or protection disabled, or rules and instance settings changed, by identities that lack the permission on paper."
+suspicious = "An action that succeeds despite policy forbidding it, then security group or instance changes."
+carry = "Identity, call, policy expected, source."
+basis = "analytic:AN2041"
+
+[[steps]]
+platform = "SaaS"
+look = "Audit settings, alert policies or retention changed, or app consent granted, by a role that should not be able to."
+suspicious = "Role gained with no granting record followed by weaker monitoring."
+carry = "Actor, request, setting before and after."
+basis = "analytic:AN2042"
+
+[disposition]
+confirm = "A defence failed or lost effect right after activity that targeted it (a vulnerable driver, crafted input, access to its process), with a known or demonstrated flaw."
+refute = "The failure matches a vendor bug or update seen across the fleet, with nothing targeting the component."
+open = "A crash with an unknown cause. Preserve the dump and the binaries, check versions against advisories and watch what ran in the gap."

@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed shell or command line settings so that the commands they typed next would not be recorded."
+benign = "Profiles shipped by distributions set HISTCONTROL=ignoreboth. Automation and container build scripts unset HISTFILE to keep secrets out of history, repeatedly from the same job. Administrators do so before typing a password. Look for a human session that changes it and then does sensitive things."
+blind = "Variables changed inside a shell are built-ins and leave no process record. A leading space or a different shell hides commands without any visible change. History settings say nothing about other logging. Erasing existing history is a separate technique."
+next = ["T1070.003", "T1685", "T1059.004", "T1059.001", "T1059.008"]
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Linux"
+look = "unset HISTFILE, HISTFILE=/dev/null, HISTSIZE or HISTFILESIZE of 0, HISTCONTROL changes, set +o history, in command lines and in profile and rc files."
+suspicious = "Added to a profile of root or a service account, or typed right after a remote logon; a history file linked to /dev/null."
+carry = "User, session source, file changed, later process activity."
+basis = "analytic:AN1555"
+
+[[steps]]
+platform = "Linux"
+look = "Active interactive sessions with processes launched but history files that never grow."
+suspicious = "A user with many commands in process records and nothing written to history, unlike their past sessions."
+carry = "Session times, history size and times, commands seen."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "The same HIST variables in shell sessions and .zshrc, .zprofile or .bash_profile."
+suspicious = "Edits by a script or app rather than the user's editor, or history sent to /dev/null."
+carry = "File, writer, user."
+basis = "analytic:AN1556"
+
+[[steps]]
+platform = "Windows"
+look = "Set-PSReadLineOption with -HistorySaveStyle SaveNothing or a changed -HistorySavePath, and Remove-Module PSReadLine, in script block records, command lines and PowerShell profiles."
+suspicious = "Used early in a remote or interactive session, or added to a profile for all users."
+carry = "User, host, script block, profile path."
+basis = "analytic:AN1557"
+
+[[steps]]
+platform = "ESXi"
+look = "unset HISTFILE or HISTSIZE changes in the ESXi shell and its startup files, from shell logs."
+suspicious = "Done by a session opened by SSH from an unusual host, with little else recorded afterwards."
+carry = "Account, source, session times."
+basis = "analytic:AN1558"
+
+[[steps]]
+platform = "Network Devices"
+look = "CLI commands that reduce command recording, such as terminal history size 0, no history, or removal of command logging, in accounting records."
+suspicious = "Entered at the start of an administrator session, followed by configuration changes or silence."
+carry = "Device, account, source, commands."
+basis = "analytic:AN1559"
+
+[disposition]
+confirm = "A user or intruder disabled history in a session with no automation purpose, and process or other records show activity worth hiding."
+refute = "The setting comes from a standard profile, build job or administrator who confirms it."
+open = "History is empty but no change is seen. Rely on process and logon records for that session and inspect the profile files."

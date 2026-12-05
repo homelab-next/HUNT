@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone changed a cloud firewall rule to let in or let out traffic that was blocked, using control-plane access."
+benign = "Infrastructure-as-code pipelines change security groups all day, from a known role and address, matching a reviewed commit. Public load balancers legitimately allow 0.0.0.0/0 on 80 and 443. Engineers open temporary access and forget it: check the ticket, their usual address and whether it was removed."
+blind = "Rules set before log retention show only by reviewing current configuration. Accounts or regions without audit logging are invisible. The change record does not say whether traffic used the rule: that needs flow logs. Changes inside guest firewalls are a different technique."
+next = ["T1078.004", "T1098", "T1578", "T1685.002", "T1190", "T1496.001"]
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "firewall-disable"
+need = "required"
+platform = "IaaS"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "IaaS"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "IaaS"
+
+[[steps]]
+platform = "IaaS"
+look = "Rule additions and edits: AuthorizeSecurityGroupIngress and Egress, ModifySecurityGroupRules, security rule or firewall insert, patch and write calls. Read source range, ports and direction."
+suspicious = "Any-source rules on administrative, database or all ports; a single unfamiliar address allowed; changes by an identity that never made them."
+carry = "Identity, key, source address, user agent, rule, resource."
+basis = "analytic:AN1188"
+
+[[steps]]
+platform = "IaaS"
+look = "Removed limits: revoked egress restrictions, deleted or replaced network ACL entries, deleted firewall rule collections or policies, and new routes beside them."
+suspicious = "A deny or egress restriction dropped just before heavy outbound traffic or new compute."
+carry = "Before and after rules, identity, time."
+basis = "ref:splunk:ada0f478-84a8-4641-a3f1-d82362d6fd75"
+
+[[steps]]
+platform = "IaaS"
+look = "New security groups or firewall objects, then attached to existing instances or interfaces."
+suspicious = "A permissive group with a bland name attached to a production host outside the pipeline."
+carry = "Group, attachment, instances affected."
+basis = "writer"
+
+[[steps]]
+platform = "IaaS"
+look = "Follow the opening: flow records on the affected resources after the change, and the identity's other calls around it (keys, users, instances, logging)."
+suspicious = "Accepted connections from outside on the new port, mining or bulk outbound traffic, or logging disabled by the same identity."
+carry = "Remote addresses, volumes, other calls."
+basis = "writer"
+
+[disposition]
+confirm = "An identity or address with no mandate widened access, or the opened port then received outside connections or the instance talked to new destinations."
+refute = "A reviewed deployment or an owner explains the rule, its scope and duration."
+open = "The change is unexplained but unused. Revert it, keep the identity under watch and check flow logs since it was made."

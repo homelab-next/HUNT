@@ -1,0 +1,37 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone disabled a firewall or changed its rules to open a path that should be closed or to cut a defence off from its server."
+benign = "Software installers add their own allow rules; policy pushes, VPN clients, container runtimes and host firewall managers rewrite rules constantly. Network teams change devices in windows with tickets. Match the writer, the rule's program and ports, and the fleet-wide pattern."
+blind = "Rules edited by API or direct writes may log nothing without firewall or registry auditing. A permitted path abused without any change is out of scope. Traffic blocking aimed at one agent can look like a network fault."
+next = ["T1021.001", "T1090", "T1685", "T1046"]
+
+[[evidence]]
+id = "firewall-rule-modification"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[triage]]
+if = "the rules belong to a cloud provider: security groups, network ACLs, virtual network or VPC firewall rules changed through the control plane. Carry: identity, call, rule before and after, resources behind it"
+then = "T1686.001"
+
+[[triage]]
+if = "the change is on a dedicated network device or appliance: access lists, security policies, zones or NAT edited or disabled. Carry: device, admin account, management address, configuration difference"
+then = "T1686.002"
+
+[[triage]]
+if = "the firewall is the Windows host firewall: profiles turned off, rules added, changed or deleted, the policy registry keys or the service touched. Host firewalls on Linux, macOS and ESXi have no sub-technique: hunt them here (iptables, nft, ufw, firewall-cmd, pfctl, socketfilterfw, esxcli network firewall). Carry: host, rule, writer"
+then = "T1686.003"
+
+[disposition]
+confirm = "A firewall was turned off or loosened by an identity or process with no mandate, especially if traffic then used the new opening."
+refute = "A change record, installer or management policy explains the rule and its scope matches."
+open = "The change is seen but not who made it. Compare with the approved policy, revert if risky and watch the opened ports."
