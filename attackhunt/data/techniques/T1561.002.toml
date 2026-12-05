@@ -100,3 +100,27 @@ basis = "analytic:AN0830"
 confirm = "Disk structures were overwritten by an unapproved process, or hosts failed to boot after one ran."
 refute = "The change matches installation, imaging or recovery work."
 open = "A raw access is seen without confirmed damage. Compare the boot sector and partition table with a known-good copy before the next reboot and back them up."
+
+[[evasion]]
+defeats = 1
+how = "The writes are made from a process in the system folder, which a path filter discards."
+still_seen = "Where raw disk access is recorded and not filtered by path, a system program touching the boot disk that never normally does."
+module = "drive-modification"
+
+[[evasion]]
+defeats = 2
+how = "A legitimate signed disk driver or utility performs the writes, so the writer looks trusted."
+still_seen = "Where driver loads are recorded, a disk driver new to the host shortly before the damage."
+module = "driver-load"
+
+[[evasion]]
+defeats = 3
+how = "Partitions are removed through system interfaces rather than the usual disk commands."
+still_seen = "The host failing to return after restart, and peers failing the same way at about the same time."
+module = "host-status"
+
+[[evasion]]
+defeats = 6
+how = "The device is erased from its boot environment or a management interface that command accounting does not cover."
+gap = true
+needs = "Console and management-plane records from the device, kept off the device."

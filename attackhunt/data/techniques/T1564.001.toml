@@ -92,3 +92,21 @@ basis = "analytic:AN0093"
 confirm = "A hidden item with no owner holds code or collected data, or is run by persistence."
 refute = "A package, installer, tool or the user created it and its content matches."
 open = "The item is hidden and unexplained but inert. Recover its content, find the writer and watch for execution."
+
+[[evasion]]
+defeats = 1
+how = "The attribute is set by a program's own calls or arrives with an extracted archive, so no command shows it."
+still_seen = "A collected listing that includes hidden items still shows the attribute on a file with no owner."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 4
+how = "The files take ordinary names, or sit among legitimate dot folders such as caches and configuration trees."
+still_seen = "Where process creation is recorded, execution of an unowned binary or script from that path."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "The macOS hidden flag is set without the usual commands."
+still_seen = "A collected listing of file flags shows the hidden flag on a downloaded or recently created item."
+module = "file-metadata"

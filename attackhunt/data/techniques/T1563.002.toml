@@ -70,3 +70,27 @@ basis = "analytic:AN1620"
 confirm = "A session moved or was shadowed by someone other than its owner without consent or a support record."
 refute = "The owner reconnected their own session, or consented to a documented support action."
 open = "A session changed client with no command or service record. Ask the owner where they were and check for SYSTEM-level processes at that time."
+
+[[evasion]]
+defeats = 1
+how = "The session is connected through system interfaces or a renamed copy, so no tscon command line appears."
+still_seen = "Where session auditing and terminal service logs are kept, a disconnected session resumed from another client with no logon by its owner."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "SYSTEM rights are gained without creating a service or task that names tscon."
+still_seen = "The session disconnect and reconnect records for the session that moved."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 4
+how = "Shadowing is done from a usual support host where policy already allows it, so nothing is changed first."
+still_seen = "Where command lines are recorded, the shadow command and its operator with no matching ticket or user consent."
+module = "process-creation"
+
+[[evasion]]
+defeats = 6
+how = "The operator acts only through applications the victim already has open, starting nothing new."
+gap = true
+needs = "Session screen or input recording, or audit records inside the applications used."

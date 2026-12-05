@@ -92,3 +92,27 @@ basis = "analytic:AN1003"
 confirm = "A hidden account that no one owns exists, particularly with admin rights or logons."
 refute = "The account and its hiding match a documented management tool or administrator action."
 open = "The account is hidden with unknown origin. List its logons, keys and files, and ask the platform owner before disabling."
+
+[[evasion]]
+defeats = 2
+how = "The account takes a plain service-like name with no dollar suffix."
+still_seen = "Where account management auditing is on, its creation and group additions by an unusual actor."
+module = "user-account-creation"
+
+[[evasion]]
+defeats = 5
+how = "An existing system account is given a shell, password or key instead of adding a new account."
+still_seen = "Where file changes are audited, edits to the account files or a new authorised keys file for that account."
+module = "file-modification"
+
+[[evasion]]
+defeats = 1
+how = "The account is kept out of sight by logon rights or group choice without a UserList value."
+still_seen = "Where account auditing is on, the account's creation and privileged group membership."
+module = "user-account-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The account was created or hidden before retention, or by editing the system offline."
+gap = true
+needs = "Direct enumeration of local accounts and their hiding settings, compared with a known baseline."

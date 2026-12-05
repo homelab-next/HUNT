@@ -36,7 +36,7 @@ platform = "Linux"
 
 [[steps]]
 platform = "Linux"
-look = "Commands that point at someone else's agent: SSH_AUTH_SOCK set to a /tmp/ssh-*/agent.* path, ssh-add -l with that value, and the account that ran them (often after sudo or su)."
+look = "Commands that point at someone else's agent: SSH_AUTH_SOCK set to a /tmp/ssh-*/agent.* path (newer OpenSSH: under ~/.ssh/agent/), ssh-add -l with that value, and the account that ran them (often after sudo or su)."
 suspicious = "The socket's owner differs from the user running the command, especially root listing or using several users' agents."
 carry = "Socket path and owner, acting user, parent chain, targets then contacted."
 basis = "analytic:AN0710"
@@ -80,3 +80,27 @@ basis = "analytic:AN0711"
 confirm = "A user's agent, shared connection or terminal was used by another account or process and the owner denies the resulting remote activity."
 refute = "The access is by the owner or a documented job, or a sharing session both parties confirm."
 open = "A target shows a key login you cannot tie to a client process. Collect source host process and socket records and rotate the key if the doubt remains."
+
+[[evasion]]
+defeats = 1
+how = "The acting account first becomes the socket's owner, so socket and user match."
+still_seen = "Where command or authentication records are retained, another account switching to that user before the onward connection."
+module = "command-execution"
+
+[[evasion]]
+defeats = 2
+how = "The socket is used while the owner is logged on to the source, so a session exists at the time."
+still_seen = "Where command accounting is configured, the commands that reached for the socket, run outside the owner's own process tree."
+module = "command-execution"
+
+[[evasion]]
+defeats = 3
+how = "Commands are sent over an already open shared connection, so the target logs no new authentication."
+still_seen = "Where the target records process creation, commands under the owner's session that the owner does not recognise."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Root takes the session through memory or the socket directly on a host that audits neither."
+gap = true
+needs = "Auditing of process attach and of connections to local sockets on source hosts."
