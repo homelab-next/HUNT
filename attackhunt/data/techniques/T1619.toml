@@ -52,3 +52,27 @@ basis = "ref:hearth:H462"
 confirm = "A principal or source with no history of it enumerated storage contents, especially across several containers or followed by reads, copies or deletes."
 refute = "The principal, source and containers match a known application, job or person doing its usual work."
 open = "Data-level logging was off or the identity is shared. Enable it, and check management events for the same credential."
+
+[[evasion]]
+defeats = 1
+how = "Container names already known from code or configuration are used, so no account-level listing happens."
+still_seen = "Where data-level logging is on, listing of those containers by a principal or source that never touched them."
+module = "cloud-storage-enumeration"
+
+[[evasion]]
+defeats = 2
+how = "Listing runs on the workload that normally lists, with its own role, network and client."
+gap = true
+needs = "Host or runtime telemetry on the workload that holds the role."
+
+[[evasion]]
+defeats = 2
+how = "Names are taken from a stored provider inventory report or manifest instead of listing calls."
+still_seen = "Where data-level logging covers the report location, reads of those files by an unusual principal."
+module = "cloud-storage-access"
+
+[[evasion]]
+defeats = 4
+how = "Objects are fetched much later or with a different credential, breaking the link to the listing."
+still_seen = "Where access logs are retained, reads of many objects by a principal or source with no history on that container."
+module = "cloud-storage-access"

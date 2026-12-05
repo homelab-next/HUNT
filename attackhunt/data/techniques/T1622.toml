@@ -68,3 +68,21 @@ basis = "analytic:AN1047"
 confirm = "An untrusted or unexplained program performed debugger checks and behaved differently, exited or attacked analysis tools as a result."
 refute = "The checks come from a known signed product with that feature, or from developers debugging their own software."
 open = "Static or sandbox evidence of checks only. Detonate with and without the checks neutralised and compare."
+
+[[evasion]]
+defeats = 2
+how = "Debugger flags are read straight from the process's own memory, with no API call."
+gap = true
+needs = "Static analysis of the binary, or instruction-level tracing in a sandbox."
+
+[[evasion]]
+defeats = 2
+how = "The program does not exit on detection; it waits or runs a harmless path."
+still_seen = "Where API tracing exists, several independent debugger checks by a rare binary, whether or not it exits."
+module = "os-api-execution"
+
+[[evasion]]
+defeats = 1
+how = "Analyst tool names are compared inside compiled or encoded code, so no name shows on a command line."
+gap = true
+needs = "The decoded script or an analysis of the binary."

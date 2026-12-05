@@ -90,3 +90,27 @@ basis = "ref:hearth:H136"
 confirm = "A process runs code that has no backing file, loaded by itself, with no product or development reason, and goes on to connect out or act."
 refute = "The in-memory code belongs to an identified runtime, product or signed script and its behaviour matches that purpose."
 open = "A load pattern is seen but the code was not recovered. Capture process memory before it exits."
+
+[[evasion]]
+defeats = 1
+how = "A compiled or native loader does the loading, so no script or telling command line exists."
+gap = true
+needs = "Memory capture, or API tracing of allocation and protection changes."
+
+[[evasion]]
+defeats = 3
+how = "The code is loaded into a process that normally hosts the runtime or compiles code, so the module load is expected."
+gap = true
+needs = "Runtime assembly load events or memory capture from that process."
+
+[[evasion]]
+defeats = 4
+how = "The payload stays encrypted or is released except while working, so inspection at another moment finds little."
+gap = true
+needs = "Memory capture at the time of activity, or API tracing of protection changes."
+
+[[evasion]]
+defeats = 5
+how = "Code is mapped and run inside an already running interpreter, with no anonymous file and no new execution."
+gap = true
+needs = "Memory protection auditing or a memory image of the interpreter."

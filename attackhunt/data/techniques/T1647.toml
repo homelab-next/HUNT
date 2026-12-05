@@ -65,3 +65,21 @@ basis = "analytic:AN0306"
 confirm = "A plist was changed outside an install or management action so that an unexpected program runs, hides or gets injected settings."
 refute = "The change comes from a signed installer, updater, management tool or the user's own setting, and its values are legitimate."
 open = "The plist is odd but its writer is unknown. Preserve it and any program it names, and search around its modification time."
+
+[[evasion]]
+defeats = 1
+how = "The file is written through preference interfaces or by custom code, with no editing utility."
+still_seen = "Where file monitoring covers the path, the rewrite of the plist and its new values; the writer may be only the preferences service."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The job names a signed system interpreter under a vendor-like label, so the target passes a signing check."
+still_seen = "The interpreter's arguments in the plist and, where process telemetry runs, in the process started from it."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "The changed bundle is signed again, so verification no longer reports it as broken."
+still_seen = "Where signing details are collected, a signer or ad hoc signature that differs from the vendor's for that application."
+module = "file-metadata"

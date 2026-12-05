@@ -127,3 +127,21 @@ basis = "analytic:AN0454"
 confirm = "Prompts the user did not start, from a source that is not theirs; an approval, new factor or session following them confirms the account is lost."
 refute = "The user started the attempts, source and device are theirs, and a client fault or enrolment explains the repetition."
 open = "Unexplained prompts with no approval. The password must be assumed known: reset it, revoke sessions and check for the same source against other users."
+
+[[evasion]]
+defeats = 1
+how = "One prompt now and then, or one per user across many users, stays under per-user counts."
+still_seen = "Where the factor log keeps source and client, denied or expired prompts from a first-seen one, or one source reaching many users."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 2
+how = "The sign-in is made through a network near the user, so location and network type look ordinary."
+still_seen = "Where sign-in records carry device or client details, a device or client new to the user on the approved session."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 3
+how = "No factor or device is added; the intruder works only in the approved session."
+still_seen = "Where application audit logs are kept, mail rules, downloads or access in that session unlike the user's own work."
+module = "application-log-content"
