@@ -16,11 +16,11 @@ def sent(endpoint):
     class Stop(Exception):
         pass
 
-    def capture(request, *a, **k):
+    def capture(opener, request, *a, **k):
         seen.update(json.loads(request.data))
         raise Stop
 
-    with mock.patch.object(llm.urllib.request.OpenerDirector, "open", capture), mock.patch.object(llm.urllib.request, "urlopen", capture):
+    with mock.patch.object(llm.urllib.request.OpenerDirector, "open", capture):
         try:
             llm.chat(endpoint, [{"role": "user", "content": "x"}])
         except Exception:
