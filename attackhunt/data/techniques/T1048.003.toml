@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone sent data out over an unencrypted protocol such as FTP, HTTP, DNS, ICMP or TFTP, to a destination other than the command and control channel."
-benign = "Backup jobs, device configuration archiving, scanners that send to FTP, update telemetry and old integrations use clear protocols. They run on a schedule, from fixed hosts, to known servers, with steady volume. Chatty DNS from content delivery and reputation services is common: check the domain's owner and age. Judge volume and direction against that host's own history."
+benign = "Users and logon scripts copy files to known internal shares and WebDAV libraries with cmd: the server is yours and used by many. Backup jobs, device configuration archiving, scanners that send to FTP, update telemetry and old integrations use clear protocols. They run on a schedule, from fixed hosts, to known servers, with steady volume. Chatty DNS from content delivery and reputation services is common: check the domain's owner and age. Judge volume and direction against that host's own history."
 blind = "Encoded or split data in DNS, ICMP or headers may stay under volume baselines. Without content capture only size and destination are known. Traffic leaving by unmonitored links is missed. Encrypted alternatives (T1048.001, .002), the C2 channel (T1041) and uploads to web services (T1567) are separate hunts."
 next = ["T1560.001", "T1074.001", "T1041", "T1567.002", "T1071.004", "T1602.002"]
 
@@ -78,6 +78,13 @@ look = "Processes behind it: ftp.exe with -s scripts, PowerShell upload methods 
 suspicious = "A script host or unusual binary uploading after reading many files."
 carry = "Command line, files read, parent, user."
 basis = "ref:sigma:982e9f2d-1a85-4d5b-aea4-31f5e97c6555"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in file operations that send data with no transfer tool: cmd.exe redirection, type or copy writing to a remote UNC or WebDAV path (names with @ and a port or @SSL), and the WebClient service starting around it."
+suspicious = "A local document or archive written to an outside or never-seen server, by a script, remote shell or account that does not normally map it."
+carry = "Command line, source file, remote path, user, parent."
+basis = "writer"
 
 [[steps]]
 platform = "Windows"

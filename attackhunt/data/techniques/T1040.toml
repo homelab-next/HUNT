@@ -56,8 +56,8 @@ platform = "Network Devices"
 
 [[steps]]
 platform = "Windows"
-look = "Built-in and known capture tools: netsh trace start, pktmon, New-NetEventSession, tshark, dumpcap, windump."
-suspicious = "On a server or user host with no network role; persistent or reboot-surviving traces; output to Temp or a share; run from a remote session."
+look = "Built-in and known capture tools: netsh trace start, pktmon (start or filter add), nmcap, New-NetEventSession, tshark, dumpcap, windump; match renamed copies on original file name."
+suspicious = "On a server or user host with no network role; persistent or reboot-surviving traces; output to Temp or a share (including a PktMon.etl or .cap file in an odd folder); filters for clear-text or file-sharing ports; capture on all adapters or timed to stop by itself; run from a remote session or script."
 carry = "Command line, filters, output file, user, parent."
 basis = "ref:sigma:d3c3861d-c504-4c77-ba55-224ba82d0118"
 

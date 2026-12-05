@@ -36,8 +36,8 @@ platform = "Windows"
 
 [[steps]]
 platform = "Windows"
-look = "Hive exports: reg.exe save or export of HKLM\\SAM, HKLM\\SYSTEM or HKLM\\SECURITY (also the long HKEY_LOCAL_MACHINE spelling), and API or PowerShell equivalents."
-suspicious = "SAM and SYSTEM saved close together, output to Temp, ProgramData, a public folder or a share, by a shell under remote execution or an unusual user."
+look = "Hive exports: reg.exe save or export of HKLM\\SAM, HKLM\\SYSTEM or HKLM\\SECURITY (also the long HKEY_LOCAL_MACHINE spelling), and API or PowerShell equivalents. Match reg.exe on original file name too, so renamed or relocated copies count."
+suspicious = "SAM and SYSTEM saved close together, output to Temp, ProgramData, a public folder or a share, by a shell under remote execution or an unusual user, under misleading extensions such as .bak, or by a copy of reg.exe outside the system folders."
 carry = "Output paths, command line, parent chain, user, logon ID."
 basis = "analytic:AN0235"
 

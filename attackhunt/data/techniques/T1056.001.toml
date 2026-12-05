@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Someone is silently recording keystrokes on a host or device to collect passwords or text."
-benign = "Hotkey and macro tools, accessibility software, input methods, remote support, games, push-to-talk and virtual machine clients hook or poll the keyboard. Keyboard vendors install filter drivers. Session recording for privileged accounts logs keys on purpose. Look for an owner, a visible installation, a signer, and whether the tool stores or sends what it reads."
+benign = "Hotkey and macro tools, accessibility software, input methods, remote support, games, push-to-talk and virtual machine clients hook or poll the keyboard. Keyboard vendors install filter drivers. Session recording for privileged accounts logs keys on purpose. Sanctioned staff monitoring uses signed kernel drivers: it has a contract, a deployment record, a vendor install folder and the same files on every covered host. Look for an owner, a visible installation, a signer, and whether the tool stores or sends what it reads."
 blind = "Hardware keyloggers, firmware implants, browser-only script capture and remote-console capture leave little or nothing. Hook registration and polling are not logged natively. A keylogger inside a legitimate process looks like that process. Encrypted output files hide content."
 next = ["T1056.004", "T1056.002", "T1078", "T1560", "T1041"]
 
@@ -63,8 +63,8 @@ basis = "ref:sigma:965e2db9-eddb-4cf6-a986-7a967df651e4"
 
 [[steps]]
 platform = "Windows"
-look = "Keyboard class UpperFilters under Control\\Class\\{4d36e96b-e325-11ce-bfc1-08002be10318}, and new driver services (7045, 4697)."
-suspicious = "An added filter besides kbdclass and known vendor drivers."
+look = "Keyboard class UpperFilters under Control\\Class\\{4d36e96b-e325-11ce-bfc1-08002be10318}, new driver services (7045, 4697) and loads of signed input-capture drivers, for example the tm_filter.sys or tmfsdrv2.sys file system and input filters of monitoring software."
+suspicious = "An added filter besides kbdclass and known vendor drivers; a monitoring driver nobody here deployed, loaded from a temporary or user-writable folder or put in with sc.exe from a shell."
 carry = "Driver file, signer, install time."
 basis = "analytic:AN0243"
 

@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "Something on a host is hiding files, processes, connections or drivers by hooking or modifying what the operating system reports, at kernel, library or lower level."
-benign = "Hardware drivers, virtualisation, backup, anti-cheat and security products load kernel components and hook calls; out-of-tree modules are normal where hardware needs them. They are signed or packaged, installed by a known process and present on similar hosts. A one-host unsigned module from a temporary folder is not."
-blind = "A working rootkit can falsify the host's own records and listings; absence of findings proves little. Firmware and hypervisor level code needs offline or external inspection. Modules loaded before logging starts leave no event."
+benign = "Hardware drivers, virtualisation, backup, anti-cheat and security products load kernel components and hook calls; out-of-tree modules are normal where hardware needs them. They are signed or packaged, installed by a known process and present on similar hosts. A one-host unsigned module from a temporary folder is not. Administrators and developers also create kernel services with sc.exe: look for a ticket, a package that owns the file and the same hash on peers."
+blind = "A working rootkit can falsify the host's own records and listings; absence of findings proves little. Firmware and hypervisor level code needs offline or external inspection. Modules loaded before logging starts leave no event. A loader driver can map further code into the kernel with no driver load record for it."
 next = ["T1547.006", "T1574.006", "T1543.003", "T1068", "T1542.001"]
 
 [[evidence]]
@@ -51,8 +51,8 @@ platform = "macOS"
 
 [[steps]]
 platform = "Windows"
-look = "Driver loads and kernel driver service installs (7045, 4697). Stack by hash, signer and path across hosts."
-suspicious = "Rare, unsigned, revoked or old vulnerable signed driver; loaded from a user, temp or unusual path; random service name."
+look = "Driver loads and kernel driver service installs (7045, 4697), including kernel services made with sc.exe. Stack by hash, signer, path and original file name across hosts."
+suspicious = "Rare, unsigned, revoked or old vulnerable signed driver; loaded from a user, temp or unusual path; random service name; a file or service name that imitates a stock or protection component while signer or hash differ. A valid signature, even from the hardware compatibility programme, does not clear a rare driver."
 carry = "Driver hash, path, signer, installer process, time."
 basis = "analytic:AN1061"
 
