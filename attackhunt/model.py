@@ -180,11 +180,22 @@ class Technique:
             return f"not covered: {self.id} does not list {platform}"
         if name == "detection":
             return self._detection(platform)
+        self.refuse_if_rejected()
+        text = self._hunt_section(name, platform, binding)
+        if platform and not self.external and not self.analytics(platform) \
+                and (self.steps_for(platform) or self.evidence_for(platform) or self.triage_for(platform)):
+            text = f"not covered: MITRE has no analytic for {platform}; written without one\n{text}"
+        return text
+
+    def refuse_if_rejected(self):
         if self.rejected:
             more = f" (and {len(self.rejected) - 3} more)" if len(self.rejected) > 3 else ""
             raise PlanRejected(f"the plan of {self.id} is rejected, run hunt check: "
                                f"{'; '.join(p[:200] for p in self.rejected[:3])}{more}")
-        return self._hunt_section(name, platform, binding)
+
+    def _label(self, platform):
+        """A platform as a line names it: marked when MITRE has no analytic for it."""
+        return platform if self.analytics(platform) else f"{platform}, not covered"
 
     def _summary(self):
         lines = [f"{self.id} {self.name}", f"tactics: {', '.join(self.tactics)}",
@@ -239,7 +250,7 @@ class Technique:
         lines = []
         for entry in self.evidence_for(platform):
             module = self.library.modules.get(entry["id"], {})
-            lines.append(f"- {entry['id']} ({entry['need']}, {entry['platform']}): {module.get('title', '')}")
+            lines.append(f"- {entry['id']} ({entry['need']}, {self._label(entry['platform'])}): {module.get('title', '')}")
             if module.get("attributes"):
                 lines.append(f"  attributes: {', '.join(module['attributes'])}")
             if entry.get("why"):
@@ -258,7 +269,7 @@ class Technique:
         return "\n".join(lines)
 
     def step_lines(self, number, step):
-        return [f"{number}. [{step['platform']}] look: {step['look']}",
+        return [f"{number}. [{self._label(step['platform'])}] look: {step['look']}",
                 f"   suspicious: {step['suspicious']}",
                 f"   carry: {step['carry']}",
                 f"   basis: {step['basis']}"]

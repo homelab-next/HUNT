@@ -214,8 +214,20 @@ def module_problems(data):
 
 
 REVIEW_KEYS = ("plan_sha256", "reviewer", "date", "verdict", "notes")
-TEST_KEYS = ("plan_sha256", "platform", "binding", "data_build", "runner", "date", "found_positive",
+TEST_KEYS = ("plan_sha256", "platform", "binding", "binding_sha256", "data_build", "runner", "date", "found_positive",
              "flagged_lookalike")
+
+
+def as_date(value):
+    """The calendar date a value says (a TOML date, or text YYYY-MM-DD), or None."""
+    if isinstance(value, datetime.date):
+        return None if isinstance(value, datetime.datetime) else value
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        try:
+            return datetime.date.fromisoformat(value)
+        except ValueError:
+            return None
+    return None
 
 
 def record_problems(data):
@@ -228,11 +240,10 @@ def record_problems(data):
             for key in keys:
                 label = f"{where} {key}"
                 if key == "date":
-                    # TOML has dates of its own; written as text it must still sort as a date
-                    if not isinstance(entry.get(key), datetime.date):
-                        value = _text(entry, key, out, label)
-                        if value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
-                            out.append(f"{label}: date must be YYYY-MM-DD")
+                    if entry.get(key) in (None, ""):
+                        out.append(f"missing {label}")
+                    elif as_date(entry[key]) is None:
+                        out.append(f"{label}: date must be a real calendar date, YYYY-MM-DD")
                 elif key in ("found_positive", "flagged_lookalike"):
                     if not isinstance(entry.get(key), bool):
                         out.append(f"{label} must be true or false")

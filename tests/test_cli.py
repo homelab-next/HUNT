@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import subprocess
 import sys
@@ -39,7 +40,7 @@ class GetTest(Base):
         self.assertEqual(code, 0)
         lines = out.splitlines()
         self.assertTrue(lines, "no output")
-        self.assertEqual(lines[0], "status: Windows=drafted, Linux=skeleton, macOS=skeleton")
+        self.assertEqual(lines[0], "status: Windows=drafted, Linux=not-covered, macOS=not-covered")
         for needle in ("T1059.001 PowerShell", "## hypothesis", "## steps", "office program", "## blind"):
             self.assertIn(needle, out)
         # MITRE's own text names vendors' log names: shown only on request
@@ -51,7 +52,7 @@ class GetTest(Base):
         self.assertIn("office program", out)
         self.assertNotIn("## ", out)
         code, out, _ = self.hunt("get", "T1059.001", "--platform", "linux")
-        self.assertEqual((code, out.splitlines()[:1]), (0, ["status: skeleton (linux)"]))
+        self.assertEqual((code, out.splitlines()[:1]), (0, ["status: not-covered (linux)"]))
         self.assertEqual(out.count("not covered: MITRE has no analytic for linux"), 1)
         self.assertNotIn("office program", out)
 
@@ -86,6 +87,33 @@ class GetTest(Base):
         self.assertEqual(self.hunt("get", "T1059.001", "--section", "summary")[0], 0)
 
 
+class HashTest(Base):
+    BINDINGS = {"lab": '[evidence.process-creation]\nsource = "s"\ntable = "t"\nfields = {}\n'}
+
+    def test_hash_prints_what_a_record_names(self):
+        library = Library(self.data)
+        plan_sha = library.technique("T1059.001").hunt.sha256
+        binding_sha = hashlib.sha256((self.data / "bindings" / "lab.toml").read_bytes()).hexdigest()
+        self.assertEqual(self.hunt("hash", "T1059.001")[:2], (0, f'plan_sha256 = "{plan_sha}"\n'))
+        self.assertEqual(self.hunt("hash", "T1059.001", "--binding", "lab")[:2],
+                         (0, f'plan_sha256 = "{plan_sha}"\nbinding_sha256 = "{binding_sha}"\n'))
+
+    def test_hash_of_what_cannot_be_recorded(self):
+        for args, code, needle in (
+            (["hash", "T1053.005"], 2, "no hunt plan for T1053.005"),
+            (["hash", "t1059.001"], 2, "nearest valid ID"),
+            (["hash", "T1059.001", "--binding", "nothing"], 2, "unknown binding"),
+        ):
+            with self.subTest(args=args):
+                got, out, err = self.hunt(*args)
+                self.assertEqual((got, out), (code, ""))
+                self.assertIn(needle, err)
+        (self.data / "evidence" / "process-creation.toml").unlink()
+        got, out, err = self.hunt("hash", "T1059.001")
+        self.assertEqual((got, out), (1, ""))
+        self.assertIn("rejected", err)
+
+
 class ListAndCheckTest(Base):
     def test_list(self):
         code, out, _ = self.hunt("list", "--evidence", "process-creation", "--platform", "windows")
@@ -105,7 +133,7 @@ class ListAndCheckTest(Base):
         done = subprocess.run([sys.executable, "-B", "-m", "attackhunt", "get", "T1059.001", "--section", "detection",
                                "--platform", "linux"], cwd=HUNTS, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(done.stdout, "status: skeleton (linux)\nnot covered: MITRE has no analytic for linux\n")
+        self.assertEqual(done.stdout, "status: not-covered (linux)\nnot covered: MITRE has no analytic for linux\n")
 
 
 LAB = """

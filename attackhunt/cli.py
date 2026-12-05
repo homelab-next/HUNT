@@ -1,4 +1,5 @@
-"""The hunt command: get one plan or one part of it, list techniques, check the written files.
+"""The hunt command: get one plan or one part of it, list techniques, check the written files, print the hashes
+for a record.
 
 Exit 0, or 1 for a failed check or a rejected plan, or 2 for input it does not know.
 """
@@ -49,6 +50,20 @@ def get(library, args):
     return 0
 
 
+def hashes(library, args):
+    """What whoever writes a record puts in it."""
+    technique = library.technique(args.id)
+    technique.refuse_if_rejected()
+    if technique.hunt is None:
+        raise ValueError(f"no hunt plan for {technique.id}")
+    lines = [f'plan_sha256 = "{technique.hunt.sha256}"']
+    if args.binding is not None:
+        library.binding(args.binding)
+        lines.append(f'binding_sha256 = "{library.binding_hash(args.binding)}"')
+    print("\n".join(lines))
+    return 0
+
+
 def parser():
     top = argparse.ArgumentParser(prog="hunt", description="Hunt plans for MITRE ATT&CK techniques.")
     top.add_argument("--data", help="a data folder other than the package's")
@@ -62,6 +77,9 @@ def parser():
     for name in ("tactic", "evidence", "platform", "status"):
         many.add_argument(f"--{name}")
     commands.add_parser("check", help="check the written files")
+    of = commands.add_parser("hash", help="the hashes a review or test record names")
+    of.add_argument("id")
+    of.add_argument("--binding", help="also the hash of the binding a test run went through")
     return top
 
 
@@ -75,6 +93,8 @@ def main(argv=None):
         library = Library(args.data)
         if args.command == "get":
             return get(library, args)
+        if args.command == "hash":
+            return hashes(library, args)
         for number in library.list(args.tactic, args.evidence, args.platform, args.status):
             print(f"{number} {library.name_of(number)}")
         return 0

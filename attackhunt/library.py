@@ -5,6 +5,7 @@ The files are the real copy. The index is built from them in memory when it is f
 
 import difflib
 import hashlib
+import json
 import re
 import sqlite3
 import weakref
@@ -16,6 +17,14 @@ from .model import Hunt, PlanRejected, Technique, UnknownBinding, UnknownTechniq
 DATA = Path(__file__).parent / "data"
 
 
+def _sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_sha256(path):
+    return _sha256(Path(path).read_bytes())
+
+
 class Library:
     def __init__(self, data_dir=None):
         self.data_dir = Path(data_dir) if data_dir is not None else DATA
@@ -24,11 +33,12 @@ class Library:
         self.platforms = {p.lower(): p for s in self.skeletons.values()
                           for p in [*s["platforms"], *(p for a in s["detection"]["analytics"] for p in a["platforms"])]}
         # a module that fails its checks is left out, so a plan that needs it is not served
-        self.modules = {}
+        self.modules, self.module_hashes = {}, {}
         for path in sorted(self.data_dir.glob("evidence/*.toml")):
             data, broken = checks.load(path)
             if not broken and not checks.module_problems(data):
                 self.modules[path.stem] = data
+                self.module_hashes[path.stem] = file_sha256(path)
         self._index = None
 
     def name_of(self, number):
@@ -55,6 +65,21 @@ class Library:
         data, broken = checks.load(path)
         return {} if broken or checks.record_problems(data) else data
 
+    def _plan_hash(self, skeleton, path, data):
+        """What a review or a test run is of: the plan file, every evidence module it names and MITRE's detection.
+
+        A change to any of them leaves the earlier records behind.
+        """
+        named = {e["id"] for e in data.get("evidence", [])}
+        named |= {s["basis"].partition(":")[2] for s in data.get("steps", []) if s["basis"].startswith("evidence:")}
+        parts = {"plan": file_sha256(path), "modules": {m: self.module_hashes[m] for m in sorted(named)},
+                 "detection": skeleton["detection"]}
+        return _sha256(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
+    def binding_hash(self, name):
+        """The SHA-256 of a binding's file; the name is one binding() accepts."""
+        return file_sha256(self.data_dir / "bindings" / f"{name}.toml")
+
     def binding(self, name):
         """A binding's entries, keyed by evidence module."""
         paths = {p.stem: p for p in sorted(self.data_dir.glob("bindings/*.toml"))}
@@ -80,7 +105,7 @@ class Library:
             technique.rejected = [broken] if broken else \
                 checks.plan_problems(number, data, self.skeletons, set(self.modules))
             if not technique.rejected:
-                technique.hunt = Hunt.from_dict(data, hashlib.sha256(path.read_bytes()).hexdigest())
+                technique.hunt = Hunt.from_dict(data, self._plan_hash(skeleton, path, data))
         return technique
 
     def _build_index(self):

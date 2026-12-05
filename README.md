@@ -24,6 +24,7 @@ python3 -m attackhunt get T1059.001                                       # the 
 python3 -m attackhunt get T1059.001 --section steps --platform windows
 python3 -m attackhunt list --tactic execution --evidence process-creation  # also --platform, --status
 python3 -m attackhunt check                                               # the written files
+python3 -m attackhunt hash T1059.001 --binding synthetic-stack            # what a record names
 ```
 
 `hunt` is the same command once the package is installed; `--data DIR` reads another data folder. An ID is taken
@@ -41,8 +42,10 @@ All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules an
   `carry`, `basis`). A technique with sub-techniques has `[[triage]]` (`if`, `then`) and no steps. A reconnaissance
   or resource-development technique has `author` and `external` only.
 - `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`) and `[[test]]`
-  (`plan_sha256`, `platform`, `binding`, `data_build`, `runner`, `date`, `found_positive`, `flagged_lookalike`).
-  `plan_sha256` is `sha256sum` of the plan file, so an edit leaves earlier records behind.
+  (`plan_sha256`, `platform`, `binding`, `binding_sha256`, `data_build`, `runner`, `date`, `found_positive`,
+  `flagged_lookalike`). Take both hashes from `hunt hash`. `plan_sha256` covers the plan file, every evidence module
+  it names and the technique's MITRE detection, so a change to any of them leaves earlier records behind. A date is a
+  real calendar date, `YYYY-MM-DD`.
 
 - `bindings/<name>.toml`: one `[evidence.<component_id>]` per kind of evidence an environment holds: `source`,
   `table`, `fields` (plain attribute = field) and, when it holds only for some, `platforms`. An attribute must be one
@@ -56,10 +59,12 @@ evidence for the step's platform, narrowed to what its basis analytic names.
 
 ## Status
 
-One per technique and platform, computed from the files: `external`; `skeleton` (nothing written for the platform);
-`drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes);
+One per technique and platform, computed from the files: `external`; `not-covered` (the technique lists the platform
+but no analytic of its MITRE detection strategy does, whatever is written or recorded; a parent technique goes by its
+own strategy); `skeleton` (nothing written for the platform); `drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes);
 `tested` (reviewed, and the latest test run of this version on the platform found the technique and did not flag the
-look-alike). `list --status` without `--platform` matches a technique that has the status on any of its platforms.
+look-alike; a run counts only while its binding is there, passes `check`, is unchanged and has the evidence the hunt
+requires on the platform). `list --status` without `--platform` matches a technique that has the status on any of its platforms.
 
 ## Tests
 

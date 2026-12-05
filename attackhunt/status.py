@@ -1,17 +1,33 @@
 """How far a plan can be trusted: computed from records, never typed.
 
-One status per technique and platform: external, skeleton, drafted, reviewed or tested. A record names the SHA-256 of
-the plan file it is about, so editing a plan leaves its earlier reviews and test runs behind.
+One status per technique and platform: external, not-covered, skeleton, drafted, reviewed or tested. A record names
+the hash of what it is about (library.py), so editing a plan, a module it names or MITRE's detection leaves its earlier
+reviews and test runs behind; a test run also names the binding it went through, by name and hash.
+
+A platform the technique lists but none of its detection strategy's analytics names is not-covered, whatever is written
+or recorded; a parent technique goes by its own strategy's analytics, not its sub-techniques'.
 """
 
-from .model import same
+from .checks import as_date
+from .model import PlanRejected, UnknownBinding, same
 
-STATUSES = ("skeleton", "drafted", "reviewed", "tested", "external")
+STATUSES = ("not-covered", "skeleton", "drafted", "reviewed", "tested", "external")
 
 
 def _latest(entries):
     # by date; of two on one day the later in the file
-    return sorted(entries, key=lambda e: str(e["date"]))[-1] if entries else None
+    return sorted(entries, key=lambda e: as_date(e["date"]))[-1] if entries else None
+
+
+def _counts(technique, run):
+    """Whether a test run's binding is there, sound, unchanged and has the evidence the platform's hunt requires."""
+    library = technique.library
+    try:
+        entries = library.binding(run["binding"])
+    except (UnknownBinding, PlanRejected):
+        return False
+    return run["binding_sha256"] == library.binding_hash(run["binding"]) \
+        and not technique.missing(entries, run["platform"])
 
 
 def of(technique, platform):
@@ -19,6 +35,8 @@ def of(technique, platform):
         return "external"
     hunt = technique.hunt
     listed = any(same(platform, p) for p in technique.platforms)
+    if listed and not technique.analytics(platform):
+        return "not-covered"
     if hunt is None or not listed or not (technique.steps_for(platform) or technique.triage_for(platform)):
         return "skeleton"
     author = hunt.author.strip().lower()
@@ -28,7 +46,8 @@ def of(technique, platform):
     if review is None or review["verdict"] != "pass":
         return "drafted"
     run = _latest([t for t in technique.records.get("test", [])
-                   if t["plan_sha256"] == hunt.sha256 and same(t["platform"], platform)])
+                   if t["plan_sha256"] == hunt.sha256 and same(t["platform"], platform)
+                   and _counts(technique, t)])
     if run is not None and run["found_positive"] is True and run["flagged_lookalike"] is False:
         return "tested"
     return "reviewed"
