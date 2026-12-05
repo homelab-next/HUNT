@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An accessibility program was replaced or redirected so that a command runs as SYSTEM from the logon screen without signing in."
+benign = "Windows servicing replaces these binaries with Microsoft-signed files. Third-party assistive technology registers itself through the accessibility settings. Technicians sometimes use this trick to recover a lost local password: that still needs a ticket and removal afterwards."
+blind = "Offline edits from other boot media leave no events. The key press itself is not logged. Network-level authentication limits remote triggering but not console use. Debuggers on other programs are T1546.012."
+next = ["T1546.012", "T1021.001", "T1078", "T1222.001", "T1548.002"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Debugger values under Image File Execution Options for sethc, utilman, osk, Magnify, Narrator, DisplaySwitch or AtBroker."
+suspicious = "Any value at all."
+carry = "Program, debugger command, writer."
+basis = "ref:car:CAR-2014-11-003"
+
+[[steps]]
+platform = "Windows"
+look = "Writes or renames over those files in System32, and takeown or icacls run on them first."
+suspicious = "Writer is not the servicing stack; copy of cmd.exe or another program over one."
+carry = "File, writer, account."
+basis = "ref:sigma:1070db9a-3e5d-412e-8e7b-7183b616e1b3"
+
+[[steps]]
+platform = "Windows"
+look = "Verify each file's hash, signature and original file name."
+suspicious = "Original name does not match the file name (for example a command shell named sethc.exe), or not Microsoft signed."
+carry = "Hash, version information."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Processes whose parent is winlogon.exe or utilman.exe, especially shells, and accessibility programs with unexpected command lines or children."
+suspicious = "cmd, PowerShell, Task Manager or tools running as SYSTEM with no user signed in on that session."
+carry = "Command, session, children."
+basis = "ref:sigma:2fdefcb3-dbda-401e-ae23-f0db027628bc"
+
+[[steps]]
+platform = "Windows"
+look = "Around such runs, remote desktop connections to the host and settings that disable network-level authentication."
+suspicious = "A pre-authentication connection from an unusual source just before the SYSTEM shell."
+carry = "Source address, time, actions."
+basis = "writer"
+
+[disposition]
+confirm = "An accessibility file or debugger value points to something else, or a shell ran as SYSTEM from the logon screen."
+refute = "Files are the signed Microsoft originals, no debugger is set, and any assistive tool is approved."
+open = "A change was reverted. Rely on timeline, ownership changes and logon-screen process history."

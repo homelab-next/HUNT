@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A DLL was registered as a netsh helper so that it loads whenever netsh runs."
+benign = "Windows ships many helper DLLs listed under the Netsh key, and some network, VPN and wireless products add their own at install. Legitimate ones are signed by the vendor, sit in System32 or the product folder and are the same on peer hosts."
+blind = "If netsh never runs, only the registration shows. A system helper DLL replaced on disk needs file checks. Module load records are often not collected."
+next = ["T1546", "T1574", "T1059.003", "T1686"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Values added or changed under HKLM\\SOFTWARE\\Microsoft\\Netsh and its 32-bit view; stack DLL names across hosts."
+suspicious = "A new value, a full path outside System32, or a DLL few hosts have."
+carry = "Value, DLL path, writer, time."
+basis = "analytic:AN1588"
+
+[[steps]]
+platform = "Windows"
+look = "netsh add helper command lines."
+suspicious = "Any use is uncommon: check parent, user and DLL path."
+carry = "Command, parent, user."
+basis = "ref:sigma:56321594-9087-49d9-bf10-524fe8479452"
+
+[[steps]]
+platform = "Windows"
+look = "DLLs loaded by netsh.exe."
+suspicious = "Unsigned, rare or user-writable-path modules."
+carry = "DLL hash, signer, netsh command line."
+basis = "analytic:AN1588"
+
+[[steps]]
+platform = "Windows"
+look = "Children and connections of netsh.exe."
+suspicious = "netsh starting a shell or other program, or talking to an external address."
+carry = "Children, destinations."
+basis = "analytic:AN1588"
+
+[[steps]]
+platform = "Windows"
+look = "What runs netsh automatically: services, scheduled tasks, run keys, VPN or management scripts."
+suspicious = "A new autorun that only runs netsh, even with harmless-looking arguments."
+carry = "The trigger, its creator and time."
+basis = "writer"
+
+[disposition]
+confirm = "An unsigned or unexplained DLL is registered, or netsh loads it and then spawns processes or connects out."
+refute = "The helper belongs to Windows or an installed signed product."
+open = "The DLL is gone. Recover it from backups or other hosts, and look for what runs netsh at boot or logon."

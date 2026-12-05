@@ -1,0 +1,32 @@
+{
+ "technique": "T1546.010",
+ "references": [
+  {
+   "id": "atomic:T1546.010",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Event Triggered Execution: AppInit DLLs",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1546.010/T1546.010.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "car:CAR-2020-09-005",
+   "source": "mitre-attack/car",
+   "name": "AppInit DLLs",
+   "author": "Olaf Hartong",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2020-09-005.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:4f84b697-c9ed-4420-8ab5-e09af5b2345d",
+   "source": "SigmaHQ/sigma",
+   "name": "New DLL Added to AppInit_DLLs Registry Key",
+   "author": "Ilyas Ochkov, oscd.community, Tim Shelton",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_event/registry_event_new_dll_added_to_appinit_dlls_registry_key.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

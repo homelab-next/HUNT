@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A DLL was listed under AppCertDLLs so that it loads into processes that create other processes."
+benign = "The key is usually absent or empty. A few security, application-control or monitoring products register a signed DLL there at install, identical across managed hosts."
+blind = "If module loads are not collected you only see the registry value. Offline edits and edits to another control set may be missed. Other injection methods are different techniques."
+next = ["T1546.010", "T1055.001", "T1574", "T1112", "T1547"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Any key creation or value set under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\AppCertDlls (and numbered control sets)."
+suspicious = "Any new entry not from a known product installer."
+carry = "Value name, DLL path, writer, account."
+basis = "analytic:AN1029"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines or scripts that write the key (reg add, PowerShell, registry file import)."
+suspicious = "Interactive or remote writes referring to a public or temporary folder."
+carry = "Command, parent, logon ID."
+basis = "ref:splunk:3ba73a2b-3396-47e4-bdef-c80e6a7895c0"
+
+[[steps]]
+platform = "Windows"
+look = "The DLL file: creation time, signer, hash, prevalence."
+suspicious = "Unsigned, newly written, in a user-writable location."
+carry = "Hash, creator process."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Processes that load it after the change."
+suspicious = "A rare DLL appearing in many unrelated processes that start children, including SYSTEM ones."
+carry = "Process list, first load time."
+basis = "analytic:AN1029"
+
+[[steps]]
+platform = "Windows"
+look = "Behaviour of host processes after loading."
+suspicious = "Children or connections that those programs never made before."
+carry = "Children, destinations."
+basis = "analytic:AN1029"
+
+[disposition]
+confirm = "A value names an unexplained DLL, and processes load it."
+refute = "The DLL is signed by an installed product that documents this registration."
+open = "Value present but DLL missing. Recover it, check for renames and when the value was written."

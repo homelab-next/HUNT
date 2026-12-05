@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "AppInit_DLLs was set so that a DLL loads into every process that loads user32.dll."
+benign = "Some older input, display, accessibility and security software uses AppInit_DLLs, with a vendor-signed DLL set at install and the same across hosts. Empty values with LoadAppInit_DLLs at 0 are the default."
+blind = "On Windows 8 and later with secure boot the mechanism is off, so a value there may be inert. Without module load records you cannot tell whether it loaded. Offline edits leave no events."
+next = ["T1546.009", "T1055.001", "T1574", "T1112", "T1553"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Changes to AppInit_DLLs under HKLM Software Microsoft Windows NT CurrentVersion Windows, both native and Wow6432Node."
+suspicious = "A new path or name, written by a script, reg.exe or unknown program."
+carry = "Old and new data, writer."
+basis = "analytic:AN1536"
+
+[[steps]]
+platform = "Windows"
+look = "LoadAppInit_DLLs set to 1 and RequireSignedAppInit_DLLs set to 0."
+suspicious = "Either change without an installer."
+carry = "Values, time, account."
+basis = "ref:car:CAR-2020-09-005"
+
+[[steps]]
+platform = "Windows"
+look = "Registry import or reg add command lines touching these values."
+suspicious = "Run from a temporary folder or remote session."
+carry = "Command, imported file."
+basis = "ref:atomic:T1546.010"
+
+[[steps]]
+platform = "Windows"
+look = "The DLL named: signer, hash, location, prevalence."
+suspicious = "Unsigned or recent file in a writable folder."
+carry = "Hash, creator."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Its loads across processes, and secure boot state on the host."
+suspicious = "The same rare DLL in many graphical processes, or secure boot turned off near the change."
+carry = "Processes, first load, children and connections."
+basis = "analytic:AN1536"
+
+[disposition]
+confirm = "The values name an unexplained DLL and loading is enabled or observed."
+refute = "The DLL belongs to installed signed software that documents the use."
+open = "Value set but no load seen. Check secure boot state, the DLL, and who wrote it."

@@ -1,0 +1,32 @@
+{
+ "technique": "T1546.011",
+ "references": [
+  {
+   "id": "sigma:517490a7-115a-48c6-8862-1a481504d5a8",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Shim Database Persistence via Sdbinst.EXE",
+   "author": "Markus Neis",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_sdbinst_shim_persistence.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:dfb5b4e8-91d0-4291-b40a-e3b0d3942c45",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Persistence Via Shim Database Modification",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_persistence_shim_database.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:6e4c4588-ba2f-42fa-97e6-9f6f548eaa33",
+   "source": "splunk/security_content",
+   "name": "Shim Database File Creation",
+   "author": "David Dorsey, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/shim_database_file_creation.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}
