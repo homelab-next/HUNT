@@ -105,3 +105,27 @@ basis = "analytic:AN1500"
 confirm = "A process with no reason to do so holds sessions secured with an unrecognised certificate or custom public key to an untrusted peer."
 refute = "The certificate and peer belong to an internal service or known vendor."
 open = "The certificate is odd but the client unknown. Trace the client host and process, and look for the same certificate elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "A certificate from a public authority on a common hosting service is used, so nothing about it is rare or self-signed."
+still_seen = "A process with no reason to connect there, and a destination rare in the estate."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "The protocol version encrypts the server certificate, and the client imitates a common fingerprint."
+still_seen = "Requested server name, peer address and server-side fingerprint rarity; probing the destination from outside the capture may show its certificate."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "The implant carries its own cryptography, so no system library load marks it."
+still_seen = "The unfamiliar binary and its connections, whatever library it uses."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A second public-key exchange runs inside an ordinary TLS session to a trusted service."
+gap = true
+needs = "Decrypted traffic or memory from the client process."

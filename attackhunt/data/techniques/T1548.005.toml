@@ -31,7 +31,7 @@ platform = "Office Suite"
 
 [[steps]]
 platform = "IaaS"
-look = "Role assumption events: source principal, target role, session name, source address."
+look = "Role assumption events, including the web identity and SAML forms: source principal, target role, session name, source address."
 suspicious = "First-seen pair; chains of several roles; a workload identity assuming an administrator role; address outside usual ranges."
 carry = "Principal, role, session, address, later calls under the session."
 basis = "ref:hearth:H488"
@@ -75,3 +75,27 @@ basis = "analytic:AN1107"
 confirm = "A principal gained temporary rights without approval or normal pattern and used them for something outside its role."
 refute = "The activation or impersonation matches an approved request or established automation, and actions fit it."
 open = "Issuance is visible but use of the credential is not, or the owner cannot be reached. Hold the grant and review."
+
+[[evasion]]
+defeats = 1
+how = "A pair of principal and role that is already trusted is used, at normal times, so nothing is first-seen."
+still_seen = "What the session then does: changes outside the role's usual actions, new keys or trust edits."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 2
+how = "No role is passed: the code or startup configuration of an existing resource that already holds a privileged role is changed."
+still_seen = "Code and configuration updates to privileged functions, instances and pipelines by principals that do not normally deploy them."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = "all"
+how = "The short-lived credential is taken and used from somewhere other than where it was issued."
+still_seen = "The same session or token used from a different address, client or network than the one it was issued to."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 3
+how = "Impersonation happens where token issuance is not recorded."
+gap = true
+needs = "Data-access audit logging for the credential-issuing service."

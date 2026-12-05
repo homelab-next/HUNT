@@ -58,21 +58,21 @@ basis = "analytic:AN0504"
 
 [[steps]]
 platform = "Windows"
-look = "Connections to 5900 and nearby ports, and viewers with reverse or auto-connect arguments (-connect, -autoreconnect)."
+look = "Connections to 5900 and nearby ports, connections out to 5500 (the usual listening-viewer port), and servers started with reverse or auto-connect arguments (-connect, -autoreconnect)."
 suspicious = "Unapproved source, a server connecting outward to a viewer, outside destination."
 carry = "Source, destination, duration, command line."
 basis = "ref:sigma:871b9555-69ca-4993-99d3-35a59f9f3599"
 
 [[steps]]
 platform = "Windows"
-look = "What happened during the session: logons, and programs started from the desktop's shell."
+look = "What happened during the session (VNC need not create a Windows logon of its own): programs started from the desktop's shell, and any logons."
 suspicious = "Shells, security changes or tools launched while a remote VNC connection was open and the user absent."
 carry = "Commands, user, session times."
 basis = "analytic:AN0504"
 
 [[steps]]
 platform = "Linux"
-look = "x11vnc, Xvnc or vncserver starts, listeners on 590x, and authentication messages."
+look = "x11vnc, Xvnc, vncserver or desktop-sharing services (vino, krfb, wayvnc, GNOME remote desktop) starting or being enabled, listeners on 590x, and authentication messages."
 suspicious = "Started by hand with no password options, on a server, or exposed beyond localhost; failures then success."
 carry = "Process, user, listener, client address."
 basis = "analytic:AN0505"
@@ -95,3 +95,21 @@ basis = "ref:atomic:T1021.005"
 confirm = "A VNC session or server with no approved purpose, owner or source, particularly with later activity on the desktop."
 refute = "The product, source and target match support records and the user or owner confirms."
 open = "A listener exists with no observed session. Find who installed it, restrict it and watch for connections."
+
+[[evasion]]
+defeats = 2
+how = "The server listens on an unusual port or is renamed, so port and name filters miss it."
+still_seen = "The protocol announces itself with a version string beginning \"RFB \" at the start of a session, on any port, where traffic can be inspected."
+module = "network-traffic-content"
+
+[[evasion]]
+defeats = 2
+how = "The session is carried inside SSH or another tunnel, so the server sees only a local connection."
+still_seen = "Loopback connections to the VNC listener owned by an SSH or tunnel process, and the remote session that carries it."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "An already installed, approved server is used with valid credentials from an approved technician host, so nothing starts or is installed."
+gap = true
+needs = "VNC server session records with client and time, matched to support tickets and confirmation by the desktop user."

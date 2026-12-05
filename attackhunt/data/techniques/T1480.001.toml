@@ -78,3 +78,27 @@ basis = "analytic:AN1307"
 confirm = "An unrecognised payload is shown to need a value from our environment to decrypt, or behaves that way across hosts and then does something malicious."
 refute = "The values feed an identified product's licensing, storage protection or inventory, confirmed by its owner."
 open = "Discovery followed by encrypted content but no derivation shown. Keep the sample, record host values and analyse before closing."
+
+[[evasion]]
+defeats = 1
+how = "Host values are read and the key derived inside a compiled program through system calls, with no script text or query commands."
+still_seen = "The behaviour across hosts: the same file exits at once on most and goes on to act on a few."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The payload is sent to one chosen host only, so there is no quitting population to compare with."
+gap = true
+needs = "The sample itself and the target host's values, to analyse offline."
+
+[[evasion]]
+defeats = 3
+how = "The key depends on a value that is hard to recover later, such as a file, share or time window that has since changed, or the sample removes itself."
+gap = true
+needs = "Preserved copies of the sample and a record of host and environment values at the time of execution."
+
+[[evasion]]
+defeats = 5
+how = "The next stage is decrypted and run only in memory, calling no external decryption tool and writing no file."
+gap = true
+needs = "Memory capture or in-process load telemetry from the host while the program runs."

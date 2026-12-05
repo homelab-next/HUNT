@@ -51,7 +51,7 @@ basis = "analytic:AN0074"
 
 [[steps]]
 platform = "Windows"
-look = "spoolsv.exe loading DLLs from the prtprocs folder, stacked by hash."
+look = "spoolsv.exe loading DLLs from the prtprocs folder or any other path a Driver value resolves to, stacked by hash."
 suspicious = "Rare or unsigned DLL loaded after a service restart or boot."
 carry = "DLL, hash, load time."
 basis = "analytic:AN0074"
@@ -81,3 +81,27 @@ basis = "analytic:AN0074"
 confirm = "The spooler loaded, or is set to load, a processor DLL that no printer driver explains."
 refute = "Each processor is winprint or a known signed vendor component matching installed printers."
 open = "The entry or file exists without a load, or the file is gone. Recover it and check the next spooler start."
+
+[[evasion]]
+defeats = 1
+how = "Registration is made through the print API, so the spooler itself writes the key and the writer looks normal."
+still_seen = "The DLL still has to be put in place first: check who created it and whether any printer installation matches."
+module = "file-creation"
+
+[[evasion]]
+defeats = 1
+how = "No key is added or changed: the DLL of an existing processor is replaced."
+still_seen = "Hash and signer of processor DLLs loaded by the spooler, compared across hosts."
+module = "module-load"
+
+[[evasion]]
+defeats = 4
+how = "The spooler is not restarted deliberately; the attacker waits for the next boot or updates."
+still_seen = "The load at the next start, whenever it happens, of a processor DLL not seen before."
+module = "module-load"
+
+[[evasion]]
+defeats = 6
+how = "The loaded code starts no child process and opens no handle to LSASS."
+still_seen = "Outbound connections or unexpected file writes by spoolsv.exe."
+module = "network-connection-creation"

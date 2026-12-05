@@ -48,7 +48,7 @@ basis = "analytic:AN0497"
 [[steps]]
 platform = "Network Devices"
 look = "Compare the ROM monitor version on each device (show rom-monitor, show version) with the fleet and vendor releases, and verify the image file hash."
-suspicious = "One device differs, or reports a version never deployed."
+suspicious = "One device differs, or reports a version never deployed. A matching file hash proves only the stored file, not what was flashed."
 carry = "Version, hash, device serial."
 basis = "writer"
 
@@ -56,3 +56,27 @@ basis = "writer"
 confirm = "A ROM monitor image or upgrade that the vendor and change records cannot account for."
 refute = "Version and file hash match the vendor release applied under an approved change."
 open = "The version looks right but the history is missing. Collect a memory or ROM image with the vendor's help."
+
+[[evasion]]
+defeats = 1
+how = "The image is loaded from the console or physically, so no remote command or login record is made."
+still_seen = "A changed ROM monitor version, or a reload and boot messages that no maintenance explains; physical access records for the site."
+module = "firmware-modification"
+
+[[evasion]]
+defeats = 2
+how = "The image arrives some other way, or an earlier staged file is removed after use, leaving nothing in flash."
+still_seen = "Transfers to the device's management address seen by flow records off the device."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "No reload is forced; the change takes effect at a later planned restart and is blamed on maintenance."
+still_seen = "Off-device accounting of the upgrade command itself, whenever it was issued."
+module = "command-execution"
+
+[[evasion]]
+defeats = 4
+how = "The replaced monitor reports the expected version and verification results."
+gap = true
+needs = "Independent extraction of the ROM monitor with the vendor's help and comparison with a known good image."

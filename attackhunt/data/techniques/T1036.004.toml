@@ -51,7 +51,7 @@ platform = "macOS"
 
 [[steps]]
 platform = "Windows"
-look = "Service installs (System 7045, Security 4697) and sc.exe create or New-Service: service name, display name, description, image path, account."
+look = "Service installs (System 7045, Security 4697) and sc.exe create or config, or New-Service: service name, display name, description, image path, account and, for svchost services, the Parameters\\ServiceDll value."
 suspicious = "A name or display name equal or close to a built-in or vendor service but with an image outside that product's folder, or a script host or shell as the image."
 carry = "Name, display name, image path, hash, creator."
 basis = "analytic:AN0324"
@@ -59,7 +59,7 @@ basis = "analytic:AN0324"
 [[steps]]
 platform = "Windows"
 look = "Task registration and update (4698, 4702, TaskScheduler 106 and 140) and schtasks /create or /change, reading name, folder and actions."
-suspicious = "Update-, system- or Windows-sounding names, or placement under \\Microsoft\\, with actions running from user-writable paths or encoded commands. Names near W32Time and the like."
+suspicious = "Update-, system- or Windows-sounding names, or placement under \\Microsoft\\, with actions running from user-writable paths or encoded commands."
 carry = "Task XML, author, action, creating logon ID."
 basis = "ref:sigma:9f8573c9-22b4-40e3-89c1-72bc2b8d49ab"
 
@@ -72,7 +72,7 @@ basis = "writer"
 
 [[steps]]
 platform = "Linux"
-look = "New or changed .service and .timer units and cron entries: unit name, Description, ExecStart, owning package."
+look = "New or changed system and per-user .service and .timer units and cron entries: unit name, Description, ExecStart, owning package."
 suspicious = "A unit named like a system or product component that no package owns, running from /tmp, /dev/shm, a home or hidden path, or whose description does not fit the command."
 carry = "Unit text, command, file owner and times."
 basis = "analytic:AN0325"
@@ -80,7 +80,7 @@ basis = "analytic:AN0325"
 [[steps]]
 platform = "macOS"
 look = "New plists in LaunchAgents and LaunchDaemons: label, Program or ProgramArguments, signer of the target."
-suspicious = "A label starting com.apple. or imitating a known vendor, outside /System, pointing to an unsigned or differently signed program or a script."
+suspicious = "A label starting com.apple. or imitating a known vendor, outside /System, pointing to an unsigned or differently signed program or a script. A signed interpreter proves nothing: judge its arguments."
 carry = "Plist, label, target hash, writing process."
 basis = "analytic:AN0326"
 
@@ -88,3 +88,21 @@ basis = "analytic:AN0326"
 confirm = "The job's name claims a system or vendor purpose, its program or script does not belong to that owner, and nobody can account for its creation."
 refute = "The program is the vendor's signed or packaged file and the creation matches an install or change record."
 open = "The target program is missing or the creator unknown. Preserve the definition and compare across hosts."
+
+[[evasion]]
+defeats = 2
+how = "The task is written straight into the registry or hidden from the usual listing, so no registration event or command line appears."
+still_seen = "Writes and deletions under the Schedule TaskCache keys by a process other than the scheduler, and tasks present there but absent from the task listing."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 1
+how = "No new entry is made: an existing legitimate job keeps its name while its program file or library is replaced."
+still_seen = "Changes to the binaries and scripts that existing services and jobs run, and signer or package verification failures on them."
+module = "file-modification"
+
+[[evasion]]
+defeats = 3
+how = "The same name and path are deployed to many hosts, so no host stands out in the stack."
+still_seen = "Signer, hash prevalence and first-seen date of the target against software inventory; a fleet-wide first appearance with no deployment record."
+module = "file-metadata"

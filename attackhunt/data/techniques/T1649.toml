@@ -66,7 +66,7 @@ platform = "Identity Provider"
 
 [[steps]]
 platform = "Windows"
-look = "CA issuance: Security 4886 (request) and 4887 (issued) on certification authorities, needing CA auditing. Compare requester with subject and alternative name, template, requesting host."
+look = "CA issuance: Security 4886 (request) and 4887 (issued) on certification authorities, needing CA auditing. Compare requester with subject, template, requesting host and alternative name (the event may not show one carried inside the request: check the CA database)."
 suspicious = "Requester and subject alternative name differ; a low-privilege account obtaining a certificate for an administrator or domain controller; a template that account never used; enrollment-agent requests."
 carry = "Request ID, requester, subject, SAN, template, serial, source."
 basis = "ref:splunk:f0306acf-a6ab-437a-bbc6-8628f8d5c97e"
@@ -117,3 +117,27 @@ basis = "analytic:AN0674"
 confirm = "A certificate or key was obtained or exported by someone with no right to that identity, or is used to sign in from a place the owner does not use, or has no issuance record."
 refute = "Issuance, export or credential change matches autoenrollment, renewal, backup or a change record, and later logons come from the expected device or workload."
 open = "An odd request or export with no observed use. Treat the certificate as exposed: record its serial, consider revocation, and watch for logons until it expires."
+
+[[evasion]]
+defeats = 2
+how = "The certificate is used for directory authentication over TLS channels rather than for a ticket request, so no 4768 appears."
+still_seen = "Network logons and directory changes on domain controllers by that account from a source it does not use."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 3
+how = "Keys are taken by reading the key stores or by tools that bypass the logged export interfaces."
+still_seen = "Unexpected processes reading certificate and key storage in the registry or on disk, where auditing is set."
+module = "windows-registry-key-access"
+
+[[evasion]]
+defeats = 1
+how = "A certificate is forged with a stolen CA key, so the CA records no request or issuance."
+still_seen = "Certificate logons whose serial matches nothing in the CA database."
+module = "active-directory-credential-request"
+
+[[evasion]]
+defeats = 4
+how = "The CA key is taken from a backup, disk image or virtual machine copy without touching the running CA."
+gap = true
+needs = "Access audit of CA backups, hypervisor and storage, and records of hardware key module use."

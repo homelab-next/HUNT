@@ -100,7 +100,7 @@ basis = "analytic:AN0532"
 
 [[steps]]
 platform = "macOS"
-look = "osascript, Automator workflows and pbpaste used in repeated bursts against user folders."
+look = "osascript, Automator workflows, pbpaste, or find, mdfind, cp, ditto and zip run in loops against user folders."
 suspicious = "A launch agent or unknown app driving them on an interval."
 carry = "Script, launch entry, output folder."
 basis = "analytic:AN0533"
@@ -130,3 +130,27 @@ basis = "ref:splunk:05c4b09f-ea28-4c7c-a7aa-a246f665c8a2"
 confirm = "An identity or process with no collection duty gathered many items by pattern and staged or moved them."
 refute = "The job matches a backup, pipeline or legal task: same identity, scope, schedule and destination as approved."
 open = "Bulk reads are visible but their purpose or destination is not. Ask the data owner and watch the identity."
+
+[[evasion]]
+defeats = "all"
+how = "Collection is paced in small amounts over weeks so no window looks like a bulk read."
+still_seen = "Cumulative distinct files or objects per identity over a long window, and steady growth of an archive or staging folder; needs read auditing on the stores that matter."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "A single program or implant enumerates and reads files itself, with no copy utilities or script text."
+still_seen = "One unfamiliar process reading many unrelated documents, where read auditing exists."
+module = "file-access"
+
+[[evasion]]
+defeats = 2
+how = "Nothing is staged on disk; content is packed in memory and sent as it is read."
+still_seen = "Outbound volume from the reading process or host that rises with the reads."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "A legitimate backup, sync or pipeline identity is used with its normal scope, so only the intent differs."
+gap = true
+needs = "Job definitions and change history, with the destination of every copy checked against the approved one."

@@ -1,6 +1,6 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A process on an inside host or workload probed other systems to learn which ports and services they offer."
-benign = "Vulnerability scanners, inventory and monitoring servers, load balancer health checks, printers' discovery and administrators testing a port all probe. Confirm the source is a registered scanner running to schedule with its own account."
+benign = "Vulnerability scanners, inventory and monitoring servers, endpoint agents that discover neighbouring devices, load balancer health checks, printers' discovery and administrators testing a port all probe. Confirm the source is a registered scanner running to schedule with its own account."
 blind = "Slow or spread scans stay under thresholds. Refused or filtered attempts may only be in network flow or firewall records. Passive listening, and cloud inventory API calls, do not appear as connections."
 next = ["T1018", "T1135", "T1016", "T1210", "T1021"]
 
@@ -112,3 +112,27 @@ basis = "writer"
 confirm = "A host or workload that is not a scanner probed many ports or hosts, by a tool or script nobody can justify."
 refute = "The source, time and targets match an authorised scan or a monitoring tool."
 open = "The probing process is unknown. Take connection owners on the source and see which targets it then logged in to."
+
+[[evasion]]
+defeats = 1
+how = "Probing is slowed or spread over several inside hosts so that no source crosses a short-window count."
+still_seen = "Distinct destinations and ports per source over days, many sources touching the same targets in turn, and any contact with unused addresses or decoy ports."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "A built-in feature, in-memory script or custom binary is used, so no known scanner name or script text appears."
+still_seen = "The connection pattern itself: one process reaching many hosts or ports it has no history with."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "The scanning program runs elsewhere and is relayed through a tunnel on the inside host, so no scanner executes there."
+still_seen = "A forwarding or remote-access process on that host suddenly opening connections to many internal targets."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "A registered scanner or its account is taken over and used within its normal source, targets and hours."
+gap = true
+needs = "The scanner's own job history and administrator audit, compared with the approved scan definitions."

@@ -34,6 +34,11 @@ id = "process-creation"
 need = "required"
 platform = "macOS"
 
+[[evidence]]
+id = "file-access"
+need = "helpful"
+platform = "Windows"
+
 [[steps]]
 platform = "Windows"
 look = "Searches for vault files and manager installations: commands or scripts looking for .kdbx, .opvault and similar names across profiles and shares."
@@ -78,12 +83,43 @@ basis = "analytic:AN1643"
 
 [[steps]]
 platform = "macOS"
-look = "On any platform, whether one process also reads browser, key and cloud credential files in a short window, then connects out."
+look = "Whether one process on the Mac also reads browser, key and cloud credential files in a short window, then connects out."
 suspicious = "Several unrelated secret families swept together."
 carry = "Everything read, destination."
 basis = "ref:hearth:M062"
+
+[[steps]]
+platform = "Windows"
+look = "Reads and copies of vault files by programs other than the manager, where object access auditing is set on them, and copy or archive commands naming them."
+suspicious = "A script, archiver, shell or remote session taking one or many users' vaults."
+carry = "Process, user, source file, destination."
+basis = "writer"
 
 [disposition]
 confirm = "A vault or manager memory was taken by something with no relation to it, or stored accounts are then used from new sources."
 refute = "The access is the manager itself, a known sync or backup, or the user's own export."
 open = "A copy was made but its fate is unknown. Assume offline guessing; assess master password strength and rotate important entries."
+
+[[evasion]]
+defeats = 1
+how = "The vault is taken from its known location or from a sync or backup copy, so no search is run."
+still_seen = "Reads of the vault and its copies by a program that is not the manager or the known sync and backup tools."
+module = "file-access"
+
+[[evasion]]
+defeats = 2
+how = "Code runs inside the manager as a plugin or altered library, so no other process touches its memory."
+still_seen = "New or changed plugins and libraries in the manager's folders, and new files or connections from the manager."
+module = "file-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The master password is captured or the unlocked application is driven as the user, with no vault copy or memory access."
+still_seen = "Stored accounts used from new sources or at unusual times."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = "all"
+how = "The vault is web-based and read through the browser or the service itself."
+gap = true
+needs = "The password service's own sign-in, access and export audit records."

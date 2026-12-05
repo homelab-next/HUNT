@@ -66,7 +66,7 @@ platform = "Network Devices"
 
 [[steps]]
 platform = "Windows"
-look = "Processes opening \\\\.\\PhysicalDriveN or volumes for writing, and diskpart clean all or format with overwrite passes."
+look = "Processes opening \\\\.\\PhysicalDriveN or volumes for writing, diskpart clean all (often from a script file or typed inside diskpart, so not on a command line) or format with overwrite passes."
 suspicious = "An unknown binary or script doing so on a server or many workstations."
 carry = "Binary, hash, account, drives, time."
 basis = "analytic:AN0882"
@@ -117,3 +117,27 @@ basis = "writer"
 confirm = "Live storage was overwritten or erased without authority, or tooling to do so was staged across hosts."
 refute = "The target, operator and time match an approved erase or rebuild."
 open = "Damage or a suspicious driver is seen but not the actor. Image what remains and hunt the same file and driver elsewhere before they run."
+
+[[evasion]]
+defeats = 1
+how = "Custom code or a built-in tool's interactive mode does the overwriting, so no destructive command line appears."
+still_seen = "Raw writes to disks or volumes by an unexpected process, where such access is audited."
+module = "drive-modification"
+
+[[evasion]]
+defeats = 2
+how = "A driver that is already present on the hosts, or a renamed and legitimately signed one, provides the raw access."
+still_seen = "Loads of disk-access drivers by hash on hosts or at times with no related product use."
+module = "driver-load"
+
+[[evasion]]
+defeats = 3
+how = "Wipes are issued from a legitimate administrator account in small numbers, below the bulk threshold."
+still_seen = "Every wipe action reconciled with an asset record or ticket, not only large bursts."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Erasure is done from outside the running system, such as boot media or out-of-band management, or the host dies before records leave."
+gap = true
+needs = "Management controller and boot configuration records kept off the host, and forwarding fast enough to keep the last events."

@@ -1,7 +1,7 @@
 author = "claude-sonnet-5-5"
 hypothesis = "A message, chat or call claiming to be a known person or organisation, but sent from an identity that is not theirs, led a user to pay, disclose, approve or run something."
 benign = "New vendors, auditors, recruiters and law firms contact many people from tenants never seen before. Marketing, ticketing and applicant systems set Reply-To away from From by design. Assistants send on behalf of executives through granted delegation. Check the relationship history, the delegation record and what was requested."
-blind = "Phone and video calls and private messengers are mostly unrecorded. A look-alike domain can pass all mail authentication. A genuinely hijacked partner mailbox is not impersonation by address and looks authentic. Message bodies may not be available to you."
+blind = "Phone and video calls and private messengers are mostly unrecorded. A look-alike domain can pass all mail authentication. A genuinely hijacked partner mailbox is not impersonation by address and looks authentic. A forged exact sender address is Email Spoofing (T1684.002). Message bodies may not be available to you."
 next = ["T1684.002", "T1566", "T1534", "T1114", "T1657", "T1078"]
 
 [[evidence]]
@@ -76,7 +76,38 @@ suspicious = "Scripted sending under a colleague's or company name that the user
 carry = "Process, account, sender shown, recipients."
 basis = "analytic:AN0794"
 
+[[steps]]
+platform = "SaaS"
+look = "Password or multi-factor resets and new factor registrations done by the help desk, matched to the call or ticket that asked for them."
+suspicious = "A reset requested by phone or chat with weak identity proof, then a sign-in from a new device or place."
+carry = "Account, agent, ticket, caller detail, later sign-ins."
+basis = "writer"
+
 [disposition]
 confirm = "The claimed person denies the contact, or the identity behind it is unrelated to them, and a user acted or was asked to move money, credentials or access."
 refute = "The sender is confirmed through a contact already on file, or the address belongs to a documented delegate or supplier."
 open = "The claim cannot be verified yet. Stop the requested payment or change, keep the message and find every other recipient."
+
+[[evasion]]
+defeats = 1
+how = "A long-held look-alike domain or earlier harmless exchanges make the sender neither new nor recently registered."
+still_seen = "Near-match of the domain or name against your real contacts, and a request that changes where money, credentials or access go."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "The request comes from the real person's or partner's compromised account, so every address and check is genuine."
+gap = true
+needs = "The sender organisation's account records, or confirmation through a contact already on file."
+
+[[evasion]]
+defeats = "all"
+how = "The approach is moved to phone calls, video or a private messenger."
+gap = true
+needs = "Telephony records and staff reports of the contact."
+
+[[evasion]]
+defeats = 4
+how = "The target is asked only to pay, read out a code or approve a prompt, leaving no endpoint activity."
+still_seen = "Approvals, factor changes and sign-ins from new places straight after the contact; for payments, the finance system record."
+module = "user-account-authentication"

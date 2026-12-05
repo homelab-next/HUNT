@@ -24,6 +24,12 @@ id = "group-enumeration"
 need = "required"
 platform = "SaaS"
 
+[[evidence]]
+id = "group-enumeration"
+need = "required"
+platform = "Identity Provider"
+why = "directory read activity is the only sign of listing in the identity provider"
+
 [[steps]]
 platform = "IaaS"
 look = "Role and group reads: AWS ListGroups, ListRoles, GetGroup, ListAttachedGroupPolicies, GetAccountAuthorizationDetails; equivalents for role assignment or IAM policy reads on other clouds."
@@ -40,7 +46,7 @@ basis = "ref:sigma:84b777bd-c946-4d17-aa2e-c39f5a454325"
 
 [[steps]]
 platform = "Office Suite"
-look = "Role and group listing by shell or API: Get-MsolRole, Get-RoleGroupMember, directory role and group reads through the directory API; admin module installs."
+look = "Role and group listing by shell or API: Get-MgGroup, Get-MgDirectoryRole, the older Get-MsolRole, Get-RoleGroupMember, directory role and group reads through the directory API; admin module installs."
 suspicious = "Run by a normal user, from a host that is not an admin workstation, or sweeping all roles then each member list."
 carry = "User, app ID, address, cmdlets or request paths."
 basis = "analytic:AN0696"
@@ -52,7 +58,38 @@ suspicious = "A new token or app reading the whole permission structure, off-bas
 carry = "Actor, client, address, endpoints, volume."
 basis = "analytic:AN0697"
 
+[[steps]]
+platform = "Identity Provider"
+look = "Directory API or portal activity listing groups, directory roles, role assignments and group members, per identity and client application."
+suspicious = "A client or token new to directory reads walking many groups and their members, or going straight to privileged roles."
+carry = "Identity, client application, address, request paths, volume."
+basis = "writer"
+
 [disposition]
 confirm = "An identity from an unusual source or client enumerated roles and memberships broadly, or then used or changed a privileged one."
 refute = "The caller is a known scanner or integration, or an administrator doing a recorded review."
 open = "Reads are visible only partly or the token's holder is unknown. Review that identity's sign-ins and revoke if unsure."
+
+[[evasion]]
+defeats = 1
+how = "Reads are few, slow or collapsed into one bulk call, so no burst of list calls appears."
+still_seen = "First-ever use of an IAM or directory read operation by that identity, and any single call that returns the whole authorisation set."
+module = "group-enumeration"
+
+[[evasion]]
+defeats = 3
+how = "The directory API is called directly or from a host outside the estate, so no admin cmdlet or module install is seen."
+still_seen = "Service-side API activity records with application, address and request path, where collected."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "A token or key of an integration that already reads groups is used from where that integration normally runs."
+gap = true
+needs = "Host and workload records of the integration itself, to show which process used the credential."
+
+[[evasion]]
+defeats = "all"
+how = "Read operations are used that the service does not log by default."
+gap = true
+needs = "Data-access or API read audit logging turned on for the identity and directory services."

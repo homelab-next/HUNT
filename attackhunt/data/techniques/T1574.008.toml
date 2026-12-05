@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "A planted program was run because a legitimate caller used a bare name, and it is not part of that application."
 refute = "The file is the application's own shipped tool, with matching signer, hash and install record."
 open = "A suspicious file is present but not yet called. Collect it, find which callers use the name and monitor."
+
+[[evasion]]
+defeats = 1
+how = "The planted name is a third-party or in-house helper rather than a well-known Windows utility."
+still_seen = "For each caller, a child whose path or hash differs from what the same application runs on other hosts."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The file is placed by an installer-like or update process, or long before it is used, so its creation looks routine or has aged out."
+still_seen = "Signer, hash prevalence and original file name of same-named executables found by inventory, not only new writes."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 5
+how = "The planted program passes the call on to the real tool and does its own work quietly or later."
+still_seen = "The extra generation in the process chain: caller, the file outside the system folder, then the real utility."
+module = "process-creation"

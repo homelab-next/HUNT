@@ -93,3 +93,27 @@ basis = "analytic:AN0473"
 confirm = "An agent or filter nobody owns is in the mail path, or a known one was replaced."
 refute = "Name, path, signer and install time match a deployed product."
 open = "Configuration looks normal but mail behaviour or the transport process does not. Inspect loaded modules and staged files."
+
+[[evasion]]
+defeats = 1
+how = "Registration is made by editing the agent configuration file directly, so no management cmdlet is logged."
+still_seen = "Changes to agents.config by any process, and an agent listed there that no install record explains."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "No new agent is added: the library of a legitimate agent or milter is replaced under the same name."
+still_seen = "Hash and signature or package verification of every agent and filter binary against peers and the vendor's release."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "Existing handlers are wrapped from inside the transport process without any registration."
+still_seen = "Unexpected modules in the transport process and new encrypted or archive files it writes."
+module = "module-load"
+
+[[evasion]]
+defeats = "all"
+how = "Code lives only in the transport process memory and acts only on rare chosen messages, writing nothing new."
+gap = true
+needs = "Memory capture of the transport process and message-level records showing what was copied, altered or sent on."

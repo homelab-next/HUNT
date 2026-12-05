@@ -53,13 +53,13 @@ basis = "writer"
 [[steps]]
 platform = "Network Devices"
 look = "Flow records from devices: outbound streams whose volume tracks a monitored interface."
-suspicious = "A copy-sized flow to an address that is not a collector."
+suspicious = "A copy-sized flow, including GRE carrying ERSPAN, to an address that is not a collector."
 carry = "Destination, volume, start time."
 basis = "analytic:AN1132"
 
 [[steps]]
 platform = "IaaS"
-look = "Management calls creating or changing mirror sessions, targets, filters or virtual network taps."
+look = "Management calls creating or changing mirror sessions, targets, filters or virtual network taps (for example CreateTrafficMirrorSession and CreateTrafficMirrorTarget)."
 suspicious = "A caller that does not manage networking, a new credential or address, a target in another account or on an unknown instance."
 carry = "Caller, source address, session, target, sources."
 basis = "analytic:AN1131"
@@ -75,3 +75,27 @@ basis = "analytic:AN1131"
 confirm = "A mirror session or policy exists that no owner or change explains, or it sends to an unapproved destination."
 refute = "The session maps to a monitoring tool or ticket, with the expected collector and scope."
 open = "A session of unknown age and owner. Preserve the configuration, identify the collector, then remove under change control."
+
+[[evasion]]
+defeats = 2
+how = "The session exists only briefly and is removed before any configuration comparison runs."
+still_seen = "Off-device command accounting and session-up messages keep the creation and removal; review them by time, not only the current configuration."
+module = "command-execution"
+
+[[evasion]]
+defeats = 4
+how = "An already approved mirror session, target or collector is reused, or its filter or source list widened, so nothing new appears to be created."
+still_seen = "Modification calls on existing sessions, filters and targets; on devices the equivalent configuration change. Compare sources and filters with the approved record, not just the session names."
+module = "cloud-service-modification"
+
+[[evasion]]
+defeats = 3
+how = "The attacker controls the approved collector and takes the copies onward from there, so the mirror itself looks correct."
+still_seen = "The collector sending data to places it never did before, or logins to it from unusual sources."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "Copying is done by altered device software or a physical tap, which creates no configuration entry or command record."
+gap = true
+needs = "Independent capture or flow measurement on neighbouring links, and image integrity verification against a known good copy."

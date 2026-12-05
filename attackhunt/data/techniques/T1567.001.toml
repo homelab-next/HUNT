@@ -76,7 +76,7 @@ basis = "analytic:AN0895"
 [[steps]]
 platform = "Windows"
 look = "Per process, connections to code hosting and its API and upload hosts, with bytes sent from flow or proxy records, against that host's own history."
-suspicious = "An office program, script host or unknown binary talking to a code host; bytes out far above the host's usual pushes; first contact from a server or finance workstation."
+suspicious = "(git over HTTPS connects as git-remote-https, over SSH as ssh.) An office program, script host or unknown binary talking to a code host; bytes out far above the host's usual pushes; first contact from a server or finance workstation."
 carry = "Process, domain, URL path if seen, bytes out, times."
 basis = "analytic:AN0895"
 
@@ -105,3 +105,27 @@ basis = "analytic:AN0898"
 confirm = "Files that are not meant to leave went to a repository the organisation does not own or the user cannot account for."
 refute = "The remote belongs to the organisation or a sanctioned project, the account owner confirms the push and the committed content fits it."
 open = "Upload to a code host is shown but not the repository or content. Collect the local .git folder, proxy detail and the provider audit log, and ask the owner."
+
+[[evasion]]
+defeats = 1
+how = "Files are uploaded through the web page in a browser, so no git or API client runs."
+still_seen = "Bytes sent from the browser to code hosting beyond that user's norm; proxy detail names the upload path where inspected."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 3
+how = "Data is sent in many small commits over a long time, each looking like ordinary work."
+still_seen = "Total bytes sent per host and user to code hosting over weeks, against role."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "The organisation's own repository is used as the drop, then made public or opened to an outside account."
+still_seen = "Provider audit records of visibility changes, new collaborators, keys, forks and outside downloads."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "The remote is a personal or outside repository on the same domain and only encrypted traffic is visible."
+gap = true
+needs = "Decrypting proxy records with the repository path, or endpoint records of the remote setting and command line."

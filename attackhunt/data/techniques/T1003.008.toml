@@ -16,14 +16,14 @@ platform = "Linux"
 
 [[steps]]
 platform = "Linux"
-look = "File access to /etc/shadow, /etc/gshadow and the backups with a trailing hyphen. Stack by program and user over a baseline period."
+look = "File access to /etc/shadow, /etc/gshadow, their backups with a trailing hyphen and /etc/security/opasswd. Stack by program and user over a baseline period."
 suspicious = "A first-seen reader; an interpreter, shell, pager, editor or copy tool; a web or database service account at all."
 carry = "Program, user, effective user, login session, time."
 basis = "analytic:AN1234"
 
 [[steps]]
 platform = "Linux"
-look = "Command lines naming shadow or passwd with cat, less, nano, vim, ed, cp, tar, base64, scp or curl, often under sudo."
+look = "Command lines of any program naming /etc/shadow or shadow and passwd together (cat, grep, cp, tar, base64, scp, curl, an editor), and getent shadow run as root, which names no file."
 suspicious = "Output redirected to another file, encoded, archived or transferred; both files taken together."
 carry = "Command, destination file or host, parent chain."
 basis = "ref:splunk:16107e0e-71fc-11ec-b862-acde48001122"
@@ -53,3 +53,27 @@ basis = "writer"
 confirm = "Shadow contents were displayed, copied or sent out by a user or process with no account-administration or backup reason."
 refute = "The reader is a known authentication, backup or management process, or an administrator's documented task."
 open = "A privileged session read it but nothing shows the content leaving. Check for copies and archives, and watch the accounts."
+
+[[evasion]]
+defeats = 2
+how = "The content is read with no file name on the command line: redirection, wildcards, a script or program opening the file itself, or a name-service lookup."
+still_seen = "Read auditing on the files still records the opening process and login user, whatever its command line says; a name-service lookup shows as an unusual process reading shadow."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "The hashes are taken from a different copy: the raw block device, a filesystem snapshot or an unpacked backup, so the watched paths are never opened."
+still_seen = "Unexpected processes opening block devices, mounting snapshots or reading backup archives, where that access is audited."
+module = "drive-access"
+
+[[evasion]]
+defeats = 1
+how = "The read is made by, or inside, an expected reader such as a backup or configuration-management job that the baseline accepts."
+gap = true
+needs = "Job definitions and change history of those tools, and records of what they copied and to where."
+
+[[evasion]]
+defeats = 3
+how = "Cracking is done on a machine outside the environment, so no cracking tool appears on any monitored host."
+still_seen = "Later sign-ins by the local accounts, or reuse of their passwords elsewhere, from new sources or at unusual times."
+module = "user-account-authentication"

@@ -101,7 +101,7 @@ basis = "ref:sigma:8384bd26-bde6-4da9-8e5d-4174a7a47ca2"
 [[steps]]
 platform = "Linux"
 look = "tor, proxychains, chisel, nglite or similar processes, their config files and units; many outbound sessions to unrelated peers."
-suspicious = "A daemon or hidden service configuration on a server; proxychains wrapping scanners or ssh."
+suspicious = "A daemon or hidden service configuration on a server; proxychains wrapping scanners or ssh; a process that accepts inbound sessions and opens matching outbound ones."
 carry = "Command line, config, unit, peers, hidden service folder."
 basis = "analytic:AN1021"
 
@@ -133,7 +133,38 @@ suspicious = "Encrypted or ICMP tunnels with no configured VPN to match, or devi
 carry = "Devices, tunnel configuration, peers, image hash."
 basis = "analytic:AN1024"
 
+[[steps]]
+platform = "Windows"
+look = "Other relay, tunnel and mesh software, including renamed VPN clients: processes that hold several lasting sessions to unrelated peers or both listen and connect outward."
+suspicious = "No approved product matches the binary; installed as a service or task; another process or remote host sends traffic through it."
+carry = "Binary, original name, signer, listener, peers, persistence."
+basis = "writer"
+
 [disposition]
 confirm = "An overlay or proxy chain runs on a system with no approved need, started by an unexpected process or persisted, particularly with other processes using its local port."
 refute = "A named user or team has approval, runs the standard client interactively and nothing else uses it."
 open = "Connections match relay addresses but no client is found. Collect process and memory live and check inbound exposure."
+
+[[evasion]]
+defeats = 1
+how = "The overlay client is renamed or built into another program, so no familiar process or configuration name appears."
+still_seen = "One unfamiliar process holding sessions to many unrelated peers, or a local listener that other processes use."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Unpublished entry points or traffic disguised as ordinary TLS avoid address lists, and a properly set up client resolves hidden-service names inside the overlay, so no DNS query appears."
+still_seen = "Long-lived encrypted sessions from a server or odd process to peers with no business history."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = "all"
+how = "The chain is built from ordinary rented or compromised machines; from here only one normal-looking connection to the first hop is visible."
+gap = true
+needs = "Flow or host records from beyond the first hop, or current intelligence on relay box networks."
+
+[[evasion]]
+defeats = 7
+how = "A compromised network device relays traffic while hiding the process and configuration that do it."
+gap = true
+needs = "Independent flow capture on adjacent links and image or memory integrity checks against a known good state."

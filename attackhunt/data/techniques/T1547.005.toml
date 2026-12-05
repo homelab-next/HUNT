@@ -71,3 +71,27 @@ basis = "writer"
 confirm = "LSASS loaded or is set to load a provider that no product explains."
 refute = "Lists match the operating system defaults and known signed products."
 open = "A name was added and removed, or no reboot has happened and the file is missing. Assume credentials on the host are exposed until the DLL is examined."
+
+[[evasion]]
+defeats = 1
+how = "Credential capture is patched into LSASS memory, adding no package name, registry change or DLL."
+still_seen = "Handles to lsass.exe with memory-write rights from unexpected processes, and new files written by lsass.exe."
+module = "process-access"
+
+[[evasion]]
+defeats = 2
+how = "The registry entry is removed again once the DLL is loaded, so a later listing looks normal."
+still_seen = "The add and remove are both in change records where the key is audited; the package-load event also remains."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 2
+how = "An existing legitimate package name is kept while the DLL behind it is replaced."
+still_seen = "Hash and signer of every DLL loaded into LSASS compared across hosts, not just the package names."
+module = "module-load"
+
+[[evasion]]
+defeats = 5
+how = "The values are changed through programming interfaces, so no command line names them."
+still_seen = "The value write itself, whatever program made it."
+module = "windows-registry-key-modification"

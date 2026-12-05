@@ -51,7 +51,7 @@ platform = "macOS"
 
 [[steps]]
 platform = "Windows"
-look = "Children of browsers, renderers, readers, office programs (including the equation editor), media players and archivers. Stack parent, child and command line against a 30-day or longer baseline."
+look = "Children of browsers, renderers, readers, office programs, and of the equation editor (which starts under svchost, not under the document program), media players and archivers. Stack parent, child and command line against a 30-day or longer baseline."
 suspicious = "A shell, script host, mshta, rundll32, regsvr32, installer or rare binary under a client that normally never starts one, above all under a sandboxed renderer."
 carry = "Parent version, child command line, user, host, time."
 basis = "analytic:AN0797"
@@ -102,3 +102,27 @@ basis = "writer"
 confirm = "A client program ran or dropped code no feature or add-in explains, tied to a specific document or site, particularly with a crash, vulnerable version or callback."
 refute = "The child or file is documented behaviour of the application or a managed add-in, signed and common across the fleet, with no new destinations."
 open = "Only a crash or only an odd child is seen. Preserve the document, URL and crash dump, check the version against known flaws and replay in isolation."
+
+[[evasion]]
+defeats = 1
+how = "The payload is started through a system broker such as WMI or the task scheduler, so it is not a child of the exploited program."
+still_seen = "Odd processes under the broker within moments of a document or page being opened by the same user, with the client program's own activity just before."
+module = "process-creation"
+
+[[evasion]]
+defeats = 3
+how = "Only data-like files are written, in folders the client normally writes to, to be run later by something else."
+still_seen = "Later execution or loading of content from those cache, document or temporary folders."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The exploit leaves the program running or recovers cleanly, so there is no crash or segfault to start from."
+still_seen = "Unusual children and writes of client programs, hunted on their own without waiting for a crash."
+module = "process-creation"
+
+[[evasion]]
+defeats = "all"
+how = "Code stays in the exploited process, creates no child or file and talks over connections that program would make anyway."
+gap = true
+needs = "Memory capture or exploit-protection telemetry from the client process, and the delivering content for replay."

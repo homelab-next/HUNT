@@ -52,7 +52,7 @@ platform = "macOS"
 [[steps]]
 platform = "Office Suite"
 look = "Inbound mail on payments: Reply-To domain differing from From, young or look-alike domains, impersonated executive or vendor names, new bank details in attachments."
-suspicious = "A changed account plus urgency or secrecy, even when sender authentication passes."
+suspicious = "A changed account plus urgency or secrecy, even when sender authentication passes; or a demand for payment threatening release or damage."
 carry = "Headers, domains, recipients, requested account."
 basis = "ref:hearth:M047"
 
@@ -102,3 +102,27 @@ basis = "analytic:AN1363"
 confirm = "A payment, payee or bank detail was created or changed on the strength of a deceptive or unauthorised action, or funds left without a valid approval."
 refute = "The payee confirms through independently known contact details and the approval trail is complete."
 open = "Details changed but nothing is paid yet, or the requester cannot be verified. Hold the payment and ask finance and the bank."
+
+[[evasion]]
+defeats = 1
+how = "The request comes from a genuine but compromised partner or staff mailbox inside an existing thread, so no domain or address is odd."
+still_seen = "The change of bank details itself, compared with the details already on file and verified through a known contact."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 3
+how = "The detail change is made in office hours through a normal account, and payment is left to unwitting staff later."
+still_seen = "Every first payment to a new or recently changed account checked against independent verification, whoever makes it."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 4
+how = "The transfer is made from the user's own workstation and session, so host and account look normal."
+still_seen = "Finance application and bank audit: new payee, amount or approver pattern at odds with that user's history."
+module = "application-log-content"
+
+[[evasion]]
+defeats = "all"
+how = "Persuasion runs by phone or private messaging and payment goes through channels the organisation does not log."
+gap = true
+needs = "Bank statement reconciliation, call-back verification records and reports from staff."

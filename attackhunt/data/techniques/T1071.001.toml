@@ -115,3 +115,27 @@ basis = "analytic:AN0079"
 confirm = "A process or device with no legitimate reason keeps exchanging data with an unexplained destination, particularly with command execution, file drops or persistence on that host."
 refute = "The destination and process belong to a known product, vendor or sanctioned tool, seen the same way across its install base."
 open = "Only flow data shows an odd destination. Identify the owning process on the host, capture traffic if possible and check what else the host did at each change in rhythm."
+
+[[evasion]]
+defeats = 1
+how = "The channel is run from inside a browser or another process that normally uses the web, by an extension or injection."
+still_seen = "Destination rarity and regular timing do not depend on which process sends: stack per host and destination as well as per process."
+module = "network-traffic-flow"
+
+[[evasion]]
+defeats = 2
+how = "Callbacks are heavily jittered, very infrequent or tied to user activity, so regularity scoring fails."
+still_seen = "A destination few hosts ever visit that keeps recurring over weeks, and its cumulative bytes in each direction."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "Headers, paths and bodies copy those of a common browser or product."
+still_seen = "The owning process, the destination's age and prevalence, and whether the claimed client is actually installed on the host."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "The channel goes through a widely used service under an expected client or a browser, or hides the true destination behind a shared front."
+gap = true
+needs = "Decrypted request detail with account or tenant identity, or the service provider's audit records."
