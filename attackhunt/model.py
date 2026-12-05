@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 HUNT_SECTIONS = ("hypothesis", "evidence", "steps", "benign", "disposition", "next", "blind")
-SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS, "sources")
+SECTIONS = ("summary", "detection", "mitigations", *HUNT_SECTIONS, "lol", "sources")
 DISPOSITIONS = ("confirm", "refute", "open")
 EXTERNAL_TACTICS = frozenset({"reconnaissance", "resource-development"})
 
@@ -182,6 +182,8 @@ class Technique:
             return f"not covered: {self.id} does not list {platform}"
         if name == "detection":
             return self._detection(platform)
+        if name == "lol":
+            return self._lol(platform)
         self.refuse_if_rejected()
         if name == "sources":
             return self._sources()
@@ -219,6 +221,26 @@ class Technique:
             lines.append(f"{a['id']} [{', '.join(a['platforms'])}] {a['description']}")
             lines += [f"  evidence {e['component_id']}: {e['source_name']} {e['channel']}" for e in a["evidence"]]
         return "\n".join(lines)
+
+    def _lol(self, platform):
+        """The living-off-the-land list: facts and links, with who they are from; it needs no written plan."""
+        # checks.py reads this module, so it is read here
+        from .checks import LOL_SOURCES, load_lol
+
+        found, problems = load_lol(self.library.data_dir, self.id, self.library.skeletons)
+        if problems:
+            raise PlanRejected(f"the lol list of {self.id} is rejected, run hunt check: {'; '.join(problems[:3])}")
+        entries = [e for e in found["entries"] if platform is None or same(e["platform"], platform)]
+        if not entries:
+            return f"none: no living-off-the-land entry is listed for {self.id}" \
+                + (f" on {platform}" if platform else "")
+        lines = [f"- {e['name']} [{e['platform']}] {e['function']}, {e['technique']} "
+                 f"({LOL_SOURCES[e['source']]['title']})\n  {e['link']}" for e in entries]
+        if found["more"]:
+            lines.append(f"and {found['more']} more not listed here (all platforms); the projects below have them all")
+        named = ", ".join(f"{spec['title']} (github.com/{spec['repo']}, {spec['licence']})"
+                          for source, spec in LOL_SOURCES.items() if any(e["source"] == source for e in entries))
+        return "\n".join([*lines, f"From {named}. Names, kinds and ids only: the text is theirs, at the links."])
 
     def _sources(self):
         """Who the references behind the plan are from; the same for every platform."""

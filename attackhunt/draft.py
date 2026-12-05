@@ -20,7 +20,7 @@ import time
 import tomllib
 from pathlib import Path
 
-from . import checks, credits, llm
+from . import checks, credits, llm, lol
 from .build import defang
 from .harvest import CACHE, real_false_positives
 from .library import DATA, Library
@@ -240,6 +240,8 @@ def build_prompt(library, number, cache, budget=BUDGET):
     references = list({r["id"]: r for r in references}.values())
     text, shown = ("", []) if kind == "external" else select(references, platforms, budget)
 
+    listed = "" if kind == "external" else lol.prompt_block(cache, (number, *skeleton["subtechniques"]))
+
     parts += ["## format", _format(kind), "## rules",
               "Do not write an author key. Write only the keys shown. Every text value is a TOML string; use "
               "'single quoted' strings where the text has backslashes.",
@@ -250,6 +252,9 @@ def build_prompt(library, number, cache, budget=BUDGET):
               *(RULES if kind != "external" else RULES[-1:])]
     if text:
         parts += ["## references (public detections, tests and hunts for this technique)", text]
+    if listed:
+        parts += ["## living off the land (programs and drivers public lists name for this technique)",
+                  "Context only: it is no basis and is not credited, so copy no command and no sentence from it.", listed]
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(parts)}], shown
 
 

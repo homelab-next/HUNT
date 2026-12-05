@@ -316,9 +316,9 @@ def _dump(path, value):
     path.write_bytes((json.dumps(value, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8"))
 
 
-def download(source, folder):
+def download(source, folder, sources=SOURCES):
     """The repository's tarball in folder; fetched when it is not there yet."""
-    spec = SOURCES[source]
+    spec = sources[source]
     path = Path(folder) / f"{source}.tar.gz"
     if path.is_file():
         return path

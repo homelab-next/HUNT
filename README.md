@@ -102,6 +102,28 @@ not served, when a `ref:` basis has no entry there. `get` shows it, also as `--s
 it, so a changed credit leaves earlier records behind. To bring a draft in, copy `<ID>.toml` to `data/techniques/`
 and `credits/<ID>.json` to `data/credits/`.
 
+## Living off the land
+
+```sh
+python3 -m attackhunt.lol                          # downloads three public lists, writes data/lol/ and .cache/lol/
+python3 -m attackhunt get T1105 --section lol      # also --platform
+```
+
+| list | repository | licence | technique ids |
+|---|---|---|---|
+| GTFOBins | GTFOBins/GTFOBins.github.io | GPL-3.0 | none per program: mapped by function kind in `attackhunt/lol.py` |
+| LOLBAS | LOLBAS-Project/LOLBAS | GPL-3.0 | its `MitreID` per command |
+| LOLDrivers | magicsword-io/LOLDrivers | Apache-2.0 | its `MitreID` per driver |
+
+`data/lol/<ID>.json` is committed and holds **facts only**: name, platform, function kind, technique id, source and
+link (a driver also its file name). No command, description or hash is copied, because two of the lists are GPL-3.0
+and this repository is Apache-2.0; `check` refuses any other key. A parent technique has its sub-techniques' entries
+too. A list is cut at 40, the sources taking turns, with a count of the rest. A driver sample known only by a hash is
+not listed, GTFOBins `inherit` entries (a pointer to another program) are not followed, and an id that ATT&CK 20.1 has
+revoked without a mapped replacement is left out. The commands, descriptions and hashes stay in `.cache/lol/`, which
+is never committed; a drafter or critic prompt includes a little of it as context that is no basis. The section is
+asked for by name, is not part of the whole plan and is not part of a plan's hash.
+
 ## Drafting with a model
 
 ```sh
@@ -197,3 +219,5 @@ FITNESS FOR A PARTICULAR PURPOSE.
 
 Apache License 2.0 (`LICENSE`). MITRE ATT&CK content is used under MITRE's terms (see `NOTICE`). Plans that drew on
 public detection material credit it in `attackhunt/data/credits/<ID>.json`; those sources keep their own licences.
+The lists under `attackhunt/data/lol/` name entries of GTFOBins (GPL-3.0), LOLBAS (GPL-3.0) and LOLDrivers
+(Apache-2.0) and link to them; their text is not redistributed here.

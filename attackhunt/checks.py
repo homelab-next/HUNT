@@ -388,6 +388,87 @@ def _credit_files(data_dir, skeletons):
     return out
 
 
+# data/lol/<ID>.json (lol.py writes them): facts about public living-off-the-land entries and nothing of their text.
+# Two of the sources are GPL-3.0, so no other key is taken: no command, description or hash.
+LOL_CAP = 40
+LOL_KEYS = ("name", "platform", "function", "technique", "source", "link")
+LOL_SOURCES = {
+    "gtfobins": {"title": "GTFOBins", "repo": "GTFOBins/GTFOBins.github.io", "licence": "GPL-3.0",
+                 "platform": "Linux"},
+    "lolbas": {"title": "LOLBAS", "repo": "LOLBAS-Project/LOLBAS", "licence": "GPL-3.0", "platform": "Windows"},
+    "loldrivers": {"title": "LOLDrivers", "repo": "magicsword-io/LOLDrivers", "licence": "Apache-2.0",
+                   "platform": "Windows"},
+}
+_FUNCTION = re.compile(r"[A-Za-z][A-Za-z -]{0,39}")
+_HASH_NAME = re.compile(r"[0-9a-fA-F]{32}")
+
+
+def hash_like(name):
+    """Whether a name is a hash, or begins with one."""
+    return bool(_HASH_NAME.match(name))
+
+
+def _lol_entry(entry, number, skeletons, where):
+    out = []
+    source = entry.get("source")
+    spec = LOL_SOURCES.get(source) if isinstance(source, str) else None
+    if spec is None:
+        return [f"{where} source must be one of {', '.join(LOL_SOURCES)}"]
+    keys = (*LOL_KEYS, "file") if source == "loldrivers" else LOL_KEYS
+    _unknown(entry, keys, f" in {where}", out)
+    values = {key: entry.get(key) for key in keys}
+    out += [f"{where} {key} must be text" for key, value in values.items() if not isinstance(value, str) or not value]
+    if out:
+        return out
+    for key in ("name", "file"):
+        value = values.get(key, "")
+        if len(value) > 100 or not value.isprintable() or hash_like(value):
+            out.append(f"{where} {key} must be a file or program name of at most 100 characters, not a hash")
+    if values["platform"] != spec["platform"]:
+        out.append(f"{where} platform of {source} is {spec['platform']}")
+    if not _FUNCTION.fullmatch(values["function"]):
+        out.append(f"{where} function must be the name of a kind, at most 40 letters")
+    technique = values["technique"]
+    if technique != number and technique not in skeletons[number]["subtechniques"]:
+        out.append(f"{where} technique {technique[:12]} is neither {number} nor a sub-technique of it")
+    link = values["link"]
+    if len(link) > 300 or not link.startswith(f"https://github.com/{spec['repo']}/blob/") or re.search(r"\s", link):
+        out.append(f"{where} link must point into {spec['repo']}")
+    return out
+
+
+def load_lol(data_dir, number, skeletons):
+    """({"entries": [...], "more": n}, problems) of data/lol/<number>.json; no file is no entry and no problem."""
+    nothing = {"entries": [], "more": 0}
+    path = Path(data_dir, "lol", f"{number}.json")
+    if not path.is_file():
+        return nothing, []
+    try:
+        data = json.loads(path.read_bytes().decode("utf-8"))
+    except (ValueError, RecursionError) as error:
+        return nothing, [f"not readable JSON: {str(error)[:200]}"]
+    if not isinstance(data, dict) or set(data) != {"technique", "entries", "more"} or data["technique"] != number \
+            or not isinstance(data["entries"], list) or not all(isinstance(e, dict) for e in data["entries"]) \
+            or type(data["more"]) is not int or data["more"] < 0:
+        return nothing, [f"must be {{\"technique\": \"{number}\", \"entries\": [entries], \"more\": a count}}"]
+    out = [f"{len(data['entries'])} entries, the cap is {LOL_CAP}"] if len(data["entries"]) > LOL_CAP else []
+    for position, entry in enumerate(data["entries"], 1):
+        out += _lol_entry(entry, number, skeletons, f"entry {position}")
+    return (nothing if out else {"entries": data["entries"], "more": data["more"]}), out
+
+
+def _lol_files(data_dir, skeletons):
+    out = []
+    directory = Path(data_dir, "lol")
+    for path in sorted(directory.iterdir()) if directory.is_dir() else []:
+        label = f"lol/{path.name}"
+        if path.suffix != ".json" or path.stem not in skeletons:
+            out.append(f"{label}: not a live technique ID")
+            continue
+        out += [f"{label}: {p}" for p in load_lol(data_dir, path.stem, skeletons)[1][:20]]
+    return out
+
+
 def check(data_dir, refs=None):
     """refs: the folder of harvested references; without one that is there, a "ref:" basis is checked for form only."""
     refs = REFS if refs is None else refs
@@ -406,6 +487,7 @@ def check(data_dir, refs=None):
                      number, data, skeletons, modules, reference_ids(refs, number),
                      {e["id"] for e in load_credits(data_dir, number)[0]})),
         *_credit_files(data_dir, skeletons),
+        *_lol_files(data_dir, skeletons),
         *_folder(data_dir, "records", skeletons, "not a live technique ID", lambda _, data: record_problems(data)),
         *_folder(data_dir, "bindings", {p.stem for p in data_dir.glob("bindings/*.toml")}, "not a TOML file",
                  lambda _, data: binding_problems(data, components(skeletons), modules, platforms)),
