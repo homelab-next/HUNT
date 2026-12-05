@@ -1,8 +1,18 @@
-# attackhunt: hunt plans for MITRE ATT&CK techniques
+# HUNT: Hypothesize, Uncover, Narrow, Triage
+
+A hunt plan for every MITRE ATT&CK technique, for an analyst or an agent chasing an investigation. Each plan runs the
+way the name says: a **hypothesis** that can be disproved, the evidence and steps to **uncover** it, the harmless
+look-alikes that **narrow** it, and how to **triage** the result and where to hunt next.
+
+> **Status: early.** Most plans are drafts written by language models from MITRE's data and public detection material.
+> `drafted` means it passes mechanical checks; `reviewed` means a second model passed it; none is `tested` yet. Check
+> event IDs, paths and thresholds against your own environment before relying on them.
+
+The package is `attackhunt`; the command is `hunt`.
 
 A hunt plan for every technique, pulled by ID, one section at a time. Python 3.11 or later and its standard library
 only; this folder can be copied elsewhere as it is. The design is in
-`../docs/superpowers/specs/2026-12-04-hunt-plans-design.md`.
+`docs/specs/2026-12-04-hunt-plans-design.md`.
 
 ## Regenerating the skeletons
 
@@ -182,3 +192,8 @@ ORGANIZATION HE/SHE REPRESENTS OR IS SPONSORED BY (IF ANY), THE MITRE CORPORATIO
 AGENTS, AND EMPLOYEES, DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTY THAT
 THE USE OF THE INFORMATION THEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY IMPLIED WARRANTIES OF MERCHANTABILITY OR
 FITNESS FOR A PARTICULAR PURPOSE.
+
+## Licence
+
+Apache License 2.0 (`LICENSE`). MITRE ATT&CK content is used under MITRE's terms (see `NOTICE`). Plans that drew on
+public detection material credit it in `attackhunt/data/credits/<ID>.json`; those sources keep their own licences.
