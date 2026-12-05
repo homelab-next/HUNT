@@ -36,7 +36,7 @@ platform = "IaaS"
 
 [[steps]]
 platform = "IaaS"
-look = "Connections from instances and containers to the link-local metadata address: process, user, container. Build a per-image baseline of which processes call it."
+look = "Connections from instances and containers to the metadata service, including its IPv6 address or DNS name where it has one: process, user, container. Build a per-image baseline of which processes call it."
 suspicious = "A first-seen caller: shell, curl, wget, an interpreter one-liner, a package install script, or a pod that has no need for node credentials."
 carry = "Instance, process chain, user, container, time."
 basis = "ref:splunk:7f2e1a9a-1e8e-4d2e-8b7c-5f2c3d6a9b21"
@@ -80,3 +80,21 @@ basis = "writer"
 confirm = "An unexpected process or a forged request obtained metadata credentials or secrets, or the role's credentials appear in use away from the instance."
 refute = "The caller is a known SDK, agent or bootstrap step for that image and all use of the role comes from the instance doing its usual operations."
 open = "Metadata access is unusual but no use is seen. Revoke the role's sessions if the caller cannot be explained, and watch the provider log for the old keys."
+
+[[evasion]]
+defeats = 1
+how = "The request is made from a process that normally calls the metadata service, by injecting into it or reusing the same interpreter."
+gap = true
+needs = "Request paths per process, from content or host tracing that records them."
+
+[[evasion]]
+defeats = 5
+how = "The returned credentials are used only from the instance itself, so addresses match."
+still_seen = "Calls by the role that the workload has never made, in the provider audit log."
+module = "cloud-service-enumeration"
+
+[[evasion]]
+defeats = 3
+how = "The forged request hides the address behind redirects, other encodings or a name that resolves to it."
+still_seen = "The public-facing application process connecting to the metadata service where its history shows no such call or path."
+module = "network-connection-creation"

@@ -49,7 +49,7 @@ basis = "writer"
 
 [[steps]]
 platform = "macOS"
-look = "User-assisted routes: disk images or archives whose instructions tell the user to drag a script into Terminal or to open it by the context menu; scripts with document-like double extensions."
+look = "User-assisted routes: disk images or archives whose instructions tell the user to drag a script into Terminal or to open it by the context menu (older releases); scripts with document-like double extensions."
 suspicious = "Shell or osascript activity right after mounting a downloaded image."
 carry = "Image, lure, commands run."
 basis = "ref:hearth:H054"
@@ -65,3 +65,27 @@ basis = "writer"
 confirm = "Quarantine or assessment was defeated for code the user did not knowingly choose, or that code then behaves maliciously."
 refute = "The user or developer states why, the file is their own or a known signed tool, and nothing unusual follows."
 open = "The file has no flag and no removal is recorded. Establish its origin and signature and watch its behaviour."
+
+[[evasion]]
+defeats = 1
+how = "The file is fetched or unpacked by a tool that never sets quarantine, so there is nothing to remove."
+still_seen = "First run of an unfamiliar, unsigned program from a user-writable path or mounted volume."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "The attribute is removed by direct system calls from a script or program, without running xattr."
+still_seen = "Where extended attribute changes are collected, removal of the quarantine attribute and its process."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The user is told to paste a command that fetches and runs the code, so no downloaded file is ever assessed."
+still_seen = "A shell under Terminal fetching content and starting an interpreter or new program."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The payload is signed and notarised, so it passes assessment without any bypass."
+gap = true
+needs = "Origin and reputation of the file and its developer identity, with behaviour telemetry after first run."

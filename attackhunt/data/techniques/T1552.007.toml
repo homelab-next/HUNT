@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "Secrets or credential-bearing logs were read by an identity or source with no such role, or a read secret is then used elsewhere."
 refute = "The caller is a known controller, pipeline or operator acting as it always does, or a change record covers it."
 open = "A shared or broad service account made the reads. Tie them to a pod or user by source address; rotate if that fails."
+
+[[evasion]]
+defeats = 1
+how = "A new workload is created that mounts or imports the secrets, so the identity never reads them through the API."
+still_seen = "Pod creation records referencing secrets the creator or image has no history with."
+module = "pod-creation"
+
+[[evasion]]
+defeats = 2
+how = "A controller's own token is used from inside the pod that normally holds it, with a matching client string."
+gap = true
+needs = "Process telemetry inside that pod, to tell the controller's requests from another process's."
+
+[[evasion]]
+defeats = 1
+how = "Secrets are fetched one by one by name over a long period instead of listed."
+still_seen = "An identity's set of distinct secret names growing beyond its history, where audit retention is long enough."
+module = "application-log-content"

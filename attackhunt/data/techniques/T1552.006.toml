@@ -76,3 +76,21 @@ basis = "writer"
 confirm = "A search or tool for GPP passwords with no authorised purpose, or an account stored in SYSVOL used from an unexpected source after such reads."
 refute = "Reads are normal policy processing or a known backup or scanner, or an administrator confirms a clean-up search."
 open = "Exposed passwords exist and reading cannot be ruled out. Remove the files, rotate the passwords and watch those accounts."
+
+[[evasion]]
+defeats = 2
+how = "The attacker's own code or a non-Windows client reads the files, so no search command or script log appears."
+still_seen = "5145 reads of preference XML names by account and source, where share auditing is on."
+module = "network-share-access"
+
+[[evasion]]
+defeats = 4
+how = "Policy files are read from a domain member's local cached copy, with no new access to SYSVOL."
+still_seen = "Where object auditing covers the local policy history folder, reads by a user process."
+module = "file-access"
+
+[[evasion]]
+defeats = 4
+how = "Only one or two files are read, at a normal pace, and decoys are avoided."
+still_seen = "Use of an exposed account from a host or time it has no history of."
+module = "logon-session-creation"

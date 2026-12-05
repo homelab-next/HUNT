@@ -58,3 +58,21 @@ basis = "writer"
 confirm = "An identity searched or exported messages for secrets with no authority, or a secret posted there is used from a new source afterwards."
 refute = "A registered compliance or archive application or an approved discovery request accounts for the access."
 open = "Access volume is odd but terms and items are not logged. Check the content reached for secrets and rotate any found."
+
+[[evasion]]
+defeats = 1
+how = "No telling search terms are used; channels are paged through slowly and matched elsewhere."
+still_seen = "History retrieval across channels beyond the identity's usual set, where read requests are logged."
+module = "application-log-content"
+
+[[evasion]]
+defeats = 1
+how = "Only a few messages are read from the user's own session or local client cache."
+gap = true
+needs = "Per-message read logs, or endpoint file access records for the client's cache."
+
+[[evasion]]
+defeats = 2
+how = "An already approved integration's token is reused, so nothing new is installed."
+still_seen = "That application's identity acting from a new address or reading in a new pattern."
+module = "user-account-authentication"
