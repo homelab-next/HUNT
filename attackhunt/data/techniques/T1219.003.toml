@@ -1,0 +1,60 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone attached an IP KVM or similar hardware to one of our machines to control it remotely below the reach of the operating system's own remote access records."
+benign = "Server rooms use KVM over IP and management controllers by design, recorded in the asset inventory. Docks, switches, USB headsets, capture cards and desk KVM switches create new keyboard, mouse and display devices. A new device matters when it is on an unexpected machine, matches no issued hardware and nobody at the desk knows it."
+blind = "Hardware can be configured to copy ordinary keyboard, mouse and monitor identifiers. Without device-installation records nothing shows on the host. Devices with their own mobile link are not on our network. Management controllers built into servers are not USB attachments and need their own logs."
+next = ["T1200", "T1078", "T1219.002", "T1091"]
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Device installation records (Security 6416 where PnP auditing is on, DriverFrameworks-UserMode 2003) for new USB storage, keyboard, mouse and monitor devices; compare vendor, product and serial with issued hardware."
+suspicious = "Keyboard, mouse and virtual drive arriving together, identifiers naming PiKVM or TinyPilot, or a new monitor identity on a laptop that stays in one place."
+carry = "Device IDs, serial, host, time, logged-on user."
+basis = "analytic:AN0446"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory of present devices and display identifiers across the fleet; stack by vendor and product and read the rare ones."
+suspicious = "A device or monitor identity seen on one or two hosts, particularly remote workers' company laptops."
+carry = "Rare identifiers, hosts, assigned users."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Behaviour around the attach time: logons and unlocks, input-driven activity, source network of the machine, and whether the assigned person was working there."
+suspicious = "A company laptop active while its owner is elsewhere, or a remote worker's device that never moves and has a second small device beside it on the same network."
+carry = "Activity times, network details, HR contact."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Kernel and udev messages for new USB devices, and paths or device names tied to KVM software (tinypilot, /opt/tinypilot-privileged)."
+suspicious = "A new input or mass storage gadget on a server outside a maintenance visit."
+carry = "Device IDs, serial, time, rack and visitor record."
+basis = "analytic:AN0447"
+
+[[steps]]
+platform = "macOS"
+look = "USB hardware enumeration for new keyboard, serial or display devices; compare with issued accessories."
+suspicious = "An unidentified keyboard or composite device that appears and stays, or an unfamiliar external display on a machine used remotely."
+carry = "Device identifiers, host, user, time."
+basis = "analytic:AN0448"
+
+[disposition]
+confirm = "A device that provides remote input or display is found attached with no asset record or approval, or its user cannot account for it."
+refute = "The identifiers match issued docks, switches or approved data centre equipment, and its owner shows it."
+open = "Identifiers are generic and the machine is remote. Ask for the device to be shown or the laptop returned, inspect ports physically and watch the account."

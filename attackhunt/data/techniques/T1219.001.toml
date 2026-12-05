@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone opened a tunnel through a code editor or IDE's remote development service to run commands and move files on a host from outside our network."
+benign = "Developers use remote tunnels and IDE gateways to reach their own workstations and build hosts: signed editor from the normal install path, their own corporate account, working hours, on machines where development is expected. Remote extensions over SSH to internal servers are not a vendor tunnel. Ask the user and compare with who has used it before."
+blind = "Traffic is TLS to a large vendor service, so commands and files are not visible on the network. Activity through a tunnel looks like the editor's own child processes. A renamed binary evades name matching. The sign-in account lives with the provider and may not appear on the host."
+next = ["T1059.001", "T1059.004", "T1105", "T1543.002", "T1567", "T1219.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Processes named code, code-tunnel or devtunnel with tunnel or host arguments (code tunnel, tunnel service install, --accept-server-license-terms), including copies outside the editor's install folder. Stack by user and host."
+suspicious = "A standalone editor CLI downloaded to Temp, Downloads or a public folder; started by a script, document or remote shell; on a server or a non-developer's machine."
+carry = "Path, hash, signer, command line, parent, user."
+basis = "analytic:AN0375"
+
+[[steps]]
+platform = "Windows"
+look = "Name lookups and connections to *.tunnels.api.visualstudio.com and *.devtunnels.ms, by process and host, against the set of hosts that used them before."
+suspicious = "A first-time host or process, long-lived sessions, or use outside the user's hours."
+carry = "Host, process, domain, tunnel subdomain, first and last time, bytes."
+basis = "analytic:AN0375"
+
+[[steps]]
+platform = "Windows"
+look = "Persistence and children: the tunnel installed as a service or logon item, and shells or tools started beneath the editor server process."
+suspicious = "Discovery, credential access or file staging under a tunnel nobody on this host asked for."
+carry = "Persistence entry, child command lines, files touched."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "code or code-cli run with tunnel arguments, JetBrains remote development server processes (remote-dev-server.sh), writes to ~/.vscode-cli/code_tunnel.json, and the resulting connections."
+suspicious = "Tunnel started by a web or service account, from /tmp or /dev/shm, under nohup or a systemd unit, on a production server."
+carry = "Account, binary, command line, parent, unit file, destinations."
+basis = "analytic:AN0376"
+
+[[steps]]
+platform = "macOS"
+look = "Creation of ~/.vscode-cli/code_tunnel.json, code or JetBrains processes with tunnel or remote arguments, LaunchAgents that start them, and connections to the tunnel domains."
+suspicious = "A tunnel profile on a non-developer's Mac, or one started by a script or installer rather than from the editor."
+carry = "User, file time, launch item, command line, domains."
+basis = "analytic:AN0377"
+
+[disposition]
+confirm = "A tunnel the host's user did not create or that signs in with an account that is not theirs or the organisation's, especially with shell activity or file transfer under it."
+refute = "The user confirms the tunnel, it uses their approved account on a development machine, and the child processes match their work."
+open = "The tunnel is real but the sign-in account is unknown. Stop it, preserve the profile and logs, and confirm the account with the user and the provider's records if you have them."

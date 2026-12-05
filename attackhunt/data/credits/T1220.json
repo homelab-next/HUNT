@@ -1,0 +1,32 @@
+{
+ "technique": "T1220",
+ "references": [
+  {
+   "id": "sigma:06ce37c2-61ab-4f05-9ff5-b1a96d18ae32",
+   "source": "SigmaHQ/sigma",
+   "name": "WMIC Loading Scripting Libraries",
+   "author": "Roberto Rodriguez (Cyb3rWard0g), OTR (Open Threat Research)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/image_load/image_load_wmic_remote_xsl_scripting_dlls.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:9e50a8b3-dd05-4eb8-9153-bdb6b79d50b0",
+   "source": "SigmaHQ/sigma",
+   "name": "Msxsl.EXE Execution",
+   "author": "Timur Zinniatullin, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_msxsl_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:787e9dd0-4328-11ec-a029-acde48001122",
+   "source": "splunk/security_content",
+   "name": "WMIC XSL Execution via URL",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/wmic_xsl_execution_via_url.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

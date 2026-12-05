@@ -1,0 +1,22 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is using legitimate remote access software, a developer tunnel or remote control hardware as an interactive command channel into our hosts."
+benign = "Helpdesk and vendor support tools, developers' remote work in their editor, and data centre KVM units are all legitimate. Each should have an owner, an approved product, a known account or tenant and a record of who connects. Establish which of those exists before treating the channel as hostile."
+blind = "An approved tool driven from a stolen operator account looks normal on the host. Relayed encrypted sessions hide content. Remote services built into the operating system (RDP, SSH, VNC under remote services) are separate hunts. Hardware attached to an unmanaged machine may never be recorded."
+next = ["T1566.004", "T1105", "T1021.001", "T1021.005", "T1572", "T1133"]
+
+[[triage]]
+if = "the channel is an editor or IDE's remote feature: code tunnel or devtunnel processes, JetBrains remote development back ends, a tunnel profile file in a user's home, or connections to *.devtunnels.ms or *.tunnels.api.visualstudio.com. Carry: host, user, binary path, command line, the account the tunnel signed in with, first time seen"
+then = "T1219.001"
+
+[[triage]]
+if = "the channel is desktop support or remote management software: AnyDesk, TeamViewer, ScreenConnect, VNC or similar installed or run as a process or service, with traffic to the vendor's relay or a self-hosted one. Carry: product, signer, install source, tenant or remote ID, relay address, session times"
+then = "T1219.002"
+
+[[triage]]
+if = "the control comes through hardware: a new USB keyboard, mouse, storage or display device that suggests an IP KVM (PiKVM, TinyPilot or an unnamed one), input while nobody is at the machine, or a small unknown device on the network beside a workstation. Carry: device vendor and product IDs, serial, display identifiers, host, attach time, who has physical access"
+then = "T1219.003"
+
+[disposition]
+confirm = "A remote access channel exists that IT did not provide and the user did not knowingly request from a verified party, or an approved one was operated with no ticket or by an unrecognised account or source."
+refute = "The tool or device, its account or tenant and its sessions match an approved support or development arrangement that its owner confirms."
+open = "The channel is present but no session or operator can be identified. Block or detach it, keep its files and logs, and interview the user about calls, messages and visitors."

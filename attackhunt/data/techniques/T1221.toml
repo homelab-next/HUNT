@@ -1,0 +1,61 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone sent or planted a document that fetches a remote template or object when opened, bringing in macro or exploit content the delivered file did not contain."
+benign = "Organisations point documents at templates on internal file servers or intranet sites, and add-ins and cloud storage make Office connect out all day. A moved or retired template server leaves old documents calling it. Look at who authored the document, where the reference points, and what loaded in response."
+blind = "TLS hides what was fetched. A document opened off-network or in a web viewer leaves no endpoint record. A server may answer only chosen targets, so a later fetch returns nothing. A reference used only to capture authentication (forced authentication) executes nothing."
+next = ["T1566.001", "T1204.002", "T1187", "T1059.001", "T1203", "T1137.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+why = "The delivered document and cached template are needed to prove the reference."
+
+[[steps]]
+platform = "Windows"
+look = "Connections and name lookups by winword, excel, powerpnt and other document viewers shortly after a file opens; remove the vendor's service domains and stack the rest by destination."
+suspicious = "A rare or newly registered domain or bare address, a request for .dotm, .dot or other template content, or WebDAV or SMB to an outside host."
+carry = "Document name and path, destination, URL, user, time."
+basis = "analytic:AN1564"
+
+[[steps]]
+platform = "Windows"
+look = "Inspect suspect files: in Open XML, relationship files such as word/_rels/settings.xml.rels with TargetMode External; in RTF, the template control word."
+suspicious = "An attachedTemplate, OLE object or frame pointing to an internet address, in a file that arrived from outside."
+carry = "Target address, relationship type, file hash, sender."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Children of the document viewer after the fetch: shells, script hosts, mshta, rundll32, msdt or the equation editor."
+suspicious = "Any interpreter spawned by a viewer, or by a helper it started, following an external request."
+carry = "Process tree, command lines, files written."
+basis = "analytic:AN1564"
+
+[[steps]]
+platform = "Windows"
+look = "Handler abuse: values set under HKCR\\ms-msdt\\ and msdt.exe started from an Office process."
+suspicious = "msdt launched by a document viewer, or the protocol handler key written."
+carry = "Command line, registry writer, patch level."
+basis = "ref:sigma:2d9403d5-7927-46b7-8216-37ab7c9ec5e3"
+
+[[steps]]
+platform = "Windows"
+look = "Spread: the same destination or document hash across mail, file shares and other hosts."
+suspicious = "Several recipients of near-identical files calling the same server."
+carry = "Recipient list, who opened, who fetched."
+basis = "writer"
+
+[disposition]
+confirm = "A document of outside or unknown origin carries an external reference to an unrecognised server and the viewer fetched it, particularly with child processes or dropped files after."
+refute = "The reference points to an organisation-owned template location, the document's author is known and nothing unusual ran."
+open = "The server no longer answers and the content is unknown. Check Office security settings and the cached files, block the address and watch the host."
