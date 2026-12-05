@@ -18,7 +18,7 @@ basis = "analytic:AN1579"
 
 [[steps]]
 platform = "Containers"
-look = "Create or patch on roles and clusterroles that already have bindings."
+look = "Create or patch on roles and clusterroles that already have bindings, and new clusterroles carrying an rbac.authorization.k8s.io/aggregate-to- label."
 suspicious = "Added wildcards, secrets read, pods/exec, or the bind, escalate or impersonate verbs on a harmless-sounding role."
 carry = "Role, old and new rules, actor."
 basis = "writer"
@@ -41,3 +41,27 @@ basis = "writer"
 confirm = "A binding or role edit outside the pipeline gives wide rights to a subject nobody owns, or the subject then reads secrets or creates pods."
 refute = "The object matches a reviewed manifest or an operator's documented requirement, applied by the expected identity."
 open = "The change came from a shared admin credential. Trace the credential's source and hold the subject under watch."
+
+[[evasion]]
+defeats = 1
+how = "The subject is added to a group, outside the cluster, that is already bound to a wide role, so no binding changes."
+still_seen = "Where audit logging is retained, later requests record the user's groups: look for identities newly arriving with a privileged group."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 1
+how = "Rights are added through a new cluster role that aggregates into one already bound, so no binding names the actor or subject."
+still_seen = "Where request bodies are recorded, the creation of a cluster role carrying an aggregation label and its rules."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 1
+how = "The change is committed to the manifests or chart so the delivery pipeline applies it under its own identity."
+gap = true
+needs = "Version control history and review records of the manifests, with who authored and approved each permission change."
+
+[[evasion]]
+defeats = "all"
+how = "The grant is written directly to the datastore or through a control plane host, bypassing the API server."
+gap = true
+needs = "Control plane host and datastore access auditing, or periodic snapshots of effective permissions to compare."

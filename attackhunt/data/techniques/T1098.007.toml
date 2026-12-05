@@ -80,3 +80,27 @@ basis = "writer"
 confirm = "An unrequested addition to a privileged or remote-access group, by an unexpected actor, or followed by use of that privilege."
 refute = "A request, policy or identity workflow explains actor, member and group, and removal happens as planned."
 open = "The actor is a service or shared account. Find the session that drove it and watch the added member."
+
+[[evasion]]
+defeats = 2
+how = "The account joins an unremarkable group that is itself nested inside a privileged one."
+still_seen = "Where account management auditing is on, the addition to the nested group is still recorded; resolve each changed group's effective privilege."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 3
+how = "Membership is changed through directory or system APIs, so no recognised command runs."
+still_seen = "Where account management auditing is on, the member-added records on the host or domain controller."
+module = "user-account-modification"
+
+[[evasion]]
+defeats = 4
+how = "Group files are edited directly instead of using the account tools."
+still_seen = "Where a file watch covers /etc/group and /etc/gshadow, the write and the writing process."
+module = "file-modification"
+
+[[evasion]]
+defeats = "all"
+how = "Membership is altered by directory replication abuse or offline database edits that raise no membership event."
+gap = true
+needs = "Directory replication metadata or periodic effective-membership snapshots to compare."

@@ -105,3 +105,21 @@ basis = "ref:hearth:H270"
 confirm = "The fetched content contains or decodes to the next destination, and an unexpected process goes there."
 refute = "The process is a known product reading its own published configuration and connecting to its vendor."
 open = "The fetch and a new destination follow each other but the page cannot be read. Collect it and the binary's decoding logic."
+
+[[evasion]]
+defeats = 1
+how = "The pointer is fetched once, cached and acted on much later, so no short fetch-then-connect sequence appears."
+still_seen = "The onward destination still has to be contacted: rarity across hosts and first-seen date where connection records are retained."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 1
+how = "The read and the onward connection are made from a browser or another process that normally uses these services."
+gap = true
+needs = "Decrypted request detail tied to the originating script, extension or injected code, or memory inspection of the process."
+
+[[evasion]]
+defeats = 2
+how = "The pointer is encrypted or hidden inside ordinary-looking content, so the response does not look like an address."
+still_seen = "Where proxy records exist, an unexpected host or process requesting the same single object that few others request."
+module = "network-traffic-content"

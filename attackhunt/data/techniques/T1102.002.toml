@@ -102,3 +102,27 @@ basis = "ref:hearth:M036"
 confirm = "A process with no legitimate reason exchanges data with a service in a command and response pattern, with local execution matching it."
 refute = "The process is an approved client or integration using the organisation's own tenant, and its activity matches its documented function."
 open = "Content is encrypted and the process is plausible. Inspect traffic if permitted, collect the binary and memory, and check whether the token or tenant is yours."
+
+[[evasion]]
+defeats = 1
+how = "Code runs inside a browser or the service's own client, so the process-to-service pairing is normal."
+gap = true
+needs = "Process injection or extension evidence, and decrypted requests showing which account or tenant is used."
+
+[[evasion]]
+defeats = 2
+how = "Polling is irregular, very infrequent or tied to user activity, with small transfers."
+still_seen = "Where connection records are retained, a first-seen or rare process-to-service pairing does not depend on rhythm."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 3
+how = "Actions are performed inside the implant and delayed, so no child process lines up with the traffic."
+still_seen = "The unexpected process still exchanges data with the service; stack process and service across hosts."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 4
+how = "The token is kept only in memory or inside an encrypted configuration."
+gap = true
+needs = "Decrypted request detail with account or tenant identity, or a memory capture of the process."

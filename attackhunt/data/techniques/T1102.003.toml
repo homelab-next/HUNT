@@ -83,3 +83,21 @@ basis = "analytic:AN1602"
 confirm = "Changes in what an unexpected process reads from the service are followed by execution or other actions, with no upload to that service."
 refute = "The poller is a known application or script with an owner, and what it does after reading is documented."
 open = "Polling is regular but nothing has followed yet. Retrieve the polled object and watch the process."
+
+[[evasion]]
+defeats = 2
+how = "Instructions are acted on long after the content changes, or at a fixed later time."
+still_seen = "The repeated reads by an unexpected process remain, where process-to-connection records exist."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = 2
+how = "Instructions are carried out inside the process with no new child, file or destination."
+gap = true
+needs = "API-level or memory evidence from the polling process, and the history of the polled object."
+
+[[evasion]]
+defeats = 1
+how = "The reading is done by a browser or an approved feed or chat client."
+gap = true
+needs = "Decrypted request detail naming the account or object read, plus extension or injection evidence."
