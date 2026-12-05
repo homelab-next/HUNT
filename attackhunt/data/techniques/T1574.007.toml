@@ -85,3 +85,21 @@ basis = "analytic:AN0011"
 confirm = "A command resolved to a planted file through an altered or writable PATH, and that file does something the real command would not."
 refute = "The folder and file belong to a developer tool or product installed by its owner."
 open = "PATH or a lookalike file is present but never executed. Preserve the file, trace its writer and watch for a call."
+
+[[evasion]]
+defeats = 1
+how = "PATH is left alone: the file is put in a folder that already comes early in it and is writable."
+still_seen = "Creation of a new executable or script with a command's name in a PATH folder by an unexpected writer, where file creation in those folders is recorded."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The planted file passes the call on to the real command, so output and results look normal."
+still_seen = "The real command starting as a child of the same-named file outside its usual folder, where process records carry full image and parent paths."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "The shadowed name is not a common system command but a tool or helper that only one script, job or application calls."
+still_seen = "An executable newly written to a writable PATH folder and then run by a privileged job or another user, whatever its name."
+module = "process-creation"

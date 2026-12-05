@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "An executable at a prefix path was run by a service or shortcut that intended another program."
 refute = "The intended binary runs, or the prefix file is a known product's own with no part in the path."
 open = "A prefix file exists but has not run. Quarantine it, quote the path and trace who wrote it."
+
+[[evasion]]
+defeats = 3
+how = "The planted program starts the intended one with the original arguments, so the service or shortcut appears to work."
+still_seen = "The service manager's direct child is the prefix file and the intended program runs below it, where process records keep parents and full paths."
+module = "process-creation"
+
+[[evasion]]
+defeats = 5
+how = "Weak paths are found by reading the registry or service settings from the attacker's own code, with no listing command to record."
+still_seen = "The later write of an executable at a candidate prefix path, where file creation is recorded there."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The file is left waiting for an ordinary reboot or update restart, long after it was written and with no forced restart."
+still_seen = "The executable already present at the candidate path, with its file creation record where still retained."
+module = "file-creation"

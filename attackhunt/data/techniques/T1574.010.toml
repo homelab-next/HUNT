@@ -63,3 +63,21 @@ basis = "writer"
 confirm = "A service binary was replaced by a party outside the product's update path and the new file differs in publisher or behaviour."
 refute = "The change matches a vendor update or deployment, with a valid signature."
 open = "The file changed but the writer is unknown. Compare with a clean install and examine the binary before the service next starts."
+
+[[evasion]]
+defeats = 1
+how = "The swap is done through a process that passes for an installer or updater, or inside a normal patch window."
+still_seen = "A hash and publisher for the service binary that differ from the vendor's release and from peer hosts, where file details are inventoried."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 2
+how = "The new file copies the product's name, version details and timestamps, so a casual comparison looks right."
+still_seen = "A changed hash and a missing or different signature against earlier inventory; forged version fields and times do not restore the original hash."
+module = "file-metadata"
+
+[[evasion]]
+defeats = 3
+how = "The original binary is put back once the replacement has run."
+still_seen = "The write or rename records for both swaps, and a service start whose recorded image hash differs from the file now on disk, where hashes are captured at execution."
+module = "process-creation"

@@ -85,3 +85,27 @@ basis = "analytic:AN1210"
 confirm = "An unexplained library is being forced into programs, or a preload setting appeared with no package or change to own it."
 refute = "The library and setting belong to a known product, verified by package or signature, consistent across hosts."
 open = "The setting names a file that is absent or the variable appeared once. Check for hidden files from trusted media and trace the writer."
+
+[[evasion]]
+defeats = 1
+how = "The system-wide preload entry is not touched: the variable is set for one program through a user's start file, a unit drop-in or a wrapper script."
+still_seen = "The write to that start file, drop-in or script naming the variable and a library path, where writes to those locations are recorded."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The variable is handed straight to one new process by its parent and is never written to a file or shown on a command line."
+still_seen = "The process mapping a library that no package owns, if maps are collected while it runs; the process environment may show the variable too, unless the program cleared it."
+module = "process-metadata"
+
+[[evasion]]
+defeats = 3
+how = "The library takes the name and folder of a packaged one, or a library that programs already load is replaced, so no setting changes."
+still_seen = "The write to the library by something other than the package manager, where those folders are watched, and a hash that does not match the package's."
+module = "file-modification"
+
+[[evasion]]
+defeats = "all"
+how = "A rootkit loaded this way hides its file, its preload entry and its mapping from every tool running on the host."
+gap = true
+needs = "Disk or memory images examined from outside the running system, or file write records shipped off the host before the library loaded."

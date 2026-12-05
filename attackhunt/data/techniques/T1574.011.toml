@@ -80,3 +80,27 @@ basis = "analytic:AN1195"
 confirm = "A service key was rewritten by a principal that should not control services and the new value led, or would lead, to unrecognised code running under the service's account."
 refute = "The writer is an elevated installer, update or management tool, the target is its signed file, and other hosts show the same change."
 open = "The value differs from the baseline but no write record survives. Examine the target file, key permissions and key write time, and fix weak permissions either way."
+
+[[evasion]]
+defeats = 1
+how = "The value is changed just long enough for one start and then restored, falling between configuration snapshots."
+still_seen = "The service manager or service host starting a command that no current service value names, where process creation is recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 2
+how = "The key is written directly by the attacker's own program, so no registry tool or cmdlet command line exists."
+still_seen = "The registry write record naming the writing process and account, only where auditing or monitoring covers the service keys."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 5
+how = "The new value is a library loaded into a service host, so no unusual child process appears."
+still_seen = "A service host loading an unfamiliar or unsigned library, where library loads are recorded."
+module = "module-load"
+
+[[evasion]]
+defeats = 1
+how = "The write is made where service keys are not audited and the value is restored before any snapshot, and the payload is not run while collection is on."
+gap = true
+needs = "Registry auditing or monitoring on the service keys that was in place at the time of the write."
