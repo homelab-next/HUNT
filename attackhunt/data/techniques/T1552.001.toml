@@ -107,3 +107,21 @@ basis = "analytic:AN0856"
 confirm = "A process or user with no ownership of the files searched or read them, or a secret from them was then used from an unusual place."
 refute = "The reader is the owning application, a sanctioned scanner or backup job, or the owner confirms the search and no new use of the secrets appears."
 open = "A search ran but whether it found secrets, or they were used, is unknown. Repeat the search yourself, list exposed secrets, rotate them and watch for use."
+
+[[evasion]]
+defeats = 1
+how = "Searching is done by the intruder's own code or an editor, so no search word appears on a command line."
+still_seen = "Where file access auditing covers the stores, one process reading several unrelated applications' secret files."
+module = "file-access"
+
+[[evasion]]
+defeats = 3
+how = "Whole directories are copied or archived and searched elsewhere."
+still_seen = "Archive or copy commands over home, configuration or share trees."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "A few known files are read by the program that normally opens them."
+gap = true
+needs = "Records of the secrets' later use, from the systems that accept them; the read itself looks normal."

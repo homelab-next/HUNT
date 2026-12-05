@@ -81,3 +81,27 @@ basis = "writer"
 confirm = "A session is used from an origin or client the user cannot explain while their own sign-in explains only the first, particularly with data access or persistence changes."
 refute = "Both origins are the user's devices or their organisation's gateways, and device identifiers and the user's account of travel agree."
 open = "Only address differs, with no device or client detail. Revoke sessions if the account is sensitive and watch for the same origin on other users."
+
+[[evasion]]
+defeats = 1
+how = "The cookie is replayed through a proxy on the user's own machine, so address and client match."
+gap = true
+needs = "Endpoint process and network records from the user's device."
+
+[[evasion]]
+defeats = 2
+how = "The user agent is copied and the exit is near the user, so client and country look unchanged."
+still_seen = "One session identifier seen from a second network owner, where session identifiers are recorded."
+module = "web-credential-usage"
+
+[[evasion]]
+defeats = 1
+how = "The sign-in itself passes through an intercepting server that then uses the session, so no second origin appears."
+still_seen = "A sign-in from a network the user has never used, such as a hosting provider."
+module = "user-account-authentication"
+
+[[evasion]]
+defeats = 5
+how = "The session only reads and changes nothing, leaving no new method, grant or rule."
+still_seen = "Read and download records for the session, where the service logs them."
+module = "application-log-content"

@@ -74,3 +74,21 @@ basis = "writer"
 confirm = "History belonging to others, or searched for secrets, is read by a user or process with no reason, or an exposed credential is used afterwards."
 refute = "The reader is the file's owner recalling a command, or a known backup or collection job reading whole home directories."
 open = "A read is seen without knowing what was matched or copied. Check the file for secrets, rotate those, and review the session."
+
+[[evasion]]
+defeats = 1
+how = "History files are matched by wildcard or swept up with a whole home directory, so no history file is named."
+still_seen = "Where access auditing covers them, one process opening history files, particularly several users'."
+module = "file-access"
+
+[[evasion]]
+defeats = 1
+how = "The user's own shell built-ins list the history in the session already held."
+gap = true
+needs = "Terminal input or session recording; no separate process or foreign file read occurs."
+
+[[evasion]]
+defeats = 4
+how = "The path is built at run time or found by wildcard, so the file name and the property do not appear in the command line."
+still_seen = "Script block records of the executed code, where script logging is on."
+module = "script-execution"

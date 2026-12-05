@@ -102,3 +102,21 @@ basis = "writer"
 confirm = "A key was searched out, copied or exported by an account or process with no reason to, or used from a new place afterwards."
 refute = "The owning application, a renewal job, backup or PKI change explains the access, and the key did not leave its normal places."
 open = "Access is seen but not whether the content was taken. For an unexplained reader, rotate the key, remove its trust entries and watch for its use."
+
+[[evasion]]
+defeats = 1
+how = "Keys are found by content or by copying whole folders, with no key extension in any command."
+still_seen = "Where auditing covers key paths, reads by a process that does not own the key."
+module = "file-access"
+
+[[evasion]]
+defeats = 4
+how = "A running SSH agent or key service is used to sign, so the key file is never read."
+gap = true
+needs = "Agent socket access records, or authentication logs on target hosts tied to the originating process."
+
+[[evasion]]
+defeats = 7
+how = "The key is used from its owner's usual host, so no new source appears."
+still_seen = "Public key logons for the fingerprint at times or to targets unlike the owner's, where fingerprints are logged."
+module = "user-account-authentication"

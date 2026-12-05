@@ -70,3 +70,21 @@ basis = "writer"
 confirm = "A registry search or export for credentials with no owner or task behind it, or followed by use of an account whose secret was stored there."
 refute = "The reader is a known scanner, installer or the owning application, or an administrator confirms checking a specific value."
 open = "Only a broad query is seen and the output cannot be traced. List the secrets that were readable and watch those accounts."
+
+[[evasion]]
+defeats = 1
+how = "The registry is read through the API or script objects without reg.exe or password words."
+still_seen = "Where auditing is set on the sensitive keys, 4663 from a process that does not own them."
+module = "windows-registry-key-access"
+
+[[evasion]]
+defeats = 5
+how = "Remote reading goes through management instrumentation instead of the remote registry pipe."
+still_seen = "A network logon from the source host on each target read."
+module = "logon-session-creation"
+
+[[evasion]]
+defeats = 2
+how = "Whole keys or hives are exported or copied and searched on another system."
+still_seen = "Export, save or shadow copy commands, where command lines are recorded."
+module = "process-creation"
