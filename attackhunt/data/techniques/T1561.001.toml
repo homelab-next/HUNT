@@ -1,0 +1,119 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone overwrote or erased the contents of storage devices so the data cannot be recovered through the device."
+benign = "Decommissioning, secure erase before disposal, imaging, new disk preparation and remote wipe of lost or retired devices are routine. Check the asset record, ticket, operator and whether the target was a spare or a live system disk."
+blind = "The host may die before sending its records. Writes through a legitimate or abused driver may show only the driver load. Cloud volume deletion and file-by-file destruction are other techniques. Block devices without access auditing record nothing."
+next = ["T1561.002", "T1485", "T1490", "T1529", "T1072", "T1078"]
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "drive-modification"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Processes opening \\\\.\\PhysicalDriveN or volumes for writing, and diskpart clean all or format with overwrite passes."
+suspicious = "An unknown binary or script doing so on a server or many workstations."
+carry = "Binary, hash, account, drives, time."
+basis = "analytic:AN0882"
+
+[[steps]]
+platform = "Windows"
+look = "Driver loads and new driver services that give raw disk access, such as RawDisk or a partition tool's driver."
+suspicious = "A signed disk driver on hosts with no such product, dropped just before the load."
+carry = "Driver hash, signer, installer process, hosts."
+basis = "analytic:AN0882"
+
+[[steps]]
+platform = "Windows"
+look = "Managed device wipe actions in the device management audit."
+suspicious = "Many devices wiped by one administrator in a short time, or from a new source."
+carry = "Actor, source, device list; check the account for takeover."
+basis = "ref:splunk:c3f48aa9-878e-443f-8889-e42a11a9bea9"
+
+[[steps]]
+platform = "Linux"
+look = "dd, shred, wipe, blkdiscard or writes from other programs to /dev/sd*, /dev/nvme* or mapped volumes."
+suspicious = "Input from /dev/zero or /dev/urandom to a mounted disk, run remotely or from a script on several hosts."
+carry = "Command, user, session source, device."
+basis = "analytic:AN0883"
+
+[[steps]]
+platform = "macOS"
+look = "diskutil eraseDisk, zeroDisk, secureErase, randomDisk or asr restore with erase."
+suspicious = "Run outside imaging, against the system or user data volume."
+carry = "Command, parent, user, device."
+basis = "analytic:AN0884"
+
+[[steps]]
+platform = "Network Devices"
+look = "Privileged logins followed by erase of flash or nvram in command accounting."
+suspicious = "An unknown source or account, or the same commands on many devices."
+carry = "Account, source, commands, devices."
+basis = "analytic:AN0885"
+
+[[steps]]
+platform = "Windows"
+look = "How it spreads: new Group Policy scripts, scheduled tasks or deployment jobs carrying the same file."
+suspicious = "A binary pushed domain-wide shortly before hosts fail."
+carry = "Policy or job, author, target hosts."
+basis = "writer"
+
+[disposition]
+confirm = "Live storage was overwritten or erased without authority, or tooling to do so was staged across hosts."
+refute = "The target, operator and time match an approved erase or rebuild."
+open = "Damage or a suspicious driver is seen but not the actor. Image what remains and hunt the same file and driver elsewhere before they run."

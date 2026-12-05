@@ -1,0 +1,58 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone destroyed disk contents or the structures needed to read them, to make systems or data unavailable."
+benign = "Decommissioning, reimaging, disk replacement, lab rebuilds and device resets erase disks on purpose: match each to an asset ticket, the account and the schedule."
+blind = "A wiped host often loses its own records; rely on what was forwarded before, and on other hosts. Firmware damage, file deletion and encryption for ransom are other techniques."
+next = ["T1485", "T1486", "T1490", "T1495", "T1529", "T1021.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "drive-access"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "helpful"
+platform = "Network Devices"
+
+[[triage]]
+if = "data areas are overwritten or zeroed: files and volumes hold zeros or random bytes, long raw writes, full-format or erase-contents commands"
+then = "T1561.001"
+
+[[triage]]
+if = "boot record, partition table or file system metadata is damaged: the system will not boot or volumes vanish while much data remains"
+then = "T1561.002"
+
+[disposition]
+confirm = "Disks were erased or made unbootable by someone with no approved reason, or on many systems together."
+refute = "The erase matches decommissioning or rebuild records."
+open = "Hosts are unreadable and cause unknown. Isolate peers, preserve a disk image and check which sectors are damaged."

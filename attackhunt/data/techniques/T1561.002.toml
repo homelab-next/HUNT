@@ -1,0 +1,102 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone damaged boot records, partition tables or file system structures so that systems cannot boot or volumes cannot be read."
+benign = "Installers, imaging, disk managers, encryption products, recovery and backup agents write boot sectors and partition tables. Look for a signed known tool, an install or rebuild ticket, and one planned host rather than many at once."
+blind = "The reboot may be the first sign and local logs may be unreadable. Raw sector writes are recorded only by some drivers or sensors, and a raw read alone proves nothing. Boot implants that keep the system running are a different technique."
+next = ["T1561.001", "T1490", "T1529", "T1542.003", "T1485", "T1021.002"]
+
+[[evidence]]
+id = "drive-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "drive-access"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "drive-modification"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Raw access to \\Device\\Harddisk0\\DR0 by processes outside System32."
+suspicious = "A script, temporary or unknown binary touching the boot disk."
+carry = "Process, hash, hosts, time."
+basis = "ref:splunk:7b83f666-900c-11ec-a2d9-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Raw volume access and writes to volume metadata, with driver loads and forced reboots following."
+suspicious = "Raw handles from an unsigned program, then shutdown or crash."
+carry = "Binary, driver, reboot command."
+basis = "ref:splunk:a85aa37e-9647-11ec-90c5-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "diskpart clean or delete partition, and PowerShell Clear-Disk or Remove-Partition."
+suspicious = "Run from scripts, remote sessions or on servers with no rebuild planned."
+carry = "Command, script file, account."
+basis = "ref:hearth:H222"
+
+[[steps]]
+platform = "Linux"
+look = "dd writes to the start of a disk, sgdisk --zap-all, wipefs, parted or fdisk changes on in-use disks."
+suspicious = "Run by a non-administrator session or across many hosts."
+carry = "Command, user, source, device."
+basis = "analytic:AN0828"
+
+[[steps]]
+platform = "macOS"
+look = "diskutil partitionDisk or eraseVolume, and writes to the EFI partition."
+suspicious = "Outside OS installation or imaging."
+carry = "Command, parent, user."
+basis = "analytic:AN0829"
+
+[[steps]]
+platform = "Network Devices"
+look = "format flash: or format disk after privilege escalation, in command accounting."
+suspicious = "Unplanned, from an unusual source, repeated across devices."
+carry = "Account, source, device list."
+basis = "analytic:AN0830"
+
+[disposition]
+confirm = "Disk structures were overwritten by an unapproved process, or hosts failed to boot after one ran."
+refute = "The change matches installation, imaging or recovery work."
+open = "A raw access is seen without confirmed damage. Compare the boot sector and partition table with a known-good copy before the next reboot and back them up."
