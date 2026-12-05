@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone used msiexec.exe to run their code, by installing a remote or unwanted package, calling a DLL, or abusing elevated installation."
+benign = "Software deployment, self-updaters and users install packages all day, often quietly. These come from the management agent or a vendor host, run signed packages cached under the Windows Installer folder, appear on many hosts and register a product. Uninstalls and repairs call msiexec with product codes. Installers legitimately run scripts as custom actions. Check package signer, source, requester and spread."
+blind = "What a package's custom actions do is visible only through their child processes and files. Code run inside msiexec starts nothing. A package from a local path with a plausible name looks ordinary. Installs driven through programming interfaces may show only the service's activity. The package is often deleted afterwards."
+next = ["T1218.011", "T1548.002", "T1105", "T1546.016", "T1543.003", "T1204.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "msiexec command lines (4688) with /i or /package and an http, https or UNC source, often with /q or /qn."
+suspicious = "Quiet install from an IP address, file-sharing or first-seen host; a package named with another extension; started by an office program, browser, shell or script."
+carry = "Source URL or share, package hash, parent, user."
+basis = "ref:sigma:8150732a-0c9d-4a99-82b9-9efb9b90c40c"
+
+[[steps]]
+platform = "Windows"
+look = "DLL calls: msiexec /y (register) and /z (unregister) with a DLL path."
+suspicious = "A DLL outside Program Files and Windows, particularly user, temporary or ProgramData folders, or a parent that is not an installer."
+carry = "DLL path and hash, parent."
+basis = "ref:sigma:6f4191bb-912b-48a8-9ce7-682769541e6d"
+
+[[steps]]
+platform = "Windows"
+look = "Network and modules: connections or DNS lookups by msiexec.exe, and unsigned modules it loads."
+suspicious = "Public destinations that are not a vendor's; a connection followed by a module load or child."
+carry = "Destination, module hashes."
+basis = "analytic:AN0445"
+
+[[steps]]
+platform = "Windows"
+look = "Children of msiexec, including its -Embedding custom action processes: shells, powershell, rundll32, discovery tools, service or task creation."
+suspicious = "An install that runs encoded commands, whoami, net or a binary from Temp."
+carry = "Command lines, files dropped, persistence made."
+basis = "ref:sigma:4a2a2c3e-209f-4d01-b513-4155a540b469"
+
+[[steps]]
+platform = "Windows"
+look = "Installer events in the Application log (MsiInstaller, such as 11707 for success) for product name and user; compare new products across the estate."
+suspicious = "A product seen on one host, with no publisher or a generic name, installed by a user outside deployment."
+carry = "Product name and code, package path, time."
+basis = "evidence:application-log-content"
+
+[[steps]]
+platform = "Windows"
+look = "AlwaysInstallElevated set to 1 under SOFTWARE\\Policies\\Microsoft\\Windows\\Installer in both HKLM and HKCU, and installs by standard users."
+suspicious = "A user-launched package whose actions run as SYSTEM."
+carry = "Policy state, package, SYSTEM children."
+basis = "writer"
+
+[disposition]
+confirm = "A package or DLL run through msiexec came from an untrusted source or did things no legitimate installer needs, with no one accountable for it."
+refute = "Package signature, source, product and spread match approved software or a deployment record, and child activity fits installation."
+open = "The package is unavailable and children look mixed. Recover it from the installer cache or source and examine its actions before closing."

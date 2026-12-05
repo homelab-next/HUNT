@@ -1,0 +1,32 @@
+{
+ "technique": "T1036.003",
+ "references": [
+  {
+   "id": "car:CAR-2013-05-009",
+   "source": "mitre-attack/car",
+   "name": "Running executables with same hash and different names",
+   "author": "MITRE",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/mitre-attack/car/blob/1b922fe1527d956e222a99473472e594f10f610b/analytics/CAR-2013-05-009.yaml",
+   "commit": "1b922fe1527d956e222a99473472e594f10f610b"
+  },
+  {
+   "id": "sigma:36480ae1-a1cb-4eaa-a0d6-29801d7e9142",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Defense Evasion Via Binary Rename",
+   "author": "Matthew Green @mgreen27, Ecco, James Pemberton @4A616D6573, oscd.community, Andreas Hunkeler (@Karneades)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_renamed_binary.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f5d19838-41b5-476c-98d8-ba8af4929ee2",
+   "source": "SigmaHQ/sigma",
+   "name": "LOL-Binary Copied From System Directory",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_susp_copy_system_dir_lolbin.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

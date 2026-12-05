@@ -1,0 +1,41 @@
+{
+ "technique": "T1218.007",
+ "references": [
+  {
+   "id": "sigma:4a2a2c3e-209f-4d01-b513-4155a540b469",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious MsiExec Embedding Parent",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_msiexec_embedding.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:6f4191bb-912b-48a8-9ce7-682769541e6d",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Msiexec Execute Arbitrary DLL",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_msiexec_execute_dll.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:8150732a-0c9d-4a99-82b9-9efb9b90c40c",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Msiexec Quiet Install From Remote Location",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_msiexec_install_remote.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:e9d05aa2-32f0-411b-930c-5b8ca5c4fcee",
+   "source": "splunk/security_content",
+   "name": "Windows MSIExec Spawn Discovery Command",
+   "author": "Michael Haag, Nasreddine Bencherchali, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_msiexec_spawn_discovery_command.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

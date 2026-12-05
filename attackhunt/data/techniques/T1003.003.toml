@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone copied or read the domain database ntds.dit, from a live domain controller or a backup of one, to take every account's password hashes."
+benign = "Domain controller backups, system state jobs and hypervisor snapshots create shadow copies constantly, by named products under service accounts in set windows. Administrators run ntdsutil for maintenance and build install-from-media sets before promoting a controller, with a change record. Check the schedule, the account, the output location and whether the file stayed in protected backup storage."
+blind = "Copies taken from virtual disks, hypervisor snapshots or backup media leave nothing on the controller. Raw volume reads avoid file auditing. Hash retrieval through directory replication (DCSync) never touches the file and is a different technique. Offline extraction cannot be seen."
+next = ["T1003.006", "T1003.002", "T1003.004", "T1560.001", "T1021.002", "T1550.002"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "volume-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "service-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-share-access"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "On controllers: ntdsutil with ifm, create full, snapshot or mount; activate instance ntds (also abbreviated ac i ntds); PowerShell Get-ADDBAccount."
+suspicious = "Any run outside a planned promotion or maintenance, output in Temp, PerfLogs, ProgramData or a share."
+carry = "Command, account, output folder, session source."
+basis = "ref:sigma:a58353df-af43-4753-bad0-cd83ef35eef5"
+
+[[steps]]
+platform = "Windows"
+look = "Shadow copy creation: vssadmin create shadow, wmic shadowcopy, diskshadow, PowerShell, and volume shadow records with no matching command."
+suspicious = "A copy on a controller outside the backup schedule, by an interactive or remote account, deleted soon after."
+carry = "Time, creator, shadow volume path."
+basis = "analytic:AN1611"
+
+[[steps]]
+platform = "Windows"
+look = "Taking the files: copy or esentutl /y /vss from a shadow volume or symbolic link to it; reg save HKLM\\SYSTEM; wbadmin backing up or recovering NTDS."
+suspicious = "ntds.dit and the SYSTEM hive handled together by a shell or script."
+carry = "Command lines, destinations, account."
+basis = "ref:atomic:T1003.003"
+
+[[steps]]
+platform = "Windows"
+look = "New files named ntds.dit, or large database files and registry hives under other names, outside the NTDS folder and backup targets; archives of them."
+suspicious = "Created by cmd, powershell, esentutl or an unknown program, then compressed, moved or deleted."
+carry = "Path, size, hash, writer."
+basis = "ref:sigma:11b1ed55-154d-4e82-8ad7-83739298f720"
+
+[[steps]]
+platform = "Windows"
+look = "Remote operation: network logons and share access to the controller, services or scheduled tasks created just before, files pulled over ADMIN$ or C$."
+suspicious = "The above run by a remote execution tool from a workstation or non-management server."
+carry = "Source host, account, files transferred."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Backups: who read, restored or copied domain controller backup and virtual disk files."
+suspicious = "A restore or copy to an unusual host by an account outside backup duty."
+carry = "Account, backup set, destination."
+basis = "writer"
+
+[disposition]
+confirm = "The database or a copy of it was produced or read outside sanctioned backup or promotion work. Treat every domain credential as exposed."
+refute = "The activity is the backup product or a recorded maintenance task, run by its usual account, with output kept in controlled storage."
+open = "A shadow copy or ntdsutil run is unexplained and the file's fate unknown. Search for the output and transfers, and plan a staged credential reset if it cannot be ruled out."

@@ -1,0 +1,41 @@
+{
+ "technique": "T1218.011",
+ "references": [
+  {
+   "id": "sigma:5cdb711b-5740-4fb2-ba88-f7945027afac",
+   "source": "SigmaHQ/sigma",
+   "name": "Rundll32 UNC Path Execution",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_rundll32_unc_path.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:cdc8da7d-c303-42f8-b08c-b4ab47230263",
+   "source": "SigmaHQ/sigma",
+   "name": "Rundll32 Internet Connection",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/network_connection/net_connection_win_rundll32_net_connections.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e593cf51-88db-4ee1-b920-37e89012a3c9",
+   "source": "SigmaHQ/sigma",
+   "name": "Potentially Suspicious Rundll32 Activity",
+   "author": "juju4, Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_rundll32_susp_activity.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:e79a9e79-eb72-4e78-a628-0e7e8f59e89c",
+   "source": "SigmaHQ/sigma",
+   "name": "DLL Call by Ordinal Via Rundll32.EXE",
+   "author": "Florian Roth (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules-threat-hunting/windows/process_creation/proc_creation_win_rundll32_by_ordinal.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone brought a tool or payload into the environment from outside, using the command channel, a built-in downloader, a transfer client or a sync service."
+benign = "Browsers, updaters, package managers, deployment agents, build jobs and administrators download executables all day. These use known signed processes, a short list of vendor or internal hosts, steady paths and the same file hash across many machines. A user fetching an installer leaves a browser history and a ticket or install. What stands out is the pairing of a rare process, a rare source and a file that then runs."
+blind = "A tool pushed inside an existing encrypted command channel or typed in as text shows only as a new file. Content over TLS is unreadable. Files written to memory only leave no creation record. Copies between internal hosts belong to lateral tool transfer. Appliances and hypervisors often log little of what is written."
+next = ["T1570", "T1059.001", "T1197", "T1140", "T1204.002", "T1567.002", "T1219"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-flow"
+need = "required"
+platform = "Network Devices"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Network Devices"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Network Devices"
+
+[[steps]]
+platform = "Windows"
+look = "Built-in downloaders by command line: certutil with urlcache or verifyctl and a URL, bitsadmin /transfer, Start-BitsTransfer, curl.exe, Invoke-WebRequest, WebClient, MpCmdRun.exe -DownloadFile, finger."
+suspicious = "Any of these new to the host or user, a bare IP or first-seen domain, output to Public, ProgramData, Temp or AppData."
+carry = "URL or address, output path, parent chain, user."
+basis = "ref:sigma:19b08b1c-861d-4e75-a1ef-ea0c1baf202b"
+
+[[steps]]
+platform = "Windows"
+look = "Per process, outbound connections and DNS names followed within a short time by an executable, script, DLL or archive written by that process."
+suspicious = "An office program, script host, shell, system utility or unsigned binary doing it; a file extension that does not match its content."
+carry = "Process, destination, file hash, size, path."
+basis = "analytic:AN0165"
+
+[[steps]]
+platform = "Windows"
+look = "New executables arriving without a download command: written by remote tools, RDP drive redirection, sync clients, or decoded after arrival; note the mark of origin (Zone.Identifier) where present."
+suspicious = "A first-seen hash in a user or staging folder written by a remote access program or sync client, then run."
+carry = "Writer, hash, origin mark, first run time."
+basis = "evidence:file-creation"
+
+[[steps]]
+platform = "Linux"
+look = "curl, wget, scp, sftp, tftp, rsync, finger and package installs from URLs; files they create, especially in /tmp, /var/tmp and /dev/shm, and later chmod +x."
+suspicious = "Run by a web or database user, cron or a fresh session; output piped to a shell; source not a known repository; file run or hidden soon after."
+carry = "Command, uid, source, hash, what ran."
+basis = "analytic:AN0166"
+
+[[steps]]
+platform = "macOS"
+look = "curl, nscurl, wget or osascript starting connections, then files in /tmp, /Users/Shared or user Library folders."
+suspicious = "Download by a script or app that has no updater role, removal of the quarantine attribute, then execution."
+carry = "Process, parent, URL, file, signature."
+basis = "analytic:AN0167"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell and host service logs for wget or curl, and uploaded files in datastores or /tmp."
+suspicious = "Any outbound fetch from a hypervisor, or a new executable or script, outside patching by the usual administrator."
+carry = "Host, account, source, file, session origin."
+basis = "analytic:AN0168"
+
+[[steps]]
+platform = "Network Devices"
+look = "Command logs for copy or fetch from tftp, ftp, http or scp; large flows into the device; new files in flash and firmware write messages."
+suspicious = "A transfer from an address that is not the management or image server, or at no change window."
+carry = "Device, command, source, file name and hash."
+basis = "analytic:AN0169"
+
+[disposition]
+confirm = "A file fetched by an unexpected process or from an unknown source is malicious or an attack tool, or was run by someone with no reason to have it."
+refute = "Source, process and file match an update, deployment or known user task, with a valid signature or matching vendor hash, seen widely."
+open = "The connection or file is seen but not both, or the file is gone. Retrieve it, check proxy records for size and URL, and see what ran afterwards."

@@ -1,0 +1,107 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone copied or renamed a legitimate system or administration program so that rules and people watching for its name miss what it does."
+benign = "Installers and products bundle copies of interpreters and tools under their own names, in their own folders, signed and identical across hosts. Version suffixes (python3.11), multi-call binaries and hard links give one file several names. Vendors ship files whose internal name never matched the file name. Developers copy tools into build folders. Confirm hash, signer, path spread and who made the copy."
+blind = "Tools without embedded version names, such as most Linux and macOS binaries, are found only by hash, and a one-byte change defeats that. Edited metadata hides the original name. A copy made before logging began shows only when run. A renamed tool that never runs is invisible to process records."
+next = ["T1036.005", "T1036.004", "T1218", "T1059", "T1569.002", "T1003.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Process records where the embedded original file name differs from the name on disk, for shells, script hosts, rundll32, PsExec, archivers, dump and transfer tools."
+suspicious = "cmd, powershell, rundll32, rclone, procdump or PsExec running under another name, particularly a system-like or document-like one."
+carry = "Both names, path, hash, parent, command line."
+basis = "analytic:AN0012"
+
+[[steps]]
+platform = "Windows"
+look = "Same hash under several names or paths, and system binaries running outside System32, SysWOW64 or their install folder."
+suspicious = "A Microsoft or known tool hash executing from Users, ProgramData, Temp or Public, or from few hosts under an odd name."
+carry = "Hash, all names and paths, hosts, first seen."
+basis = "ref:car:CAR-2013-05-009"
+
+[[steps]]
+platform = "Windows"
+look = "The copy itself: copy, Copy-Item, xcopy or robocopy taking files out of System32, SysWOW64 or WinSxS, and new executables in writable folders."
+suspicious = "A copy of a system tool made by a script or shell, then run within minutes and sometimes deleted."
+carry = "Source and destination, creator, later runs."
+basis = "ref:sigma:f5d19838-41b5-476c-98d8-ba8af4929ee2"
+
+[[steps]]
+platform = "Windows"
+look = "Command lines that fit a known tool under an unknown name: its distinctive switches and arguments."
+suspicious = "Encoded-command, archive-with-password, urlcache or remote-service switches given to a program whose name does not offer them."
+carry = "Command line, binary hash, what it did."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "execve records whose binary's hash matches bash, sh, python, nc or curl but with another name or path (/tmp, /dev/shm, hidden folders); cp or mv of /bin and /usr/bin files."
+suspicious = "A shell or network tool renamed to look like a daemon or kernel thread, run by cron or a service user."
+carry = "Path, hash, copier, parent, connections."
+basis = "analytic:AN0014"
+
+[[steps]]
+platform = "macOS"
+look = "Exec events for copies of osascript, bash, zsh, curl or python under other names or outside system paths; match by hash and signing identifier."
+suspicious = "An Apple-signed binary running from a user, shared or temporary folder, or with a signing identifier unlike its name."
+carry = "Path, identifier, hash, parent, user."
+basis = "analytic:AN0013"
+
+[disposition]
+confirm = "A renamed or relocated legitimate tool was run to do something its user had no reason to, or by a process that placed it there to avoid notice."
+refute = "The copy belongs to an identified product or build, present across hosts, with expected signer, path and behaviour."
+open = "The mismatch is real but its activity is unclear. Collect the file, its creator and command history, and compare with the vendor's release."

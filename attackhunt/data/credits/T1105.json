@@ -1,0 +1,32 @@
+{
+ "technique": "T1105",
+ "references": [
+  {
+   "id": "sigma:19b08b1c-861d-4e75-a1ef-ea0c1baf202b",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious Download Via Certutil.EXE",
+   "author": "Florian Roth (Nextron Systems), Jonhnathan Ribeiro, oscd.community, Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_certutil_download.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:35a05c60-9012-49b6-a11f-6bab741c9f74",
+   "source": "SigmaHQ/sigma",
+   "name": "Wget Creating Files in Tmp Directory",
+   "author": "Joseliyo Sanchez, @Joseliyo_Jstnk",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/file_event/file_event_lnx_wget_download_file_in_tmp_dir.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:46123129-1024-423e-9fae-43af4a0fa9a5",
+   "source": "SigmaHQ/sigma",
+   "name": "File Download Via Windows Defender MpCmpRun.EXE",
+   "author": "Matthew Matchen",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_mpcmdrun_download_arbitrary_file.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone decoded, decompressed, decrypted or reassembled hidden content on a host to recover a payload or instructions before using it."
+benign = "Software installers, backup jobs, configuration management and developers decode base64, unpack archives and decrypt secrets constantly, with fixed scripts, parents and paths. Mail and certificate handling uses certutil and openssl legitimately. Users open password protected archives from colleagues. The signal is the chain: content from outside or in an odd place, decoded into something executable or piped to an interpreter, then run."
+blind = "Decoding done inside a malware process or interpreter memory starts no tool and writes no file. Custom encoders are not matched by name. Shell pipelines may show only parts. Archive passwords and file contents are not logged. Script text needs script logging."
+next = ["T1027", "T1105", "T1059.001", "T1059.004", "T1204.002", "T1553"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "script-execution"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "helpful"
+platform = "ESXi"
+
+[[evidence]]
+id = "file-creation"
+need = "helpful"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "certutil with decode or decodehex (also under another file name), and its input and output files."
+suspicious = "Decoding into exe, dll, script or archive in Temp, ProgramData, AppData or Public; input posing as a certificate or text file that was just downloaded."
+carry = "Input and output hashes, parent, user."
+basis = "ref:splunk:bfe94226-8c10-11eb-a4b3-acde48001122"
+
+[[steps]]
+platform = "Windows"
+look = "Script decoding: FromBase64String, decompression streams, -bxor loops, in command lines or script block logs."
+suspicious = "Decoded bytes written to disk, loaded as an assembly or passed to Invoke-Expression, from a parent that is not management tooling."
+carry = "Decoded content, destination, parent chain."
+basis = "evidence:script-execution"
+
+[[steps]]
+platform = "Windows"
+look = "Reassembly and unpacking: copy /b or type joining parts, expand or extrac32, archivers with a password."
+suspicious = "Several small or oddly named fragments joined into an executable; extraction from a mail or download folder followed by execution."
+carry = "Parts, result hash, what ran it."
+basis = "analytic:AN0767"
+
+[[steps]]
+platform = "Windows"
+look = "Chain around the decode: how the input arrived and whether the output ran, loaded or was set to persist, within minutes."
+suspicious = "Download, decode, execute and delete by one process tree."
+carry = "Source, timeline, hashes, persistence."
+basis = "analytic:AN0767"
+
+[[steps]]
+platform = "Linux"
+look = "base64 -d, openssl enc -d, gzip, tar, xxd -r or perl and python one-liners, especially piped to sh or bash or run just after curl or wget."
+suspicious = "Run by a web or service user, cron or a new session; output in /tmp or /dev/shm made executable; an encoded blob in the command line itself."
+carry = "Command line, decoded content, uid, parent."
+basis = "ref:sigma:ba592c6d-6888-43c3-b8c6-689b8fe47337"
+
+[[steps]]
+platform = "macOS"
+look = "base64 (-d or -D), openssl, plutil or defaults used to pull encoded data, and osascript or a shell consuming the result."
+suspicious = "Decode of a file from Downloads or a mounted image, or of a stored preference value, then execution."
+carry = "Source of data, decoded content, process tree."
+basis = "analytic:AN0769"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell history and logs for base64, openssl, tar or gzip applied to newly uploaded files."
+suspicious = "Unpacking in /tmp or a datastore followed by running the result, outside a patch task."
+carry = "Host, account, files, commands after."
+basis = "writer"
+
+[disposition]
+confirm = "Hidden content was turned into an executable, script or command that is malicious or that no known software or task explains."
+refute = "The decode is part of an identified installer, job or developer task, and the output is the expected data or a signed file."
+open = "The decode is seen but input and output are gone. Recover them from disk, backup or script logs, and review what that process tree did next."
