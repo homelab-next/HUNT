@@ -1,0 +1,89 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran a program with no visible window, or on a surface the user cannot see, so its activity goes unnoticed."
+benign = "Management agents, scheduled maintenance, logon scripts and updaters hide windows constantly; test frameworks and PDF renderers run browsers headless. Judge by parent, script location, content and whether the same line runs across many hosts from a known product."
+blind = "Windows hidden by API calls, or created on another desktop, leave no command-line sign. Services run without windows by nature and are not covered. Terminal multiplexers hide shells with no distinctive trace beyond the process."
+next = ["T1059.001", "T1219", "T1185", "T1053.005"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-metadata"
+need = "helpful"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "PowerShell with -WindowStyle Hidden or its short forms, and script block text asking for a hidden window; cmd start /b or /min."
+suspicious = "Combined with encoded text, downloads or a script in a user-writable path, or a parent that is an office program, browser or archive tool."
+carry = "Full command, parent chain, user, script."
+basis = "ref:sigma:313fbb0a-a341-4682-848d-6d6f8c4fab7c"
+
+[[steps]]
+platform = "Windows"
+look = "conhost.exe with --headless launching another program."
+suspicious = "conhost --headless starting a shell or interpreter, especially from a shortcut, run key or task."
+carry = "Child command, launcher, user."
+basis = "ref:splunk:d5039508-998d-4cfc-8b5e-9dcd679d9a62"
+
+[[steps]]
+platform = "Windows"
+look = "Browsers started with --headless or --remote-debugging- options."
+suspicious = "Spawned by a script or unknown binary, using the user's real profile, downloading files or contacting unusual hosts."
+carry = "Command line, parent, profile path, destinations."
+basis = "ref:sigma:ef9dcfed-690c-4c5d-a9d1-482cd422225c"
+
+[[steps]]
+platform = "Windows"
+look = "Registry changes that push console or application windows off screen (Console key window position values)."
+suspicious = "Positions far outside any display, set just before script activity."
+carry = "Key, values, writing process."
+basis = "analytic:AN0360"
+
+[[steps]]
+platform = "Linux"
+look = "Graphical or interactive programs started against a virtual or other display (Xvfb, a DISPLAY that is not the user's), and detached screen, tmux or nohup shells."
+suspicious = "Virtual display or detached shell on a host or account with no reason, running browsers, remote control or unknown binaries."
+carry = "Command, display, user, parent, uptime."
+basis = "analytic:AN0361"
+
+[[steps]]
+platform = "macOS"
+look = "Info.plist or launch plist edits adding LSUIElement, LSBackgroundOnly or apple.awt.UIElement."
+suspicious = "Keys added to an app after installation, or in a new unsigned app in a user folder."
+carry = "Plist, app path, signer, writer."
+basis = "analytic:AN0362"
+
+[[steps]]
+platform = "macOS"
+look = "open with -j or -g, and osascript that hides application windows, run from scripts."
+suspicious = "A hidden launch of a remote-access or collection tool by a downloaded script."
+carry = "Command, target app, parent chain."
+basis = "writer"
+
+[disposition]
+confirm = "A hidden process runs unrecognised code, reaches unexplained destinations or drives the user's browser."
+refute = "The launcher and hidden program belong to a known product, test system or admin job."
+open = "Hidden execution with a legitimate binary and unclear purpose. Recover the script and watch its connections."

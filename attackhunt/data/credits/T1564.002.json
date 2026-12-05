@@ -1,0 +1,41 @@
+{
+ "technique": "T1564.002",
+ "references": [
+  {
+   "id": "atomic:T1564.002",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Hide Artifacts: Hidden Users",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1564.002/T1564.002.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:b22a5b36-2431-493a-8be1-0bae56c28ef3",
+   "source": "SigmaHQ/sigma",
+   "name": "Hidden User Creation",
+   "author": "Daniil Yugoslavskiy, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/macos/process_creation/proc_creation_macos_create_hidden_account.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:c2c76b77-32be-4d1f-82c9-7e544bdfe0eb",
+   "source": "SigmaHQ/sigma",
+   "name": "Potential Suspicious Activity Using SeCEdit",
+   "author": "Janantha Marasinghe",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_secedit_execution.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:f8aebc67-a56d-4ec9-9fbe-7b0e8b7b4efd",
+   "source": "SigmaHQ/sigma",
+   "name": "Hiding User Account Via SpecialAccounts Registry Key",
+   "author": "Nasreddine Bencherchali (Nextron Systems), frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_special_accounts.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  }
+ ]
+}

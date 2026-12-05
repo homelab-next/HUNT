@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone marked files or folders as hidden, or named them to be skipped by normal listings, to conceal tools or data."
+benign = "Version control, editors, package managers and shells create dot files and folders everywhere. Installers and Windows set hidden or system attributes on their own files; some vendor scripts run attrib on their components. Users toggle Explorer's show-hidden option. Known creator, expected path and many hosts alike point to these."
+blind = "Attributes set by API or archive extraction show no command. Files hidden before retention appear only in a live listing that includes hidden items. Alternate data streams and extended attributes belong to sibling techniques."
+next = ["T1564.004", "T1036.005", "T1547.001", "T1059.001"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "attrib.exe with +h or +s, and PowerShell that sets a Hidden or System attribute on a file or folder."
+suspicious = "Targets under ProgramData, AppData, Temp, Public or removable drives, especially scripts and executables; run by a script host or office program."
+carry = "Command line, target path, parent chain, user, file hash."
+basis = "ref:sigma:4281cb20-2994-4580-aa63-c8b86d019934"
+
+[[steps]]
+platform = "Windows"
+look = "Files and directories with hidden plus system attributes under user-writable roots, listed on hosts and stacked by path."
+suspicious = "A random-looking or product-imitating folder on few hosts holding binaries or scripts with no installer record."
+carry = "Path, attributes, creation time, writer, hashes."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Explorer settings under CurrentVersion\\Explorer\\Advanced: Hidden and ShowSuperHidden values changed."
+suspicious = "Changed by a script or unexpected process to stop hidden or system files showing, close to new file drops."
+carry = "Value, writing process, user, time."
+basis = "ref:sigma:5a5152f1-463f-436b-b2f5-8eceb3964b42"
+
+[[steps]]
+platform = "Linux"
+look = "New files and directories whose name starts with a dot in /tmp, /var/tmp, /dev/shm, /etc, /usr and service web roots."
+suspicious = "A dot name outside what the package manager owns, holding an executable or script, or made by a service account."
+carry = "Path, owner, creating process, mode, hash."
+basis = "ref:atomic:T1564.001"
+
+[[steps]]
+platform = "Linux"
+look = "Commands that execute from, or copy into, a dot-named directory; mv or cp renaming a binary to a dot name."
+suspicious = "Execution from a hidden directory in a temporary or memory-backed path, followed by network activity or persistence."
+carry = "Command, process tree, destinations, persistence entry."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "chflags hidden and SetFile -a V commands; new dot files in home folders and library paths."
+suspicious = "Hiding applied to an app, script or launch item just downloaded or created, by a shell child of a browser, installer or script."
+carry = "Target path, parent process, user, quarantine attribute."
+basis = "ref:splunk:51c43b7b-e406-45d2-9bad-5c67f07e6528"
+
+[[steps]]
+platform = "macOS"
+look = "Files with the hidden flag set (ls -lO) or dot-named executables that a launch agent, daemon or login item points to."
+suspicious = "Persistence running a hidden file in a user-writable folder."
+carry = "Plist path, program, flags, hash."
+basis = "analytic:AN0093"
+
+[disposition]
+confirm = "A hidden item with no owner holds code or collected data, or is run by persistence."
+refute = "A package, installer, tool or the user created it and its content matches."
+open = "The item is hidden and unexplained but inert. Recover its content, find the writer and watch for execution."

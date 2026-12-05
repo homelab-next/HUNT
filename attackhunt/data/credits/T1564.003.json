@@ -1,0 +1,32 @@
+{
+ "technique": "T1564.003",
+ "references": [
+  {
+   "id": "sigma:313fbb0a-a341-4682-848d-6d6f8c4fab7c",
+   "source": "SigmaHQ/sigma",
+   "name": "Suspicious PowerShell WindowStyle Option",
+   "author": "frack113, Tim Shelton (fp AWS)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/powershell/powershell_script/posh_ps_susp_windowstyle.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:ef9dcfed-690c-4c5d-a9d1-482cd422225c",
+   "source": "SigmaHQ/sigma",
+   "name": "Browser Execution In Headless Mode",
+   "author": "Nasreddine Bencherchali (Nextron Systems)",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_browsers_chromium_headless_exec.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:d5039508-998d-4cfc-8b5e-9dcd679d9a62",
+   "source": "splunk/security_content",
+   "name": "Windows ConHost with Headless Argument",
+   "author": "Michael Haag, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_conhost_with_headless_argument.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

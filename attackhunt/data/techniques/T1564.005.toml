@@ -1,0 +1,87 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone keeps files in a concealed file system, partition or container that normal file listings on the host do not show."
+benign = "Recovery and vendor partitions, disk encryption containers, snap and container loop mounts, installer disk images and virtualisation disks are all common. Compare the layout with the build image for that model and the tool that owns each mount."
+blind = "A file system implemented inside malware, in raw sectors or a single blob, creates no mount or partition record; only disk forensics finds it. Firmware storage is out of reach of host logs."
+next = ["T1542.003", "T1014", "T1564.006", "T1006"]
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "firmware-modification"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Disk and partition layout per host compared with the build image: unallocated space, extra or unlettered partitions, partitions of unknown type."
+suspicious = "A new or resized partition with no deployment record, or high-entropy data in space that should be empty."
+carry = "Offsets, sizes, type, when it appeared."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Processes opening raw disk or volume device paths, diskpart scripts, and new storage or file system driver service keys."
+suspicious = "Raw writes by a program that is not backup, encryption or disk tooling; an unknown file system driver."
+carry = "Process, driver path, signer, registry key."
+basis = "analytic:AN1271"
+
+[[steps]]
+platform = "Windows"
+look = "Large fixed-size files with no recognisable format that a process updates in place for long periods."
+suspicious = "An opaque file in system or ProgramData folders written by an unsigned binary."
+carry = "Path, size, writer, entropy."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "mount, losetup (note -o offsets) and device mapper commands, and loop or mapper entries in the mount table."
+suspicious = "A loop device at an offset into a disk or odd file, mounts under hidden or temporary paths, no fstab or package owner."
+carry = "Backing file or device, mount point, user, time."
+basis = "analytic:AN1272"
+
+[[steps]]
+platform = "Linux"
+look = "Changes to fstab, mount units and crypttab, and partition editing tools run outside provisioning."
+suspicious = "A persistent mount added for a concealed container or reserved blocks."
+carry = "Entry, editor, backing storage."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "hdiutil attach (note -nomount, -nobrowse) and diskutil apfs addVolume or partition commands."
+suspicious = "Volumes attached so they do not show in Finder, from images in user or temporary folders, by scripts."
+carry = "Image path, options, parent chain."
+basis = "analytic:AN1273"
+
+[disposition]
+confirm = "A concealed volume or container holds tools or collected data, or is used by an unexplained process."
+refute = "It matches the vendor layout, encryption or product that owns it."
+open = "Unexplained disk areas or blobs with no readable content. Image the disk for forensic analysis."

@@ -1,0 +1,41 @@
+{
+ "technique": "T1564.001",
+ "references": [
+  {
+   "id": "atomic:T1564.001",
+   "source": "redcanaryco/atomic-red-team",
+   "name": "Atomic tests: Hide Artifacts: Hidden Files and Directories",
+   "author": "Red Canary and contributors",
+   "licence": "MIT",
+   "url": "https://github.com/redcanaryco/atomic-red-team/blob/a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6/atomics/T1564.001/T1564.001.yaml",
+   "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6"
+  },
+  {
+   "id": "sigma:4281cb20-2994-4580-aa63-c8b86d019934",
+   "source": "SigmaHQ/sigma",
+   "name": "Hiding Files with Attrib.exe",
+   "author": "Sami Ruohonen",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_attrib_hiding_files.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:5a5152f1-463f-436b-b2f5-8eceb3964b42",
+   "source": "SigmaHQ/sigma",
+   "name": "Displaying Hidden Files Feature Disabled",
+   "author": "frack113",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/registry/registry_set/registry_set_hide_file.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:51c43b7b-e406-45d2-9bad-5c67f07e6528",
+   "source": "splunk/security_content",
+   "name": "MacOS Hidden Files and Directories",
+   "author": "Raven Tait, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/macos_hidden_files_and_directories.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

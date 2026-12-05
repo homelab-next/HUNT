@@ -1,0 +1,94 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone created or changed an account so it does not appear on the login screen or in ordinary user lists."
+benign = "System and service accounts are hidden by design. Management and remote support agents may create a hidden admin account, sometimes with a trailing dollar sign, and administrators hide their own management accounts. The same name across the fleet, made by a known deployment, supports this."
+blind = "A dollar suffix hides from some listings only. Accounts made offline or before retention show only by direct enumeration. Directory or cloud address-list hiding is not covered here."
+next = ["T1136.001", "T1098", "T1021.001", "T1078.003"]
+
+[[evidence]]
+id = "user-account-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "user-account-metadata"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "Writes to Winlogon\\SpecialAccounts\\UserList under HKLM SOFTWARE: a value named for an account set to 0 (registry events or reg add command lines)."
+suspicious = "Any such value for an account not part of a known management product, especially an administrator."
+carry = "Account name, writing process, user, logon ID, host."
+basis = "ref:sigma:f8aebc67-a56d-4ec9-9fbe-7b0e8b7b4efd"
+
+[[steps]]
+platform = "Windows"
+look = "Account creation (4720, net user /add) for names ending in $ on non-computer accounts, and their group additions (4732)."
+suspicious = "A new local user ending in $ added to Administrators or Remote Desktop Users, near the UserList change."
+carry = "Name, SID, creator, groups, first logon."
+basis = "ref:atomic:T1564.002"
+
+[[steps]]
+platform = "Windows"
+look = "secedit exports or imports that change logon rights, such as denying or granting local or Remote Desktop logon for the account."
+suspicious = "Policy imported from a temporary folder by an account not doing configuration management."
+carry = "INF file, command line, rights changed."
+basis = "ref:sigma:c2c76b77-32be-4d1f-82c9-7e544bdfe0eb"
+
+[[steps]]
+platform = "Linux"
+look = "Greeter settings: files under /var/lib/AccountsService/users with SystemAccount=true, display manager hidden-user lists, org.gnome.login-screen changes."
+suspicious = "A recently created login-capable account marked as a system account or hidden, outside package installation."
+carry = "Account, UID, shell, file change author."
+basis = "analytic:AN1002"
+
+[[steps]]
+platform = "Linux"
+look = "Accounts with a UID in the system range that have a login shell, password or authorised SSH keys."
+suspicious = "A low-UID account added recently that people log on with."
+carry = "passwd entry, key files, login records."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "dscl . -create setting UniqueID below 500 or IsHidden 1; sysadminctl or dscl creating accounts."
+suspicious = "A hidden or low-ID account with a shell or admin membership, made from a script or remote session."
+carry = "Account attributes, command, parent, user."
+basis = "ref:sigma:b22a5b36-2431-493a-8be1-0bae56c28ef3"
+
+[[steps]]
+platform = "macOS"
+look = "/Library/Preferences/com.apple.loginwindow: Hide500Users set, or users added to a hidden list."
+suspicious = "Changed outside device management, at about the time a low-ID account appears."
+carry = "Key values, writing process, accounts affected."
+basis = "analytic:AN1003"
+
+[disposition]
+confirm = "A hidden account that no one owns exists, particularly with admin rights or logons."
+refute = "The account and its hiding match a documented management tool or administrator action."
+open = "The account is hidden with unknown origin. List its logons, keys and files, and ask the platform owner before disabling."

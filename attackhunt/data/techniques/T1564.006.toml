@@ -1,0 +1,104 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone ran their code inside a virtual machine or emulator on a host so that the host's monitoring does not see it."
+benign = "Developers, testers and IT staff run virtual machines; container and subsystem features start VMs without the user noticing; servers run headless VMs by design. Check the host's role, who installed the software, and whether the image is on an approved list."
+blind = "Activity inside the guest is invisible to host process records. Bridged guest traffic appears as a separate unknown machine. Images copied to a host but never run look like any large file."
+next = ["T1486", "T1021", "T1135", "T1219"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "service-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "image-metadata"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "VBoxHeadless, VBoxManage startvm --type headless, VBoxDrv service creation, registration of VirtualBox DLLs with regsvr32 or rundll32."
+suspicious = "Portable or silently installed hypervisor on a host whose users do not virtualise, started from ProgramData or Temp."
+carry = "Command, driver service, image paths, installer."
+basis = "ref:atomic:T1564.006"
+
+[[steps]]
+platform = "Windows"
+look = "qemu processes with -nographic or no display, and Hyper-V cmdlets such as New-VM or Import-VM, or the feature being enabled."
+suspicious = "A renamed emulator, a guest with host folders or network forwarding configured, creation by a script on a server or user PC."
+carry = "Command line, disk image, shared folders, network mode."
+basis = "ref:splunk:c4c0a2d4-0675-4fde-97b7-115145ba257c"
+
+[[steps]]
+platform = "Linux"
+look = "qemu, VBoxHeadless or virt-install executions and new disk images (qcow2, vmdk, vdi, img) in unusual directories."
+suspicious = "A VM on a non-virtualisation host, run by a service account, with host paths shared into it."
+carry = "Process, image hash and path, user, forwards."
+basis = "analytic:AN0910"
+
+[[steps]]
+platform = "macOS"
+look = "Parallels, VMware Fusion or VirtualBox started with no UI, and plist or launch item changes that start a VM."
+suspicious = "A headless guest kept running by persistence the user does not know about."
+carry = "Command, VM bundle, plist, parent."
+basis = "analytic:AN0911"
+
+[[steps]]
+platform = "ESXi"
+look = "Running VMs (esxcli vm process list) compared with the registered list (vim-cmd vmsvc/getallvms) and the central inventory."
+suspicious = "A running or registered VM missing from inventory, or /bin/vmx started directly from a shell."
+carry = "VMX path, datastore, MAC address, start time."
+basis = "analytic:AN0912"
+
+[[steps]]
+platform = "ESXi"
+look = "Shell history and changes to /etc/rc.local.d/local.sh that start or register a VM."
+suspicious = "Commands copying a .vmx and disks into odd datastore folders, then launching them at boot."
+carry = "Commands, session source, files."
+basis = "analytic:AN0912"
+
+[[steps]]
+platform = "Windows"
+look = "Network and share records for addresses or hostnames belonging to the guest, and host files accessed through shared folders."
+suspicious = "An unknown machine behind this host reading or encrypting many files."
+carry = "Guest address and name, shares, volume of access."
+basis = "writer"
+
+[disposition]
+confirm = "An unapproved VM with hidden execution reaches host data or the network for no business reason."
+refute = "A known user or product created the VM and its image is accounted for."
+open = "An unexplained image or guest exists. Preserve its disk and examine it offline."
