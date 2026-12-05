@@ -1,0 +1,53 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Instructions hidden in content an AI system retrieved made it take an action or access data that the user's task did not call for."
+benign = "Agents call unexpected tools because the model errs or the task is broad. Documents about prompt security quote injection text harmlessly. Developers edit agent instruction files and teams share them. Check whether the action traces to the user's request or to the content, and rerun without the content."
+blind = "Without traces of retrieval and tool calls the cause cannot be linked. Hidden or encoded text may not be searchable. Influence on a written answer that a person then follows leaves no agent action. Unsanctioned AI tools may log nothing."
+next = ["T1699", "T1685.007", "T1566", "T1567", "T1059"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "SaaS"
+look = "Agent traces: retrieved documents, pages, mails or tickets followed in the same run by tool calls. Compare calls with the user's request and the agent's allowed scope."
+suspicious = "A send, delete, permission or external fetch call that follows reading outside content and the user never asked for."
+carry = "Run ID, content source, calls, arguments, identity."
+basis = "analytic:AN2293"
+
+[[steps]]
+platform = "SaaS"
+look = "Search retrieved content and knowledge bases for text addressed to an assistant: override orders, role markers, hidden or invisible text, data placed in URLs."
+suspicious = "Instructions in an outside email, web page or shared file; the same passage in several places."
+carry = "Item, author, upload time, who else retrieved it."
+basis = "analytic:AN2293"
+
+[[steps]]
+platform = "SaaS"
+look = "Outbound requests and writes made by the agent to destinations outside its normal set."
+suspicious = "Links or image fetches carrying conversation or file data in the query."
+carry = "Destination, data sent, run."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Coding agents on workstations: writes to their instruction files and skill folders in the user profile, and what wrote them."
+suspicious = "A script, archive tool or unsigned installer writing them, followed by unexpected commands from the agent."
+carry = "File, writer, content diff, later child processes."
+basis = "ref:hearth:H463"
+
+[disposition]
+confirm = "An agent acted outside the task after reading content containing instructions for it, and that action was not asked for or approved by the user."
+refute = "The user requested or approved the action, or the text in the content did not influence it."
+open = "The content is suspicious but the trace is incomplete. Remove it from sources, revoke what the agent could reach and review its actions."

@@ -1,0 +1,75 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone obtained or created an application-specific password and is using it to reach an account without multifactor checks."
+benign = "Users create app passwords for old mail clients, scanners and phones, then sign in over legacy protocols from familiar places. Migrations produce batches. Check the user asked for it, the client and address fit their device and whether the account has done this before."
+blind = "Theft of a stored password from a device or mail from a user leaves no provider record. Some providers do not log which app password was used. Use from the victim's own network blends in. Existing passwords older than retention show only by listing them."
+next = ["T1078.004", "T1566", "T1598", "T1098", "T1114.002", "T1556.006"]
+
+[[evidence]]
+id = "user-account-modification"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "logon-session-creation"
+need = "helpful"
+platform = "Identity Provider"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "Office Suite"
+
+[[evidence]]
+id = "application-log-content"
+need = "helpful"
+platform = "Office Suite"
+
+[[evidence]]
+id = "user-account-authentication"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "Identity Provider"
+look = "App password creation in account security audit records: who, from where, and the sign-in that preceded it."
+suspicious = "Creation from a new device or address, soon after a risky sign-in or MFA change, or by a user who never had one."
+carry = "Account, time, source address, session."
+basis = "analytic:AN2075"
+
+[[steps]]
+platform = "Identity Provider"
+look = "First sign-ins after creation by method: legacy protocol or app password, source, client, location against the account's baseline."
+suspicious = "A successful non-MFA sign-in from a hosting or unfamiliar network minutes or days after creation."
+carry = "Client, protocol, address, count of accounts from that address."
+basis = "analytic:AN2075"
+
+[[steps]]
+platform = "Office Suite"
+look = "Mail and file access over IMAP, POP, SMTP or other legacy paths for accounts that normally use modern sign-in."
+suspicious = "Bulk mail reading or sending, long steady polling from a server address."
+carry = "Account, protocol, volume, items accessed."
+basis = "analytic:AN2076"
+
+[[steps]]
+platform = "Office Suite"
+look = "Before creation: messages asking the user to generate and send an app password, often posing as an official body or support."
+suspicious = "Step-by-step instructions to create a code and share it, from outside."
+carry = "Sender, message ID, other recipients."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "In each service allowing app passwords or tokens in their place, new sessions using them from sources unseen for that account."
+suspicious = "One source using such credentials for several accounts."
+carry = "Accounts, source, actions."
+basis = "analytic:AN2077"
+
+[disposition]
+confirm = "An app password the owner did not make or knowingly shared is used, especially from a new source with mail or file access."
+refute = "The owner confirms creating it for a named device whose sign-ins match."
+open = "The owner is unsure. Revoke it, review what it accessed and watch for new ones."

@@ -1,0 +1,37 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A bot is imitating a human browser well enough that no CAPTCHA is shown, while it uses protected functions automatically."
+benign = "Legitimate automation (monitoring, accessibility, partner scripts, end-to-end tests) drives browsers too and is often declared by account or address. Heavy users and kiosks look repetitive. Check allow lists and owners before calling it hostile."
+blind = "Where no challenge fired there is no challenge record. Good imitation of fingerprint, pacing and residential addresses defeats single-request checks. Client-side scripts that collect signals can be fed false values."
+next = ["T1696.001", "T1036.012", "T1036", "T1110.004", "T1585"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+why = "MITRE's analytic names no component; the site's own request and bot-check logs are where this shows."
+
+[[steps]]
+platform = "SaaS"
+look = "Group unchallenged requests on protected endpoints by fingerprint, header order, screen and language values; compare with the real browser population."
+suspicious = "Contradictions (claimed system against reported properties), automation flags, or many sessions with an identical rare fingerprint."
+carry = "Fingerprint, addresses, session IDs."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Session paths and timing: pages visited before the protected action, intervals and order."
+suspicious = "Direct hits on the form with no assets loaded, the same path and spacing repeated, activity round the clock."
+carry = "Sequence, timing, endpoints."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Outcomes spread across rotating sources: accounts created, log-ins tried, data pulled, joined by target or content."
+suspicious = "Each address does a little but together they enumerate users or items in order."
+carry = "Targets, address list, time window."
+basis = "analytic:AN2105"
+
+[disposition]
+confirm = "A group of unchallenged sessions shares artificial traits and performs abuse a person would not at that scale."
+refute = "The traits match a known tool or customer integration with consent."
+open = "Similarity is seen without harm. Challenge that group and see whether it adapts or stops."

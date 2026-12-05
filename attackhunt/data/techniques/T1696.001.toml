@@ -1,0 +1,37 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Bots are passing CAPTCHA challenges with solving scripts, AI solvers or paid human solvers, then abusing the protected page."
+benign = "People behind a shared address solve many challenges. Frequent travellers and privacy browsers get challenged repeatedly and pass. Test suites with test keys pass instantly. Judge what the session does after passing, not the pass itself."
+blind = "The log of a pass does not reveal how it was solved. Human solving services look human at the challenge. Slow campaigns spread over many addresses stay under any per-source rate. Without linking token to later requests the abuse is invisible."
+next = ["T1696.002", "T1110.004", "T1110.003", "T1585"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+why = "MITRE's analytic names no component; the site's own request and bot-check logs are where this shows."
+
+[[steps]]
+platform = "SaaS"
+look = "Challenge outcomes by source network, client fingerprint and account: count of passes, time to solve, failure then success pattern, compared with the site's usual."
+suspicious = "Many passes from one fingerprint across addresses, near-identical solve times, or a sudden rise from hosting networks."
+carry = "Fingerprint, addresses, timestamps, challenge IDs."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "Token use after a pass: is one token seen from another address or client, or reused, and what is requested next."
+suspicious = "Token solved by one client and spent by another, or requests at machine speed right after a pass."
+carry = "Token or session ID, both clients, endpoints."
+basis = "writer"
+
+[[steps]]
+platform = "SaaS"
+look = "The protected function's results: new accounts, log-in attempts, form posts, tied to those sessions."
+suspicious = "Bursts of patterned account names or emails, many failed log-ins on different users, or free-tier signups that start heavy compute."
+carry = "Accounts created or touched, content, sources."
+basis = "analytic:AN2104"
+
+[disposition]
+confirm = "Passed sessions show solving unlike people's or token reuse and then bulk sign-ups, log-in guessing or scraping."
+refute = "The sessions belong to real users or an approved test, and their actions are ordinary."
+open = "Passes look odd but no abuse is seen. Tighten checks on that group and watch its accounts."

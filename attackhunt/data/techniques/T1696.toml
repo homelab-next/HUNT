@@ -1,0 +1,24 @@
+author = "claude-sonnet-5-5"
+hypothesis = "An automated client is getting past the site's checks meant to keep bots out, by solving the challenge or by never being asked."
+benign = "Accessibility tools, password managers, uptime monitors, search crawlers and partners' integrations behave unlike typical users. Shared proxies and mobile networks put many people behind one address. Check declared identity, allow lists, request purpose and whether the activity does harm."
+blind = "Challenge logs cannot say who or what solved a challenge. A well-paced bot with fresh addresses and realistic browsers looks human. Without client signals and per-session logging only the outcome, such as fake accounts, is visible."
+next = ["T1110.004", "T1110.003", "T1585", "T1036", "T1190"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+why = "MITRE's analytic names no component; the site's own request and bot-check logs are where this shows."
+
+[[triage]]
+if = "challenges are presented and passed, yet the sessions behave like bots: many successful solves per client or source, solve times unlike people's, tokens reused or solved elsewhere. Carry: challenge records, session, source, later requests"
+then = "T1696.001"
+
+[[triage]]
+if = "protected functions are used with no challenge ever raised, by clients made to look like ordinary browsers: low-and-slow rotation, forged browser properties, aged sessions. Carry: requests, client fingerprint, sources, accounts affected"
+then = "T1696.002"
+
+[disposition]
+confirm = "Sessions that passed or skipped the check act at machine scale or in fixed patterns and abuse a protected function."
+refute = "The client is an approved integration or monitor, or the volume traces to real users."
+open = "Behaviour looks automated but harmless so far. Rate limit, add challenges and watch the accounts it touched."

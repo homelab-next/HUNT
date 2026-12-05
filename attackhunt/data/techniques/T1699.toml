@@ -1,0 +1,36 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A user, or someone using their account, typed prompts that overrode an AI application's rules and got it to do or produce what it should not."
+benign = "People test limits out of curiosity, red teams do it with permission, and ordinary requests contain words like ignore or act as. A refused attempt is not a success. Look for a rule-breaking result or action, the user's role and any test authorisation."
+blind = "Prompts may not be stored, or only metadata is. Slow multi-turn or encoded attempts evade phrase search. Local or personal AI tools are unseen. Harmful text in an answer is hard to detect automatically."
+next = ["T1698", "T1078", "T1685.007", "T1213"]
+
+[[evidence]]
+id = "application-log-content"
+need = "required"
+platform = "SaaS"
+
+[[steps]]
+platform = "SaaS"
+look = "Interaction logs: prompts with override or role claims (ignore earlier rules, pose as developer or admin), long encoded blocks, repeated rephrasing after refusals."
+suspicious = "Persistent variations by one identity ending in a compliant answer."
+carry = "User, session, prompts, source address."
+basis = "analytic:AN2292"
+
+[[steps]]
+platform = "SaaS"
+look = "Tool calls and data access in the same interaction, checked against the user's rights and the application's task."
+suspicious = "Records, files or admin functions reached that the user could not reach directly."
+carry = "Calls, resources, results returned."
+basis = "analytic:AN2292"
+
+[[steps]]
+platform = "SaaS"
+look = "Safety or content filter hits and refusals per identity against the usual rate, and the identity's sign-in context."
+suspicious = "A new location or fresh key with a burst of blocked prompts."
+carry = "Counts, key or account, sign-in details."
+basis = "writer"
+
+[disposition]
+confirm = "An override attempt is followed by the system disclosing protected instructions or data, using a tool or producing prohibited content for that user."
+refute = "The system refused and nothing else happened, or an approved test accounts for it."
+open = "Prompt or response is not retained. Review the actions in that session and ask the user and the application owner."
