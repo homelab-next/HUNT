@@ -1,0 +1,90 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A program is disguising command and control as a legitimate protocol or service: fake TLS, copied headers or user agent, or imitation of a known cloud or web service."
+benign = "Applications embed browser user agents, proxies and inspection devices rewrite headers and certificates, development tools such as curl and openssl are used for testing, and appliances ship self-signed or expired certificates. Confirm the process, the server's real owner and whether the same pattern exists across the estate before an incident."
+blind = "Imitation that is protocol-correct and uses a real third-party service is not distinguishable by traffic (that is also the web service technique). Without handshake or header capture, a flow on port 443 only says 443."
+next = ["T1071.001", "T1573.002", "T1090.004", "T1102", "T1036"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-metadata"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "For outbound TLS and HTTP, compare claimed identity (server name, Host, user agent) with the destination address owner, certificate and the process that opened it."
+suspicious = "An untrusted or rare process presenting a browser or vendor identity; server name or Host naming a large service while the address is unrelated; malformed, self-signed or oddly issued certificate."
+carry = "Process, parent, claimed name, real address, certificate hash."
+basis = "analytic:AN1294"
+
+[[steps]]
+platform = "Windows"
+look = "Check that sessions behave as the protocol says: parse the handshake and records on ports claiming TLS or another standard service."
+suspicious = "A TLS-like hello followed by non-TLS records, no certificate exchange where one must occur, or fixed bytes where fresh random values belong."
+carry = "Capture, client fingerprint, destination."
+basis = "writer"
+
+[[steps]]
+platform = "Linux"
+look = "Processes starting openssl s_client, curl with set Host or User-Agent values, or custom binaries opening encrypted sessions; note port and destination."
+suspicious = "A server process posing as a browser or cloud client, protocol on an unexpected port, or an internal service name resolving outside."
+carry = "Command line, user, parent, destination."
+basis = "analytic:AN1295"
+
+[[steps]]
+platform = "macOS"
+look = "Connections from unsigned or recently added applications, with their TLS fingerprint and user agent compared with the real browser or client they claim to be."
+suspicious = "A user agent naming a browser or mail client that is not the sending program, or a fingerprint that never matches that product."
+carry = "Application path, signer, fingerprint, headers, destination."
+basis = "analytic:AN1296"
+
+[[steps]]
+platform = "ESXi"
+look = "Outbound web or SNMP-like connections from the host: which process, peer, certificate and whether the payload parses."
+suspicious = "A non-standard daemon initiating them, expired or self-signed certificate at an outside address, or invalid protocol structure."
+carry = "Host, process, destination, capture."
+basis = "analytic:AN1297"
+
+[disposition]
+confirm = "Traffic claims an identity that the server, handshake or sending process contradicts, and the sender is not an accountable application."
+refute = "The mismatch is explained by a proxy, test tool, known product or internal service with its own certificate."
+open = "The destination or process is unknown but the protocol looks well formed. Check destination age and ownership and watch the process."

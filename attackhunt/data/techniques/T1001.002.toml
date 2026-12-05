@@ -1,0 +1,117 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Commands or stolen data are moving to or from a controller hidden inside files that look ordinary, such as images, audio or documents."
+benign = "People and applications create and upload media constantly; design, scanning and video tools use media libraries; files often carry large metadata, thumbnails or appended signatures. Judge by who made the file, with what, whether it opens as the expected content, and whether a script or system service has any reason to handle it."
+blind = "Data hidden in pixel or sample values leaves no structural mark and needs the original or statistical analysis. Files processed only in memory leave no file record. Encrypted web traffic hides file types without decryption."
+next = ["T1102", "T1105", "T1041", "T1140", "T1027.003"]
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "file-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-metadata"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Media files written by processes that do not normally make them, especially after archiving or encryption by the same process tree. Follow each file to any upload."
+suspicious = "jpg, png or wav files appearing from PowerShell, a script host or an unsigned program, then sent out; size far above what the dimensions or duration explain."
+carry = "Files, hashes, writer process, destination."
+basis = "analytic:AN0651"
+
+[[steps]]
+platform = "Windows"
+look = "Process command lines that join or embed files, for example Get-Content with byte encoding piped to Set-Content over an image and an archive; script that loads an image and walks pixel values, then runs the result."
+suspicious = "A script that downloads a picture and then executes content derived from it."
+carry = "Script text, source address of the image, resulting child processes."
+basis = "ref:atomic:T1001.002"
+
+[[steps]]
+platform = "Linux"
+look = "Execution of steganography or media tools (steghide, ffmpeg, ImageMagick), and shell pipelines that append data to a picture (cat of data and image into a new file) or cut it out (tail, strings, base64 -d into sh)."
+suspicious = "These run by a service account or on a server with no media role, followed by outbound transfer, or decoded output fed to a shell."
+carry = "Command line, user, input and output files, destination."
+basis = "ref:atomic:T1001.002"
+
+[[steps]]
+platform = "Linux"
+look = "Compare file metadata for transferred media: declared type, true header, size, and bytes after the format's end marker."
+suspicious = "Extension and content disagree, or a large tail follows the end of the image."
+carry = "The file, extracted tail, who created it."
+basis = "analytic:AN0652"
+
+[[steps]]
+platform = "macOS"
+look = "Images or documents modified by command-line editors, ImageMagick or scripted Preview, then sent out; check type and payload of the upload."
+suspicious = "A background process altering pictures, or a transfer whose declared MIME type does not match the bytes."
+carry = "Process, original and modified file, destination."
+basis = "analytic:AN0653"
+
+[[steps]]
+platform = "ESXi"
+look = "Changes to files on datastores that should be static (ISO images, templates, logs), followed by outbound HTTP POSTs from the host."
+suspicious = "A size or modification time change with no administrative task, and a host that then posts file-like content to an outside address."
+carry = "Datastore path, hashes, account, destination."
+basis = "analytic:AN0654"
+
+[disposition]
+confirm = "Hidden content is extracted from a file that was transferred, or a script or program is found reading commands out of, or writing data into, carrier files and exchanging them with an outside host."
+refute = "The media tool use and transfers belong to a known application or the user's work, and the files hold nothing beyond their format."
+open = "A file has trailing or unexplained data that cannot be decoded. Keep it, find the program that reads it, and watch the destination."

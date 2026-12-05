@@ -1,0 +1,42 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone is extracting password hashes, keys or cleartext credentials from an operating system's stores or memory."
+benign = "Backup, directory replication, security and forensic tools read the same stores, and administrators dump process memory for faults. Each has a known binary, account, host and schedule or ticket; judge the reader and the purpose, then use the sub-technique plan."
+blind = "Dumping offline from a copied disk or snapshot, kernel-level readers and tools that avoid process records may leave nothing. Credentials taken from password managers and keychains are other techniques."
+next = ["T1078", "T1110.002", "T1550.002", "T1021", "T1555"]
+
+[[triage]]
+if = "Windows process reads or dumps the memory of lsass.exe (process access, dump files, comsvcs MiniDump, procdump)"
+then = "T1003.001"
+
+[[triage]]
+if = "the SAM hive of a local machine is saved, copied from a shadow copy or read for local account hashes"
+then = "T1003.002"
+
+[[triage]]
+if = "ntds.dit on a domain controller is copied, extracted with ntdsutil or taken from a shadow copy or backup"
+then = "T1003.003"
+
+[[triage]]
+if = "LSA secrets (HKLM\\SECURITY\\Policy\\Secrets): service account passwords and machine keys are saved or decrypted"
+then = "T1003.004"
+
+[[triage]]
+if = "offline domain logon verifiers are read: HKLM\\SECURITY\\Cache on Windows, SSSD or similar cache databases on Linux"
+then = "T1003.005"
+
+[[triage]]
+if = "a host that is not a domain controller asks a domain controller for directory replication of secrets (4662 with replication rights, replication traffic)"
+then = "T1003.006"
+
+[[triage]]
+if = "Linux process memory is read through /proc/<pid>/mem and maps"
+then = "T1003.007"
+
+[[triage]]
+if = "Linux /etc/passwd and /etc/shadow (or their backups) are read or copied for offline cracking"
+then = "T1003.008"
+
+[disposition]
+confirm = "A sub-technique plan shows an unaccountable process or account reading a credential store."
+refute = "The access traces to an approved product, domain controller or administrative task with a record."
+open = "Access to a store is seen but the reader or its output cannot be recovered. Treat exposed accounts as at risk and watch their use."

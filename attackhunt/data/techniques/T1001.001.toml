@@ -1,0 +1,108 @@
+author = "claude-sonnet-5-5"
+hypothesis = "A process is communicating with its controller over traffic padded or interleaved with meaningless bytes so that signatures and simple decoding fail."
+benign = "Protocols pad on purpose (TLS record padding, VPN and anonymising tools), and keep-alives, telemetry blobs and anti-caching parameters look random. Compare with the same program and version on other hosts: vendor software behaves alike everywhere and goes to its own named services."
+blind = "Inside encryption, padding is invisible without decryption, and lengths alone rarely prove it. Padding chosen to look like ordinary fields passes content review. Without packet capture only sizes and timing remain."
+next = ["T1071.001", "T1573", "T1132", "T1041", "T1055"]
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-access"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "helpful"
+platform = "Linux"
+why = "helps name the owning process"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "network-connection-creation"
+need = "required"
+platform = "ESXi"
+
+[[evidence]]
+id = "network-traffic-content"
+need = "required"
+platform = "ESXi"
+
+[[steps]]
+platform = "Windows"
+look = "Per process and destination, tabulate bytes out, bytes in, message sizes and interval over a baseline period. Single out processes that rarely or never used the network, and uncommon ports."
+suspicious = "A stream sending far more than it receives, or sizes that vary widely on a fixed schedule, from a process with no history of that."
+carry = "Process, hash, destination, port, size and interval series."
+basis = "analytic:AN0030"
+
+[[steps]]
+platform = "Windows"
+look = "Pull payloads for those streams (decrypted where possible). Compare consecutive messages: constant fields, then the parts that change."
+suspicious = "Random or repeated filler before, after or between meaningful fields; delimiters followed by noise; declared lengths shorter than what is sent; a small core identical under varying padding."
+carry = "Sample messages, the offsets of the real fields, a pattern to search for elsewhere."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "If the process is not what should be talking, check whether another process opened it with write or thread rights beforehand."
+suspicious = "Injection-like access to a browser or system process shortly before its traffic changed shape."
+carry = "Source process, target, access time."
+basis = "analytic:AN0030"
+
+[[steps]]
+platform = "Linux"
+look = "Connections owned by non-networking programs: join process starts to packet captures by host and port, and compare payload sizes across messages."
+suspicious = "A binary from /tmp, /dev/shm or a home directory, or a service that normally only listens, sending outbound messages of erratic size carrying noise around repeated content."
+carry = "Binary, hash, parent, destination, sample payloads."
+basis = "analytic:AN0031"
+
+[[steps]]
+platform = "macOS"
+look = "First-seen applications with outbound connections: check signing, send/receive ratio over time and payload content."
+suspicious = "An unsigned or newly installed program sending much data with little or no reply, its messages padded with junk."
+carry = "Application path, signer, install time, destination, samples."
+basis = "analytic:AN0032"
+
+[[steps]]
+platform = "ESXi"
+look = "Outbound sessions from the management address of the host: destinations, ports, timing and, from a network capture, payloads. Compare with the usual management peers."
+suspicious = "hostd, vpxa or an unknown process talking to a destination outside the management network, beaconing, or HTTPS-port traffic that is not valid TLS or carries filler."
+carry = "Host, source process if known, destination, capture."
+basis = "analytic:AN0033"
+
+[disposition]
+confirm = "Captured or decrypted payloads show filler that must be removed to reveal commands or data, from a process with no accountable purpose; or the binary or script is found adding it."
+refute = "The padding is a documented part of a known protocol or product and the process, signer and destination agree."
+open = "Sizes and timing are odd but no content is available. Collect packets and the process's file and examine both."

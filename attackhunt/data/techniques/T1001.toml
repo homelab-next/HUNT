@@ -1,0 +1,22 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Command and control traffic from a host is being disguised (padding, hidden data or imitation of another protocol) so its content and purpose are not recognised."
+benign = "Padding is normal in TLS, VPN and privacy tools; media uploads, telemetry agents and updaters send large or opaque data; many applications use custom protocols on web ports. Identify the program, its signer and vendor destinations, and how many hosts do the same before reading the traffic as disguise."
+blind = "Encrypted traffic hides padding and embedded data unless it is decrypted or the endpoint shows how it was built. Flow records give sizes and timing only. Traffic to a popular service can be indistinguishable from real use."
+next = ["T1071.001", "T1573", "T1572", "T1090", "T1041"]
+
+[[triage]]
+if = "extra bytes with no function surround or break up the real content: lengths vary while the underlying messages repeat, filler or random runs before, after or between meaningful fields, decoders fail until bytes are stripped. Carry: sample payloads, process, destination"
+then = "T1001.001"
+
+[[triage]]
+if = "data is hidden inside a carrier that works as what it claims to be: images, audio, video or documents with appended or embedded content, fetched or posted by a script or unusual process. Carry: the files, their hashes, the process that read or wrote them, destination"
+then = "T1001.002"
+
+[[triage]]
+if = "traffic claims to be a protocol or service it is not: a handshake, headers, user agent or port of a known service with behaviour or a server that does not match it (invalid TLS records, a vendor name with an unrelated address or certificate). Carry: claimed identity, real destination, certificate, process"
+then = "T1001.003"
+
+[disposition]
+confirm = "A process with no reason to talk to that destination sends traffic whose content or shape is padding, hidden data or a false protocol, and it ties to an unexplained binary or script."
+refute = "The program is identified and signed, the destination belongs to its vendor, and the format is documented behaviour seen across the estate."
+open = "Only flow statistics exist and the content cannot be read. Capture packets and identify the owning process before closing."
