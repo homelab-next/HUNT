@@ -85,3 +85,21 @@ basis = "analytic:AN0874"
 confirm = "The page's own script decoded a file the user did not expect and that file is malicious or was used to run code."
 refute = "The page belongs to a known application and the produced file is its normal export."
 open = "The HTML is gone or only the download remains. Search mail and web logs for the page and who else received it."
+
+[[evasion]]
+defeats = 1
+how = "The page is served from a web site, so no local HTML attachment is opened."
+still_seen = "Where file creation is recorded, the browser writing an archive, disk image, script or program, with the origin values kept on the file."
+module = "file-creation"
+
+[[evasion]]
+defeats = 3
+how = "The script and embedded data are obfuscated or split, so the usual function names and large base64 blocks are absent."
+still_seen = "The file the browser writes and its later opening are still recorded where file and process events are collected."
+module = "file-creation"
+
+[[evasion]]
+defeats = 2
+how = "The payload is wrapped in a disk image or archive so that files inside may carry no origin mark."
+still_seen = "Where process creation is recorded, programs or shortcuts started from a newly mounted or extracted location soon after a browser download."
+module = "process-creation"

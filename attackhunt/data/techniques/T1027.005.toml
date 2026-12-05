@@ -95,3 +95,21 @@ basis = "analytic:AN0542"
 confirm = "A flagged tool is followed by an altered variant with the same behaviour that no legitimate publisher accounts for."
 refute = "The replacement is a signed vendor update or the same file with the same hash, handled by the support team."
 open = "Only one version is held, or the link rests on name alone. Obtain both files and compare, and watch for the next variant."
+
+[[evasion]]
+defeats = 3
+how = "Variants are tested and rebuilt entirely on the attacker's own systems, so no probing appears on your hosts."
+gap = true
+needs = "The attacker's build systems; locally only the arriving variants can be compared."
+
+[[evasion]]
+defeats = 1
+how = "The replacement uses a new name, path, parent and delivery route, or arrives weeks later."
+still_seen = "Where connection records are retained, the same destinations or beacon pattern as the blocked tool appearing under a new hash."
+module = "network-connection-creation"
+
+[[evasion]]
+defeats = "all"
+how = "The indicator was removed before first use, so no detection or quarantine ever marks a starting point."
+gap = true
+needs = "An earlier sample or outside intelligence to compare with."

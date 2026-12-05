@@ -102,3 +102,27 @@ basis = "analytic:AN1381"
 confirm = "Delivered source was compiled by a non-development process and the result ran, persisted or connected out."
 refute = "A developer, build job or known product explains the compiler, source and output."
 open = "The source or output is gone. Recover from disk or other hosts, and follow what delivered the source."
+
+[[evasion]]
+defeats = 2
+how = "A compiler library is called inside the running process, as newer PowerShell does for Add-Type, so no csc.exe is started."
+still_seen = "Where script block logging is on and the caller is PowerShell, the source or the Add-Type call is in 4104. Compiled hosts leave no such record."
+module = "script-execution"
+
+[[evasion]]
+defeats = 4
+how = "The compiler is copied, renamed or bundled under another name."
+still_seen = "Where process creation is recorded, the helper programs a compiler driver starts, such as cc1, the assembler and the linker for gcc, and output files in unusual paths."
+module = "process-creation"
+
+[[evasion]]
+defeats = 1
+how = "Compilation is arranged under a parent and folders that look like development or a build job."
+still_seen = "Where file creation is recorded, source arriving from a download or remote session on a host or account with no build history."
+module = "file-creation"
+
+[[evasion]]
+defeats = 7
+how = "The built program is first run long after it was compiled."
+still_seen = "Where file creation and execution records are retained, the output's hash or path links its later first run to the compile."
+module = "process-creation"

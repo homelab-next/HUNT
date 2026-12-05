@@ -85,3 +85,21 @@ basis = "ref:hearth:M057"
 confirm = "The unpacked code or its behaviour is malicious, or a packed rare file has no owner and acts like a loader."
 refute = "A known publisher signs it, it matches the installed product elsewhere, and its behaviour fits."
 open = "Packed but quiet and unattributed. Unpack or run it in an isolated analysis system and search for the hash elsewhere."
+
+[[evasion]]
+defeats = 1
+how = "A custom or modified packer keeps ordinary section names, imports and moderate entropy."
+still_seen = "Where process access and child creation are recorded, behaviour at start that the file on disk gives no sign of."
+module = "process-access"
+
+[[evasion]]
+defeats = 3
+how = "On Linux the packer marks and headers are removed or altered so that string searches and standard unpacking fail."
+still_seen = "The execution of a new unpackaged binary from a temporary, shared memory or home path is still recorded."
+module = "process-creation"
+
+[[evasion]]
+defeats = 4
+how = "Unpacking happens inside the process on a system where memory permission changes are not recorded."
+gap = true
+needs = "Memory protection change records, or a memory image of the running process."

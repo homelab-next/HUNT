@@ -100,3 +100,21 @@ basis = "analytic:AN0333"
 confirm = "Hidden content was recovered from a media file, or the extracting code is present and ran its output."
 refute = "The processing is a known media tool or build step and nothing from the files was executed or sent unexpectedly."
 open = "A suspicious image with no extraction code found. Keep the file, search for what read it and compare with any original."
+
+[[evasion]]
+defeats = 3
+how = "Data is encoded within pixel or sample values, so headers, size and end markers stay normal."
+gap = true
+needs = "The original media for comparison, or the extracting code."
+
+[[evasion]]
+defeats = 1
+how = "Extraction is done inside a compiled program, so no script content or pixel-reading call is logged."
+still_seen = "Where file access, process and connection records exist, a rare process that reads a freshly arrived media file and then starts a process or connects out."
+module = "file-access"
+
+[[evasion]]
+defeats = "all"
+how = "Outgoing data is hidden in images uploaded to a service people use every day."
+still_seen = "Where connections or flows are recorded with their process, uploads by a process that does not normally send pictures there."
+module = "network-connection-creation"
