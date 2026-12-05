@@ -48,7 +48,7 @@ basis = "ref:splunk:6e4c4588-ba2f-42fa-97e6-9f6f548eaa33"
 [[steps]]
 platform = "Windows"
 look = "Parse the database and read its fixes."
-suspicious = "InjectDll, RedirectEXE, elevation or protection-disabling fixes; a vendor name that matches nothing installed."
+suspicious = "InjectDll, RedirectEXE, memory patches, elevation or protection-disabling fixes; a vendor name that matches nothing installed."
 carry = "Fix types, injected DLL or new command."
 basis = "writer"
 
@@ -63,3 +63,21 @@ basis = "analytic:AN0051"
 confirm = "A custom database no one owns injects a DLL, redirects execution or alters a sensitive program."
 refute = "The database comes from a known application or deployment and its fixes are what it claims."
 open = "The .sdb is gone but registry entries remain. Recover it from backup and watch the target program."
+
+[[evasion]]
+defeats = 1
+how = "The database is registered by writing the registry and files directly, without sdbinst."
+still_seen = "Where registry auditing covers the compatibility keys, the Custom and InstalledSDB entries and their writer."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "The Windows system database is altered instead of adding a custom one."
+still_seen = "Where file monitoring covers AppPatch, a change to sysmain.sdb outside servicing."
+module = "file-modification"
+
+[[evasion]]
+defeats = 5
+how = "The fix patches the target in memory, so no new DLL, child or elevation follows."
+still_seen = "On parsing the registered database, patch entries aimed at a program that needs no compatibility fix."
+module = "file-creation"

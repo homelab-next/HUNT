@@ -58,3 +58,21 @@ basis = "analytic:AN1536"
 confirm = "The values name an unexplained DLL and loading is enabled or observed."
 refute = "The DLL belongs to installed signed software that documents the use."
 open = "Value set but no load seen. Check secure boot state, the DLL, and who wrote it."
+
+[[evasion]]
+defeats = 1
+how = "The DLL already named in the value is replaced, so no registry value changes."
+still_seen = "Where file monitoring covers that DLL, the write and a changed hash or signer."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "On a host where loading is already enabled for a product, only a further DLL is added."
+still_seen = "Where registry auditing covers the value, the change to the DLL list."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 5
+how = "The DLL stays idle in most processes and acts only in a chosen one, so few behaviours change."
+still_seen = "Where module loads are collected, the rare DLL loading across many graphical processes."
+module = "module-load"

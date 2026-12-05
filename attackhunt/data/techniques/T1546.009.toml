@@ -58,3 +58,21 @@ basis = "analytic:AN1029"
 confirm = "A value names an unexplained DLL, and processes load it."
 refute = "The DLL is signed by an installed product that documents this registration."
 open = "Value present but DLL missing. Recover it, check for renames and when the value was written."
+
+[[evasion]]
+defeats = 1
+how = "The DLL behind an already registered product entry is replaced, so the key does not change."
+still_seen = "Where file monitoring covers that DLL, the write and a hash that differs from peers."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The value is written through the registry interface, with no reg, PowerShell or import command."
+still_seen = "Where registry auditing covers the key, the write and the writing process."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "The DLL is signed, named like a system or product file and kept in a protected folder."
+still_seen = "Where module loads carry hashes, a DLL new to the estate loading into unrelated processes."
+module = "module-load"

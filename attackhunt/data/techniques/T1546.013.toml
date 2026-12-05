@@ -69,3 +69,27 @@ basis = "analytic:AN1245"
 confirm = "A profile holds code its owner and the administrators do not recognise, and it has run or would run for an account that did not write it."
 refute = "The content is ordinary customisation or the deployed standard profile, explained by the user or a management job."
 open = "A profile was changed but its content at that time cannot be recovered, or it calls a script that is gone."
+
+[[evasion]]
+defeats = 3
+how = "The profile is left looking ordinary and the code goes into a module it imports or that loads automatically."
+still_seen = "Where file monitoring covers module folders, the new or changed module file."
+module = "file-creation"
+
+[[evasion]]
+defeats = 5
+how = "The profile code runs entirely inside PowerShell and starts no child process."
+still_seen = "Where script block logging is on, the block run from the profile or its imports."
+module = "script-execution"
+
+[[evasion]]
+defeats = 4
+how = "The code acts only for chosen accounts or privilege levels, so little shows under other users."
+still_seen = "On reading the profile, the condition and the guarded lines."
+module = "file-modification"
+
+[[evasion]]
+defeats = 2
+how = "The file is written by an editor, a copy or from another host, so no writing command appears on this one."
+still_seen = "Where file monitoring is retained, the profile write with its writing process or session."
+module = "file-modification"

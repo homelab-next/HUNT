@@ -70,3 +70,27 @@ basis = "writer"
 confirm = "A debugger or monitor value nobody owns names a program or command, and that program runs when the target starts or exits."
 refute = "The value is a mitigation or tracing setting that launches nothing, or names a known signed debugger or utility with a matching owner, install or ticket."
 open = "The value exists but the target has not run since, or the named file is gone. Keep the value, recover the file and find the writer."
+
+[[evasion]]
+defeats = 1
+how = "A verifier provider DLL is named under the target's IFEO key instead of a debugger."
+still_seen = "On listing or auditing those keys, VerifierDlls data with an unfamiliar DLL."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 1
+how = "The values sit under per-path filter subkeys, so the target's own key shows no Debugger."
+still_seen = "On a listing that includes subkeys, UseFilter with a Debugger or monitor setting beneath it."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 3
+how = "The monitor or debugger value is removed again after it has fired, so a listing is clean."
+still_seen = "Where registry records are retained, the paired creation and removal of the values."
+module = "windows-registry-key-modification"
+
+[[evasion]]
+defeats = 4
+how = "The launched program is named and placed like a legitimate debugger or utility."
+still_seen = "Where process records are kept, its hash and signer, with the intended program's path on its command line."
+module = "process-creation"
