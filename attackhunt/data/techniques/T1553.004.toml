@@ -1,0 +1,82 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone added a certificate authority to a trust store so that their sites, proxy or signed code are accepted without warnings."
+benign = "Organisation root and inspection proxy certificates pushed by management, operating system root updates, antivirus web filtering, VPN clients and developer tools that create a local CA all add roots. They repeat across a managed group, with a known subject and installer."
+blind = "Applications with their own trust stores (some browsers, Java, language runtimes) can be changed by writing their files with no system event. Certificates present before monitoring show only by inventory. Interception that uses the added CA may happen entirely off the host."
+next = ["T1557", "T1112", "T1090", "T1565.002", "T1553.002"]
+
+[[evidence]]
+id = "windows-registry-key-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "Linux"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "file-modification"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "New thumbprint keys under SystemCertificates\\Root\\Certificates in the machine, user and policy hives. Stack thumbprints across the fleet."
+suspicious = "A root on one or few hosts, written by a script host or unknown program, or a subject imitating a well-known authority."
+carry = "Thumbprint, subject, issue date, writing process, hosts."
+basis = "ref:splunk:5ee98b2f-8b9e-457a-8bdc-dd41aaba9e87"
+
+[[steps]]
+platform = "Windows"
+look = "certutil -addstore root, CertMgr /add, and Import-Certificate or other script writes to Cert:\\LocalMachine\\Root or CurrentUser\\Root."
+suspicious = "The certificate file sits in temporary, download or public folders, or the parent is a document or script."
+carry = "Command, certificate file, user."
+basis = "ref:sigma:d2125259-ddea-4c1c-9c22-977eb5b29cf0"
+
+[[steps]]
+platform = "Linux"
+look = "New files in /usr/local/share/ca-certificates or /etc/pki/ca-trust/source/anchors, edits to the bundle under /etc/ssl, and update-ca-certificates or update-ca-trust runs."
+suspicious = "A change not made by a package manager or configuration tool, or made from an interactive or web service shell."
+carry = "File, fingerprint, user, process."
+basis = "ref:sigma:78a80655-a51e-4669-bc6b-e9d206a462ee"
+
+[[steps]]
+platform = "macOS"
+look = "security add-trusted-cert or trust-settings changes, writes to the System keychain, and profiles installing certificate payloads."
+suspicious = "An installer script or unsigned application adding a trusted root, or a trustRoot result from outside management."
+carry = "Certificate fingerprint, process, profile."
+basis = "analytic:AN0155"
+
+[[steps]]
+platform = "Windows"
+look = "On any platform, what came with it: proxy or PAC settings, hosts file entries, DNS server changes and new local listening processes at the same time."
+suspicious = "A new root together with traffic redirection."
+carry = "Proxy address, redirected names, listener."
+basis = "ref:hearth:H314"
+
+[[steps]]
+platform = "Windows"
+look = "On any platform, certificates seen in outbound TLS or on signed files that chain to the new root."
+suspicious = "Chains for public sites issued by it, or executables signed under it."
+carry = "Names, servers, files; remove the root and reset credentials entered."
+basis = "writer"
+
+[disposition]
+confirm = "A root with no organisational owner was added, especially with redirection settings or certificates issued under it for sites the organisation does not own."
+refute = "The thumbprint matches a documented organisational, product or operating system root installed by the expected process."
+open = "The subject is plausible but unverified. Ask the claimed owner for its fingerprint and check which hosts hold it."

@@ -1,0 +1,41 @@
+{
+ "technique": "T1553.004",
+ "references": [
+  {
+   "id": "hearth:H314",
+   "source": "THORCollective/HEARTH",
+   "name": "Self-signed root CA impersonating Google Trust Services installed alongside a hosts-file entry and a local proxy firewall rule",
+   "author": "Lauren Proehl",
+   "licence": "MIT",
+   "url": "https://github.com/THORCollective/HEARTH/blob/32a6b7b870649b9a5b5951b64b478dc494bbcdac/Flames/H314.md",
+   "commit": "32a6b7b870649b9a5b5951b64b478dc494bbcdac"
+  },
+  {
+   "id": "sigma:78a80655-a51e-4669-bc6b-e9d206a462ee",
+   "source": "SigmaHQ/sigma",
+   "name": "Install Root Certificate",
+   "author": "Ömer Günal, oscd.community",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/linux/process_creation/proc_creation_lnx_install_root_certificate.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "sigma:d2125259-ddea-4c1c-9c22-977eb5b29cf0",
+   "source": "SigmaHQ/sigma",
+   "name": "New Root Certificate Installed Via Certutil.EXE",
+   "author": "oscd.community, @redcanary, Zach Stanford @svch0st",
+   "licence": "Detection Rule License 1.1",
+   "url": "https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/rules/windows/process_creation/proc_creation_win_certutil_certificate_installation.yml",
+   "commit": "9688134317a26242bf6e3a1a047e2a4451fcd648"
+  },
+  {
+   "id": "splunk:5ee98b2f-8b9e-457a-8bdc-dd41aaba9e87",
+   "source": "splunk/security_content",
+   "name": "Windows Registry Certificate Added",
+   "author": "Michael Haag, Teodeerick Contreras, Splunk",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/splunk/security_content/blob/85fc433bca40a31302a500703af84f959a31cc1a/detections/endpoint/windows_registry_certificate_added.yml",
+   "commit": "85fc433bca40a31302a500703af84f959a31cc1a"
+  }
+ ]
+}

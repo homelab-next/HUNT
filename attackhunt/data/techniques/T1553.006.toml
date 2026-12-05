@@ -1,0 +1,77 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone weakened the system's code signing enforcement so that unsigned or self-signed drivers or programs could run."
+benign = "Driver and kernel developers enable test signing on designated build and test machines. Lab hosts and some legacy hardware need exceptions. A developer may disable System Integrity Protection on a test Mac. Each should be on a known list with an owner."
+blind = "Patching enforcement flags in kernel memory leaves no configuration change. Changes made from recovery or another operating system are seen only as a changed state afterwards. Secure Boot and firmware settings may not be reported."
+next = ["T1068", "T1543.003", "T1014", "T1685", "T1542.003"]
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "driver-load"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "command-execution"
+need = "required"
+platform = "macOS"
+
+[[evidence]]
+id = "process-creation"
+need = "required"
+platform = "macOS"
+
+[[steps]]
+platform = "Windows"
+look = "bcdedit setting testsigning, nointegritychecks or loadoptions that disable integrity checks, and the parent process."
+suspicious = "Any of these on an ordinary workstation or server, especially followed by a reboot."
+carry = "Command, user, parent, reboot time."
+basis = "ref:atomic:T1553.006"
+
+[[steps]]
+platform = "Windows"
+look = "Boot state: 4826 (boot configuration loaded) for test signing or disabled integrity checks, compared with each host's earlier boots."
+suspicious = "A host whose value turned on without a developer or change record."
+carry = "Host, first boot with the setting."
+basis = "writer"
+
+[[steps]]
+platform = "Windows"
+look = "Registry changes to driver signing policy and code integrity settings."
+suspicious = "Enforcement set to ignore or turned off by a non-management process."
+carry = "Key, values, writer."
+basis = "analytic:AN1446"
+
+[[steps]]
+platform = "Windows"
+look = "Driver loads and new driver services after the change or reboot; also vulnerable signed drivers loaded just before, which can patch enforcement in memory."
+suspicious = "Unsigned or test-signed drivers, or a rare old signed driver followed by an unsigned one."
+carry = "Driver hash, signer, service name."
+basis = "writer"
+
+[[steps]]
+platform = "macOS"
+look = "csrutil disable, nvram boot-argument changes that relax signing, and csrutil status across the fleet."
+suspicious = "A Mac reporting protection disabled that is not a listed test machine, particularly after an unexplained restart into recovery."
+carry = "Host, time of state change, who had physical or console access."
+basis = "analytic:AN1447"
+
+[[steps]]
+platform = "macOS"
+look = "Unsigned or ad hoc signed programs and extensions executed after the state changed."
+suspicious = "New persistence or writes to protected locations."
+carry = "Hashes, paths."
+basis = "writer"
+
+[disposition]
+confirm = "Enforcement was weakened with no owner or purpose, particularly with unsigned code loaded afterwards."
+refute = "The host is a recorded development or test machine and the loaded code is the developer's."
+open = "The state is weakened but the change predates logs. Restore enforcement and examine every driver or extension that loads."

@@ -1,0 +1,65 @@
+author = "claude-sonnet-5-5"
+hypothesis = "Someone repointed a Windows subject interface package or trust provider entry to their DLL so that signature checks report false results."
+benign = "The operating system, signing toolkits and some applications register their own providers during installation or patching: signed DLLs in system or program directories, written by installers, the same across many hosts."
+blind = "Entries changed offline or before monitoring began show only by comparing current values with a known good host. A patched provider DLL leaves no registry change. A check may run with the hijack and the entry be restored afterwards."
+next = ["T1112", "T1574.001", "T1553.002", "T1036.001", "T1547.003"]
+
+[[evidence]]
+id = "windows-registry-key-modification"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "module-load"
+need = "required"
+platform = "Windows"
+
+[[evidence]]
+id = "file-modification"
+need = "helpful"
+platform = "Windows"
+
+[[evidence]]
+id = "process-creation"
+need = "helpful"
+platform = "Windows"
+
+[[steps]]
+platform = "Windows"
+look = "Writes under Cryptography\\OID\\EncodingType 0\\CryptSIPDll* and Cryptography\\Providers\\Trust, including the WOW6432Node copies: Dll, FuncName, $DLL and $Function values."
+suspicious = "A write by anything other than servicing or a known installer, or a value naming a DLL outside system directories."
+carry = "Key, old and new value, writing process, DLL."
+basis = "ref:splunk:3b4e18cb-497f-4073-85ad-1ada7c2107ab"
+
+[[steps]]
+platform = "Windows"
+look = "Inventory every registered provider DLL and function across hosts and stack them."
+suspicious = "An entry found on one or few hosts, an unsigned DLL, or a verify function pointing to an export of an unrelated library that would simply return success."
+carry = "GUID, DLL path and hash, hosts."
+basis = "ref:splunk:21c5af91-1a4a-4511-8603-64fb41df3fad"
+
+[[steps]]
+platform = "Windows"
+look = "Loads of rare DLLs into processes that verify signatures (security tooling, application control, explorer, signature utilities)."
+suspicious = "A non-system DLL named in a provider key loading into several unrelated processes."
+carry = "Module, loading processes, signer."
+basis = "analytic:AN1222"
+
+[[steps]]
+platform = "Windows"
+look = "How the values were set: reg.exe, PowerShell or regsvr32 runs registering a DLL at that time."
+suspicious = "regsvr32 on a DLL in a user-writable path followed by new provider entries."
+carry = "Command line, parent, user."
+basis = "ref:atomic:T1553.003"
+
+[[steps]]
+platform = "Windows"
+look = "CAPI2 operational events (81 reports a signature that did not verify) and re-checking of suspect files from a clean machine."
+suspicious = "A file that verifies on the suspect host but fails elsewhere, or claims a signer it cannot have."
+carry = "Files wrongly trusted and where they ran."
+basis = "ref:splunk:6ffc7f88-415b-4278-a80d-b957d6539e1a"
+
+[disposition]
+confirm = "A provider entry differs from the known good with no installer behind it, and the target DLL is untrusted or makes bad signatures pass."
+refute = "The entry belongs to a signed, identified product present on comparable hosts, written during its installation."
+open = "The DLL is unfamiliar but signed. Compare with vendor documentation and a clean build, and test verification off-host."
