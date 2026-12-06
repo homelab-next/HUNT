@@ -11,12 +11,13 @@ answer that is printed with something left out.
 """
 
 import argparse
+import copy
 import os
 import re
 import sys
 import traceback
 
-from . import catalogue, checks, context_cli, contract, describe, gaps as gap_types, outcome, status
+from . import catalogue, checks, context, context_cli, contract, describe, fit, gaps as gap_types, outcome, status
 from .library import DATA, Library
 from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
                     UnknownTechnique, same)
@@ -142,10 +143,15 @@ def check_gap_type(types, found, kind):
         raise ValueError(f"unknown gap type {kind!r}; valid: {', '.join(valid)}")
 
 
-def gaps(library, kind=None):
+def gaps(library, kind=None, pack=None):
     """The types of missing data across the plans' gaps, the most wanted first; or one type's gaps."""
     types, _ = gap_types.load_taxonomy(library.data_dir)
     found, rejected = library.gaps()
+    if pack is not None:
+        found, used = fit.rank_gaps(found, pack) if kind is None else (found, [])
+        print(fit.line(fit.make_block(pack, "gaps", used, [])))
+        for note in pack_notes(pack):
+            print(note, file=sys.stderr)
     if kind is not None:
         check_gap_type(types, found, kind)
         entries = found.get(kind, [])
@@ -184,6 +190,104 @@ def outcomes(library, args):
     return 1 if problems else 0
 
 
+
+# --context: the one private folder of the family. Shared parts are at its top; HUNT reads only that and hunt/.
+
+def private_defaults(args, environ):
+    """(rules folder, tables file): the flag, else HUNT_RULES_DIR / HUNT_TABLES, else hunt/ in the private folder."""
+    family = getattr(args, "context", None) or environ.get("FAMILY_PRIVATE_DIR") or None
+    rules = getattr(args, "rules_dir", None) or environ.get("HUNT_RULES_DIR") or None
+    tables = getattr(args, "tables", None) or environ.get("HUNT_TABLES") or None
+    if family is not None:
+        folder = os.path.join(family, "hunt")
+        if rules is None and os.path.isdir(os.path.join(folder, "rules")):
+            rules = os.path.join(folder, "rules")
+        if tables is None and os.path.isfile(os.path.join(folder, "tables.toml")):
+            tables = os.path.join(folder, "tables.toml")
+    return rules, tables
+
+
+def load_pack(library, args):
+    """The pack of --context or FAMILY_PRIVATE_DIR, or None when neither is given."""
+    folder = context_cli.family_dir(getattr(args, "context", None))
+    if folder is None or args.command not in ("get", "list", "gaps"):
+        return None
+    return context.load(folder, context_cli.vocab_of(library))
+
+
+def pack_notes(pack):
+    return [f"context: {problem}" for problem in [*pack.problems, *pack.notes]]
+
+
+def fitted_get(library, args, pack):
+    """The get, fitted: (technique, platform, missing, body, the block, notes, yours, evidence_absent)."""
+    technique = library.technique(args.id)
+    present, inventory = fit.present_platforms(pack)
+    used, notes, shown = [], pack_notes(pack), copy.copy(args)
+    if present and not args.all_platforms:
+        platform, folded = fit.narrowed_platform(technique, args.platform, present)
+        if platform is not None:
+            shown.platform = platform
+            used += [fit._who("inventory", i, f"get: sections for {', '.join(folded)} folded")
+                     for i in inventory if i["platform"].casefold() == platform]
+            notes.append(f"context: sections for {', '.join(folded)} are folded, as your inventory names {platform}; "
+                         "--all-platforms shows them")
+        elif args.platform is None and not {p.casefold() for p in technique.platforms} & present:
+            notes.append("context: none of this technique's platforms is in your inventory: shown as without a pack")
+    technique, platform, missing, body = read(library, shown)
+    absent = [{"evidence": name, "item": item["id"], "state": item["state"]}
+              for name, item in fit.absent_evidence(technique, platform, pack)]
+    used += [fit._who("telemetry", item, "get: a note beside the plan") for _, item in fit.absent_evidence(technique, platform, pack)]
+    found = fit.tool_notes(body, pack)
+    used += [row for _, row in found]
+    runbooks, rows = fit.yours(technique.id, pack)
+    used += rows
+    notes += [note for note, _ in found]
+    notes += [f"context: your pack says this evidence is absent: {a['evidence']} ({a['item']}, {a['state']})" for a in absent]
+    return technique, platform, missing, body, fit.make_block(pack, "get", used, []), notes, runbooks, absent
+
+
+def get_fitted_text(library, args, pack):
+    technique, platform, missing, body, block, notes, runbooks, _ = fitted_get(library, args, pack)
+    if missing:
+        print(f"missing evidence here: {', '.join(missing)}")
+    print(status_line(technique, platform))
+    print(fit.line(block))
+    print(body)
+    for one in runbooks:
+        print(f"your pack's runbook: {one['item']} {one['title']} ({one['state']})")
+    for note in notes:
+        print(note, file=sys.stderr if note.startswith("context: sections") else sys.stdout)
+    return 0
+
+
+def listed(library, args, pack):
+    """(IDs in the order shown, {ID: asked_by}, the block, notes, how many folded)."""
+    found = library.list(args.tactic, args.evidence, args.platform, args.status)
+    present, inventory = fit.present_platforms(pack)
+    used, notes = [], pack_notes(pack)
+    folded = []
+    if present and not args.all_platforms:
+        found, folded = fit.fold(library, found, present)
+        if folded:
+            used += [fit._who("inventory", i, f"list: {len(folded)} techniques folded") for i in inventory]
+            notes.append(f"context: {len(folded)} techniques are folded, as they list no platform of your inventory; "
+                         "--all-platforms shows them")
+    ordered, asked_by, moved, suggested = fit.order(found, pack)
+    return ordered, asked_by, fit.make_block(pack, "list", [*used, *moved], suggested), notes
+
+
+def list_fitted_text(library, args, pack):
+    ordered, asked_by, block, notes = listed(library, args, pack)
+    print(fit.line(block))
+    for number in ordered:
+        who = "".join(f"  [asked by {a['part']} {a['item']}]" for a in asked_by.get(number, []))
+        print(f"{number} {library.name_of(number)}{who}")
+    for note in notes:
+        print(note, file=sys.stderr)
+    return 0
+
+
 # --json: the same questions, each answered as one library-answer/1. The MCP server answers with these too.
 
 def get_answer(technique, section, platform, text, missing, line, private=False, cut=False):
@@ -220,14 +324,27 @@ def gaps_answer(types, found, rejected, kind=None, limit=None, private=False):
 
 
 def _get_json(library, args, private):
+    if getattr(args, "pack", None) is not None:
+        technique, platform, missing, body, block, notes, runbooks, absent = fitted_get(library, args, args.pack)
+        document = get_answer(technique, args.section, platform, body, missing, status_line(technique, platform), private)
+        document["data"].update(yours=runbooks, evidence_absent=absent)
+        return {**document, "notes": notes, "context": block}, 0
     technique, platform, missing, body = read(library, args)
     return get_answer(technique, args.section, platform, body, missing, status_line(technique, platform), private), 0
 
 
 def _list_json(library, args, private):
-    found = library.list(args.tactic, args.evidence, args.platform, args.status)
     def words(number):
         return status.words_of(library.technique(number))
+
+    if getattr(args, "pack", None) is not None:
+        ordered, asked_by, block, notes = listed(library, args, args.pack)
+        document = list_answer(library, ordered, words, args.platform, private=private)
+        for item in document["data"]["items"]:
+            if item["id"] in asked_by:
+                item["asked_by"] = asked_by[item["id"]]
+        return {**document, "notes": notes, "context": block}, 0
+    found = library.list(args.tactic, args.evidence, args.platform, args.status)
 
     return list_answer(library, found, words, args.platform, private=private), 0
 
@@ -237,6 +354,12 @@ def _gaps_json(library, args, private):
     found, rejected = library.gaps()
     if args.type is not None:
         check_gap_type(types, found, args.type)
+    pack = getattr(args, "pack", None)
+    if pack is not None:
+        found, used = fit.rank_gaps(found, pack) if args.type is None else (found, [])
+        document = gaps_answer(types, found, rejected, args.type, private=private)
+        return {**document, "notes": [*document["notes"], *pack_notes(pack)],
+                "context": fit.make_block(pack, "gaps", used, [])}, 3 if rejected else 0
     return gaps_answer(types, found, rejected, args.type, private=private), 3 if rejected else 0
 
 
@@ -280,7 +403,7 @@ def answer_json(args, rules_dir):
     # an answer is public only when everything in it can only be the package's own; an outcome never is
     private = args.command == "outcome" or args.data is not None or rules_dir is not None \
         or getattr(args, "tables", None) is not None or bool(os.environ.get("HUNT_RULES_DIR")) \
-        or bool(os.environ.get("HUNT_TABLES"))
+        or bool(os.environ.get("HUNT_TABLES")) or context_cli.family_dir(getattr(args, "context", None)) is not None
     library = None
 
     def refuse(code, message, **more):
@@ -291,6 +414,7 @@ def answer_json(args, rules_dir):
         if args.command == "get" and rules_dir is not None and not os.path.isdir(rules_dir):
             return refuse("bad-input", "the rules folder given is not there")   # its path is not repeated
         library = Library(args.data, rules_dir if args.command == "get" else None)
+        args.pack = load_pack(library, args)
         document, code = ANSWERS[args.command](library, args, private)
         emit(document)
         return code
@@ -344,7 +468,7 @@ def refuse_arguments(argv, message):
     flags = [word.split("=", 1)[0] for word in argv if word.startswith("--") and len(word) > 2]
     # a flag may be shortened, so any beginning of a private one counts
     private = command.startswith("outcome") or command.startswith("context") \
-        or any(name.startswith(flag) for flag in flags for name in ("--data", "--rules-dir", "--tables")) \
+        or any(name.startswith(flag) for flag in flags for name in ("--data", "--rules-dir", "--tables", "--context")) \
         or bool(os.environ.get("HUNT_RULES_DIR")) or bool(os.environ.get("HUNT_TABLES"))
     emit(contract.failure(command, "unknown-argument", without_values(message)[:600], private=private))
     return contract.ERRORS["unknown-argument"]
@@ -361,12 +485,16 @@ def parser(kind=argparse.ArgumentParser):
     one.add_argument("--binding", help="show where each step's evidence is in an environment")
     one.add_argument("--tables", help="a private file of your real table names for the binding (also HUNT_TABLES)")
     many = commands.add_parser("list", help="the techniques that match")
+    many.add_argument("--all-platforms", action="store_true", help="with --context, do not fold absent platforms")
+    one.add_argument("--all-platforms", action="store_true", help="with --context, do not fold absent platforms")
     for name in ("tactic", "evidence", "platform", "status"):
         many.add_argument(f"--{name}")
     checked = commands.add_parser("check", help="check the written files")
     for command in (one, checked):
         command.add_argument("--rules-dir", help="your private rules overlay (also HUNT_RULES_DIR)")
     missing = commands.add_parser("gaps", help="the evasion gaps, by the type of data that is missing")
+    for command in (one, many, missing):
+        command.add_argument("--context", help="your private folder of context (also FAMILY_PRIVATE_DIR)")
     missing.add_argument("--type", help="list one type's gaps")
     cases = commands.add_parser("testcases", help="the public tests a test case can name")
     cases.add_argument("--list", required=True, metavar="ID", help="a technique's harvested test GUIDs and names")
@@ -425,7 +553,9 @@ def main(argv=None):
         return refuse_arguments(argv, str(error))
     if args.command == "context":
         return context_cli.run(args, emit)
-    rules_dir = getattr(args, "rules_dir", None) or os.environ.get("HUNT_RULES_DIR") or None
+    rules_dir, tables = private_defaults(args, os.environ)
+    if hasattr(args, "tables"):
+        args.tables = tables
     if args.command in ANSWERS and getattr(args, "json", False):
         return answer_json(args, rules_dir)
     try:
@@ -441,12 +571,17 @@ def main(argv=None):
             return 0
         # only get reads rules: a bad HUNT_RULES_DIR stops nothing else
         library = Library(args.data, rules_dir if args.command == "get" else None)
+        pack = load_pack(library, args)
+        if pack is not None and args.command == "get":
+            return get_fitted_text(library, args, pack)
+        if pack is not None and args.command == "list":
+            return list_fitted_text(library, args, pack)
         if args.command == "get":
             return get(library, args)
         if args.command == "hash":
             return hashes(library, args)
         if args.command == "gaps":
-            return gaps(library, args.type)
+            return gaps(library, args.type, pack)
         if args.command == "outcome":
             return outcomes(library, args)
         if args.command == "catalogue":

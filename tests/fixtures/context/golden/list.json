@@ -1,0 +1,5461 @@
+{
+ "command": "list",
+ "context": {
+  "defaults": [],
+  "fit": "partly-fitted",
+  "missing": [
+   {
+    "cost": "ATT&CK order",
+    "part": "incidents"
+   },
+   {
+    "cost": "ATT&CK order",
+    "part": "threats"
+   }
+  ],
+  "pack_sha256": "fd2bf870a2d8eb1e50bb50cba14d54635f2069e3a4ae5fec5583e805eea7bacd",
+  "questions": [
+   {
+    "ask": "Which techniques have past incidents shown?",
+    "key": "which-incidents"
+   },
+   {
+    "ask": "Which techniques bear on your estate?",
+    "key": "which-threats"
+   }
+  ],
+  "refused": [],
+  "suggested": [
+   {
+    "item": "t-01",
+    "part": "tests",
+    "state": "proposed",
+    "why_not": "not accepted",
+    "would_change": "list: T1059.001 would come first"
+   }
+  ],
+  "unused": [
+   "people",
+   "plan",
+   "telemetry",
+   "tools"
+  ],
+  "used": [
+   {
+    "by": "person:a.rivera",
+    "changed": "list: 98 techniques folded",
+    "item": "inv-01",
+    "origin": "supplied",
+    "part": "inventory",
+    "state": "proposed"
+   },
+   {
+    "by": "person:a.rivera",
+    "changed": "list: 98 techniques folded",
+    "item": "inv-02",
+    "origin": "supplied",
+    "part": "inventory",
+    "state": "proposed"
+   },
+   {
+    "by": "person:a.rivera",
+    "changed": "list: the techniques it names come first",
+    "item": "o-01",
+    "origin": "supplied",
+    "part": "objectives",
+    "state": "accepted"
+   },
+   {
+    "by": "person:a.rivera",
+    "changed": "list: the techniques it names come first",
+    "item": "o-02",
+    "origin": "supplied",
+    "part": "objectives",
+    "state": "accepted"
+   }
+  ]
+ },
+ "cut": false,
+ "data": {
+  "items": [
+   {
+    "asked_by": [
+     {
+      "item": "o-01",
+      "part": "objectives"
+     }
+    ],
+    "id": "T1053.005",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Scheduled Task"
+   },
+   {
+    "asked_by": [
+     {
+      "item": "o-02",
+      "part": "objectives"
+     }
+    ],
+    "id": "T1003.005",
+    "status": {
+     "linux": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Cached Domain Credentials"
+   },
+   {
+    "id": "T1001",
+    "status": {
+     "esxi": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data Obfuscation"
+   },
+   {
+    "id": "T1001.001",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Junk Data"
+   },
+   {
+    "id": "T1001.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Steganography"
+   },
+   {
+    "id": "T1001.003",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Protocol or Service Impersonation"
+   },
+   {
+    "id": "T1003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "OS Credential Dumping"
+   },
+   {
+    "id": "T1003.001",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "LSASS Memory"
+   },
+   {
+    "id": "T1003.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Security Account Manager"
+   },
+   {
+    "id": "T1003.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "NTDS"
+   },
+   {
+    "id": "T1003.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "LSA Secrets"
+   },
+   {
+    "id": "T1003.006",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "DCSync"
+   },
+   {
+    "id": "T1003.007",
+    "status": {
+     "linux": "reviewed"
+    },
+    "title": "Proc Filesystem"
+   },
+   {
+    "id": "T1003.008",
+    "status": {
+     "linux": "reviewed"
+    },
+    "title": "/etc/passwd and /etc/shadow"
+   },
+   {
+    "id": "T1005",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Data from Local System"
+   },
+   {
+    "id": "T1006",
+    "status": {
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Direct Volume Access"
+   },
+   {
+    "id": "T1007",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "System Service Discovery"
+   },
+   {
+    "id": "T1008",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Fallback Channels"
+   },
+   {
+    "id": "T1010",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Application Window Discovery"
+   },
+   {
+    "id": "T1011",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Exfiltration Over Other Network Medium"
+   },
+   {
+    "id": "T1011.001",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Exfiltration Over Bluetooth"
+   },
+   {
+    "id": "T1012",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Query Registry"
+   },
+   {
+    "id": "T1014",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Rootkit"
+   },
+   {
+    "id": "T1016",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "System Network Configuration Discovery"
+   },
+   {
+    "id": "T1016.001",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Internet Connection Discovery"
+   },
+   {
+    "id": "T1016.002",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Wi-Fi Discovery"
+   },
+   {
+    "id": "T1018",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Remote System Discovery"
+   },
+   {
+    "id": "T1020",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "not-covered",
+     "windows": "reviewed"
+    },
+    "title": "Automated Exfiltration"
+   },
+   {
+    "id": "T1021",
+    "status": {
+     "esxi": "reviewed",
+     "iaas": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Remote Services"
+   },
+   {
+    "id": "T1021.001",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Remote Desktop Protocol"
+   },
+   {
+    "id": "T1021.002",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "SMB/Windows Admin Shares"
+   },
+   {
+    "id": "T1021.003",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Distributed Component Object Model"
+   },
+   {
+    "id": "T1021.004",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "not-covered"
+    },
+    "title": "SSH"
+   },
+   {
+    "id": "T1021.005",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "VNC"
+   },
+   {
+    "id": "T1021.006",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Windows Remote Management"
+   },
+   {
+    "id": "T1025",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data from Removable Media"
+   },
+   {
+    "id": "T1027",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Obfuscated Files or Information"
+   },
+   {
+    "id": "T1027.001",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Binary Padding"
+   },
+   {
+    "id": "T1027.002",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Software Packing"
+   },
+   {
+    "id": "T1027.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Steganography"
+   },
+   {
+    "id": "T1027.004",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Compile After Delivery"
+   },
+   {
+    "id": "T1027.005",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Indicator Removal from Tools"
+   },
+   {
+    "id": "T1027.006",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "HTML Smuggling"
+   },
+   {
+    "id": "T1027.007",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Dynamic API Resolution"
+   },
+   {
+    "id": "T1027.008",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Stripped Payloads"
+   },
+   {
+    "id": "T1027.009",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Embedded Payloads"
+   },
+   {
+    "id": "T1027.010",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Command Obfuscation"
+   },
+   {
+    "id": "T1027.011",
+    "status": {
+     "linux": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Fileless Storage"
+   },
+   {
+    "id": "T1027.012",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "LNK Icon Smuggling"
+   },
+   {
+    "id": "T1027.013",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Encrypted/Encoded File"
+   },
+   {
+    "id": "T1027.014",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Polymorphic Code"
+   },
+   {
+    "id": "T1027.015",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Compression"
+   },
+   {
+    "id": "T1027.016",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Junk Code Insertion"
+   },
+   {
+    "id": "T1027.017",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "SVG Smuggling"
+   },
+   {
+    "id": "T1027.018",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Invisible Unicode"
+   },
+   {
+    "id": "T1029",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Scheduled Transfer"
+   },
+   {
+    "id": "T1030",
+    "status": {
+     "esxi": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data Transfer Size Limits"
+   },
+   {
+    "id": "T1033",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Owner/User Discovery"
+   },
+   {
+    "id": "T1036",
+    "status": {
+     "containers": "reviewed",
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Masquerading"
+   },
+   {
+    "id": "T1036.001",
+    "status": {
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Invalid Code Signature"
+   },
+   {
+    "id": "T1036.002",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Right-to-Left Override"
+   },
+   {
+    "id": "T1036.003",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Rename Legitimate Utilities"
+   },
+   {
+    "id": "T1036.004",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Masquerade Task or Service"
+   },
+   {
+    "id": "T1036.005",
+    "status": {
+     "containers": "reviewed",
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Match Legitimate Resource Name or Location"
+   },
+   {
+    "id": "T1036.006",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed"
+    },
+    "title": "Space after Filename"
+   },
+   {
+    "id": "T1036.007",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Double File Extension"
+   },
+   {
+    "id": "T1036.008",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Masquerade File Type"
+   },
+   {
+    "id": "T1036.009",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed"
+    },
+    "title": "Break Process Trees"
+   },
+   {
+    "id": "T1036.010",
+    "status": {
+     "containers": "reviewed",
+     "iaas": "not-covered",
+     "identity provider": "reviewed",
+     "linux": "reviewed",
+     "macos": "not-covered",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "reviewed"
+    },
+    "title": "Masquerade Account Name"
+   },
+   {
+    "id": "T1036.011",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Overwrite Process Arguments"
+   },
+   {
+    "id": "T1036.012",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Browser Fingerprint"
+   },
+   {
+    "id": "T1037",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Boot or Logon Initialization Scripts"
+   },
+   {
+    "id": "T1037.001",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Logon Script (Windows)"
+   },
+   {
+    "id": "T1037.003",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Network Logon Script"
+   },
+   {
+    "id": "T1037.004",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted"
+    },
+    "title": "RC Scripts"
+   },
+   {
+    "id": "T1039",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data from Network Shared Drive"
+   },
+   {
+    "id": "T1040",
+    "status": {
+     "iaas": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Network Sniffing"
+   },
+   {
+    "id": "T1041",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exfiltration Over C2 Channel"
+   },
+   {
+    "id": "T1046",
+    "status": {
+     "containers": "drafted",
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Network Service Discovery"
+   },
+   {
+    "id": "T1047",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Windows Management Instrumentation"
+   },
+   {
+    "id": "T1048",
+    "status": {
+     "esxi": "reviewed",
+     "iaas": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "not-covered",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "reviewed"
+    },
+    "title": "Exfiltration Over Alternative Protocol"
+   },
+   {
+    "id": "T1048.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exfiltration Over Symmetric Encrypted Non-C2 Protocol"
+   },
+   {
+    "id": "T1048.002",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Exfiltration Over Asymmetric Encrypted Non-C2 Protocol"
+   },
+   {
+    "id": "T1048.003",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Exfiltration Over Unencrypted Non-C2 Protocol"
+   },
+   {
+    "id": "T1049",
+    "status": {
+     "esxi": "reviewed",
+     "iaas": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "System Network Connections Discovery"
+   },
+   {
+    "id": "T1052",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Exfiltration Over Physical Medium"
+   },
+   {
+    "id": "T1052.001",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Exfiltration over USB"
+   },
+   {
+    "id": "T1053",
+    "status": {
+     "containers": "reviewed",
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "not-covered",
+     "windows": "reviewed"
+    },
+    "title": "Scheduled Task/Job"
+   },
+   {
+    "id": "T1053.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "At"
+   },
+   {
+    "id": "T1053.003",
+    "status": {
+     "esxi": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed"
+    },
+    "title": "Cron"
+   },
+   {
+    "id": "T1053.006",
+    "status": {
+     "linux": "reviewed"
+    },
+    "title": "Systemd Timers"
+   },
+   {
+    "id": "T1055",
+    "status": {
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Process Injection"
+   },
+   {
+    "id": "T1055.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Dynamic-link Library Injection"
+   },
+   {
+    "id": "T1055.002",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Portable Executable Injection"
+   },
+   {
+    "id": "T1055.003",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Thread Execution Hijacking"
+   },
+   {
+    "id": "T1055.004",
+    "status": {
+     "windows": "reviewed"
+    },
+    "title": "Asynchronous Procedure Call"
+   },
+   {
+    "id": "T1055.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Thread Local Storage"
+   },
+   {
+    "id": "T1055.008",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Ptrace System Calls"
+   },
+   {
+    "id": "T1055.009",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Proc Memory"
+   },
+   {
+    "id": "T1055.011",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Extra Window Memory Injection"
+   },
+   {
+    "id": "T1055.012",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Process Hollowing"
+   },
+   {
+    "id": "T1055.013",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Process Doppelgänging"
+   },
+   {
+    "id": "T1055.014",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "VDSO Hijacking"
+   },
+   {
+    "id": "T1055.015",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "ListPlanting"
+   },
+   {
+    "id": "T1056",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Input Capture"
+   },
+   {
+    "id": "T1056.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Keylogging"
+   },
+   {
+    "id": "T1056.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "GUI Input Capture"
+   },
+   {
+    "id": "T1056.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Web Portal Capture"
+   },
+   {
+    "id": "T1056.004",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Credential API Hooking"
+   },
+   {
+    "id": "T1057",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Process Discovery"
+   },
+   {
+    "id": "T1059",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "drafted",
+     "iaas": "not-covered",
+     "identity provider": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Command and Scripting Interpreter"
+   },
+   {
+    "id": "T1059.001",
+    "status": {
+     "linux": "not-covered",
+     "macos": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "PowerShell"
+   },
+   {
+    "id": "T1059.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Windows Command Shell"
+   },
+   {
+    "id": "T1059.004",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted"
+    },
+    "title": "Unix Shell"
+   },
+   {
+    "id": "T1059.005",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Visual Basic"
+   },
+   {
+    "id": "T1059.006",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Python"
+   },
+   {
+    "id": "T1059.007",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "JavaScript"
+   },
+   {
+    "id": "T1059.010",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "AutoHotKey & AutoIT"
+   },
+   {
+    "id": "T1059.011",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Lua"
+   },
+   {
+    "id": "T1068",
+    "status": {
+     "containers": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exploitation for Privilege Escalation"
+   },
+   {
+    "id": "T1069",
+    "status": {
+     "containers": "not-covered",
+     "iaas": "not-covered",
+     "identity provider": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Permission Groups Discovery"
+   },
+   {
+    "id": "T1069.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Local Groups"
+   },
+   {
+    "id": "T1069.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Domain Groups"
+   },
+   {
+    "id": "T1070",
+    "status": {
+     "containers": "drafted",
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Indicator Removal"
+   },
+   {
+    "id": "T1070.003",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Clear Command History"
+   },
+   {
+    "id": "T1070.004",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "File Deletion"
+   },
+   {
+    "id": "T1070.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Network Share Connection Removal"
+   },
+   {
+    "id": "T1070.006",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Timestomp"
+   },
+   {
+    "id": "T1070.007",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Clear Network Connection History and Configurations"
+   },
+   {
+    "id": "T1070.008",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Clear Mailbox Data"
+   },
+   {
+    "id": "T1070.009",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Clear Persistence"
+   },
+   {
+    "id": "T1070.010",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Relocate Malware"
+   },
+   {
+    "id": "T1071",
+    "status": {
+     "esxi": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Application Layer Protocol"
+   },
+   {
+    "id": "T1071.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Web Protocols"
+   },
+   {
+    "id": "T1071.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "File Transfer Protocols"
+   },
+   {
+    "id": "T1071.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Mail Protocols"
+   },
+   {
+    "id": "T1071.004",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "DNS"
+   },
+   {
+    "id": "T1071.005",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Publish/Subscribe Protocols"
+   },
+   {
+    "id": "T1072",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Software Deployment Tools"
+   },
+   {
+    "id": "T1074",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data Staged"
+   },
+   {
+    "id": "T1074.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Local Data Staging"
+   },
+   {
+    "id": "T1074.002",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Remote Data Staging"
+   },
+   {
+    "id": "T1078",
+    "status": {
+     "containers": "drafted",
+     "esxi": "not-covered",
+     "iaas": "not-covered",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Valid Accounts"
+   },
+   {
+    "id": "T1078.001",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "drafted",
+     "iaas": "not-covered",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "not-covered",
+     "network devices": "drafted",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Default Accounts"
+   },
+   {
+    "id": "T1078.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Domain Accounts"
+   },
+   {
+    "id": "T1078.003",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Local Accounts"
+   },
+   {
+    "id": "T1080",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Taint Shared Content"
+   },
+   {
+    "id": "T1082",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Information Discovery"
+   },
+   {
+    "id": "T1083",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "File and Directory Discovery"
+   },
+   {
+    "id": "T1087",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Account Discovery"
+   },
+   {
+    "id": "T1087.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Local Account"
+   },
+   {
+    "id": "T1087.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Domain Account"
+   },
+   {
+    "id": "T1087.003",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Email Account"
+   },
+   {
+    "id": "T1090",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Proxy"
+   },
+   {
+    "id": "T1090.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Internal Proxy"
+   },
+   {
+    "id": "T1090.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "External Proxy"
+   },
+   {
+    "id": "T1090.003",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Multi-hop Proxy"
+   },
+   {
+    "id": "T1090.004",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Domain Fronting"
+   },
+   {
+    "id": "T1091",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Replication Through Removable Media"
+   },
+   {
+    "id": "T1092",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Communication Through Removable Media"
+   },
+   {
+    "id": "T1095",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Non-Application Layer Protocol"
+   },
+   {
+    "id": "T1098",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "drafted",
+     "iaas": "not-covered",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Account Manipulation"
+   },
+   {
+    "id": "T1098.002",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Additional Email Delegate Permissions"
+   },
+   {
+    "id": "T1098.004",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted"
+    },
+    "title": "SSH Authorized Keys"
+   },
+   {
+    "id": "T1098.005",
+    "status": {
+     "identity provider": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Device Registration"
+   },
+   {
+    "id": "T1098.007",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Additional Local or Domain Groups"
+   },
+   {
+    "id": "T1102",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Web Service"
+   },
+   {
+    "id": "T1102.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Dead Drop Resolver"
+   },
+   {
+    "id": "T1102.002",
+    "status": {
+     "esxi": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Bidirectional Communication"
+   },
+   {
+    "id": "T1102.003",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "One-Way Communication"
+   },
+   {
+    "id": "T1104",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Multi-Stage Channels"
+   },
+   {
+    "id": "T1105",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Ingress Tool Transfer"
+   },
+   {
+    "id": "T1106",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Native API"
+   },
+   {
+    "id": "T1110",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "not-covered",
+     "iaas": "not-covered",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Brute Force"
+   },
+   {
+    "id": "T1110.001",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "not-covered",
+     "iaas": "not-covered",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Password Guessing"
+   },
+   {
+    "id": "T1110.002",
+    "status": {
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "office suite": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Password Cracking"
+   },
+   {
+    "id": "T1110.003",
+    "status": {
+     "containers": "drafted",
+     "esxi": "not-covered",
+     "iaas": "not-covered",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Password Spraying"
+   },
+   {
+    "id": "T1110.004",
+    "status": {
+     "containers": "drafted",
+     "esxi": "not-covered",
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Credential Stuffing"
+   },
+   {
+    "id": "T1111",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Multi-Factor Authentication Interception"
+   },
+   {
+    "id": "T1112",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Modify Registry"
+   },
+   {
+    "id": "T1113",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Screen Capture"
+   },
+   {
+    "id": "T1114",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Email Collection"
+   },
+   {
+    "id": "T1114.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Local Email Collection"
+   },
+   {
+    "id": "T1114.002",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Remote Email Collection"
+   },
+   {
+    "id": "T1114.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Email Forwarding Rule"
+   },
+   {
+    "id": "T1115",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Clipboard Data"
+   },
+   {
+    "id": "T1119",
+    "status": {
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Automated Collection"
+   },
+   {
+    "id": "T1120",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Peripheral Device Discovery"
+   },
+   {
+    "id": "T1123",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Audio Capture"
+   },
+   {
+    "id": "T1124",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Time Discovery"
+   },
+   {
+    "id": "T1125",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Video Capture"
+   },
+   {
+    "id": "T1127",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Trusted Developer Utilities Proxy Execution"
+   },
+   {
+    "id": "T1127.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "MSBuild"
+   },
+   {
+    "id": "T1127.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "ClickOnce"
+   },
+   {
+    "id": "T1127.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "JamPlus"
+   },
+   {
+    "id": "T1129",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Shared Modules"
+   },
+   {
+    "id": "T1132",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data Encoding"
+   },
+   {
+    "id": "T1132.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Standard Encoding"
+   },
+   {
+    "id": "T1132.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Non-Standard Encoding"
+   },
+   {
+    "id": "T1133",
+    "status": {
+     "containers": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "External Remote Services"
+   },
+   {
+    "id": "T1134",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Access Token Manipulation"
+   },
+   {
+    "id": "T1134.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Token Impersonation/Theft"
+   },
+   {
+    "id": "T1134.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Create Process with Token"
+   },
+   {
+    "id": "T1134.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Make and Impersonate Token"
+   },
+   {
+    "id": "T1134.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Parent PID Spoofing"
+   },
+   {
+    "id": "T1134.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "SID-History Injection"
+   },
+   {
+    "id": "T1135",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Network Share Discovery"
+   },
+   {
+    "id": "T1136",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "not-covered",
+     "iaas": "reviewed",
+     "identity provider": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "network devices": "not-covered",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "reviewed"
+    },
+    "title": "Create Account"
+   },
+   {
+    "id": "T1136.001",
+    "status": {
+     "containers": "drafted",
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Local Account"
+   },
+   {
+    "id": "T1136.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Domain Account"
+   },
+   {
+    "id": "T1137",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Office Application Startup"
+   },
+   {
+    "id": "T1137.001",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Office Template Macros"
+   },
+   {
+    "id": "T1137.002",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Office Test"
+   },
+   {
+    "id": "T1137.003",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Outlook Forms"
+   },
+   {
+    "id": "T1137.004",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Outlook Home Page"
+   },
+   {
+    "id": "T1137.005",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Outlook Rules"
+   },
+   {
+    "id": "T1137.006",
+    "status": {
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Add-ins"
+   },
+   {
+    "id": "T1140",
+    "status": {
+     "esxi": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Deobfuscate/Decode Files or Information"
+   },
+   {
+    "id": "T1176",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Software Extensions"
+   },
+   {
+    "id": "T1176.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Browser Extensions"
+   },
+   {
+    "id": "T1176.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "IDE Extensions"
+   },
+   {
+    "id": "T1185",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Browser Session Hijacking"
+   },
+   {
+    "id": "T1187",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Forced Authentication"
+   },
+   {
+    "id": "T1189",
+    "status": {
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Drive-by Compromise"
+   },
+   {
+    "id": "T1190",
+    "status": {
+     "containers": "drafted",
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exploit Public-Facing Application"
+   },
+   {
+    "id": "T1195",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "saas": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Supply Chain Compromise"
+   },
+   {
+    "id": "T1195.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Compromise Software Dependencies and Development Tools"
+   },
+   {
+    "id": "T1195.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Compromise Software Supply Chain"
+   },
+   {
+    "id": "T1195.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Compromise Hardware Supply Chain"
+   },
+   {
+    "id": "T1197",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "BITS Jobs"
+   },
+   {
+    "id": "T1199",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Trusted Relationship"
+   },
+   {
+    "id": "T1200",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hardware Additions"
+   },
+   {
+    "id": "T1201",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Password Policy Discovery"
+   },
+   {
+    "id": "T1202",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Indirect Command Execution"
+   },
+   {
+    "id": "T1203",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exploitation for Client Execution"
+   },
+   {
+    "id": "T1204",
+    "status": {
+     "containers": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "User Execution"
+   },
+   {
+    "id": "T1204.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Malicious Link"
+   },
+   {
+    "id": "T1204.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Malicious File"
+   },
+   {
+    "id": "T1204.004",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Malicious Copy and Paste"
+   },
+   {
+    "id": "T1204.005",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Malicious Library"
+   },
+   {
+    "id": "T1205",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Traffic Signaling"
+   },
+   {
+    "id": "T1205.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Port Knocking"
+   },
+   {
+    "id": "T1205.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Socket Filters"
+   },
+   {
+    "id": "T1207",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Rogue Domain Controller"
+   },
+   {
+    "id": "T1210",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exploitation of Remote Services"
+   },
+   {
+    "id": "T1211",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exploitation for Stealth"
+   },
+   {
+    "id": "T1212",
+    "status": {
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exploitation for Credential Access"
+   },
+   {
+    "id": "T1213",
+    "status": {
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data from Information Repositories"
+   },
+   {
+    "id": "T1213.002",
+    "status": {
+     "office suite": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Sharepoint"
+   },
+   {
+    "id": "T1213.006",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Databases"
+   },
+   {
+    "id": "T1216",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "System Script Proxy Execution"
+   },
+   {
+    "id": "T1216.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "PubPrn"
+   },
+   {
+    "id": "T1216.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "SyncAppvPublishingServer"
+   },
+   {
+    "id": "T1217",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Browser Information Discovery"
+   },
+   {
+    "id": "T1218",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Binary Proxy Execution"
+   },
+   {
+    "id": "T1218.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Compiled HTML File"
+   },
+   {
+    "id": "T1218.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Control Panel"
+   },
+   {
+    "id": "T1218.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "CMSTP"
+   },
+   {
+    "id": "T1218.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "InstallUtil"
+   },
+   {
+    "id": "T1218.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Mshta"
+   },
+   {
+    "id": "T1218.007",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Msiexec"
+   },
+   {
+    "id": "T1218.008",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Odbcconf"
+   },
+   {
+    "id": "T1218.009",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Regsvcs/Regasm"
+   },
+   {
+    "id": "T1218.010",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Regsvr32"
+   },
+   {
+    "id": "T1218.011",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Rundll32"
+   },
+   {
+    "id": "T1218.012",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Verclsid"
+   },
+   {
+    "id": "T1218.013",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Mavinject"
+   },
+   {
+    "id": "T1218.014",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "MMC"
+   },
+   {
+    "id": "T1218.015",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Electron Applications"
+   },
+   {
+    "id": "T1219",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Remote Access Tools"
+   },
+   {
+    "id": "T1219.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "IDE Tunneling"
+   },
+   {
+    "id": "T1219.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Remote Desktop Software"
+   },
+   {
+    "id": "T1219.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Remote Access Hardware"
+   },
+   {
+    "id": "T1220",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "XSL Script Processing"
+   },
+   {
+    "id": "T1221",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Template Injection"
+   },
+   {
+    "id": "T1222",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "File and Directory Permissions Modification"
+   },
+   {
+    "id": "T1222.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Windows Permissions"
+   },
+   {
+    "id": "T1222.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Linux and Mac Permissions"
+   },
+   {
+    "id": "T1480",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Execution Guardrails"
+   },
+   {
+    "id": "T1480.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Environmental Keying"
+   },
+   {
+    "id": "T1480.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Mutual Exclusion"
+   },
+   {
+    "id": "T1482",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Domain Trust Discovery"
+   },
+   {
+    "id": "T1484",
+    "status": {
+     "identity provider": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Domain or Tenant Policy Modification"
+   },
+   {
+    "id": "T1484.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Group Policy Modification"
+   },
+   {
+    "id": "T1484.002",
+    "status": {
+     "identity provider": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Trust Modification"
+   },
+   {
+    "id": "T1485",
+    "status": {
+     "containers": "drafted",
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data Destruction"
+   },
+   {
+    "id": "T1486",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data Encrypted for Impact"
+   },
+   {
+    "id": "T1489",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Service Stop"
+   },
+   {
+    "id": "T1490",
+    "status": {
+     "containers": "not-covered",
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "not-covered",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Inhibit System Recovery"
+   },
+   {
+    "id": "T1491",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Defacement"
+   },
+   {
+    "id": "T1491.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Internal Defacement"
+   },
+   {
+    "id": "T1491.002",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "External Defacement"
+   },
+   {
+    "id": "T1495",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Firmware Corruption"
+   },
+   {
+    "id": "T1496",
+    "status": {
+     "containers": "reviewed",
+     "iaas": "reviewed",
+     "linux": "reviewed",
+     "macos": "reviewed",
+     "saas": "reviewed",
+     "windows": "reviewed"
+    },
+    "title": "Resource Hijacking"
+   },
+   {
+    "id": "T1496.001",
+    "status": {
+     "containers": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Compute Hijacking"
+   },
+   {
+    "id": "T1496.002",
+    "status": {
+     "containers": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Bandwidth Hijacking"
+   },
+   {
+    "id": "T1497",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Virtualization/Sandbox Evasion"
+   },
+   {
+    "id": "T1497.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Checks"
+   },
+   {
+    "id": "T1497.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "User Activity Based Checks"
+   },
+   {
+    "id": "T1497.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Time Based Checks"
+   },
+   {
+    "id": "T1498",
+    "status": {
+     "containers": "not-covered",
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Network Denial of Service"
+   },
+   {
+    "id": "T1498.001",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Direct Network Flood"
+   },
+   {
+    "id": "T1498.002",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Reflection Amplification"
+   },
+   {
+    "id": "T1499",
+    "status": {
+     "containers": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Endpoint Denial of Service"
+   },
+   {
+    "id": "T1499.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "OS Exhaustion Flood"
+   },
+   {
+    "id": "T1499.002",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Service Exhaustion Flood"
+   },
+   {
+    "id": "T1499.003",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Application Exhaustion Flood"
+   },
+   {
+    "id": "T1499.004",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Application or System Exploitation"
+   },
+   {
+    "id": "T1505",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Server Software Component"
+   },
+   {
+    "id": "T1505.001",
+    "status": {
+     "linux": "drafted",
+     "windows": "drafted"
+    },
+    "title": "SQL Stored Procedures"
+   },
+   {
+    "id": "T1505.002",
+    "status": {
+     "linux": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Transport Agent"
+   },
+   {
+    "id": "T1505.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Web Shell"
+   },
+   {
+    "id": "T1505.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "IIS Components"
+   },
+   {
+    "id": "T1505.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Terminal Services DLL"
+   },
+   {
+    "id": "T1518",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Software Discovery"
+   },
+   {
+    "id": "T1518.001",
+    "status": {
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Security Software Discovery"
+   },
+   {
+    "id": "T1518.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Backup Software Discovery"
+   },
+   {
+    "id": "T1529",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Shutdown/Reboot"
+   },
+   {
+    "id": "T1531",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Account Access Removal"
+   },
+   {
+    "id": "T1534",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Internal Spearphishing"
+   },
+   {
+    "id": "T1539",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Steal Web Session Cookie"
+   },
+   {
+    "id": "T1542",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Pre-OS Boot"
+   },
+   {
+    "id": "T1542.001",
+    "status": {
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Firmware"
+   },
+   {
+    "id": "T1542.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Component Firmware"
+   },
+   {
+    "id": "T1542.003",
+    "status": {
+     "linux": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Bootkit"
+   },
+   {
+    "id": "T1543",
+    "status": {
+     "containers": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Create or Modify System Process"
+   },
+   {
+    "id": "T1543.002",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Systemd Service"
+   },
+   {
+    "id": "T1543.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Windows Service"
+   },
+   {
+    "id": "T1546",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Event Triggered Execution"
+   },
+   {
+    "id": "T1546.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Change Default File Association"
+   },
+   {
+    "id": "T1546.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Screensaver"
+   },
+   {
+    "id": "T1546.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Windows Management Instrumentation Event Subscription"
+   },
+   {
+    "id": "T1546.004",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Unix Shell Configuration Modification"
+   },
+   {
+    "id": "T1546.005",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Trap"
+   },
+   {
+    "id": "T1546.007",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Netsh Helper DLL"
+   },
+   {
+    "id": "T1546.008",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Accessibility Features"
+   },
+   {
+    "id": "T1546.009",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "AppCert DLLs"
+   },
+   {
+    "id": "T1546.010",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "AppInit DLLs"
+   },
+   {
+    "id": "T1546.011",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Application Shimming"
+   },
+   {
+    "id": "T1546.012",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Image File Execution Options Injection"
+   },
+   {
+    "id": "T1546.013",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "PowerShell Profile"
+   },
+   {
+    "id": "T1546.015",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Component Object Model Hijacking"
+   },
+   {
+    "id": "T1546.016",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Installer Packages"
+   },
+   {
+    "id": "T1546.017",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Udev Rules"
+   },
+   {
+    "id": "T1546.018",
+    "status": {
+     "linux": "drafted",
+     "macos": "not-covered",
+     "windows": "not-covered"
+    },
+    "title": "Python Startup Hooks"
+   },
+   {
+    "id": "T1547",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Boot or Logon Autostart Execution"
+   },
+   {
+    "id": "T1547.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Registry Run Keys / Startup Folder"
+   },
+   {
+    "id": "T1547.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Authentication Package"
+   },
+   {
+    "id": "T1547.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Time Providers"
+   },
+   {
+    "id": "T1547.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Winlogon Helper DLL"
+   },
+   {
+    "id": "T1547.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Security Support Provider"
+   },
+   {
+    "id": "T1547.006",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Kernel Modules and Extensions"
+   },
+   {
+    "id": "T1547.008",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "LSASS Driver"
+   },
+   {
+    "id": "T1547.009",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Shortcut Modification"
+   },
+   {
+    "id": "T1547.010",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Port Monitors"
+   },
+   {
+    "id": "T1547.012",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Print Processors"
+   },
+   {
+    "id": "T1547.013",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "XDG Autostart Entries"
+   },
+   {
+    "id": "T1547.014",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Active Setup"
+   },
+   {
+    "id": "T1548",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Abuse Elevation Control Mechanism"
+   },
+   {
+    "id": "T1548.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Setuid and Setgid"
+   },
+   {
+    "id": "T1548.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Bypass User Account Control"
+   },
+   {
+    "id": "T1548.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Sudo and Sudo Caching"
+   },
+   {
+    "id": "T1550",
+    "status": {
+     "containers": "drafted",
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Use Alternate Authentication Material"
+   },
+   {
+    "id": "T1550.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Pass the Hash"
+   },
+   {
+    "id": "T1550.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Pass the Ticket"
+   },
+   {
+    "id": "T1552",
+    "status": {
+     "containers": "drafted",
+     "iaas": "not-covered",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Unsecured Credentials"
+   },
+   {
+    "id": "T1552.001",
+    "status": {
+     "containers": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Credentials In Files"
+   },
+   {
+    "id": "T1552.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Credentials in Registry"
+   },
+   {
+    "id": "T1552.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "not-covered"
+    },
+    "title": "Shell History"
+   },
+   {
+    "id": "T1552.004",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Private Keys"
+   },
+   {
+    "id": "T1552.006",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Group Policy Preferences"
+   },
+   {
+    "id": "T1553",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Subvert Trust Controls"
+   },
+   {
+    "id": "T1553.002",
+    "status": {
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Code Signing"
+   },
+   {
+    "id": "T1553.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "SIP and Trust Provider Hijacking"
+   },
+   {
+    "id": "T1553.004",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Install Root Certificate"
+   },
+   {
+    "id": "T1553.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Mark-of-the-Web Bypass"
+   },
+   {
+    "id": "T1553.006",
+    "status": {
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Code Signing Policy Modification"
+   },
+   {
+    "id": "T1554",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Compromise Host Software Binary"
+   },
+   {
+    "id": "T1555",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Credentials from Password Stores"
+   },
+   {
+    "id": "T1555.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Securityd Memory"
+   },
+   {
+    "id": "T1555.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Credentials from Web Browsers"
+   },
+   {
+    "id": "T1555.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Windows Credential Manager"
+   },
+   {
+    "id": "T1555.005",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Password Managers"
+   },
+   {
+    "id": "T1556",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Modify Authentication Process"
+   },
+   {
+    "id": "T1556.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Domain Controller Authentication"
+   },
+   {
+    "id": "T1556.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Password Filter DLL"
+   },
+   {
+    "id": "T1556.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Pluggable Authentication Modules"
+   },
+   {
+    "id": "T1556.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Reversible Encryption"
+   },
+   {
+    "id": "T1556.006",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Multi-Factor Authentication"
+   },
+   {
+    "id": "T1556.007",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hybrid Identity"
+   },
+   {
+    "id": "T1556.008",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Network Provider DLL"
+   },
+   {
+    "id": "T1557",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Adversary-in-the-Middle"
+   },
+   {
+    "id": "T1557.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Name Resolution Poisoning and SMB Relay"
+   },
+   {
+    "id": "T1557.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "ARP Cache Poisoning"
+   },
+   {
+    "id": "T1557.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "DHCP Spoofing"
+   },
+   {
+    "id": "T1558",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Steal or Forge Kerberos Tickets"
+   },
+   {
+    "id": "T1558.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Golden Ticket"
+   },
+   {
+    "id": "T1558.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Silver Ticket"
+   },
+   {
+    "id": "T1558.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Kerberoasting"
+   },
+   {
+    "id": "T1558.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "AS-REP Roasting"
+   },
+   {
+    "id": "T1558.005",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Ccache Files"
+   },
+   {
+    "id": "T1559",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Inter-Process Communication"
+   },
+   {
+    "id": "T1559.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Component Object Model"
+   },
+   {
+    "id": "T1559.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Dynamic Data Exchange"
+   },
+   {
+    "id": "T1560",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Archive Collected Data"
+   },
+   {
+    "id": "T1560.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Archive via Utility"
+   },
+   {
+    "id": "T1560.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Archive via Library"
+   },
+   {
+    "id": "T1560.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Archive via Custom Method"
+   },
+   {
+    "id": "T1561",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Disk Wipe"
+   },
+   {
+    "id": "T1561.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Disk Content Wipe"
+   },
+   {
+    "id": "T1561.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Disk Structure Wipe"
+   },
+   {
+    "id": "T1563",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Remote Service Session Hijacking"
+   },
+   {
+    "id": "T1563.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "SSH Hijacking"
+   },
+   {
+    "id": "T1563.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "RDP Hijacking"
+   },
+   {
+    "id": "T1564",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hide Artifacts"
+   },
+   {
+    "id": "T1564.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hidden Files and Directories"
+   },
+   {
+    "id": "T1564.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hidden Users"
+   },
+   {
+    "id": "T1564.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hidden Window"
+   },
+   {
+    "id": "T1564.004",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "NTFS File Attributes"
+   },
+   {
+    "id": "T1564.005",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hidden File System"
+   },
+   {
+    "id": "T1564.006",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Run Virtual Instance"
+   },
+   {
+    "id": "T1564.007",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "VBA Stomping"
+   },
+   {
+    "id": "T1564.008",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Email Hiding Rules"
+   },
+   {
+    "id": "T1564.010",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Process Argument Spoofing"
+   },
+   {
+    "id": "T1564.011",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Ignore Process Interrupts"
+   },
+   {
+    "id": "T1564.012",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "File/Path Exclusions"
+   },
+   {
+    "id": "T1564.013",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Bind Mounts"
+   },
+   {
+    "id": "T1564.014",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Extended Attributes"
+   },
+   {
+    "id": "T1565",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Data Manipulation"
+   },
+   {
+    "id": "T1565.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Stored Data Manipulation"
+   },
+   {
+    "id": "T1565.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Transmitted Data Manipulation"
+   },
+   {
+    "id": "T1565.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Runtime Data Manipulation"
+   },
+   {
+    "id": "T1566",
+    "status": {
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Phishing"
+   },
+   {
+    "id": "T1566.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Spearphishing Attachment"
+   },
+   {
+    "id": "T1566.002",
+    "status": {
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "saas": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Spearphishing Link"
+   },
+   {
+    "id": "T1566.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Spearphishing via Service"
+   },
+   {
+    "id": "T1566.004",
+    "status": {
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Spearphishing Voice"
+   },
+   {
+    "id": "T1567",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exfiltration Over Web Service"
+   },
+   {
+    "id": "T1567.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exfiltration to Code Repository"
+   },
+   {
+    "id": "T1567.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exfiltration to Cloud Storage"
+   },
+   {
+    "id": "T1567.003",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exfiltration to Text Storage Sites"
+   },
+   {
+    "id": "T1567.004",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exfiltration Over Webhook"
+   },
+   {
+    "id": "T1568",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Dynamic Resolution"
+   },
+   {
+    "id": "T1568.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Fast Flux DNS"
+   },
+   {
+    "id": "T1568.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Domain Generation Algorithms"
+   },
+   {
+    "id": "T1568.003",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "DNS Calculation"
+   },
+   {
+    "id": "T1569",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Services"
+   },
+   {
+    "id": "T1569.002",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Service Execution"
+   },
+   {
+    "id": "T1569.003",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Systemctl"
+   },
+   {
+    "id": "T1570",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Lateral Tool Transfer"
+   },
+   {
+    "id": "T1571",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Non-Standard Port"
+   },
+   {
+    "id": "T1572",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Protocol Tunneling"
+   },
+   {
+    "id": "T1573",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Encrypted Channel"
+   },
+   {
+    "id": "T1573.001",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Symmetric Cryptography"
+   },
+   {
+    "id": "T1573.002",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Asymmetric Cryptography"
+   },
+   {
+    "id": "T1574",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hijack Execution Flow"
+   },
+   {
+    "id": "T1574.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "DLL"
+   },
+   {
+    "id": "T1574.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Executable Installer File Permissions Weakness"
+   },
+   {
+    "id": "T1574.006",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Dynamic Linker Hijacking"
+   },
+   {
+    "id": "T1574.007",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Path Interception by PATH Environment Variable"
+   },
+   {
+    "id": "T1574.008",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Path Interception by Search Order Hijacking"
+   },
+   {
+    "id": "T1574.009",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Path Interception by Unquoted Path"
+   },
+   {
+    "id": "T1574.010",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Services File Permissions Weakness"
+   },
+   {
+    "id": "T1574.011",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Services Registry Permissions Weakness"
+   },
+   {
+    "id": "T1574.012",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "COR_PROFILER"
+   },
+   {
+    "id": "T1574.013",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "KernelCallbackTable"
+   },
+   {
+    "id": "T1574.014",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "AppDomainManager"
+   },
+   {
+    "id": "T1583",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Acquire Infrastructure"
+   },
+   {
+    "id": "T1583.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Domains"
+   },
+   {
+    "id": "T1583.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "DNS Server"
+   },
+   {
+    "id": "T1583.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Virtual Private Server"
+   },
+   {
+    "id": "T1583.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Server"
+   },
+   {
+    "id": "T1583.005",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Botnet"
+   },
+   {
+    "id": "T1583.006",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Web Services"
+   },
+   {
+    "id": "T1583.007",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Serverless"
+   },
+   {
+    "id": "T1583.008",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Malvertising"
+   },
+   {
+    "id": "T1584",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Compromise Infrastructure"
+   },
+   {
+    "id": "T1584.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Domains"
+   },
+   {
+    "id": "T1584.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "DNS Server"
+   },
+   {
+    "id": "T1584.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Virtual Private Server"
+   },
+   {
+    "id": "T1584.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Server"
+   },
+   {
+    "id": "T1584.005",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Botnet"
+   },
+   {
+    "id": "T1584.006",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Web Services"
+   },
+   {
+    "id": "T1584.007",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Serverless"
+   },
+   {
+    "id": "T1584.008",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Network Devices"
+   },
+   {
+    "id": "T1585",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Establish Accounts"
+   },
+   {
+    "id": "T1585.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Social Media Accounts"
+   },
+   {
+    "id": "T1585.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Email Accounts"
+   },
+   {
+    "id": "T1585.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Cloud Accounts"
+   },
+   {
+    "id": "T1586",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Compromise Accounts"
+   },
+   {
+    "id": "T1586.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Social Media Accounts"
+   },
+   {
+    "id": "T1586.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Email Accounts"
+   },
+   {
+    "id": "T1586.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Cloud Accounts"
+   },
+   {
+    "id": "T1587",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Develop Capabilities"
+   },
+   {
+    "id": "T1587.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Malware"
+   },
+   {
+    "id": "T1587.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Code Signing Certificates"
+   },
+   {
+    "id": "T1587.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Digital Certificates"
+   },
+   {
+    "id": "T1587.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Exploits"
+   },
+   {
+    "id": "T1588",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Obtain Capabilities"
+   },
+   {
+    "id": "T1588.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Malware"
+   },
+   {
+    "id": "T1588.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Tool"
+   },
+   {
+    "id": "T1588.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Code Signing Certificates"
+   },
+   {
+    "id": "T1588.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Digital Certificates"
+   },
+   {
+    "id": "T1588.005",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Exploits"
+   },
+   {
+    "id": "T1588.006",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Vulnerabilities"
+   },
+   {
+    "id": "T1588.007",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Artificial Intelligence"
+   },
+   {
+    "id": "T1589",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Gather Victim Identity Information"
+   },
+   {
+    "id": "T1589.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Credentials"
+   },
+   {
+    "id": "T1589.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Email Addresses"
+   },
+   {
+    "id": "T1589.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Employee Names"
+   },
+   {
+    "id": "T1590",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Gather Victim Network Information"
+   },
+   {
+    "id": "T1590.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Domain Properties"
+   },
+   {
+    "id": "T1590.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "DNS"
+   },
+   {
+    "id": "T1590.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Network Trust Dependencies"
+   },
+   {
+    "id": "T1590.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Network Topology"
+   },
+   {
+    "id": "T1590.005",
+    "status": {
+     "pre": "external"
+    },
+    "title": "IP Addresses"
+   },
+   {
+    "id": "T1590.006",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Network Security Appliances"
+   },
+   {
+    "id": "T1591",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Gather Victim Org Information"
+   },
+   {
+    "id": "T1591.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Determine Physical Locations"
+   },
+   {
+    "id": "T1591.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Business Relationships"
+   },
+   {
+    "id": "T1591.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Identify Business Tempo"
+   },
+   {
+    "id": "T1591.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Identify Roles"
+   },
+   {
+    "id": "T1592",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Gather Victim Host Information"
+   },
+   {
+    "id": "T1592.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Hardware"
+   },
+   {
+    "id": "T1592.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Software"
+   },
+   {
+    "id": "T1592.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Firmware"
+   },
+   {
+    "id": "T1592.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Client Configurations"
+   },
+   {
+    "id": "T1593",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Search Open Websites/Domains"
+   },
+   {
+    "id": "T1593.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Social Media"
+   },
+   {
+    "id": "T1593.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Search Engines"
+   },
+   {
+    "id": "T1593.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Code Repositories"
+   },
+   {
+    "id": "T1594",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Search Victim-Owned Websites"
+   },
+   {
+    "id": "T1595",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Active Scanning"
+   },
+   {
+    "id": "T1595.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Scanning IP Blocks"
+   },
+   {
+    "id": "T1595.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Vulnerability Scanning"
+   },
+   {
+    "id": "T1595.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Wordlist Scanning"
+   },
+   {
+    "id": "T1596",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Search Open Technical Databases"
+   },
+   {
+    "id": "T1596.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "DNS/Passive DNS"
+   },
+   {
+    "id": "T1596.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "WHOIS"
+   },
+   {
+    "id": "T1596.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Digital Certificates"
+   },
+   {
+    "id": "T1596.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "CDNs"
+   },
+   {
+    "id": "T1596.005",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Scan Databases"
+   },
+   {
+    "id": "T1597",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Search Closed Sources"
+   },
+   {
+    "id": "T1597.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Threat Intel Vendors"
+   },
+   {
+    "id": "T1597.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Purchase Technical Data"
+   },
+   {
+    "id": "T1598",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Phishing for Information"
+   },
+   {
+    "id": "T1598.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Spearphishing Service"
+   },
+   {
+    "id": "T1598.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Spearphishing Attachment"
+   },
+   {
+    "id": "T1598.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Spearphishing Link"
+   },
+   {
+    "id": "T1598.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Spearphishing Voice"
+   },
+   {
+    "id": "T1606",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Forge Web Credentials"
+   },
+   {
+    "id": "T1606.001",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Web Cookies"
+   },
+   {
+    "id": "T1606.002",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "SAML Tokens"
+   },
+   {
+    "id": "T1608",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Stage Capabilities"
+   },
+   {
+    "id": "T1608.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Upload Malware"
+   },
+   {
+    "id": "T1608.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Upload Tool"
+   },
+   {
+    "id": "T1608.003",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Install Digital Certificate"
+   },
+   {
+    "id": "T1608.004",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Drive-by Target"
+   },
+   {
+    "id": "T1608.005",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Link Target"
+   },
+   {
+    "id": "T1608.006",
+    "status": {
+     "pre": "external"
+    },
+    "title": "SEO Poisoning"
+   },
+   {
+    "id": "T1608.007",
+    "status": {
+     "pre": "external"
+    },
+    "title": "AI Result Poisoning"
+   },
+   {
+    "id": "T1611",
+    "status": {
+     "containers": "drafted",
+     "esxi": "drafted",
+     "linux": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Escape to Host"
+   },
+   {
+    "id": "T1614",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Location Discovery"
+   },
+   {
+    "id": "T1614.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "System Language Discovery"
+   },
+   {
+    "id": "T1615",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Group Policy Discovery"
+   },
+   {
+    "id": "T1620",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Reflective Code Loading"
+   },
+   {
+    "id": "T1621",
+    "status": {
+     "iaas": "drafted",
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "not-covered",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Multi-Factor Authentication Request Generation"
+   },
+   {
+    "id": "T1622",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Debugger Evasion"
+   },
+   {
+    "id": "T1649",
+    "status": {
+     "identity provider": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Steal or Forge Authentication Certificates"
+   },
+   {
+    "id": "T1650",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Acquire Access"
+   },
+   {
+    "id": "T1652",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Device Driver Discovery"
+   },
+   {
+    "id": "T1653",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "not-covered",
+     "windows": "drafted"
+    },
+    "title": "Power Settings"
+   },
+   {
+    "id": "T1654",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Log Enumeration"
+   },
+   {
+    "id": "T1657",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Financial Theft"
+   },
+   {
+    "id": "T1659",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Content Injection"
+   },
+   {
+    "id": "T1665",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Hide Infrastructure"
+   },
+   {
+    "id": "T1667",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Email Bombing"
+   },
+   {
+    "id": "T1668",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exclusive Control"
+   },
+   {
+    "id": "T1669",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Wi-Fi Networks"
+   },
+   {
+    "id": "T1673",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Virtual Machine Discovery"
+   },
+   {
+    "id": "T1674",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Input Injection"
+   },
+   {
+    "id": "T1678",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Delay Execution"
+   },
+   {
+    "id": "T1679",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Selective Exclusion"
+   },
+   {
+    "id": "T1680",
+    "status": {
+     "esxi": "drafted",
+     "iaas": "not-covered",
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Local Storage Discovery"
+   },
+   {
+    "id": "T1681",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Search Threat Vendor Data"
+   },
+   {
+    "id": "T1682",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Query Public AI Services"
+   },
+   {
+    "id": "T1683",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Generate Content"
+   },
+   {
+    "id": "T1683.001",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Written Content"
+   },
+   {
+    "id": "T1683.002",
+    "status": {
+     "pre": "external"
+    },
+    "title": "Audio-Visual Content"
+   },
+   {
+    "id": "T1684",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Social Engineering"
+   },
+   {
+    "id": "T1684.001",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Impersonation"
+   },
+   {
+    "id": "T1684.002",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "office suite": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Email Spoofing"
+   },
+   {
+    "id": "T1685",
+    "status": {
+     "containers": "drafted",
+     "esxi": "drafted",
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Disable or Modify Tools"
+   },
+   {
+    "id": "T1685.001",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Disable or Modify Windows Event Log"
+   },
+   {
+    "id": "T1685.003",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Modify or Spoof Tool UI"
+   },
+   {
+    "id": "T1685.004",
+    "status": {
+     "linux": "drafted"
+    },
+    "title": "Disable or Modify Linux Audit System Log"
+   },
+   {
+    "id": "T1685.005",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Clear Windows Event Logs"
+   },
+   {
+    "id": "T1685.006",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted"
+    },
+    "title": "Clear Linux or Mac System Logs"
+   },
+   {
+    "id": "T1685.007",
+    "status": {
+     "saas": "drafted",
+     "windows": "not-covered"
+    },
+    "title": "Impair Autonomous Defenses"
+   },
+   {
+    "id": "T1686",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Disable or Modify System Firewall"
+   },
+   {
+    "id": "T1686.003",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Windows Host Firewall"
+   },
+   {
+    "id": "T1687",
+    "status": {
+     "iaas": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Exploitation for Defense Impairment"
+   },
+   {
+    "id": "T1688",
+    "status": {
+     "windows": "drafted"
+    },
+    "title": "Safe Mode Boot"
+   },
+   {
+    "id": "T1689",
+    "status": {
+     "linux": "drafted",
+     "macos": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Downgrade Attack"
+   },
+   {
+    "id": "T1690",
+    "status": {
+     "esxi": "drafted",
+     "linux": "drafted",
+     "macos": "drafted",
+     "network devices": "drafted",
+     "windows": "drafted"
+    },
+    "title": "Prevent Command History Logging"
+   },
+   {
+    "id": "T1698",
+    "status": {
+     "saas": "drafted",
+     "windows": "not-covered"
+    },
+    "title": "Indirect Prompt Injection"
+   },
+   {
+    "id": "T1699",
+    "status": {
+     "saas": "drafted",
+     "windows": "not-covered"
+    },
+    "title": "Direct Prompt Injection"
+   },
+   {
+    "id": "T1700",
+    "status": {
+     "saas": "drafted",
+     "windows": "drafted"
+    },
+    "title": "AI-Enabled Exfiltration"
+   }
+  ],
+  "more": 0,
+  "total": 608
+ },
+ "library": "hunt",
+ "notes": [
+  "context: 98 techniques are folded, as they list no platform of your inventory; --all-platforms shows them"
+ ],
+ "ok": true,
+ "private": true,
+ "schema": "library-answer/1",
+ "trust": null,
+ "version": "0.1.0"
+}
