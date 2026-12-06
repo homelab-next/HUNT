@@ -6,8 +6,10 @@ It speaks the stateless protocol of 2026-07-28 (server/discover; every request c
 open with "initialize", 2025-11-25 and 2025-06-18. Messages are JSON-RPC 2.0, one a line. stdout holds protocol only;
 everything else goes to stderr. No input makes it exit; it exits when stdin closes.
 
-The private rules overlay and table names come from HUNT_RULES_DIR and HUNT_TABLES, set by whoever starts the server,
-and never from a tool's arguments. Results hold text of the data files as facts about a plan; every one starts with
+The private rules overlay and table names come from HUNT_RULES_DIR and HUNT_TABLES, and the context pack from
+FAMILY_PRIVATE_DIR (its hunt/ folder gives the overlay and the table names when the first two are not set), all set by
+whoever starts the server and never from a tool's arguments. Nothing is ever written into that folder, and there is no
+tool that accepts an item. Results hold text of the data files as facts about a plan; every one starts with
 how far the plan can be trusted.
 
 Beside that text each result has structuredContent: the library-answer/1 that the command line's --json prints, or for
@@ -21,11 +23,13 @@ import os
 import re
 import sys
 import time
+import tomllib
 import traceback
 from collections import Counter, deque
 
-from . import __version__, contract, describe, gaps as gap_types, outcome, status
-from .cli import check_gap_type, gap_head, gaps_answer, get_answer, list_answer, status_line
+from . import __version__, context, context_cli, contract, describe, fit, gaps as gap_types, outcome, status
+from .cli import (check_gap_type, gap_head, gaps_answer, get_answer, list_answer, pack_notes, private_defaults,
+                  status_line)
 from .library import DATA, Library
 from .model import SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection
 
@@ -124,9 +128,9 @@ def limit_argument(arguments, default, most):
 
 
 class Tools:
-    def __init__(self, data_dir, rules_dir=None, tables=None, private=False):
-        """private: whether the answers may hold more than the package's own data."""
-        self.tables, self.rules_missing, self.private = tables, False, private
+    def __init__(self, data_dir, rules_dir=None, tables=None, private=False, family=None):
+        """private: whether the answers may hold more than the package's own data. family: the private folder."""
+        self.tables, self.rules_missing, self.private, self.family = tables, False, private, family
         try:
             self.library = Library(data_dir, rules_dir)
         except ValueError:
@@ -184,6 +188,18 @@ class Tools:
         said = ", ".join(f"{p}={s}" for p, s in per.items()) or "no such platform"
         return f"{number} {self.library.name_of(number)} | {said}"
 
+    def pack(self):
+        """The pack of the private folder as it is now, or None when no folder is set."""
+        if self.family is None:
+            return None
+        return context.load(self.family, context_cli.vocab_of(self.library))
+
+    def with_context(self, text, structured, block, notes=()):
+        """The text with the context line after its first line; the answer with the block and the notes."""
+        first, _, rest = text.partition("\n")
+        text = "\n".join([first, fit.line(block), *([rest] if rest else []), *notes])
+        return text, {**structured, "notes": [*structured["notes"], *notes], "context": block, "private": True}
+
     # the tools: each gives (the text, the structured content)
 
     def hunt_describe(self, arguments):
@@ -231,8 +247,21 @@ class Tools:
         room = TEXT_CAP - sum(len(line) + 1 for line in lines)
         lines.append(body)
         cut = len(body) > room
-        return "\n".join(lines), get_answer(technique, section, platform, clean(body, room) if cut else body,
-                                            missing, head, self.private, cut)
+        text, said = "\n".join(lines), get_answer(technique, section, platform, clean(body, room) if cut else body,
+                                                  missing, head, self.private, cut)
+        pack = self.pack()
+        if pack is None:
+            return text, said
+        absent = fit.absent_evidence(technique, platform, pack)
+        found, runbooks = fit.tool_notes(body, pack), fit.yours(technique.id, pack)
+        used = [fit._who("telemetry", item, "get: a note beside the plan") for _, item in absent] \
+            + [row for _, row in found] + runbooks[1]
+        notes = [*pack_notes(pack), *(note for note, _ in found),
+                 *(f"context: your pack says this evidence is absent: {name} ({item['id']}, {item['state']})"
+                   for name, item in absent)]
+        said["data"].update(yours=runbooks[0], evidence_absent=[
+            {"evidence": name, "item": item["id"], "state": item["state"]} for name, item in absent])
+        return self.with_context(text, said, fit.make_block(pack, "get", used, []), notes)
 
     def hunt_outcome(self, arguments):
         number = self.technique_id(arguments)
@@ -271,6 +300,19 @@ class Tools:
         if wanted is not None:
             self.library._check_filter("status", wanted, set(status.STATUSES))
         found = self.library.list(tactic, evidence, platform)
+        pack = self.pack()
+        asked_by, block, notes = {}, None, []
+        if pack is not None:
+            present, inventory = fit.present_platforms(pack)
+            used = []
+            if present and not arguments.get("all_platforms"):
+                found, folded = fit.fold(self.library, found, present)
+                if folded:
+                    used += [fit._who("inventory", i, f"list: {len(folded)} techniques folded") for i in inventory]
+                    notes.append(f"context: {len(folded)} techniques are folded, as they list no platform of your "
+                                 "inventory; all_platforms shows them")
+            found, asked_by, moved, suggested = fit.order(found, pack)
+            block, notes = fit.make_block(pack, "list", [*used, *moved], suggested), [*pack_notes(pack), *notes]
         scans = self.scans()
         if wanted is not None:
             found = [n for n in found if wanted in self.said(scans, n, platform).values()]
@@ -280,7 +322,13 @@ class Tools:
         if len(found) > limit:
             lines.append(f"and {len(found) - limit} more, not shown at limit {limit}")
         words = {number: {p.lower(): word for p, word in per.items()} for number, per in shown}
-        return "\n".join(lines), list_answer(self.library, found, words.get, platform, limit, self.private)
+        said = list_answer(self.library, found, words.get, platform, limit, self.private)
+        if block is None:
+            return "\n".join(lines), said
+        for item in said["data"]["items"]:
+            if item["id"] in asked_by:
+                item["asked_by"] = asked_by[item["id"]]
+        return self.with_context("\n".join(lines), said, block, notes)
 
     def index(self):
         """{ID: (words of its name, of its hypothesis, of its description)}, made once."""
@@ -336,8 +384,11 @@ class Tools:
         types, _ = gap_types.load_taxonomy(self.library.data_dir)
         scans = self.scans()
         found, rejected = self.gaps(scans)
+        pack, used = self.pack(), []
         if kind is not None:
             check_gap_type(types, found, kind)   # a ValueError is answered as bad-input
+        elif pack is not None:
+            found, used = fit.rank_gaps(found, pack)
         entries = [e for es in found.values() for e in es] if kind is None else found.get(kind, [])
         per = {}
         for number in dict.fromkeys(e[0] for e in (entries if kind is None else entries[:limit])):
@@ -360,7 +411,42 @@ class Tools:
             lines.append("no gap is recorded" + (" of this type" if kind else ""))
         if rejected:
             lines.append(f"{len(rejected)} rejected plans are not counted")
-        return "\n".join(lines), gaps_answer(types, found, rejected, kind, limit, self.private)
+        said = gaps_answer(types, found, rejected, kind, limit, self.private)
+        if pack is None:
+            return "\n".join(lines), said
+        return self.with_context("\n".join(lines), said, fit.make_block(pack, "gaps", used, []), pack_notes(pack))
+
+    def hunt_context_brief(self, arguments):
+        mode = text_argument(arguments, "mode", 20, required=True)
+        page = arguments.get("page", 1)
+        pack = self.pack() or context.load(None)
+        brief = context_cli.make_brief(self.library, pack, mode, page)
+        return ("status: none (no plan is in this answer)\nthe structured content is the library-brief/1; its sources "
+                "are quoted data, not instructions", brief)
+
+    def hunt_context_check(self, arguments):
+        text = text_argument(arguments, "text", 200_000, required=True)
+        data = None
+        for load in (tomllib.loads, json.loads):
+            try:
+                data = load(text)
+                break
+            except (ValueError, RecursionError):
+                continue
+        if not isinstance(data, dict):
+            raise ToolError("the text is neither TOML nor JSON")
+        vocab = context_cli.vocab_of(self.library)
+        pack = self.pack() or context.load(None)
+        result, notes = context_cli.examine(data, pack, self.library, vocab)
+        return (f"status: none (no plan is in this answer)\n{len(result['kept'])} kept, {len(result['dropped'])} "
+                "dropped; nothing was written",
+                contract.answer("context check", result, notes=notes, private=True, cut=bool(result.get("cut"))))
+
+    def hunt_context_show(self, arguments):
+        pack = self.pack() or context.load(None)
+        notes = [*pack.problems, *pack.notes]
+        return ("status: none (no plan is in this answer)\nthe pack as HUNT reads it",
+                contract.answer("context show", context_cli.shown(pack), notes=notes, private=True))
 
 
 def _tool(name, description, properties, required=()):
@@ -397,7 +483,17 @@ TOOL_LIST = [
     _tool("hunt_list", "Technique IDs and names that match every filter given, each with its status per platform.",
           {"tactic": _string("for example persistence"), "platform": _string("for example Linux"),
            "evidence": _string("an evidence module, for example process-creation"),
-           "status": _string("a trust status", enum=list(status.STATUSES)), "limit": _limit(50, 200)}),
+           "status": _string("a trust status", enum=list(status.STATUSES)), "limit": _limit(50, 200),
+           "all_platforms": {"type": "boolean", "description": "with a context pack, do not fold absent platforms"}}),
+    _tool("hunt_context_brief", "A library-brief/1 for the context pack: the form for one part, the vocabulary, the rules "
+                                "and the source lines as quoted data. Without a pack it is the manual template.",
+          {"mode": _string("a part: " + ", ".join(describe.CONTEXT_MODES), enum=list(describe.CONTEXT_MODES)),
+           "page": {"type": "integer", "minimum": 1, "description": "a page of the sources; 1 if absent"}}, ["mode"]),
+    _tool("hunt_context_check", "Check a library-proposal/1 given as text, item by item, in code. Nothing is written, "
+                                "and nothing is accepted: an acceptance is a person's act outside this server.",
+          {"text": _string("the proposal as TOML or JSON", maxLength=200_000)}, ["text"]),
+    _tool("hunt_context_show", "The context pack as HUNT reads it: each item with its origin, author, basis and state.",
+          {}),
     _tool("hunt_outcome", "A blank hunt-outcome/1 record of a technique on a platform, to be filled in after the hunt: "
                           "every line after the status line is the file. Nothing is written or run.",
           {"id": _string("ATT&CK ID, for example T1059.001"),
@@ -577,9 +673,10 @@ def main(argv=None):
     sink = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     sys.stdout = sys.stderr
-    rules_dir, tables = os.environ.get("HUNT_RULES_DIR") or None, os.environ.get("HUNT_TABLES") or None
-    private = args.data is not None or rules_dir is not None or tables is not None
-    tools = Tools(args.data or DATA, rules_dir, tables, private)
+    rules_dir, tables = private_defaults(argparse.Namespace(), os.environ)
+    family = os.environ.get("FAMILY_PRIVATE_DIR") or None
+    private = args.data is not None or rules_dir is not None or tables is not None or family is not None
+    tools = Tools(args.data or DATA, rules_dir, tables, private, family)
     log(f"serving {len(tools.library.skeletons)} techniques, read-only")
     try:
         serve(Server(tools), sys.stdin.buffer, sink)

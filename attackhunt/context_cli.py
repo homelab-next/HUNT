@@ -159,6 +159,20 @@ def _result(found, pack, vocab, mode_note=()):
             "unmapped": found["unmapped"], "coverage": wanted[:50], "cut": found["cut"]}
 
 
+def examine(data, pack, library, vocab):
+    """(the result, notes) of a proposal or a context file already read: code only, item by item."""
+    if data.get("schema") == context.PROPOSAL or "item" in data or "mode" in data:
+        found = context.check_proposal(data, pack.sources, vocab, pack.acceptances,
+                                       brief_hashes(library, pack, data.get("mode")))
+        notes = found["notes"]
+    else:
+        checked = context.from_data(data, pack.sources, pack.acceptances, vocab, pack.as_of)
+        found = {"mode": None, "kept": [i for part in checked.present() for i in checked.items(part)],
+                 "dropped": checked.dropped, "unmapped": checked.unmapped, "cut": checked.cut}
+        notes = [*checked.problems, *checked.notes]
+    return _result(found, pack, vocab), notes
+
+
 def check(args, library):
     vocab = vocab_of(library)
     pack = context.load(args.dir, vocab)
@@ -169,21 +183,16 @@ def check(args, library):
     data, why = read_file(args.file)
     if data is None:
         raise Refused(f"the file {why}")
-    if data.get("schema") == context.PROPOSAL or "item" in data or "mode" in data:
-        found = context.check_proposal(data, pack.sources, vocab, pack.acceptances,
-                                       brief_hashes(library, pack, data.get("mode")))
-        notes = found["notes"]
-    else:
-        checked = context.from_data(data, pack.sources, pack.acceptances, vocab, pack.as_of)
-        found = {"mode": None, "kept": [i for part in checked.present() for i in checked.items(part)],
-                 "dropped": checked.dropped, "unmapped": checked.unmapped, "cut": checked.cut}
-        notes = [*checked.problems, *checked.notes]
-    return _result(found, pack, vocab), notes, 0
+    result, notes = examine(data, pack, library, vocab)
+    return result, notes, 0
 
 
 def show(args, library):
-    vocab = vocab_of(library)
-    pack = context.load(args.dir, vocab)
+    pack = context.load(args.dir, vocab_of(library))
+    return shown(pack), [*pack.problems, *pack.notes], 0
+
+
+def shown(pack):
     present = pack.present()
     read = [part for part in present if part in describe.CONTEXT_MODES]
     data = {"pack_sha256": pack.sha256, "forbid_remote_models": pack.forbid_remote_models,
@@ -191,7 +200,7 @@ def show(args, library):
             "read": read, "unread": [part for part in present if part not in describe.CONTEXT_MODES],
             "unknown": pack.unknown_parts, "dropped": pack.dropped, "unmapped": pack.unmapped,
             "sources": [{"id": n, "title": s["title"], "lines": len(s["lines"])} for n, s in sorted(pack.sources.items())]}
-    return data, [*pack.problems, *pack.notes], 0
+    return data
 
 
 class Refused(Exception):

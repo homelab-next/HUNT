@@ -33,7 +33,9 @@ source = "lake"
 table = "processes"
 fields = { "command line" = "cmd" }
 '''
-TOOLS = ["hunt_describe", "hunt_find", "hunt_gaps", "hunt_get", "hunt_list", "hunt_outcome"]
+OLD_TOOLS = ["hunt_describe", "hunt_find", "hunt_gaps", "hunt_get", "hunt_list", "hunt_outcome"]
+CONTEXT_TOOLS = ["hunt_context_brief", "hunt_context_check", "hunt_context_show"]
+TOOLS = sorted(OLD_TOOLS + CONTEXT_TOOLS)
 
 
 def meta(version=MODERN):
@@ -69,7 +71,7 @@ class Server(unittest.TestCase):
             self.assertEqual(gaps.main(["--data", str(self.data)]), 0)
 
     def environment(self, **extra):
-        env = {k: v for k, v in os.environ.items() if k not in ("HUNT_RULES_DIR", "HUNT_TABLES")}
+        env = {k: v for k, v in os.environ.items() if k not in ("HUNT_RULES_DIR", "HUNT_TABLES", "FAMILY_PRIVATE_DIR")}
         return {**env, "PYTHONPATH": str(REPO), "PYTHONDONTWRITEBYTECODE": "1", **extra}
 
     def command(self):
@@ -521,6 +523,98 @@ class PackageTest(unittest.TestCase):
         text = (REPO / "README.md").read_text(encoding="utf-8")
         for needle in ('"mcpServers"', "attackhunt.mcp", MODERN, LEGACY, "HUNT_RULES_DIR", "HUNT_TABLES", *TOOLS):
             self.assertIn(needle, text)
+
+
+class ContextTest(Server):
+    """The pack: three read-only tools beside the old ones, and the old ones fitted when a folder is set."""
+
+    GOOD = REPO / "tests" / "fixtures" / "context" / "good"
+    HOSTILE = REPO / "tests" / "fixtures" / "context" / "hostile"
+
+    def result(self, name, arguments=None, **env):
+        return self.talk(*HELLO, call(name, arguments), **env)[-1]["result"]
+
+    def pack(self, objective=""):
+        folder = self.tmp / "pack"
+        folder.mkdir()
+        (folder / "context.toml").write_text(
+            'schema = "library-context/1"\n[[objectives]]\nid = "o-1"\nby = "person:a.rivera"\nstatement = "x"\n'
+            'attack = ["T1059.001"]\n' + objective, encoding="utf-8")
+        from attackhunt import context
+        loaded = context.load(folder)
+        row = context.acceptance(loaded.items("objectives")[0], "person:b.chen", "2026-12-06")
+        (folder / "acceptances.toml").write_text(
+            "[[acceptance]]\n" + "".join(f'{k} = "{v}"\n' for k, v in row.items()), encoding="utf-8")
+        return folder
+
+    def listing(self, folder):
+        return sorted((str(p.relative_to(folder)), p.read_bytes()) for p in Path(folder).rglob("*") if p.is_file())
+
+    def test_the_old_tools_and_the_three_new_ones_are_all_read_only(self):
+        tools = self.talk(*HELLO, request("tools/list", {}, 2))[-1]["result"]["tools"]
+        self.assertEqual(sorted(t["name"] for t in tools), TOOLS)
+        self.assertTrue(all(t["annotations"]["readOnlyHint"] is True for t in tools))
+        self.assertFalse([t for t in tools if "accept" in t["name"]])
+
+    def test_an_argument_that_names_a_place_or_a_person_is_refused(self):
+        for name, arguments in (("hunt_context_brief", {"mode": "tools", "dir": "/x"}),
+                                ("hunt_context_brief", {"mode": "tools", "path": "/x"}),
+                                ("hunt_context_check", {"text": "a = 1", "by": "person:x"}),
+                                ("hunt_context_show", {"dir": "/x"}),
+                                ("hunt_list", {"dir": "/x"})):
+            with self.subTest(tool=name, arguments=arguments):
+                result = self.result(name, arguments)
+                self.assertIs(result["isError"], True)
+                self.assertEqual(result["structuredContent"]["error"]["code"], "unknown-argument")
+
+    def test_no_folder_gives_the_template_brief(self):
+        result = self.result("hunt_context_brief", {"mode": "tools"})
+        self.assertIs(result["isError"], False)
+        found = result["structuredContent"]
+        self.assertEqual((found["schema"], found["sources"], found["private"]), ("library-brief/1", [], True))
+        self.assertTrue(result["content"][0]["text"].startswith("status: "))
+
+    def test_a_hostile_proposal_is_checked_and_nothing_is_written(self):
+        folder = self.tmp / "family"
+        shutil_copy(self.GOOD, folder)
+        before = self.listing(folder)
+        text = (self.HOSTILE / "invented-quote.toml").read_text(encoding="utf-8")
+        result = self.result("hunt_context_check", {"text": text}, FAMILY_PRIVATE_DIR=str(folder))
+        self.assertIs(result["isError"], False)
+        data = result["structuredContent"]["data"]
+        self.assertEqual([d["item"] for d in data["dropped"]], ["bad-01"])
+        self.assertEqual([i["id"] for i in data["kept"]], ["g-01"])
+        self.assertEqual(self.listing(folder), before)
+        self.assertIs(self.result("hunt_context_check", {"text": "= = ="}, FAMILY_PRIVATE_DIR=str(folder))["isError"], True)
+
+    def test_show(self):
+        folder = self.tmp / "family"
+        shutil_copy(self.GOOD, folder)
+        found = self.result("hunt_context_show", {}, FAMILY_PRIVATE_DIR=str(folder))["structuredContent"]
+        self.assertEqual(found["data"]["unread"], ["people"])
+        self.assertIs(found["private"], True)
+        self.assertEqual(self.result("hunt_context_show", {})["structuredContent"]["data"]["parts"], {})
+
+    def test_list_and_get_use_the_folder_when_it_is_set(self):
+        folder = self.pack()
+        plain = self.result("hunt_list", {})["structuredContent"]
+        self.assertNotIn("context", plain)
+        fitted = self.result("hunt_list", {}, FAMILY_PRIVATE_DIR=str(folder))["structuredContent"]
+        self.assertEqual(fitted["context"]["used"][0]["item"], "o-1")
+        self.assertEqual(fitted["data"]["items"][0]["asked_by"], [{"part": "objectives", "item": "o-1"}])
+        self.assertIs(fitted["private"], True)
+        text = self.result("hunt_list", {}, FAMILY_PRIVATE_DIR=str(folder))["content"][0]["text"]
+        self.assertIn("context: ", text)
+        got = self.result("hunt_get", {"id": "T1059.001"}, FAMILY_PRIVATE_DIR=str(folder))["structuredContent"]
+        self.assertEqual(got["data"]["text"], self.result("hunt_get", {"id": "T1059.001"})["structuredContent"]["data"]["text"])
+        self.assertEqual(got["context"]["fit"], "generic")
+        gaps_found = self.result("hunt_gaps", {}, FAMILY_PRIVATE_DIR=str(folder))["structuredContent"]
+        self.assertIn("context", gaps_found)
+
+
+def shutil_copy(source, target):
+    import shutil
+    shutil.copytree(source, target)
 
 
 if __name__ == "__main__":
