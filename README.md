@@ -8,7 +8,11 @@ look-alikes that **narrow** it, and how to **triage** the result and where to hu
 > `drafted` means it passes mechanical checks; `reviewed` means someone other than the author (another model or a person) passed it; none is `tested` yet. Check
 > event IDs, paths and thresholds against your own environment before relying on them.
 
-The package is `attackhunt`; the command is `hunt`.
+The package is `attackhunt`; the command is `hunt`. HUNT is a public library; owner-specific data lives in a separate
+private overlay (`FAMILY_PRIVATE_DIR` / `--context`, `docs/context.md`).
+
+It is one of a family of libraries: HUNT (finding), CLEAR (response; exists), HARDEN (hardening; exists) and ASSESS
+(testing detections and hardening; planned, not yet written).
 
 How a plan earns `tested`, step by step: `docs/testing.md`.
 
@@ -154,7 +158,7 @@ list as a lead, not a count to the last gap. After writing or changing a gap run
 ## Outcomes: handing a hunt's result on
 
 HUNT runs nothing. Whoever ran a hunt, a person or an agent, records its result as `hunt-outcome/1`, the small TOML
-record that CLEAR (the response library) reads.
+record that CLEAR (the response library, which exists) reads.
 
 ```sh
 python3 -m attackhunt outcome new T1003.001 --platform Windows > ../hunt-T1003.001.toml

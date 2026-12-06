@@ -130,4 +130,4 @@ guids = ["<the executed tests, in order>"]
 
 ## Not covered here
 Testing the **evasion** entries (does the plan still see the technique done the evasive way) and testing hardening: these belong
-to ASSESS, and can reuse this procedure, case format and record.
+to ASSESS (a planned library, not yet written), and can reuse this procedure, case format and record.
