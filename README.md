@@ -35,7 +35,7 @@ That is enough: from the repository's folder `python3 -m attackhunt` is the comm
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-pip install .                      # needs a package index, to fetch setuptools for the build
+pip install .                      # installs the distribution `attackhunt`; needs a package index, to fetch setuptools for the build
 hunt check
 ```
 

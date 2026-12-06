@@ -505,6 +505,8 @@ class ShippedTest(unittest.TestCase):
 class PackageTest(unittest.TestCase):
     def test_the_script_and_the_real_data(self):
         project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        self.assertEqual(project["name"], "attackhunt")
+        self.assertEqual(project["scripts"]["hunt"], "attackhunt.cli:main")
         self.assertEqual(project["scripts"]["hunt-mcp"], "attackhunt.mcp:main")
         sent = [*HELLO, call("hunt_find", {"query": "scheduled task persistence"}, 1), call("hunt_gaps", {}, 2),
                 call("hunt_get", {"id": "T1053.005", "binding": "ocsf"}, 3)]
