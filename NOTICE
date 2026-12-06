@@ -1,12 +1,24 @@
 HUNT: Hypothesize, Uncover, Narrow, Triage
 Licensed under the Apache License, Version 2.0
 
-This project uses MITRE ATT&CK (Enterprise 20.1). The copyright statement MITRE requires, and the file's source and
-hash, are recorded in attackhunt/data/attack/_meta.json and in README.md.
+This project uses MITRE ATT&CK (Enterprise 20.1), https://attack.mitre.org. The files under attackhunt/data/attack/
+reproduce its content (technique, detection and mitigation text).
 
-Hunt plans may draw on public detection material (Sigma, Splunk security content, Atomic Red Team, MITRE CAR,
-HEARTH). Each such plan lists what it drew on, with author and licence, in attackhunt/data/credits/<ID>.json.
-No text of those projects is redistributed; the harvest cache that holds it is never committed.
+Copyright 2015-2026, The MITRE Corporation. MITRE ATT&CK and ATT&CK are registered trademarks of The MITRE Corporation.
+"(c) 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation."
+MITRE grants a non-exclusive, royalty-free license to use ATT&CK for research, development, and commercial purposes,
+provided that MITRE's copyright designation and this license are reproduced in any copy. The full licence text and
+disclaimer are in README.md; the file's source and hash are in attackhunt/data/attack/_meta.json.
+
+Hunt plans may draw on public detection material. Each such plan lists what it drew on, with author and licence, in
+attackhunt/data/credits/<ID>.json. Only the id, name or title, author, licence and a link are kept (facts and links,
+not the projects' text); the harvest cache that holds their text is never committed:
+
+- Sigma, https://github.com/SigmaHQ/sigma (Detection Rule License 1.1; rule authors are named)
+- Splunk security content, https://github.com/splunk/security_content (Apache-2.0)
+- Atomic Red Team, https://github.com/redcanaryco/atomic-red-team (MIT)
+- MITRE CAR, https://github.com/mitre-attack/car (Apache-2.0)
+- HEARTH, https://github.com/THORCollective/HEARTH (MIT)
 
 The lists in attackhunt/data/lol/ name programs and drivers recorded by these projects, with a link to each:
 
@@ -29,6 +41,9 @@ The lists under attackhunt/data/rules/ point at detection rules and hold no rule
 - Emerging Threats Open Suricata rules, https://rules.emergingthreats.net/open/: sid, message and a link to the rule
   file. Only rules with sids 2000000 to 2799999 are listed, which the distribution's LICENSE file puts under the BSD
   licence below. (The same distribution holds GPL-2.0 and ET Pro rules; none of them is listed.)
+
+(The licence text below is reproduced exactly as the distribution's LICENSE file has it, including the third
+clause's "the name of the nor the names", where the organisation's name is missing upstream.)
 
 Copyright (c) 2003-2026, Emerging Threats
 All rights reserved.
