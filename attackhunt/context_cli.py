@@ -76,6 +76,33 @@ def brief_hashes(library, pack, mode):
     return [make_brief(library, pack, mode, n)["brief_sha256"] for n in range(1, first["pages"] + 1)]
 
 
+def propose(pack, library, mode="threats"):
+    """A proposal written by code, no model: each known technique ID a source names, quoted where it is named.
+
+    by hunt:candidates, origin derived. The items choose an order, so they count only when a person accepts them.
+    """
+    items, seen = [], set()
+    for found in context.candidates(pack.sources, vocab_of(library)):
+        if found["kind"] == "technique" and found["known"] and found["value"] not in seen:
+            seen.add(found["value"])
+            items.append({"id": "cand-" + found["value"].lower().replace(".", "-"), "origin": "derived",
+                          "by": "hunt:candidates", "basis": "cited", "cites": [found["at"]], "quote": found["value"],
+                          "technique": found["value"], "why": "named in the notes"})
+    return {"schema": context.PROPOSAL, "library": contract.TOKEN, "mode": mode, "by": "hunt:candidates",
+            "item": items}
+
+
+def proposal_toml(proposal):
+    """A proposal as TOML text (texts and lists of texts only)."""
+    def value(v):
+        return "[" + ", ".join(json.dumps(x) for x in v) + "]" if isinstance(v, list) else json.dumps(v)
+
+    lines = [f"{key} = {value(proposal[key])}" for key in ("schema", "library", "mode", "by")]
+    for item in proposal["item"]:
+        lines += ["", "[[item]]", *(f"{key} = {value(v)}" for key, v in item.items())]
+    return "\n".join(lines) + "\n"
+
+
 def read_file(path):
     """(the data of a TOML or JSON file, why not)."""
     try:

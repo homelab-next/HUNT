@@ -404,6 +404,7 @@ class Pack:
         self.as_of = None
         self.cut = False
         self.sha256 = None
+        self.read = False
 
     def items(self, part):
         """The kept items of a part, each with its computed state."""
@@ -493,11 +494,17 @@ def load(folder, vocab=None, as_of=None, stale_days=365):
     pack.sources, broken = load_sources(root)
     pack.problems += broken
     pack.acceptances = _acceptance_rows(root, pack)
+    _main(pack, root, vocab, as_of, stale_days)
+    _proposals(pack, root, vocab, as_of or pack.as_of, stale_days)
+    return _seal(pack)
+
+
+def _main(pack, root, vocab, as_of, stale_days):
     path = root / "context.toml"
     if not path.is_file():
         pack.problems.append("the folder has no context.toml: its documents are material, and no item is read from "
                              "them (hunt context new prints a template)")
-        return pack
+        return
     text, why = _read(path)
     try:
         data = tomllib.loads(text) if why is None else None
@@ -505,18 +512,19 @@ def load(folder, vocab=None, as_of=None, stale_days=365):
         data, why = None, f"is not TOML ({line_of(str(error), 100)[0]})"
     if data is None:
         pack.problems.append(f"context.toml {why}")
-        return pack
-    return ingest(pack, data, vocab, as_of, stale_days)
+        return
+    ingest(pack, data, vocab, as_of, stale_days)
 
 
 def from_data(data, sources=None, acceptances=(), vocab=None, as_of=None, stale_days=365):
     """A Pack of data already parsed (a context file given by name), with the sources and acceptances of a pack."""
     pack = Pack()
     pack.sources, pack.acceptances = dict(sources or {}), list(acceptances)
-    return ingest(pack, data, vocab or {}, as_of, stale_days)
+    return _seal(ingest(pack, data, vocab or {}, as_of, stale_days))
 
 
 def ingest(pack, data, vocab, as_of, stale_days):
+    pack.read = True
     if "schema" in data and data["schema"] != CONTEXT:
         pack.problems.append(f"context.toml says schema {line_of(str(data['schema']), 40)[0]!r}, not {CONTEXT}: not read")
         return pack
@@ -563,9 +571,45 @@ def ingest(pack, data, vocab, as_of, stale_days):
             kept["state"] = state(kept, pack.acceptances, pack.sources, reference, stale_days)
             pack.parts.setdefault(key, []).append(kept)
     pack.unknown_parts.sort()
-    body = {part: [{k: v for k, v in i.items() if k != "state"} for i in items] for part, items in pack.parts.items()}
-    accepted = sorted(item_sha256(i) for items in pack.parts.values() for i in items if i["state"] == "accepted")
-    pack.sha256 = sha256({"items": body, "accepted": accepted})
+    return pack
+
+
+def _proposals(pack, root, vocab, reference, stale_days):
+    """The items kept from proposals/*.toml, as proposed items: the same checks, item by item."""
+    folder = root / "proposals"
+    if not folder.is_dir():
+        return
+    seen = {i["id"] for items in pack.parts.values() for i in items}
+    for path in sorted(folder.glob("*.toml"))[:100]:
+        text, why = _read(path)
+        try:
+            data = tomllib.loads(text) if why is None else None
+        except tomllib.TOMLDecodeError:
+            data = None
+        name = line_of(path.name, 60)[0]
+        if not isinstance(data, dict):
+            pack.notes.append(f"proposals/{name} cannot be read as TOML: not read")
+            continue
+        found = check_proposal(data, pack.sources, vocab, pack.acceptances)
+        pack.dropped += [{"part": found["mode"] or "", "item": d["item"], "why": d["why"]} for d in found["dropped"]]
+        pack.unmapped += [{"part": found["mode"], **u} for u in found["unmapped"]]
+        pack.notes += [f"proposals/{name}: {n}" for n in found["notes"]]
+        for item in found["kept"]:
+            if item["id"] in seen:
+                pack.dropped.append({"part": found["mode"], "item": item["id"], "why": "id repeated: an id is unique in the pack"})
+                continue
+            seen.add(item["id"])
+            item["state"] = state(item, pack.acceptances, pack.sources, reference, stale_days)
+            pack.parts.setdefault(found["mode"], []).append(item)
+            pack.read = True
+
+
+def _seal(pack):
+    """The hash of the checked items and the accepted ones, once anything was read."""
+    if pack.read:
+        body = {part: [{k: v for k, v in i.items() if k != "state"} for i in items] for part, items in pack.parts.items()}
+        accepted = sorted(item_sha256(i) for items in pack.parts.values() for i in items if i["state"] == "accepted")
+        pack.sha256 = sha256({"items": body, "accepted": accepted})
     return pack
 
 
