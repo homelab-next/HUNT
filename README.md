@@ -5,7 +5,7 @@ way the name says: a **hypothesis** that can be disproved, the evidence and step
 look-alikes that **narrow** it, and how to **triage** the result and where to hunt next.
 
 > **Status: early.** Most plans are drafts written by language models from MITRE's data and public detection material.
-> `drafted` means it passes mechanical checks; `reviewed` means a second model passed it; none is `tested` yet. Check
+> `drafted` means it passes mechanical checks; `reviewed` means someone other than the author (another model or a person) passed it; none is `tested` yet. Check
 > event IDs, paths and thresholds against your own environment before relying on them.
 
 The package is `attackhunt`; the command is `hunt`.
@@ -66,7 +66,7 @@ One per technique **and platform**, computed from the files, never typed.
 |---|---|---|
 | `skeleton` | MITRE's structure only, nothing written for the platform | write the hunt yourself |
 | `drafted` | written by a model or a person; passes the mechanical checks | read it as a lead, check every artefact |
-| `reviewed` | someone other than its author passed this version | still unproven on real data |
+| `reviewed` | someone other than its author (another model or a person) passed this version | still unproven on real data |
 | `tested` | a recorded run found the technique and did not flag a harmless look-alike | proven for that binding only |
 | `external` | happens outside your own telemetry (reconnaissance, resource development) | use outside sources |
 | `not-covered` | the technique lists the platform, MITRE has no analytic for it | anything shown is unsupported by MITRE |
@@ -359,7 +359,7 @@ line of an answer.
   and `gaps` groups every gap across the plans by the type of data `needs` names (`data/gaps/`; run
   `python3 -m attackhunt.gaps` after changing one). The checks cannot tell a
   description from an instruction; review does. The plan's hash covers it and the modules it names.
-- `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`) and `[[test]]`
+- `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`); the `reviewer` field names who reviewed, a model or a person, and `get` does not show it, so read the record file to see which. Today every record's reviewer is a model and `[[test]]`
   (`plan_sha256`, `platform`, `binding`, `binding_sha256`, `data_build`, `runner`, `date`, `found_positive`,
   `flagged_lookalike`, `case_sha256`, `exports_sha256`, `guids`). Take the three hashes of the plan, binding and case
   from `hunt hash`. `plan_sha256` covers the plan file, every evidence module
@@ -563,7 +563,7 @@ data folder is never written again. `DIR/<component_id>.toml` is for a person to
 
 One per technique and platform, computed from the files: `external`; `not-covered` (the technique lists the platform
 but no analytic of its MITRE detection strategy does, whatever is written or recorded; a parent technique goes by its
-own strategy); `skeleton` (nothing written for the platform); `drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author, passes; names are compared by their letters and digits only, and a fail written
+own strategy); `skeleton` (nothing written for the platform); `drafted`; `reviewed` (the latest review of this version of the plan, by someone other than its author (another model or a person), passes; names are compared by their letters and digits only, and a fail written
 in the record file after the last pass wins whatever the dates say, for test runs too);
 `tested` (reviewed, and the latest test run of this version on the platform found the technique and did not flag the
 look-alike; a run counts only while its binding is there, passes `check`, is unchanged and has the evidence the hunt
