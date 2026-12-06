@@ -73,7 +73,8 @@ class DescribeTest(unittest.TestCase):
         self.assertEqual(said["exit"].get("3"), "served, incomplete")
         self.assertEqual(said["limits"], {"text": 60000, "list": 200})
         self.assertEqual(said["private_inputs"],
-                         ["--data", "--rules-dir", "--tables", "HUNT_RULES_DIR", "HUNT_TABLES"])
+                         ["--data", "--rules-dir", "--tables", "--context", "HUNT_RULES_DIR", "HUNT_TABLES",
+                          "FAMILY_PRIVATE_DIR"])
 
 
 if __name__ == "__main__":

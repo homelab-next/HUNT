@@ -16,7 +16,7 @@ import re
 import sys
 import traceback
 
-from . import catalogue, checks, contract, describe, gaps as gap_types, outcome, status
+from . import catalogue, checks, context_cli, contract, describe, gaps as gap_types, outcome, status
 from .library import DATA, Library
 from .model import (HUNT_SECTIONS, SECTIONS, PlanRejected, UnknownBinding, UnknownPlatform, UnknownSection,
                     UnknownTechnique, same)
@@ -256,7 +256,8 @@ def _outcome_json(library, args, private):
     return contract.answer("outcome check", {"problems": [], "record": record}, notes=notes, private=private), 0
 
 
-COMMANDS = ("get", "list", "check", "gaps", "testcases", "catalogue", "describe", "hash", "outcome")
+COMMANDS = ("get", "list", "check", "gaps", "testcases", "catalogue", "describe", "hash", "outcome", "context")
+CONTEXT_ACTIONS = tuple(context_cli.ACTIONS)
 
 
 ANSWERS = {"get": _get_json, "list": _list_json, "gaps": _gaps_json, "hash": _hash_json, "outcome": _outcome_json}
@@ -338,9 +339,11 @@ def refuse_arguments(argv, message):
     command = words[0] if words and words[0] in COMMANDS else "unknown"
     if command == "outcome" and words[1:2] in (["new"], ["check"]):
         command = f"outcome {words[1]}"
+    if command == "context" and words[1:2] and words[1] in CONTEXT_ACTIONS:
+        command = f"context {words[1]}"
     flags = [word.split("=", 1)[0] for word in argv if word.startswith("--") and len(word) > 2]
     # a flag may be shortened, so any beginning of a private one counts
-    private = command.startswith("outcome") \
+    private = command.startswith("outcome") or command.startswith("context") \
         or any(name.startswith(flag) for flag in flags for name in ("--data", "--rules-dir", "--tables")) \
         or bool(os.environ.get("HUNT_RULES_DIR")) or bool(os.environ.get("HUNT_TABLES"))
     emit(contract.failure(command, "unknown-argument", without_values(message)[:600], private=private))
@@ -384,6 +387,32 @@ def parser(kind=argparse.ArgumentParser):
     filled.add_argument("file")
     for command in (one, many, missing, of, filled):
         command.add_argument("--json", action="store_true", help="as library-answer/1, for a program")
+    gathered = commands.add_parser("context", help="bring what you have: a private folder of plans, lists, tools")
+    steps = gathered.add_subparsers(dest="action", required=True)
+    for name, text in (("new", "print the commented template of a context file, or of a proposal for one part"),
+                       ("intake", "take text and Markdown documents into DIR/sources"),
+                       ("candidates", "what code finds in the documents of a pack"),
+                       ("brief", "a library-brief/1 for whatever interprets the documents"),
+                       ("check", "check context.toml, or a proposal FILE, item by item"),
+                       ("show", "the pack as HUNT reads it"),
+                       ("accept", "a person's act: accept items by their hash")):
+        step = steps.add_parser(name, help=text)
+        if name != "new":
+            step.add_argument("dir", help="the context folder")
+        if name == "new":
+            step.add_argument("--mode", help="a part, for a proposal template")
+        if name == "intake":
+            step.add_argument("files", nargs="+")
+        if name == "brief":
+            step.add_argument("--mode", required=True)
+            step.add_argument("--page", type=int, default=1)
+        if name == "check":
+            step.add_argument("file", nargs="?")
+        if name == "accept":
+            step.add_argument("items", nargs="+")
+            step.add_argument("--by", required=True)
+            step.add_argument("--date", required=True)
+        step.add_argument("--json", action="store_true", help="as library-answer/1, for a program")
     return top
 
 
@@ -394,6 +423,8 @@ def main(argv=None):
         args = parser(AnsweringParser if wants_json else argparse.ArgumentParser).parse_args(argv)
     except BadArguments as error:
         return refuse_arguments(argv, str(error))
+    if args.command == "context":
+        return context_cli.run(args, emit)
     rules_dir = getattr(args, "rules_dir", None) or os.environ.get("HUNT_RULES_DIR") or None
     if args.command in ANSWERS and getattr(args, "json", False):
         return answer_json(args, rules_dir)

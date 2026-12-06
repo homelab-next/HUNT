@@ -506,6 +506,17 @@ def load(folder, vocab=None, as_of=None, stale_days=365):
     if data is None:
         pack.problems.append(f"context.toml {why}")
         return pack
+    return ingest(pack, data, vocab, as_of, stale_days)
+
+
+def from_data(data, sources=None, acceptances=(), vocab=None, as_of=None, stale_days=365):
+    """A Pack of data already parsed (a context file given by name), with the sources and acceptances of a pack."""
+    pack = Pack()
+    pack.sources, pack.acceptances = dict(sources or {}), list(acceptances)
+    return ingest(pack, data, vocab or {}, as_of, stale_days)
+
+
+def ingest(pack, data, vocab, as_of, stale_days):
     if "schema" in data and data["schema"] != CONTEXT:
         pack.problems.append(f"context.toml says schema {line_of(str(data['schema']), 40)[0]!r}, not {CONTEXT}: not read")
         return pack
@@ -576,7 +587,7 @@ def check_proposal(data, sources, vocab, acceptances=(), brief_hashes=None):
         if key in data:
             dropped.append({"item": key, "why": "a proposal cannot accept anything: an acceptance is a person's "
                                                 "act, in acceptances.toml"})
-    if brief_hashes is not None and data.get("brief_sha256") not in brief_hashes:
+    if brief_hashes is not None and data.get("brief_sha256") is not None and data.get("brief_sha256") not in brief_hashes:
         notes.append("brief_sha256 is not that of the brief now: the sources or the vocabulary may have changed")
     rows = data.get("item", [])
     rows = [rows] if isinstance(rows, dict) else rows if isinstance(rows, list) else []

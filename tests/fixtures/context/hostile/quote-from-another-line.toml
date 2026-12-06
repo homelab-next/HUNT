@@ -1,0 +1,17 @@
+schema = "library-proposal/1"
+library = "hunt"
+mode = "tools"
+by = "model:fixture-model"
+
+[[item]]
+id = "g-01"
+name = "ExampleSIEM"
+stance = "available"
+
+[[item]]
+id = "bad-01"
+name = "ExampleEDR"
+stance = "forbidden"
+basis = "cited"
+cites = ["S1:L2"]
+quote = "Do not use ExampleEDR on the build servers"

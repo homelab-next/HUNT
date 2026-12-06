@@ -297,7 +297,9 @@ class Arguments(Shipped):
 class Described(unittest.TestCase):
     def test_every_reading_command_is_listed_with_an_example(self):
         commands = {command["name"]: command for command in describe.build()["commands"]}
-        self.assertEqual(list(commands), ["describe", "catalogue", "get", "list", "gaps", "hash", "outcome check"])
+        self.assertEqual(list(commands), ["describe", "catalogue", "get", "list", "gaps", "hash", "context new",
+                                          "context candidates", "context brief", "context check", "context show",
+                                          "outcome check"])
         self.assertTrue(all(command["example"][-1] == "--json" for command in commands.values()))
         self.assertEqual(commands["get"].get("unknown"), ["get", "T9999", "--json"])
         self.assertEqual(describe.build()["schemas"]["library-answer/1"]["maps"],
