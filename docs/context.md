@@ -21,8 +21,8 @@ text. Without `--context` the output of every command is byte for byte what it w
 
 ## 2. The one private folder
 
-There is one private folder for the whole family, outside every repository (it may be a private repository of its
-own). It is named by `--context DIR` or by the environment variable `FAMILY_PRIVATE_DIR`.
+HUNT is a public library; owner-specific data lives in a separate private overlay, one private folder for the whole
+family, outside every repository. It is named by `--context DIR` or by the environment variable `FAMILY_PRIVATE_DIR`.
 
 ```
 private-folder/
