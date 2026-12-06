@@ -26,6 +26,11 @@ the first library written to it. Nothing here asks a library to change its text 
 The shared schemas are `library-catalogue/1`, `library-describe/1` and `library-answer/1`. A TOML record a person
 fills (such as `hunt-outcome/1`) names its `schema`; its other keys are its own.
 
+A `library-catalogue/1` document has the top keys `schema`, `library`, `version`, `content_sha256`, `items` and
+`vocab`; `vocab` may be `{}`. Each item has the keys `id`, `kind`, `title`, `sections`, `status` and `sha256`.
+`sections` is a list, empty where an item has none. `status` is one word, a map of scope to word, or `null` where the
+library states none. An `id` is unique within one catalogue, whatever the kind. A library may add keys (part 3).
+
 ## 3. Compatibility
 
 Within one schema number a library may add a key anywhere, and add a word to a vocabulary that `describe` lists.
