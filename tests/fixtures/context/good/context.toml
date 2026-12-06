@@ -1,0 +1,83 @@
+schema = "library-context/1"
+as_of = "2026-12-01"
+
+[[inventory]]
+id = "inv-01"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+name = "Build servers"
+kind = "servers"
+platform = "Linux"
+criticality = "high"
+
+[[inventory]]
+id = "inv-02"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+name = "Office laptops"
+kind = "laptops"
+platform = "Windows"
+
+[[telemetry]]
+id = "te-01"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+evidence = "process-memory"
+present = "no"
+
+[[objectives]]
+id = "o-01"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+statement = "Find persistence on the build servers"
+priority = 1
+attack = ["T1053.005"]
+
+[[objectives]]
+id = "o-02"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+statement = "Look for credential theft from memory"
+priority = 2
+attack = ["T1003.005"]
+
+[[tests]]
+id = "t-01"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+title = "Proof of concept: script interpreters"
+subject = "T1059.001"
+
+[[tools]]
+id = "to-01"
+origin = "interpreted"
+by = "model:fixture-model"
+basis = "cited"
+name = "ExampleEDR"
+stance = "forbidden"
+for = "build servers"
+cites = ["S1:L3"]
+quote = "Do not use ExampleEDR on the build servers"
+
+[[plan]]
+id = "pl-01"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+title = "Our scheduled task sweep"
+about = "hunt"
+maps_to = "T1053.005"
+
+[[people]]
+id = "pe-01"
+origin = "supplied"
+by = "person:a.rivera"
+basis = "asserted"
+role = "incident-lead"
+holder = "A. Rivera"
