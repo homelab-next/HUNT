@@ -12,7 +12,7 @@ The package is `attackhunt`; the command is `hunt`. HUNT is a public library; ow
 private overlay (`FAMILY_PRIVATE_DIR` / `--context`, `docs/context.md`).
 
 It is one of a family of libraries: HUNT (finding), CLEAR (response; exists), HARDEN (hardening; exists) and ASSESS
-(testing detections and hardening; planned, not yet written).
+(testing detections and hardening; exists, read-only, and it runs nothing).
 
 How a plan earns `tested`, step by step: `docs/testing.md`.
 
@@ -187,7 +187,9 @@ or `carried` value that is not printable, and a first `technique =` or `disposit
 plan is reported as `stale:` and is not a failure. Exit 0 sound, 1 problems, 2 a file it cannot read. It checks the
 form, never whether the result is true.
 
-The test that passes a filled outcome through CLEAR's own adapter runs when `HUNT_CLEAR_PATH` names a copy of CLEAR:
+The test that passes a filled outcome through CLEAR's own adapter runs only when `HUNT_CLEAR_PATH` names a copy of CLEAR;
+otherwise the default run reports it as skipped ("SKIPPED, NOT RUN", shown by `-v`). CLEAR reads a hunt outcome only
+when a person declares it at intake (`clearplan intake ... --kind NAME=hunt-outcome`); the test does the same:
 
 ```sh
 HUNT_CLEAR_PATH=../CLEAR python3 -m unittest discover -s tests -k Clear

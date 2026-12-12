@@ -213,13 +213,14 @@ class ToolTest(Server):
 # run in its own interpreter: CLEAR's folder is not put on this one's path
 THROUGH_CLEAR = '''
 import json, sys
+from pathlib import Path
 from attackclear import adapters, candidates, grounding, library, model, record, sources
 skeletons = model.load_attack(library.DATA)
 folder, files = sys.argv[1], sys.argv[2:]
 results = []
 for number, name in enumerate(files):
     out = f"{folder}/incident{number}"
-    sources.intake([name], out)
+    sources.intake([name], out, {Path(name).name: "hunt-outcome"})   # CLEAR reads one only when declared
     bundle = sources.Bundle(out)
     notes = []
     drafted = adapters.draft_record(bundle, "INC-0001", "adapter", notes=notes)
@@ -230,7 +231,8 @@ print(json.dumps(results))
 '''
 
 
-@unittest.skipUnless(os.environ.get("HUNT_CLEAR_PATH"), "HUNT_CLEAR_PATH names no copy of CLEAR")
+@unittest.skipUnless(os.environ.get("HUNT_CLEAR_PATH"),
+                     "SKIPPED, NOT RUN: HUNT_CLEAR_PATH names no copy of CLEAR, so the CLEAR cross test did not run")
 class ClearTest(unittest.TestCase):
     def test_clears_adapter_takes_a_filled_outcome_of_a_real_plan(self):
         library = Library()
@@ -245,7 +247,7 @@ class ClearTest(unittest.TestCase):
             files.append(str(path))
         done = subprocess.run([sys.executable, "-c", THROUGH_CLEAR, temporary.name, *files], capture_output=True,
                               timeout=120, cwd=temporary.name,
-                              env={**os.environ, "PYTHONPATH": os.environ["HUNT_CLEAR_PATH"],
+                              env={**os.environ, "PYTHONPATH": os.path.abspath(os.environ["HUNT_CLEAR_PATH"]),
                                    "PYTHONDONTWRITEBYTECODE": "1"})
         self.assertEqual(done.returncode, 0, done.stderr.decode()[-3000:])
         for result, disposition, standing in zip(json.loads(done.stdout), ("confirm", "refute", "open"),
