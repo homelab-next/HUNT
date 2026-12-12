@@ -11,7 +11,7 @@ from pathlib import Path
 from attackhunt import checks, cli, draft, lol
 from attackhunt.library import DATA, Library
 from attackhunt.model import load_attack
-from support import MODULE, make_data
+from support import MODULE, make_data, write_pins
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 IDS = ["T1005", "T1048", "T1059", "T1071", "T1059.001", "T1059.004", "T1068", "T1095", "T1105", "T1129", "T1218",
@@ -132,7 +132,9 @@ class Base(unittest.TestCase):
             tarball(self.downloads / f"{name}.tar.gz", f"{name}-main", files)
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            code = lol.main(["--downloads", str(self.downloads), "--cache", str(self.cache), "--data", str(self.data)])
+            pins = write_pins(self.tmp / "pins.toml", {n: self.downloads / f"{n}.tar.gz" for n in lol.SOURCES})
+            code = lol.main(["--downloads", str(self.downloads), "--cache", str(self.cache), "--data", str(self.data),
+                             "--pins", pins])
         self.assertEqual(code, expect)
         return out.getvalue()
 

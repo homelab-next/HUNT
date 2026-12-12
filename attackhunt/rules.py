@@ -18,11 +18,10 @@ import re
 import sys
 import tarfile
 import tempfile
-import urllib.request
 import zlib
 from pathlib import Path
 
-from . import credits, checks, tomlstr, yamlish
+from . import credits, checks, pins, tomlstr, yamlish
 from .build import defang
 from .harvest import CACHE, DOWNLOAD_CAP, UNPACKED_CAP, _sha256
 from .library import DATA, Library
@@ -195,19 +194,8 @@ def build(tarball, cache, data_dir):
     return meta
 
 
-def _fetch(folder):
-    path = Path(folder) / "emerging.rules.tar.gz"
-    if path.is_file():
-        return path
-    part, size = path.with_suffix(".part"), 0
-    with urllib.request.urlopen(ET_URL, timeout=300) as response, open(part, "wb") as handle:
-        while chunk := response.read(1 << 20):
-            size += len(chunk)
-            if size > DOWNLOAD_CAP:
-                raise ValueError("et-open: the tarball is too large")
-            handle.write(chunk)
-    part.rename(path)
-    return path
+def _fetch(folder, pinmap, record=False):
+    return pins.fetch("et-open", folder, pinmap, DOWNLOAD_CAP, record, "emerging.rules.tar.gz")
 
 
 # -- the private overlay ---------------------------------------------------------------------------------------------
@@ -339,13 +327,18 @@ def _coverage(args):
 
 
 def _build(args):
+    pinmap = pins.read(args.pins)
     with tempfile.TemporaryDirectory() as temporary:
         if args.et:
             tarball = Path(args.et)
+            pins.verify("et-open", tarball, pins.pin_of("et-open", pinmap), args.record)
         else:
             folder = Path(args.downloads or temporary)
             folder.mkdir(parents=True, exist_ok=True)
-            tarball = _fetch(folder)
+            tarball = _fetch(folder, pinmap, args.record)
+        if args.record:
+            print(f"et-open {pins.sha256_of(tarball)}")
+            return 0
         meta = build(tarball, args.cache, args.data)
     print(json.dumps(meta, indent=1))
     return 0
@@ -358,6 +351,9 @@ def main(argv=None):
     made.add_argument("--downloads", help="keep the ruleset tarball here, and use one already there")
     made.add_argument("--et", help="an Emerging Threats Open tarball already downloaded")
     made.add_argument("--cache", default=str(CACHE), help="the harvest cache (default .cache)")
+    made.add_argument("--pins", help="a pins file other than the package's (the hash of the ruleset)")
+    made.add_argument("--record", action="store_true",
+                      help="fetch, print the sha256 for a person to read and pin, and write nothing else")
     taken = commands.add_parser("import", help="write a private overlay from your own rule files")
     taken.add_argument("path", help="a file or folder of Sigma (.yml) and Suricata (.rules) files")
     taken.add_argument("--out", required=True, help="the overlay folder, outside the repository")

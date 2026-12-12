@@ -109,3 +109,15 @@ def make_data(tmp, plans=None, modules=None, records=None, bindings=None, ids=ID
         for name, text in (files or {}).items():
             (data / folder / f"{name}.toml").write_text(text, encoding="utf-8")
     return data
+
+
+def write_pins(path, tarballs):
+    """A pins file whose hashes are those of the given tarballs {name: path}: for tests that build from local files."""
+    text = ""
+    for name, tarball in tarballs.items():
+        digest = hashlib.sha256(Path(tarball).read_bytes()).hexdigest()
+        text += f'[[source]]\nname = "{name}"\nsha256 = "{digest}"\n'
+        text += ('url = "https://rules.emergingthreats.net/open/x.tar.gz"\n' if name == "et-open"
+                 else f'repo = "a/{name}"\ncommit = "{"0" * 40}"\n') + "\n"
+    Path(path).write_text(text, encoding="utf-8")
+    return str(path)

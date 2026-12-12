@@ -13,7 +13,7 @@ from unittest import mock
 
 from attackhunt import checks, cli, rules
 from attackhunt.library import DATA, Library
-from support import MODULE, PLAN, TRIAGE, make_data
+from support import MODULE, PLAN, TRIAGE, make_data, write_pins
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -298,7 +298,8 @@ class BuildTest(Base):
     def test_the_public_layer_is_built(self):
         cache, tarball = self.sources()
         (self.data / "rules" / "T1136.001.toml").write_text(PRIVATE, encoding="utf-8")
-        code, out, err = self.rules("build", "--cache", str(cache), "--et", str(tarball), "--data", str(self.data))
+        code, out, err = self.rules("build", "--cache", str(cache), "--et", str(tarball), "--data", str(self.data),
+                                      "--pins", write_pins(self.tmp / "pins.toml", {"et-open": tarball}))
         self.assertEqual(code, 0, err)
         self.assertFalse((self.data / "rules" / "T1136.001.toml").exists(), "a stale file stays")
         built = tomllib.loads((self.data / "rules" / "T1059.001.toml").read_text(encoding="utf-8"))

@@ -410,6 +410,13 @@ python3 -m attackhunt.harvest                      # downloads five public repos
 python3 -m attackhunt.harvest --downloads DIR      # keeps the tarballs, and uses those already there
 ```
 
+Every download (`harvest`, `lol`, `rules build`) is checked against the commit and the sha256 in `attackhunt/pins.toml`
+before a byte is read, the way CLEAR's `tools/refcache/fetch.py` does: the tarball asked for is the pinned commit's, never a
+branch, and one that does not hash to its pin is refused and deleted. The commits are those the shipped data was built from;
+the sha256 of a tarball is empty where this repository never recorded one, and such a source is refused until a person runs
+the same command with `--record` (it fetches, prints each hash and writes nothing else), reads the hash and types it into
+`pins.toml`. Moving to a newer commit is that same deliberate edit; no command rewrites the pins.
+
 Per technique, `.cache/refs/<ID>.json` holds what public repositories say: title, description, platforms, detection
 logic, false positives, how-to notes, atomic tests, source URL, author and licence. `.cache/_meta.json` records each
 repository's commit, tarball SHA-256, skipped files and the coverage; for the atomic tests also how many were kept,

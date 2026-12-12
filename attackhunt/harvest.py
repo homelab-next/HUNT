@@ -19,11 +19,10 @@ import sys
 import tarfile
 import tempfile
 import urllib.parse
-import urllib.request
 import zlib
 from pathlib import Path, PurePosixPath
 
-from . import yamlish
+from . import pins, yamlish
 from .build import ID_FILE
 from .checks import GUID
 from .model import load_attack
@@ -367,23 +366,10 @@ def _dump(path, value):
     path.write_bytes((json.dumps(value, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8"))
 
 
-def download(source, folder, sources=SOURCES):
-    """The repository's tarball in folder; fetched when it is not there yet."""
-    spec = sources[source]
-    path = Path(folder) / f"{source}.tar.gz"
-    if path.is_file():
-        return path
-    url = f"https://codeload.github.com/{spec['repo']}/tar.gz/refs/heads/{spec['branch']}"
-    part = path.with_suffix(".part")
-    size = 0
-    with urllib.request.urlopen(url, timeout=300) as response, open(part, "wb") as handle:
-        while chunk := response.read(1 << 20):
-            size += len(chunk)
-            if size > DOWNLOAD_CAP:
-                raise ValueError(f"{source}: the tarball is larger than {DOWNLOAD_CAP} bytes")
-            handle.write(chunk)
-    part.rename(path)
-    return path
+def download(source, folder, sources=SOURCES, pinmap=None, record=False):
+    """The repository's tarball in folder, of the commit pins.toml names; checked against its sha256 whether it was
+    fetched or was there already."""
+    return pins.fetch(source, folder, pinmap if pinmap is not None else pins.read(), DOWNLOAD_CAP, record)
 
 
 def main(argv=None):
@@ -391,6 +377,9 @@ def main(argv=None):
     parser.add_argument("--downloads", help="keep the tarballs here, and use those already there")
     parser.add_argument("--out", default=str(CACHE), help="where the references go (default hunts/.cache)")
     parser.add_argument("--data", help="a data folder other than the package's: its technique IDs are the known ones")
+    parser.add_argument("--pins", help="a pins file other than the package's (commits and sha256 of the downloads)")
+    parser.add_argument("--record", action="store_true",
+                        help="fetch, print each sha256 for a person to read and pin, and write nothing else")
     args = parser.parse_args(argv)
     known = set(load_attack(args.data or Path(__file__).parent / "data"))
     if not known:
@@ -400,7 +389,13 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(args.downloads or temporary)
             folder.mkdir(parents=True, exist_ok=True)
-            meta = harvest({source: download(source, folder) for source in SOURCES}, args.out, known)
+            pinmap = pins.read(args.pins)
+            got = {source: download(source, folder, SOURCES, pinmap, args.record) for source in SOURCES}
+            if args.record:
+                for source, path in got.items():
+                    print(f"{source} {pins.sha256_of(path)}")
+                return 0
+            meta = harvest(got, args.out, known)
     except (OSError, ValueError, tarfile.TarError, zlib.error, EOFError) as error:
         print(f"harvest: {error}", file=sys.stderr)
         return 1

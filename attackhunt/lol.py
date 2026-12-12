@@ -21,7 +21,7 @@ import urllib.parse
 import zlib
 from pathlib import Path, PurePosixPath
 
-from . import yamlish
+from . import pins, yamlish
 from .build import ID_FILE
 from .checks import LOL_CAP as LIST_CAP, LOL_KEYS, LOL_SOURCES, hash_like
 from .harvest import CACHE, UNPACKED_CAP, _sha256, download
@@ -312,6 +312,9 @@ def main(argv=None):
     parser.add_argument("--downloads", help="keep the tarballs here, and use those already there")
     parser.add_argument("--cache", default=str(CACHE), help="where the full text goes (default .cache)")
     parser.add_argument("--data", default=str(Path(__file__).parent / "data"), help="the data folder to write lol/ in")
+    parser.add_argument("--pins", help="a pins file other than the package's (commits and sha256 of the downloads)")
+    parser.add_argument("--record", action="store_true",
+                        help="fetch, print each sha256 for a person to read and pin, and write nothing else")
     args = parser.parse_args(argv)
     if not load_attack(args.data):
         print("lol: no skeletons", file=sys.stderr)
@@ -320,7 +323,13 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(args.downloads or temporary)
             folder.mkdir(parents=True, exist_ok=True)
-            meta = harvest({source: download(source, folder, SOURCES) for source in SOURCES}, args.cache, args.data)
+            pinmap = pins.read(args.pins)
+            got = {source: download(source, folder, SOURCES, pinmap, args.record) for source in SOURCES}
+            if args.record:
+                for source, path in got.items():
+                    print(f"{source} {pins.sha256_of(path)}")
+                return 0
+            meta = harvest(got, args.cache, args.data)
     except (OSError, ValueError, tarfile.TarError, zlib.error, EOFError) as error:
         print(f"lol: {error}", file=sys.stderr)
         return 1
