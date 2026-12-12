@@ -122,7 +122,7 @@ class Technique:
             return None
         known = self.library.platforms
         if platform.lower() not in known:
-            raise UnknownPlatform(f"unknown platform {platform!r}; valid: {', '.join(sorted(known.values()))}")
+            raise UnknownPlatform(f"unknown platform {str(platform)[:40]!r}; valid: {', '.join(sorted(known.values()))}")
         return platform.lower()
 
     def lists(self, platform):
@@ -184,7 +184,7 @@ class Technique:
     def section(self, name, platform=None, binding=None):
         """One section. With a binding (library.binding(name)) each step says where its evidence is."""
         if name not in SECTIONS:
-            raise UnknownSection(f"unknown section {name!r}; valid: {', '.join(SECTIONS)}")
+            raise UnknownSection(f"unknown section {str(name)[:40]!r}; valid: {', '.join(SECTIONS)}")
         platform = self.resolve_platform(platform)
         if name == "summary":
             return self._summary()

@@ -140,7 +140,7 @@ def gap_head(types, kind, entries):
 def check_gap_type(types, found, kind):
     valid = sorted({*types, *found, gap_types.UNCLASSIFIED})
     if kind not in valid:
-        raise ValueError(f"unknown gap type {kind!r}; valid: {', '.join(valid)}")
+        raise ValueError(f"unknown gap type {str(kind)[:40]!r}; valid: {', '.join(valid)}")
 
 
 def gaps(library, kind=None, pack=None):
@@ -544,6 +544,12 @@ def parser(kind=argparse.ArgumentParser):
     return top
 
 
+def _shown(text, cap=1000):
+    """An error's words fit for a terminal or a log: no control character but the line break, at most cap long."""
+    text = "".join(c if c == "\n" or c.isprintable() else c.encode("unicode_escape").decode("ascii") for c in str(text))
+    return text if len(text) <= cap else text[:cap] + "..."
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     wants_json = any(word.split("=", 1)[0] == "--json" for word in argv)
@@ -592,8 +598,8 @@ def main(argv=None):
             print(f"{number} {library.name_of(number)}")
         return 0
     except PlanRejected as error:
-        print(f"hunt: {error}", file=sys.stderr)
+        print(f"hunt: {_shown(error)}", file=sys.stderr)
         return 1
     except (UnknownTechnique, UnknownSection, UnknownPlatform, UnknownBinding, ValueError) as error:
-        print(f"hunt: {error}", file=sys.stderr)
+        print(f"hunt: {_shown(error)}", file=sys.stderr)
         return 2

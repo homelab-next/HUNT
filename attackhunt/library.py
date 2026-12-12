@@ -145,7 +145,7 @@ class Library:
         _renamed); the binding's file is not changed."""
         paths = {p.stem: p for p in sorted(self.data_dir.glob("bindings/*.toml"))}
         if name not in paths:
-            raise UnknownBinding(f"unknown binding {name!r}; valid: {', '.join(paths) or 'none'}")
+            raise UnknownBinding(f"unknown binding {str(name)[:40]!r}; valid: {', '.join(paths) or 'none'}")
         data, broken = checks.load(paths[name])
         problems = [broken] if broken else \
             checks.binding_problems(data, checks.components(self.skeletons), self.modules, set(self.platforms),
@@ -162,7 +162,7 @@ class Library:
         skeleton = self.skeletons.get(number)
         if skeleton is None:
             near = self._nearest(number)
-            raise UnknownTechnique(f"unknown technique {number!r}" + (f"; nearest valid ID: {near}" if near else ""))
+            raise UnknownTechnique(f"unknown technique {str(number)[:40]!r}" + (f"; nearest valid ID: {near}" if near else ""))
         technique = Technique(**skeleton, library=self, records=self._records(number))
         path = self.data_dir / "techniques" / f"{number}.toml"
         if path.is_file():
@@ -223,7 +223,7 @@ class Library:
 
     def _check_filter(self, kind, value, valid):
         if value not in valid:
-            raise ValueError(f"unknown {kind} {value!r}; valid: {', '.join(sorted(valid))}")
+            raise ValueError(f"unknown {kind} {str(value)[:40]!r}; valid: {', '.join(sorted(valid))}")
 
     def list(self, tactic=None, evidence=None, platform=None, status=None):
         """The IDs that match every filter given, sorted.
