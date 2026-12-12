@@ -6,12 +6,12 @@ leaves alone. Nothing here runs a hunt.
 """
 
 import datetime
-import json
 import os
 import re
 import stat
 import tomllib
 
+from . import tomlstr
 from .model import DISPOSITIONS, same
 
 SCHEMA = "hunt-outcome/1"
@@ -62,7 +62,7 @@ def template(library, number, platform):
 
 def _quoted(value):
     """A text or a list of texts as TOML writes it."""
-    return json.dumps(value, ensure_ascii=False)
+    return tomlstr.quote(value)
 
 
 def _read(path):

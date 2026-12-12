@@ -13,7 +13,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from . import __version__, context, contract, describe
+from . import __version__, context, contract, describe, tomlstr
 from .library import Library
 from . import gaps as gap_types
 
@@ -95,7 +95,7 @@ def propose(pack, library, mode="threats"):
 def proposal_toml(proposal):
     """A proposal as TOML text (texts and lists of texts only)."""
     def value(v):
-        return "[" + ", ".join(json.dumps(x) for x in v) + "]" if isinstance(v, list) else json.dumps(v)
+        return tomlstr.quote(v)
 
     lines = [f"{key} = {value(proposal[key])}" for key in ("schema", "library", "mode", "by")]
     for item in proposal["item"]:
@@ -240,7 +240,7 @@ def append_acceptances(folder, rows):
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     out = text + ("" if not text or text.endswith("\n") else "\n")
     for row in rows:
-        out += "\n[[acceptance]]\n" + "".join(f"{key} = {json.dumps(row[key])}\n"
+        out += "\n[[acceptance]]\n" + "".join(f"{key} = {tomlstr.quote(row[key])}\n"
                                               for key in ("item", "item_sha256", "by", "date") if key in row)
     path.write_text(out, encoding="utf-8")
 

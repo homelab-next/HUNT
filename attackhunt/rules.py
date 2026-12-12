@@ -22,7 +22,7 @@ import urllib.request
 import zlib
 from pathlib import Path
 
-from . import credits, checks, yamlish
+from . import credits, checks, tomlstr, yamlish
 from .build import defang
 from .harvest import CACHE, DOWNLOAD_CAP, UNPACKED_CAP, _sha256
 from .library import DATA, Library
@@ -97,8 +97,7 @@ def sigma_rule(text):
 # -- writing ---------------------------------------------------------------------------------------------------------
 
 def _toml(entries, more=None, header=""):
-    # a JSON string is a TOML basic string; the texts are one printable line each
-    quoted = lambda value: json.dumps(value, ensure_ascii=False)
+    quoted = tomlstr.quote
     lines = [f"# {header}"] if header else []
     if more:
         lines.append("more = { " + ", ".join(f"{kind} = {count}" for kind, count in sorted(more.items())) + " }")

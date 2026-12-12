@@ -20,7 +20,7 @@ import time
 import tomllib
 from pathlib import Path
 
-from . import checks, credits, llm, lol
+from . import checks, credits, llm, lol, tomlstr
 from .build import defang
 from .harvest import CACHE, real_false_positives
 from .library import DATA, Library
@@ -286,8 +286,7 @@ def finalise(text, model):
     """The plan as it is written: the model's name as author, addresses and home paths broken up."""
     head, table, rest = re.split(r"(?m)(^\[)", text, maxsplit=1) if re.search(r"(?m)^\[", text) else (text, "", "")
     head = re.sub(r"(?m)^[ \t]*author[ \t]*=.*\n?", "", head)
-    # JSON's string form is a valid TOML basic string for a model's name
-    return f"author = {json.dumps(model)}\n" + defang(head + table + rest)
+    return f"author = {tomlstr.quote(model)}\n" + defang(head + table + rest)
 
 
 # -- checking --------------------------------------------------------------------------------------------------------
