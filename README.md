@@ -6,6 +6,8 @@ it, and how to **triage** the result and where to hunt next.
 
 Apache License 2.0. Python 3.11 or later and its standard library only. The package is `attackhunt`; the command is `hunt`.
 
+Uses MITRE ATT&CK (Enterprise 20.1, https://attack.mitre.org), © The MITRE Corporation, under MITRE's terms of use: the full notice is in `NOTICE` and `docs/licences.md`.
+
 ## Status
 
 Version 0.1.0, early. The plans are drafts written by language models from MITRE's data and public detection material.
