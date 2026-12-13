@@ -1,4 +1,4 @@
-"""The README's first-use section: every command in it runs, in a copy of the repository as a newcomer would."""
+"""The README's 'Try it' commands and the first-use section of docs/usage.md: every command in them runs, in a copy of the repository as a newcomer would."""
 import os
 import re
 import shutil
@@ -25,8 +25,8 @@ detection:
 """
 
 
-def section(title="Start here"):
-    text = (REPO / "README.md").read_text(encoding="utf-8")
+def section(title="Start here", page="docs/usage.md"):
+    text = (REPO / page).read_text(encoding="utf-8")
     found = re.search(rf"(?ms)^## {title}$(.*?)(?=^## )", text)
     return found[1] if found else ""
 
@@ -40,7 +40,7 @@ def commands_of(said):
 class ReadmeTest(unittest.TestCase):
     def test_what_the_section_covers(self):
         said = section()
-        self.assertTrue(said, "the README has no 'Start here' section")
+        self.assertTrue(said, "docs/usage.md has no 'Start here' section")
         for needle in ("pip install", "python3 -m attackhunt", "--section", "skeleton", "drafted", "reviewed", "tested",
                        "external", "not-covered", "--binding ocsf", "--rules-dir", "HUNT_RULES_DIR", "gaps",
                        "docs/testing.md", "Apache", "Detection Rule License", "BSD", "MITRE"):
@@ -53,7 +53,7 @@ class ReadmeTest(unittest.TestCase):
 
     def test_what_the_section_for_programs_names(self):
         said = section("For programs")
-        self.assertTrue(said, "the README has no 'For programs' section")
+        self.assertTrue(said, "docs/usage.md has no 'For programs' section")
         for needle in ("describe --json", "--json", "catalogue --json", "hunt_describe", "hunt_get", "docs/contract.md"):
             self.assertIn(needle, said)
 
@@ -79,6 +79,22 @@ class ReadmeTest(unittest.TestCase):
                     done = subprocess.run(["bash", "-c", line], cwd=copy, env=env, capture_output=True, text=True,
                                           timeout=120)
                     self.assertEqual(done.returncode, 0, done.stderr[-500:])
+
+    def test_what_the_readme_names(self):
+        text = (REPO / "README.md").read_text(encoding="utf-8")
+        said = section("Try it", "README.md")
+        self.assertTrue(said, "the README has no 'Try it' section")
+        for heading in ("Status", "Try it", "Commands", "What it does not do", "In the family", "Read more"):
+            self.assertIn(f"## {heading}\n", text)
+        for needle in ("Apache License 2.0", "unittest discover", "docs/family.md"):
+            self.assertIn(needle, text)
+        for page in re.findall(r"`(docs/[\w./-]+\.md)`", text):
+            self.assertTrue((REPO / page).is_file(), page)
+
+    def test_every_command_in_the_readme_runs(self):
+        commands = commands_of(section("Try it", "README.md"))
+        self.assertGreaterEqual(len(commands), 5)
+        self.run_all(commands)
 
     def test_what_a_build_leaves_is_ignored(self):
         ignored = (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()

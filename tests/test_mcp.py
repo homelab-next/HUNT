@@ -521,8 +521,8 @@ class PackageTest(unittest.TestCase):
             self.assertTrue(reply["result"]["content"][0]["text"].startswith("status: "))
         self.assertIn("T1053.005", replies[1]["result"]["content"][0]["text"])
 
-    def test_the_readme_says_how_to_add_it(self):
-        text = (REPO / "README.md").read_text(encoding="utf-8")
+    def test_the_mcp_page_says_how_to_add_it(self):
+        text = (REPO / "docs" / "mcp.md").read_text(encoding="utf-8")
         for needle in ('"mcpServers"', "attackhunt.mcp", MODERN, LEGACY, "HUNT_RULES_DIR", "HUNT_TABLES", *TOOLS):
             self.assertIn(needle, text)
 

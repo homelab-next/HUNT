@@ -5,6 +5,33 @@ plans, lists, tool preferences, policies, objectives or past incident reports. T
 taken in, how far it is trusted, and what it may change. It is the same in every library that adopts it, but for the
 library's own list of parts (`describe --json`, key `context`).
 
+## Bring what you have
+
+You may already have a response plan, a test list, tool preferences, objectives or notes. None of it is required, and
+none has to be in a particular shape: put it in one private folder (outside this repository; the same folder serves
+every library of the family) and name it with `--context DIR` or `FAMILY_PRIVATE_DIR`. HUNT reads the shared top of the
+folder and its own `hunt/` subfolder, and writes nothing into it. Without `--context` every command prints what it
+always did; with it, the plans, their hashes and their status words are the same and only the order, what is folded and
+the notes beside them change, each one said in a `context` block. The full text is the rest of this page, `docs/context.md`.
+
+```sh
+printf 'We saw T1053.005 used for persistence on Linux.\n' > notes.txt
+hunt context intake my-context notes.txt             # takes text and Markdown in, with locators
+hunt context candidates my-context                   # what code finds in it: technique IDs, platforms, evidence
+hunt context brief my-context --mode threats         # a library-brief/1 for an agent or a person to answer
+hunt context check my-context                        # checks context.toml item by item; nothing is required
+hunt context show my-context                         # the pack as HUNT reads it
+hunt list --context my-context --tactic persistence  # the same list, with its context block named
+hunt get T1053.005 --context my-context
+```
+
+An agent's answer is a `library-proposal/1`; `hunt context check my-context proposal.toml` keeps what is quoted from
+your documents and drops the rest with the reason, and the kept items wait as `proposed`. Items that only add a note or
+narrow what is shown (an inventory, a forbidden tool, your own runbook) count at once and are labelled; items that
+choose an order (objectives, tests, incidents, threats) count when a person accepts them, at a terminal, with
+`hunt context accept my-context ITEM --by person:name --date YYYY-MM-DD`. No agent and no MCP tool can. Nothing in a
+pack lowers a rule or changes a status word.
+
 ## 1. A soft edge and a strict core
 
 | Ring | What is in it | Rule |

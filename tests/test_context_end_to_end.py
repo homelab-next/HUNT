@@ -70,7 +70,7 @@ class EndToEnd(unittest.TestCase):
 
 class Readme(unittest.TestCase):
     def test_every_command_of_the_section_runs_and_exits_zero(self):
-        commands = commands_of(section("Bring what you have"))
+        commands = commands_of(section("Bring what you have", "docs/context.md"))
         self.assertGreaterEqual(len(commands), 7)
         temporary = tempfile.mkdtemp(dir="/dev/shm" if os.path.isdir("/dev/shm") else None)
         try:
@@ -88,7 +88,7 @@ class Readme(unittest.TestCase):
             shutil.rmtree(temporary)
 
     def test_the_text_names_what_it_must(self):
-        said = section("Bring what you have")
+        said = section("Bring what you have", "docs/context.md")
         for needle in ("--context", "FAMILY_PRIVATE_DIR", "docs/context.md", "context accept", "proposed"):
             self.assertIn(needle, said)
 

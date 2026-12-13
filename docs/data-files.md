@@ -1,0 +1,189 @@
+# Data files, harvested references, rules and lists
+
+What is under `attackhunt/data/`, how it is written and how the committed parts were built.
+
+## Written files
+
+All under `attackhunt/data/`, in TOML. `attackhunt/checks.py` holds the rules and the size caps. Every written text,
+credit and record value is one printable line: no line break, control or direction mark, so that a file cannot write a
+line of an answer.
+
+- `evidence/<component_id>.toml`: `title`, `what`, `attributes` (a list of plain names), `retention`, `blind_spots`,
+  `benign_noise`.
+- `techniques/<ID>.toml`: `author`, `hypothesis`, `benign`, `blind`, `next`, `[disposition]` (`confirm`, `refute`,
+  `open`), `[[evidence]]` (`id`, `need`, `platform`, `why`) and `[[steps]]` (`platform`, `look`, `suspicious`,
+  `carry`, `basis`). `basis` is what the step rests on: `analytic:<AN id>` (an analytic of this technique),
+  `evidence:<module>`, `ref:<source>:<id>` (a harvested reference, below) or `writer`. A technique with sub-techniques has `[[triage]]` (`if`, `then`), and may have
+  steps only for a platform it lists, has a MITRE analytic for and none of its sub-techniques lists (triage has nowhere
+  to send those; such steps need `[[evidence]]`). A reconnaissance
+  or resource-development technique has `author` and `external` only.
+- The plan of a technique without sub-techniques may also have `[[evasion]]` (at most 12): `defeats` (a step's number in the file, from 1, or
+  `"all"`), `how` (what an adversary does differently, at the level a defender needs: no instructions, no commands),
+  and exactly one of `still_seen` with `module` (what would still show it, in which evidence module) or `gap = true`
+  with `needs` (the data it would take). `get ID --section evasion` shows it, a plan that has it shows it in `get`,
+  and `gaps` groups every gap across the plans by the type of data `needs` names (`data/gaps/`; run
+  `python3 -m attackhunt.gaps` after changing one). The checks cannot tell a
+  description from an instruction; review does. The plan's hash covers it and the modules it names.
+- `records/<ID>.toml`: `[[review]]` (`plan_sha256`, `reviewer`, `date`, `verdict`, `notes`); the `reviewer` field names who reviewed, a model or a person, and `get` does not show it, so read the record file to see which. Today every record's reviewer is a model and `[[test]]`
+  (`plan_sha256`, `platform`, `binding`, `binding_sha256`, `data_build`, `runner`, `date`, `found_positive`,
+  `flagged_lookalike`, `case_sha256`, `exports_sha256`, `guids`). Take the three hashes of the plan, binding and case
+  from `hunt hash`. `plan_sha256` covers the plan file, every evidence module
+  it names and the technique's MITRE detection, so a change to any of them leaves earlier records behind. A date is a
+  real calendar date, `YYYY-MM-DD`.
+
+- `testcases/<ID>.<platform-slug>.toml`, with look-alike scripts in `testcases/lookalikes/`: what a test run does and
+  what its records must show; the format is in `docs/testing.md`. HUNT runs nothing.
+
+- `bindings/<name>.toml`: one `[evidence.<component_id>]` per kind of evidence an environment holds: `source`,
+  `table`, `fields` (plain attribute = field) and, when it holds only for some, `platforms`. An attribute must be one
+  of the module's; an entry whose module is not written yet is checked once it is. The package ships `ocsf`
+  (below) and `synthetic-stack`, for PATH's invented "stack" lake. A real environment's binding is private: keep it in a copy of
+  the data folder and read it with `--data`.
+
+`bindings/ocsf.toml` is for environments that keep their records in [OCSF](https://schema.ocsf.io) 1.10.0: per module
+an event class (`class`, `class_uid`) and attribute paths, or a line under `[no_home]` saying why OCSF has no class for
+it (87 modules mapped to 25 classes, 11 with no home). Which class holds what is this project's judgement; that the
+class, uid and every path exist is checked:
+
+```sh
+python3 -m attackhunt get T1059.001 --binding ocsf
+python3 -m attackhunt get T1059.001 --binding ocsf --tables my-tables.toml   # or HUNT_TABLES=my-tables.toml
+python3 -m attackhunt.ocsf        # after editing the binding: verify against schema.ocsf.io, write data/ocsf.json
+```
+
+The table names in it are placeholders, `<class name>`. Your real ones go in a private file, which is never part of
+the repository:
+
+```toml
+[tables]
+process_activity = "your_index_or_table"
+"*" = "everything_else"       # optional: every class not named
+```
+
+`get ... --binding <name>` says under each step where its evidence is. When required evidence has no entry, the first
+line is `missing evidence here: <modules>`. A step's evidence is the module its basis names; otherwise the plan's
+evidence for the step's platform, narrowed to what its basis analytic names.
+
+## Harvested references
+
+```sh
+python3 -m attackhunt.harvest                      # downloads five public repositories, writes .cache/
+python3 -m attackhunt.harvest --downloads DIR      # keeps the tarballs, and uses those already there
+```
+
+Every download (`harvest`, `lol`, `rules build`) is checked against the commit and the sha256 in `attackhunt/pins.toml`
+before a byte is read, the way CLEAR's `tools/refcache/fetch.py` does: the tarball asked for is the pinned commit's, never a
+branch, and one that does not hash to its pin is refused and deleted. The commits are those the shipped data was built from;
+the sha256 of a tarball is empty where this repository never recorded one, and such a source is refused until a person runs
+the same command with `--record` (it fetches, prints each hash and writes nothing else), reads the hash and types it into
+`pins.toml`. Moving to a newer commit is that same deliberate edit; no command rewrites the pins.
+
+Per technique, `.cache/refs/<ID>.json` holds what public repositories say: title, description, platforms, detection
+logic, false positives, how-to notes, atomic tests, source URL, author and licence. `.cache/_meta.json` records each
+repository's commit, tarball SHA-256, skipped files and the coverage; for the atomic tests also how many were kept,
+had a GUID or could not be read. `python3 -m attackhunt testcases --list <ID>` prints a technique's test GUIDs and
+names. HUNT never runs a harvested command. **`.cache/` is ignored by git and is never
+committed**: it is other people's text, and it holds addresses that the repository's checks refuse.
+
+| source id | repository | licence |
+|---|---|---|
+| `sigma` | SigmaHQ/sigma | Detection Rule License 1.1 |
+| `splunk` | splunk/security_content | Apache-2.0 |
+| `atomic` | redcanaryco/atomic-red-team | MIT |
+| `car` | mitre-attack/car | Apache-2.0 |
+| `hearth` | THORCollective/HEARTH | MIT |
+
+`attackhunt/yamlish.py` reads the little YAML those sources use; a file it cannot read is skipped and counted.
+
+A `ref:` basis must be one of the technique's references when `.cache/` is there; without it only the form is checked.
+Only `check` and the drafter look: serving a plan never depends on the local cache.
+
+## Source credits
+
+`data/credits/<ID>.json` says who the references behind a plan are from: for every reference that was put in the
+prompt, its id, repository, rule or test name, author, licence, URL and commit, and nothing else of its text
+(addresses and home paths broken up). Code writes it from `.cache/`; a model never does. `check` fails, and the plan is
+not served, when a `ref:` basis has no entry there. `get` shows it, also as `--section sources`. A plan's hash covers
+it, so a changed credit leaves earlier records behind. To bring a draft in, copy `<ID>.toml` to `data/techniques/`
+and `credits/<ID>.json` to `data/credits/`.
+
+## Living off the land
+
+```sh
+python3 -m attackhunt.lol                          # downloads three public lists, writes data/lol/ and .cache/lol/
+python3 -m attackhunt get T1105 --section lol      # also --platform
+```
+
+| list | repository | licence | technique ids |
+|---|---|---|---|
+| GTFOBins | GTFOBins/GTFOBins.github.io | GPL-3.0 | its `mitre` ids per function kind (`_data/functions.yml`) |
+| LOLBAS | LOLBAS-Project/LOLBAS | GPL-3.0 | its `MitreID` per command |
+| LOLDrivers | magicsword-io/LOLDrivers | Apache-2.0 | its `MitreID` per driver |
+
+`data/lol/<ID>.json` is committed and holds **facts only**: name, platform, function kind, technique id, source and
+link (a driver also its file name). For a GTFOBins function kind it gives no id, the table in `attackhunt/lol.py` is
+used and the entry says `"mapping": "ours"`; if its ids cannot be read, nothing is written. No command, description or hash is copied, because two of the lists are GPL-3.0
+and this repository is Apache-2.0; `check` refuses any other key. A parent technique has its sub-techniques' entries
+too. A list is cut at 40, the sources taking turns, with a count of the rest. A driver sample known only by a hash is
+not listed, GTFOBins `inherit` entries (a pointer to another program) are not followed, and an id that ATT&CK 20.1 has
+revoked without a mapped replacement is left out. The commands, descriptions and hashes stay in `.cache/lol/`, which
+is never committed; a drafter or critic prompt includes a little of it as context that is no basis. The section is
+asked for by name, is not part of the whole plan and is not part of a plan's hash.
+
+## Rules
+
+Per technique, references to detection rules and **never their text**. `data/rules/<ID>.toml`:
+
+```toml
+more = { suricata = 7 }          # optional: how many of a type are not listed
+
+[[rules]]
+type = "sigma"                   # sigma, suricata, yara, custom or other
+id = "<rule uuid or sid>"
+name = "<title or message>"
+source = "<where it is from>"
+url = "https://..."              # optional
+status = "public"                # public, candidate, deployed or retired
+note = "<one line, 300 at most>" # optional; also author and licence
+```
+
+```sh
+python3 -m attackhunt get T1059.001 --section rules
+python3 -m attackhunt get T1059.001 --section rules --rules-dir DIR   # or HUNT_RULES_DIR=DIR
+python3 -m attackhunt check --rules-dir DIR
+python3 -m attackhunt.rules coverage --rules-dir DIR                  # --list "none" names them
+python3 -m attackhunt.rules import PATH --out DIR                     # your Sigma and Suricata files
+python3 -m attackhunt.rules build                                     # the public layer; needs the harvest cache
+```
+
+**Public layer** (`data/rules/`, written by `build`; do not edit it): the Sigma rules the harvest found tagged with the
+technique (title, id, author, licence, link) and the Emerging Threats Open Suricata rules whose metadata names it
+(`mitre_technique_id`; sid, message and the file that holds it). At most 20 of each type per technique, ET rules the
+newest first, with a count of the rest. ET Open rules with sids 2000000 to 2799999 are BSD licensed (`NOTICE`); no
+other ET sid is listed, nor a rule that is switched off. Sigma rules are under the Detection Rule License 1.1.
+`data/rules/_meta.json` records what was read.
+
+**Private overlay:** a folder of `<ID>.toml` files of the same form, kept outside the repository, given with
+`--rules-dir` or `HUNT_RULES_DIR`. It is merged when read, its entries are marked `PRIVATE` and listed first, and an
+entry for a public rule takes that rule's place. HUNT never writes it into the repository.
+
+`import PATH --out DIR` reads Sigma files (`attack.tXXXX` tags) and Suricata files
+(`metadata: mitre_technique_id TXXXX`) and writes references into `DIR` (which may not be inside the repository), as
+`candidate` unless `--status` says otherwise. Running it again keeps the status, note, url and source you set. It
+lists the rules that carry no technique tag. A parent technique has only the rules tagged with its own ID; the
+section names the sub-techniques that have some.
+
+Rules are not part of a plan's hash or status.
+
+## Regenerating the skeletons
+
+The files under `attackhunt/data/attack/` are generated from MITRE's ATT&CK Enterprise 20.1 STIX file. Do not edit
+them; written text lives in other folders and is never overwritten.
+
+```sh
+python3 -m attackhunt.build --out attackhunt/data/attack                  # downloads the pinned file
+python3 -m attackhunt.build --source FILE --out attackhunt/data/attack    # uses a file already downloaded
+```
+
+The source URL and the file's SHA-256 are recorded in `attackhunt/data/attack/_meta.json`. Example addresses outside
+the documentation ranges are written broken up (`a.b.c[.]d`), and so are home paths (`/Users[/]Shared/`).
