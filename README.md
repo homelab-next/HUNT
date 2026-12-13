@@ -80,3 +80,6 @@ and ASSESS (testing detections and hardening) can reuse HUNT's test procedure. S
 - `docs/licences.md`: licences and the MITRE ATT&CK notice. This repository is Apache License 2.0 (`LICENSE`, `NOTICE`).
 
 Tests: `python3 -m unittest discover -s tests` from the repository's folder.
+
+Before a push: `tools/check` (the privacy scan, the copies, the suite).
+Pre-push hook: `tools/install-prepush-hook.sh`.

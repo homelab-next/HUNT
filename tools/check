@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+#
+# What this repository must pass before a push, as one command. This file is the same in every
+# repository of the family; what differs between them is in tools/check.conf.
+#
+#   tools/check            the outgoing commits, the copies, the whole suite
+#   tools/check --fast     the same, with the fast suite of check.conf when it names one
+#   tools/check --all      scan every tracked file as well as the outgoing commits
+#   tools/check --no-suite everything but the suite
+#
+# Steps
+#   leak     no line and no commit message about to be pushed holds a private address, a home
+#            path or a tool's attribution line. With FAMILY_PRIVATE_TERMS=<file> also none of
+#            that file's terms (one a line, `#` starts a comment). That file is the operator's
+#            own and never part of a repository; a hit prints its place and never its text.
+#   copies   each file check.conf lists as a copy is byte-equal to its source, when the source's
+#            repository is beside this one (FAMILY_DIR names another parent folder)
+#   suite    the test suite, in a temporary folder of its own that is removed afterwards
+#
+# The last line is `check: OK in Ns` (exit 0) or `check: FAILED <steps> in Ns` (exit 1).
+# As a pre-push hook (tools/install-prepush-hook.sh) the outgoing commits are the ones git names.
+set -u
+
+top=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "check: not inside a git work tree"; exit 2; }
+cd "$top" || exit 2
+
+SUITE=""; FAST=""; COPIES=()
+# shellcheck source=/dev/null
+[ -f tools/check.conf ] && . tools/check.conf
+
+fast=0; all=0; suite=1
+for arg in "$@"; do
+  case "$arg" in
+    --fast) fast=1 ;;
+    --all) all=1 ;;
+    --no-suite) suite=0 ;;
+    *) echo "check: unknown argument $arg"; exit 2 ;;
+  esac
+done
+
+started=$SECONDS
+failed=()
+
+# The patterns are built from parts, so that this file holds nothing it or a repository's own
+# privacy test looks for.
+home=home; users=Users
+PLACES="192\\.168\\.[0-9]+\\.[0-9]+|/$home/[a-z][a-z0-9_-]*/|/mnt/[a-z]/$users/"
+TRAILERS='^(co-authored-by|claude-session):|generated with \[?claude'
+
+terms=""
+if [ -n "${FAMILY_PRIVATE_TERMS:-}" ]; then
+  if [ -r "$FAMILY_PRIVATE_TERMS" ]; then
+    terms=$(grep -vE '^[[:space:]]*(#|$)' "$FAMILY_PRIVATE_TERMS")
+  else
+    echo "leak: FAMILY_PRIVATE_TERMS names a file that cannot be read"; failed+=(leak)
+  fi
+fi
+
+# The commits about to be pushed: the hook's, else what the upstream lacks, else what no remote has.
+outgoing() {
+  if [ -n "${CHECK_COMMITS:-}" ]; then
+    # shellcheck disable=SC2086  # a list of commit ids, split on purpose
+    printf '%s\n' $CHECK_COMMITS
+  elif git rev-parse -q --verify '@{upstream}' >/dev/null 2>&1; then
+    git rev-list '@{upstream}..HEAD'
+  else
+    git rev-list HEAD --not --remotes
+  fi
+}
+
+# stdin: "<file>\t<line>" rows; stdout: one "<where> <file>: <what>" per file with a hit.
+hits() {
+  local where=$1 rows
+  rows=$(cat)
+  [ -z "$rows" ] && return 0
+  printf '%s\n' "$rows" | grep -E "$PLACES" | cut -f1 | sort -u | sed "s|^|leak: $where |; s|\$|: a private address or a home path|"
+  if [ -n "$terms" ]; then
+    printf '%s\n' "$rows" | grep -iFf <(printf '%s\n' "$terms") | cut -f1 | sort -u | sed "s|^|leak: $where |; s|\$|: a private term|"
+  fi
+}
+
+leak() {
+  local found="" commit short message
+  for commit in $(outgoing); do
+    short=$(git rev-parse --short "$commit")
+    found+=$'\n'$(git show --format= --unified=0 --no-color --no-ext-diff "$commit" \
+      | awk '/^\+\+\+ /{f=substr($0,7); next} /^\+/{print f "\t" substr($0,2)}' | hits "$short")
+    message=$(git log -1 --format=%B "$commit")
+    if printf '%s\n' "$message" | grep -qiE "$TRAILERS"; then
+      found+=$'\n'"leak: $short commit message: an attribution line"
+    fi
+    if printf 'message\t%s\n' "$message" | hits "$short" | grep -q .; then
+      found+=$'\n'"leak: $short commit message: a private address, path or term"
+    fi
+  done
+  if [ "$all" = 1 ]; then
+    found+=$'\n'$(git grep -I -n -E "$PLACES" -- . 2>/dev/null | awk -F: '{print $1 "\t" $0}' | hits "tree")
+    if [ -n "$terms" ]; then
+      found+=$'\n'$(git grep -I -i -l -F -f <(printf '%s\n' "$terms") -- . 2>/dev/null | sed 's|^|leak: tree |; s|$|: a private term|')
+    fi
+  fi
+  found=$(printf '%s\n' "$found" | grep . | sort -u)
+  if [ -n "$found" ]; then
+    printf '%s\n' "$found"; return 1
+  fi
+  echo "leak: clean ($(outgoing | wc -l | tr -d ' ') outgoing commits$([ "$all" = 1 ] && echo ', every tracked file')$([ -n "$terms" ] && echo ', private terms'))"
+}
+
+copies() {
+  local family=${FAMILY_DIR:-$(dirname "$top")} pair mine source bad=0 seen=0 skipped=0
+  for pair in ${COPIES[@]+"${COPIES[@]}"}; do
+    mine=${pair%%=*}; source=${pair#*=}
+    if [ ! -d "$family/${source%%/*}" ]; then
+      skipped=$((skipped + 1)); continue
+    fi
+    seen=$((seen + 1))
+    if ! cmp -s "$mine" "$family/$source"; then
+      echo "copies: $mine differs from $source"; bad=1
+    fi
+  done
+  [ "$bad" = 1 ] && return 1
+  echo "copies: $seen equal$([ "$skipped" -gt 0 ] && echo ", $skipped not checked (the source is not beside this repository)")"
+}
+
+run_suite() {
+  local command=$SUITE tmp status log
+  [ "$fast" = 1 ] && [ -n "$FAST" ] && command=$FAST
+  if [ -z "$command" ]; then echo "suite: none named in tools/check.conf"; return 1; fi
+  tmp=$(mktemp -d) || return 1
+  log=$tmp.log
+  TMPDIR=$tmp bash -c "$command" >"$log" 2>&1
+  status=$?
+  if [ "$status" = 0 ]; then
+    echo "suite: $(tail -n 8 "$log" | grep -E '^Ran |^ *[0-9]+ (pass|fail|skip)|^OK' | tr -s ' \n' ' ')"
+  else
+    tail -n 40 "$log"
+    echo "suite: failed (exit $status): $command"
+  fi
+  rm -rf "$tmp" "$log"
+  return "$status"
+}
+
+leak || failed+=(leak)
+copies || failed+=(copies)
+if [ "$suite" = 1 ]; then run_suite || failed+=(suite); fi
+
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "check: FAILED ${failed[*]} in $((SECONDS - started))s"
+  exit 1
+fi
+echo "check: OK in $((SECONDS - started))s"
