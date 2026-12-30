@@ -365,6 +365,33 @@ class ManyTest(Server):
             with self.subTest(arguments=str(arguments)[:40]):
                 self.assertTrue(self.tool("hunt_find", arguments)[0])
 
+    def test_find_an_id_in_the_question_comes_first(self):
+        # an ATT&CK id in any letter case: the record is first, then its sub-techniques or parent
+        for query in ("T1053.005", "t1053.005", "about t1053.005 please"):
+            with self.subTest(query=query):
+                text = self.tool("hunt_find", {"query": query})[1]
+                self.assertEqual([line.split()[0] for line in text.splitlines() if line.startswith("T1")][0],
+                                 "T1053.005")
+        # the parent id first, then its sub-technique
+        text = self.tool("hunt_find", {"query": "T1059"})[1]
+        ids = [line.split()[0] for line in text.splitlines() if line.startswith("T1")]
+        self.assertEqual(ids[:2], ["T1059", "T1059.001"])
+        # an id that does not exist is named in one line and changes nothing else
+        text = self.tool("hunt_find", {"query": "T9999.999"})[1]
+        self.assertIn("T9999.999 is not a known ID", text)
+        # letters or digits beside it make it another word, not an ID
+        for query in ("T10534", "xyT1053"):
+            text = self.tool("hunt_find", {"query": query})[1]
+            self.assertIn("no technique matched", text, query)
+            self.assertNotIn("known ID", text)
+        # a question of filler words only has no terms and no id
+        text = self.tool("hunt_find", {"query": "how do I"})[1]
+        self.assertIn("no technique matched", text)
+        # a plain-language question still finds the technique the words name
+        text = self.tool("hunt_find", {"query": "how do I find scheduled task persistence"})[1]
+        ids = [line.split()[0] for line in text.splitlines() if line.startswith("T1")]
+        self.assertIn("T1053.005", ids[:3])
+
     def test_gaps(self):
         error, text = self.tool("hunt_gaps")
         self.assertFalse(error)

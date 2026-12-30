@@ -50,13 +50,16 @@ PARSE_ERROR, INVALID_REQUEST, NO_METHOD, INVALID_PARAMS, INTERNAL = -32700, -326
 UNSUPPORTED_VERSION = -32022
 
 ID_FORM = re.compile(r"T[0-9]{4}(\.[0-9]{3})?")
+ID_IN_QUERY = re.compile(r"(?<![a-z0-9])T[0-9]{4}(?:\.[0-9]{3})?(?![a-z0-9])", re.IGNORECASE)
 BINDING_FORM = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 # the folders of the data folder whose files a status or a gap is computed from
 SCANNED = ("techniques", "records", "evidence", "testcases", "bindings", "credits", "gaps")
 STATUS_MEANS = "only tested has a recorded run against real activity"
 # words that say nothing about which technique is meant
-STOPWORDS = frozenset("a an and are as at be by for from has have in into is it its of on or that the their them this "
-                      "to was were which who with".split())
+STOPWORDS = frozenset(("a an and are as at be by for from has have in into is it its of on or that the their them this "
+                       "to was were which who with "
+                       "how do does did what when who why which where can could should would "
+                       "i me my we our you your there been was were will if not no any all").split())
 # a word found in the name counts most, then in the hypothesis, then in MITRE's description
 WEIGHTS = (5, 3, 1)
 
@@ -358,16 +361,44 @@ class Tools:
                 # a word that few techniques have says more
                 scores[number] += weight * math.log(1 + len(index) / len(hits))
                 matched.setdefault(number, []).append(term)
-        ranked = sorted(scores, key=lambda n: (-scores[n], n))[:limit]
+        # an ATT&CK ID in the question comes first, then its sub-techniques or its parent;
+        # an ID that is not in the data is named in one line and changes nothing else
+        id_lead, seen_lead, missing_ids = [], set(), []
+        for found in dict.fromkeys(m.group(0).upper() for m in ID_IN_QUERY.finditer(query)):
+            if found not in index:
+                missing_ids.append(found)
+                continue
+            if found not in seen_lead:
+                id_lead.append(found); seen_lead.add(found)
+                matched.setdefault(found, []).insert(0, found)
+            if "." in found:
+                parent = found.split(".", 1)[0]
+                if parent in index and parent not in seen_lead:
+                    id_lead.append(parent); seen_lead.add(parent); matched.setdefault(parent, [])
+            else:
+                for sub in sorted(n for n in index if n.startswith(found + ".")):
+                    if sub not in seen_lead:
+                        id_lead.append(sub); seen_lead.add(sub); matched.setdefault(sub, [])
+        rest = [n for n in sorted(scores, key=lambda n: (-scores[n], n)) if n not in seen_lead]
+        ranked = (id_lead + rest)[:limit]
+        total = len(set(scores) | seen_lead)
+        note = ((missing_ids[0] + " is not a known ID") if len(missing_ids) == 1
+                else (", ".join(missing_ids) + " are not known IDs") if missing_ids else None)
         if not ranked:
-            return ("status: none (no technique matched)\nkeyword match over names, hypotheses and descriptions",
-                    self.found([], 0, matched))
+            lines = ["status: none (no technique matched)"]
+            if note:
+                lines.append(note)
+            lines.append("keyword match over names, hypotheses and descriptions")
+            return "\n".join(lines), self.found([], total, matched)
         scans = self.scans()
         shown = [(number, per) for number in ranked if (per := self.said(scans, number, tolerant=True))]
-        lines = [self.summary(per for _, per in shown),
-                 f"{len(scores)} techniques have a word of the query; the best {len(shown)}, by keyword score:"]
-        lines += [f"{self.line(number, per)} | matched: {', '.join(matched[number])}" for number, per in shown]
-        return "\n".join(lines), self.found(shown, len(scores), matched)
+        lines = [self.summary(per for _, per in shown)]
+        if note:
+            lines.append(note)
+        lines.append(f"{total} techniques have a word of the query; the best {len(shown)}, by keyword score:")
+        lines += [f"{self.line(number, per)} | matched: {', '.join(matched.get(number, []))}"
+                  for number, per in shown]
+        return "\n".join(lines), self.found(shown, total, matched)
 
     def found(self, shown, total, matched):
         """The structured content of hunt_find."""
