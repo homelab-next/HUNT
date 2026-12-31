@@ -353,7 +353,22 @@ class Technique:
                 lines.append(f"  attributes: {', '.join(module['attributes'])}")
             if entry.get("why"):
                 lines.append(f"  why: {entry['why']}")
+        # a parent's own evidence is only that of the platforms no sub-technique lists
+        below = self._evidence_below(platform)
+        if below:
+            lines += ["in the plans of its sub-techniques:", *(f"- {name}: {', '.join(ids)}" for name, ids in below)]
         return "\n".join(lines)
+
+    def _evidence_below(self, platform):
+        """[(platform, the sub-techniques whose sound plan names evidence for it)], for the platforms asked for."""
+        plans = [plan for plan in (self.library.technique(n) for n in self.subtechniques) if plan.hunt is not None]
+        named = {}
+        for plan in plans:
+            for entry in plan.evidence_for(platform):
+                numbers = named.setdefault(self.library.platforms.get(entry["platform"].lower(), entry["platform"]), [])
+                if plan.id not in numbers:
+                    numbers.append(plan.id)
+        return sorted(named.items())
 
     def _steps(self, platform, binding):
         # a parent has triage, and steps for the platforms no sub-technique lists

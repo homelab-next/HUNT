@@ -93,6 +93,19 @@ class DisplayTest(Base):
         self.assertEqual([status.of(technique, p) for p in ("Windows", "Linux", "Network Devices")],
                          ["drafted", "skeleton", "not-covered"])
 
+    def test_the_evidence_names_the_plans_of_the_sub_techniques(self):
+        said = "in the plans of its sub-techniques:"
+        self.assertNotIn(said, self.technique().section("evidence"))          # no plan is written below it
+        sub = PARENT.replace('platform = "Windows"', 'platform = "network devices"\nwhy = "The device tells it."')
+        sub = re.sub(r"\[\[triage\]\][^\[]*", "", sub) + step("Network Devices")
+        (self.data / "techniques" / "T1020.001.toml").write_text(sub, encoding="utf-8")
+        text = self.technique().section("evidence")
+        self.assertIn(f"{said}\n- Network Devices: T1020.001", text)
+        self.assertIn("process-creation (required, Windows)", text)
+        self.assertNotIn(said, self.technique().section("evidence", "windows"))
+        own = self.technique(re.sub(r"\[\[evidence\]\][^\[]*", "", PARENT)).section("evidence")
+        self.assertEqual(own, f"{said}\n- Network Devices: T1020.001")          # not "not written"
+
     def test_the_steps_of_one_platform(self):
         technique = self.technique(PARENT + step("Linux", look="A cron job that uploads.") + step())
         text = technique.section("steps", "windows")
